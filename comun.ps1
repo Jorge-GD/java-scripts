@@ -629,6 +629,22 @@ function Get-AvisoMigradoRescate([string]$Dir) {
   return "-Migrado es la carpeta de rescate ($Dir). Pasa la del migrado: -Migrado `"$migrado`". La prueba coge sola el ultimo commit de rescate; no copies migracion-* a otra carpeta."
 }
 
+# El texto con que prueba-local.ps1 y migracion.ps1 paran si $LegacyRoot (-Legacy) no es el original de este batch; '' si no hay nada que decir. Una sola fuente:
+# legacy en <batch>\datos\estado.json ($Datos), que migracion.ps1 escribe en cada lanzamiento. Es la unica funcion que decide. Usa Read-Json de tareas.ps1, que cargan
+# los dos. No dice nada si no hay estado.json, si no se lee, si no lleva legacy, si esa carpeta ya no existe o si es la misma que $LegacyRoot (sin \ ni / al final y
+# sin mirar mayusculas).
+function Get-AvisoLegacyBatch([string]$LegacyRoot, [string]$Datos) {
+  $f = Join-Path $Datos 'estado.json'
+  if (-not (Test-Path -LiteralPath $f)) { return '' }
+  try {
+    $guardado = [string](Read-Json $f).legacy
+    if (-not $guardado -or -not (Test-Path -LiteralPath $guardado)) { return '' }
+    if ([System.IO.Path]::GetFullPath($guardado).TrimEnd('\', '/') -ieq [System.IO.Path]::GetFullPath($LegacyRoot).TrimEnd('\', '/')) { return '' }
+  }
+  catch { return '' }   # un estado.json que no se lee es cosa de migracion.ps1: aqui no hay nada guardado con que comparar
+  return "-Legacy no es el original de este batch: su pasada se hizo con `"$guardado`". Lanza otra vez con -Legacy `"$guardado`" (y el -Migrado de este batch)."
+}
+
 # El JDK del original de un batch. Una sola fuente: javaLegacy en <batch>\datos\estado.json ($Datos). Es la unica funcion que decide cual vale (la usan
 # prueba-local.ps1 y migracion.ps1) y Save-JavaLegacyBatch la unica que lo guarda. Usa Read-Json y Write-Json de tareas.ps1, que cargan los dos.
 # Devuelve @{ Ruta; Origen; Aviso }: el $Dado (-JavaLegacy; Origen 'dado', sin mirar si existe) o, sin el, el guardado si esa carpeta sigue (Origen

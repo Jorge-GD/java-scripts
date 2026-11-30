@@ -8762,5 +8762,72 @@ $Pruebas['m109 (f2) pasada nueva sin -JavaLegacy y el JDK guardado ya no existe:
   Igual 'estado.json queda sin JDK' '' "$((Estado $e).javaLegacy)"
 }
 
+# ===================== M114: -Legacy tiene que ser el original de ese batch =====================
+# La pasada guarda su original (legacy) en datos\estado.json. Una pasada nueva o un -Cierre con otro -Legacy paran al arrancar y dicen cual pasar,
+# sin tocar nada. La decision es de Get-AvisoLegacyBatch (comun.ps1); prueba-local.ps1 la usa igual.
+# Otro original que existe: un repo con una clase, distinto del de la pasada.
+function Otro-Original-M114($E) {
+  $otro = Join-Path $E.Raiz 'otro-original'
+  Escribe $otro 'pom.xml' (Pom 'otro-original')
+  Escribe $otro 'src/main/java/com/acme/old/Otra.java' (Clase-Juguete 'Otra')
+  Inicia-Repo $otro
+  return $otro
+}
+
+# El mismo escenario con $Otro como -Legacy.
+function Con-Legacy-M114($E, [string]$Otro) {
+  $f = $E | Select-Object *
+  $f.Legacy = $Otro
+  return $f
+}
+
+# El texto de la parada, con la carpeta guardada.
+function Aviso-M114([string]$Guardado) {
+  return "-Legacy no es el original de este batch: su pasada se hizo con `"$Guardado`". Lanza otra vez con -Legacy `"$Guardado`" (y el -Migrado de este batch)."
+}
+
+$Pruebas['m114 (e) pasada hecha y -Cierre con otro -Legacy que existe: sale con 1, dice con cual se hizo la pasada y no mueve la rama del migrado ni toca estado.json'] = {
+  $e = C4-Pasada 'm114-e'
+  [void](C4-Commit-Usuario $e 'src/main/java/com/acme/life/Tuya.java' $C4Clase)
+  $otro = Otro-Original-M114 $e
+  $guardado = "$((Estado $e).legacy)"
+  Comprueba 'la pasada guardo su original' ($guardado -and ($guardado -ne $otro)) $guardado
+  $texto = Lee $e.Out 'datos/estado.json'
+  $cabeza = C4-Head $e
+  $cabezaWt = C4-Head-Wt $e
+  $ramas = GitEn $e.Migrado @('branch', '-v', '--no-abbrev')
+  $antes = @(Llamadas-Local $e).Count
+  $r = C4-Cierre (Con-Legacy-M114 $e $otro) $null (C4-Local)
+  Igual 'sale con 1' 1 $r.Codigo
+  Comprueba 'el mensaje lleva la carpeta guardada y dice como lanzar otra vez' ($r.Salida.Contains((Aviso-M114 $guardado))) (Cola $r.Salida)
+  Igual 'la rama del migrado no se mueve' $cabeza (C4-Head $e)
+  Igual 'ni la de rescate' $cabezaWt (C4-Head-Wt $e)
+  Igual 'ni ninguna otra rama' $ramas (GitEn $e.Migrado @('branch', '-v', '--no-abbrev'))
+  Igual 'estado.json queda como estaba' $texto (Lee $e.Out 'datos/estado.json')
+  Igual 'no hay otra prueba en local' $antes (@(Llamadas-Local $e).Count)
+  $r = C4-Cierre $e $null (C4-Local)
+  Igual 'con el -Legacy de la pasada, el cierre sale con 0, como siempre' 0 $r.Codigo
+  Comprueba 'y no habla de otro original' ($r.Salida -notmatch 'no es el original de este batch') (Cola $r.Salida)
+}
+
+$Pruebas['m114 (f) relanzar la pasada con otro -Legacy: sale con 1, dice con cual se hizo la pasada y no toca estado.json ni el motor'] = {
+  $e = C4-Pasada 'm114-f'
+  $otro = Otro-Original-M114 $e
+  $guardado = "$((Estado $e).legacy)"
+  $texto = Lee $e.Out 'datos/estado.json'
+  $cabezaWt = C4-Head-Wt $e
+  $f = Con-Legacy-M114 $e $otro
+  $llamadas = @(Llamadas-Local $e).Count
+  $r = Migra-Motor $f (C4-Orden) (Corrige $f) (C4-Sistema) (C4-Local)
+  Igual 'sale con 1' 1 $r.Codigo
+  Comprueba 'el mensaje lleva la carpeta guardada y dice como lanzar otra vez' ($r.Salida.Contains((Aviso-M114 $guardado))) (Cola $r.Salida)
+  Igual 'estado.json queda como estaba' $texto (Lee $e.Out 'datos/estado.json')
+  Igual 'la carpeta de rescate no cambia' $cabezaWt (C4-Head-Wt $e)
+  Igual 'no hay otra prueba en local' $llamadas (@(Llamadas-Local $e).Count)
+  $r = Migra-Motor $e (C4-Orden) (Corrige $e) (C4-Sistema) (C4-Local)
+  Igual 'con el -Legacy de la pasada, la pasada sale con 0, como siempre' 0 $r.Codigo
+  Comprueba 'y no habla de otro original' ($r.Salida -notmatch 'no es el original de este batch') (Cola $r.Salida)
+}
+
 # ================================ LANZADOR ================================
 Invoke-Banco $Pruebas $Script

@@ -1012,6 +1012,8 @@ $Registros = Join-Path $Salida 'registros'
 foreach ($d in @($Datos, $Registros)) { if (-not (Test-Path -LiteralPath $d)) { [void](New-Item -ItemType Directory -Path $d -Force) } }
 $previo = $null
 if (Test-Path -LiteralPath (Join-Path $Datos 'estado.json')) { try { $previo = Read-Json (Join-Path $Datos 'estado.json') } catch { $previo = $null } }
+# El -Legacy tiene que ser el original de este batch (el que guardo la pasada en estado.json): Get-AvisoLegacyBatch es quien decide. Vale para la pasada, -Cierre y -ConfigMap.
+$aviso = Get-AvisoLegacyBatch $LegacyRoot $Datos; if ($aviso) { Stop-Arranque $aviso }
 # lo que dejo la fase de configmap (el inventario y el modelo): vale para relanzar -ConfigMap cuando no hay una pasada (sin estado.json)
 $cmPrevio = $null
 if (Test-Path -LiteralPath (Join-Path $Datos 'configmap.json')) { try { $cmPrevio = Read-Json (Join-Path $Datos 'configmap.json') } catch { $cmPrevio = $null } }
