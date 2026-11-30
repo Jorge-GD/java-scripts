@@ -32,8 +32,10 @@ USO
   .\donde-estoy.ps1 -Carpeta D:\trabajo\migrados          # los batchs de esa carpeta en vez de los de junto a los scripts
   .\donde-estoy.ps1 -Panel                                 # ademas escribe panel-datos.js (recarga panel.html); vale con -Carpeta o -Migrado
 
-  Sin -Migrado busca *\migracion-*\datos\estado.json (un nivel) en la carpeta padre de la de los scripts, donde se suelen tener
-  los batchs, o en -Carpeta. Un batch sin estado.json no sale (con -Migrado, si sale como sin empezar).
+  Sin -Migrado busca *\migracion-*\datos\estado.json hasta 4 niveles de carpetas por debajo de la carpeta padre de la de los scripts, donde
+  se suelen tener los batchs, o de -Carpeta. No entra en un batch ni en un repo git que no lo sea, ni en las carpetas que acaban en -rescate,
+  -prueba-local o -antes, ni en target, node_modules, las que empiezan por . ni en la carpeta de los scripts.
+  Un batch sin estado.json no sale (con -Migrado, si sale como sin empezar).
   Salida: 0 siempre que haya podido leer; 1 si la ruta de -Migrado o la de -Carpeta no existe.
   Antes de darlo por bueno, pasa tests\probar-donde.ps1.
 #>
@@ -86,6 +88,28 @@ function Find-Estado([string]$CarpetaBatch) {
   }
   if ($hallados.Count -eq 0) { return $null }
   return @($hallados | Sort-Object @{ Expression = { $_.LastWriteTime }; Descending = $true }, FullName)[0]
+}
+
+# Los batch (carpetas con un migracion-*\datos\estado.json) que hay hasta 4 niveles de carpetas por debajo de $Padre, ordenados por Nombre (la hoja) y,
+# a igual Nombre, por Carpeta. En un batch no entra; tampoco en un repo git que no lo sea (los batch son repos, los grupos son carpetas normales), ni en
+# las que acaban en -rescate, -prueba-local o -antes, ni en target, node_modules, las que empiezan por . ni en la carpeta de los scripts.
+function Find-Batches([string]$Padre) {
+  $hallados = @()
+  $scripts = $PSScriptRoot.TrimEnd('\', '/')
+  $nivel = @($Padre)
+  for ($n = 1; $n -le 4 -and $nivel.Count -gt 0; $n++) {
+    $siguiente = @()
+    foreach ($c in $nivel) {
+      foreach ($d in @(Get-ChildItem -LiteralPath $c -Directory -ErrorAction SilentlyContinue)) {
+        if ($d.Name -match '-(rescate|prueba-local|antes)$' -or $d.Name -in @('target', 'node_modules') -or $d.Name.StartsWith('.') -or $d.FullName.TrimEnd('\', '/') -eq $scripts) { continue }
+        $item = Find-Estado $d.FullName
+        if ($item) { $hallados += , @{ Nombre = $d.Name; Carpeta = $d.FullName; Fichero = $item }; continue }
+        if (-not (Test-Path -LiteralPath (Join-Path $d.FullName '.git'))) { $siguiente += $d.FullName }
+      }
+    }
+    $nivel = $siguiente
+  }
+  return @($hallados | Sort-Object @{ Expression = { $_.Nombre } }, @{ Expression = { $_.Carpeta } })
 }
 
 # Lo justo del informe para el siguiente paso, sin leer fichas, tareas ni comparaciones (Read-DatosInforme lo lee todo).
@@ -277,13 +301,11 @@ if ($Migrado) {
 else {
   $padre = Split-Path $PSScriptRoot -Parent
   if ($Carpeta) { $padre = (Resolve-Path -LiteralPath $Carpeta).Path.TrimEnd('\', '/') }
-  foreach ($d in @(Get-ChildItem -LiteralPath $padre -Directory | Sort-Object Name)) {
-    $item = Find-Estado $d.FullName
-    if ($item) { $bloques += , @{ Nombre = $d.Name; Carpeta = $d.FullName; Fichero = $item } }
-  }
+  foreach ($b in @(Find-Batches $padre)) { $bloques += , $b }
   if ($bloques.Count -eq 0) {
     Write-Host ''
-    Write-Host "No he encontrado ningun batch con migracion-*\datos\estado.json en $padre."
+    Write-Host "No he encontrado ningun batch con migracion-*\datos\estado.json en $padre (miro hasta 4 niveles de carpetas)."
+    Write-Host 'No miro dentro de un repo git que no sea un batch, ni en las carpetas -rescate, -prueba-local, -antes, target, node_modules y las que empiezan por punto.'
     Write-Host 'Si el batch esta en otra carpeta, di cual con -Migrado:'
     Write-Host '    .\donde-estoy.ps1 -Migrado C:\ruta\batch-recibos'
   }

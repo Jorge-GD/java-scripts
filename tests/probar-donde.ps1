@@ -513,7 +513,7 @@ $Pruebas['l) cobertura: Despues dice cuando se midio (la fecha del fichero que m
   $b1 = Nuevo-Batch $E 'l-despues' (Estado-Base 'l-despues' (Join-Path $E.Raiz 'l-despues')) @{ 'cobertura-antes.json' = (Cobertura-Datos 70); 'cobertura-despues.json' = (Cobertura-Datos 60) }
   [System.IO.File]::SetLastWriteTime((Join-Path $b1.Salida 'datos/cobertura-antes.json'), [datetime]::new(2026, 11, 10, 8, 0, 0))
   [System.IO.File]::SetLastWriteTime((Join-Path $b1.Salida 'datos/cobertura-despues.json'), [datetime]::new(2026, 11, 17, 16, 45, 0))
-  $b2 = Nuevo-Batch $E 'l-antes' (Estado-Base 'l-antes' (Join-Path $E.Raiz 'l-antes')) @{ 'cobertura-antes.json' = (Cobertura-Datos 70) }
+  $b2 = Nuevo-Batch $E 'l-previa' (Estado-Base 'l-previa' (Join-Path $E.Raiz 'l-previa')) @{ 'cobertura-antes.json' = (Cobertura-Datos 70) }
   [System.IO.File]::SetLastWriteTime((Join-Path $b2.Salida 'datos/cobertura-antes.json'), [datetime]::new(2026, 11, 12, 9, 30, 0))
   $b3 = Nuevo-Batch $E 'l-alta' (Estado-Base 'l-alta' (Join-Path $E.Raiz 'l-alta')) @{ 'cobertura-antes.json' = (Cobertura-Datos 85) }
   $r = Donde $E
@@ -527,10 +527,10 @@ $Pruebas['l) cobertura: Despues dice cuando se midio (la fecha del fichero que m
   $l = @($bl['l-despues'])
   $i = [array]::IndexOf($l, '    ' + $d.Comando[0])
   Comprueba 'justo despues del comando va la linea de donde mirar si ya se lanzo' ($i -ge 0 -and $l[$i + 1] -ceq $nota) ($l -join ' / ')
-  $d2 = Campo-De $bl['l-antes'] $Despues_
+  $d2 = Campo-De $bl['l-previa'] $Despues_
   Igual 'solo con la de antes, la fecha es la de su fichero' ('La cobertura medida el 12-11-2026 09:30 es 70 % (' + $min + ').') $d2.Texto
-  $l2 = @($bl['l-antes'])
-  $nota2 = 'Si ya lo has lanzado despu' + $e_ + 's de esa fecha, mira el resultado en ' + (Join-Path $E.Raiz 'l-antes') + '-rescate\.rescate\cobertura-faltan.md.'
+  $l2 = @($bl['l-previa'])
+  $nota2 = 'Si ya lo has lanzado despu' + $e_ + 's de esa fecha, mira el resultado en ' + (Join-Path $E.Raiz 'l-previa') + '-rescate\.rescate\cobertura-faltan.md.'
   Comprueba 'y su linea de donde mirar lleva su ruta' ($l2 -ccontains $nota2) ($l2 -join ' / ')
   Comprueba 'sin Despues (cobertura alta) no sale ni la fecha ni la linea de donde mirar' (@($bl['l-alta'] | Where-Object { $_ -match 'cobertura' }).Count -eq 0) ($bl['l-alta'] -join ' / ')
   Comprueba 'la linea de donde mirar solo sale en los dos batchs con Despues (2 en toda la salida)' (@($r.Salida -split "\r?\n" | Where-Object { $_ -match 'cobertura-faltan' }).Count -eq 2) (Cola $r.Salida)
@@ -538,9 +538,9 @@ $Pruebas['l) cobertura: Despues dice cuando se midio (la fecha del fichero que m
 
 $Pruebas['m42 (e) el comando lleva las opciones de la pasada que guarda estado.json (-Practicas, -Reglas, -MaxHoras, -Limite, -SinPruebaLocal); el de un estado.json de antes es el de siempre'] = {
   $E = Nuevo-Escenario 'm42-e'
-  $mAntes = Join-Path $E.Raiz 'e-antes'
+  $mAntes = Join-Path $E.Raiz 'e-previo'
   $mCon = Join-Path $E.Raiz 'e-con'
-  [void](Nuevo-Batch $E 'e-antes' (Estado-Base 'e-antes' $mAntes @{ fin = ''; fase = 'mapa' }))
+  [void](Nuevo-Batch $E 'e-previo' (Estado-Base 'e-previo' $mAntes @{ fin = ''; fase = 'mapa' }))
   [void](Nuevo-Batch $E 'e-con' (Estado-Base 'e-con' $mCon @{ fin = ''; fase = 'mapa'; practicas = $true; reglas = $false; maxHoras = 2; limite = 5; sinPruebaLocal = $true }))
   $r = Donde $E
   Igual 'sale con 0' 0 $r.Codigo
@@ -548,7 +548,7 @@ $Pruebas['m42 (e) el comando lleva las opciones de la pasada que guarda estado.j
   $orig = Join-Path $E.Raiz 'original-acme'
   $ref = Join-Path $E.Raiz 'referencia-acme'
   $base = '.\migracion.ps1 -Legacy "' + $orig + '" -Migrado "<M>" -Plantilla "' + $ref + '" -Modelo claude-sonnet-5.5 -SoloInforme'
-  $a = Campo-De $bl['e-antes'] 'Siguiente'
+  $a = Campo-De $bl['e-previo'] 'Siguiente'
   Igual 'sin los campos nuevos: el comando de siempre' ($base.Replace('<M>', $mAntes)) ($a.Comando -join ' / ')
   $c = Campo-De $bl['e-con'] 'Siguiente'
   Comprueba 'con practicas = true el comando lleva -Practicas' ($c.Comando.Count -eq 1 -and $c.Comando[0] -cmatch ' -Practicas( |$)') ($c.Comando -join ' / ')
@@ -738,8 +738,9 @@ $Pruebas['panel (d) sin -Panel no se escribe el fichero y la salida es la de sie
 $Pruebas['panel (e) con -Carpeta busca los batch en esa carpeta, con y sin -Panel; si no existe, falla'] = {
   $E = Nuevo-Escenario 'panel-e'
   [void](Nuevo-Batch $E 'batch-junto' (Estado-Base 'batch-junto' (Join-Path $E.Raiz 'batch-junto')))
-  $otra = Join-Path $E.Raiz 'otra-carpeta'
-  [void](Nuevo-Batch $E 'otra-carpeta/batch-lejos' (Estado-Base 'batch-lejos' (Join-Path $otra 'batch-lejos')) @{} 'migracion-batch-lejos')
+  # fuera de la carpeta de los scripts y de la de sus batch: M123 ya busca hasta 4 niveles por debajo de esta, y una carpeta dentro saldria sin -Carpeta
+  $otra = Join-Path $Dir 'panel-e-otra'
+  [void](Nuevo-Batch ([pscustomobject]@{ Raiz = $otra }) 'batch-lejos' (Estado-Base 'batch-lejos' (Join-Path $otra 'batch-lejos')))
   $r = Donde $E @('-Panel', '-Carpeta', $otra)
   Igual 'sale con 0' 0 $r.Codigo
   $d = Panel-Datos $E
@@ -852,6 +853,99 @@ $Pruebas['panel (i) cm.sinPush cuenta los commits por delante de su upstream'] =
   [void](GitEn $cm @('push', '-q'))
   [void](Donde $E @('-Panel'))
   Igual 'tras subirlos, 0 (y no null)' '0' ('' + (Panel-De (Panel-Datos $E) 'batch-uno').cm.sinPush)
+}
+
+# ================================ M123: BATCH ANIDADOS ================================
+# Sin -Migrado, donde-estoy.ps1 busca los batch hasta 4 niveles por debajo de la carpeta padre de los scripts (o de -Carpeta). Los nombres de abajo
+# usan '/' para que Get-Ruta los parta igual en Windows y en Linux.
+$Pruebas['m123 (a) un batch a 1 nivel y otro a 3 salen los dos, en orden alfabetico; con -Panel, panel-datos.js lleva los dos y la carpeta del hondo es su ruta entera'] = {
+  $E = Nuevo-Escenario 'm123-a'
+  $alto = Get-Ruta $E.Raiz 'batch-alto'
+  $hondo = Get-Ruta $E.Raiz 'grupo/sub/batch-hondo'
+  [void](Nuevo-Batch $E 'batch-alto' (Estado-Base 'batch-alto' $alto))
+  # migrado vacio en su estado.json: el panel cae a la carpeta que encontro el script
+  $bh = Nuevo-Batch $E 'grupo/sub/batch-hondo' (Estado-Base 'batch-hondo' $hondo @{ migrado = '' }) @{} 'migracion-batch-hondo'
+  $r = Donde $E
+  Igual 'sale con 0' 0 $r.Codigo
+  $bl = Bloques $r.Salida
+  Igual 'salen los dos bloques, por orden alfabetico' 'batch-alto|batch-hondo' (@($bl.Keys) -join '|')
+  if ($bl.Contains('batch-hondo')) { Comprueba 'el hondo dice terminado' ((Campo-De $bl['batch-hondo'] 'Punto').Texto -match 'terminado') (Cola $r.Salida) }
+  $r2 = Donde $E @('-Panel')
+  Igual 'con -Panel tambien sale con 0' 0 $r2.Codigo
+  $d = Panel-Datos $E
+  Comprueba 'panel-datos.js se lee' ($null -ne $d) (Cola $r2.Salida)
+  if ($null -eq $d) { return }
+  Igual 'panel-datos.js lleva los dos batch, por orden alfabetico' 'batch-alto|batch-hondo' ((@($d.batches | ForEach-Object { $_.nombre })) -join '|')
+  $h = Panel-De $d 'batch-hondo'
+  if ($null -eq $h) { Comprueba 'el hondo esta en el panel' $false; return }
+  Igual 'hondo : migrado (la carpeta que encontro el script) es su ruta entera' $hondo $h.migrado
+  Igual 'hondo : datos es su carpeta migracion-*' ([System.IO.Path]::GetFullPath($bh.Salida)) $h.datos
+  Igual 'alto : migrado' $alto (Panel-De $d 'batch-alto').migrado
+}
+
+$Pruebas['m123 (b) no salen los de 5 niveles, los -rescate, -prueba-local y -antes, los de target, node_modules, ocultas, los dentro de un repo que no es batch ni los de la carpeta de los scripts'] = {
+  $E = Nuevo-Escenario 'm123-b'
+  $raiz = $E.Raiz
+  $malo = { param($Nombre) Estado-Base $Nombre (Join-Path $raiz $Nombre) }
+  # los que si salen: uno a 1 nivel y otro justo a 4
+  [void](Nuevo-Batch $E 'batch-alto' (Estado-Base 'batch-alto' (Join-Path $raiz 'batch-alto')))
+  [void](Nuevo-Batch $E 'g1/g2/g3/batch-cuatro' (Estado-Base 'batch-cuatro' (Get-Ruta $raiz 'g1/g2/g3/batch-cuatro')) @{} 'migracion-batch-cuatro')
+  # a 5 niveles
+  [void](Nuevo-Batch $E 'g1/g2/g3/g4/batch-cinco' (Estado-Base 'batch-cinco' (Get-Ruta $raiz 'g1/g2/g3/g4/batch-cinco')) @{} 'migracion-batch-cinco')
+  # carpetas con un batch de mentira dentro: solo su migracion-x\datos\estado.json
+  foreach ($n in @('batch-alto-rescate', 'batch-alto-prueba-local', 'batch-alto-antes')) { Escribe-Json $raiz ($n + '/migracion-x/datos/estado.json') (& $malo $n) }
+  Escribe-Json $raiz 'target/migracion-t/datos/estado.json' (& $malo 'target')
+  Escribe-Json $raiz 'grupo-t/target/batch-en-target/migracion-t/datos/estado.json' (& $malo 'batch-en-target')
+  Escribe-Json $raiz 'node_modules/batch-en-modules/migracion-n/datos/estado.json' (& $malo 'batch-en-modules')
+  Escribe-Json $raiz '.oculta/batch-oculto/migracion-o/datos/estado.json' (& $malo 'batch-oculto')
+  # un repo git que no es un batch: lo de dentro no se mira
+  Escribe $raiz 'repo-suelto/leeme.txt' 'un repo normal'
+  Inicia-Repo (Join-Path $raiz 'repo-suelto')
+  [void](Nuevo-Batch $E 'repo-suelto/sub/batch-dentro' (Estado-Base 'batch-dentro' (Get-Ruta $raiz 'repo-suelto/sub/batch-dentro')) @{} 'migracion-batch-dentro')
+  # la carpeta de los scripts
+  Escribe-Json $E.Scripts 'migracion-s/datos/estado.json' (& $malo 'java-scripts')
+  $r = Donde $E
+  Igual 'sale con 0' 0 $r.Codigo
+  Igual 'solo salen los dos que estan bien' 'batch-alto|batch-cuatro' (@((Bloques $r.Salida).Keys) -join '|')
+  $r2 = Donde $E @('-Panel')
+  Igual 'con -Panel sale con 0' 0 $r2.Codigo
+  Igual 'con -Panel, el panel lleva esos dos y no mas' 'batch-alto|batch-cuatro' ((@((Panel-Datos $E).batches | ForEach-Object { $_.nombre })) -join '|')
+}
+
+$Pruebas['m123 (c) con -Carpeta <grupo> sale el hondo (a 2 niveles de <grupo>) y no los de fuera'] = {
+  $E = Nuevo-Escenario 'm123-c'
+  $hondo = Get-Ruta $E.Raiz 'grupo/sub/batch-hondo'
+  [void](Nuevo-Batch $E 'grupo/sub/batch-hondo' (Estado-Base 'batch-hondo' $hondo) @{} 'migracion-batch-hondo')
+  [void](Nuevo-Batch $E 'batch-alto' (Estado-Base 'batch-alto' (Join-Path $E.Raiz 'batch-alto')))
+  $r = Donde $E @('-Carpeta', (Join-Path $E.Raiz 'grupo'))
+  Igual 'sale con 0' 0 $r.Codigo
+  Igual 'solo el hondo' 'batch-hondo' (@((Bloques $r.Salida).Keys) -join '|')
+  $r0 = Donde $E
+  Igual 'y sin -Carpeta salen los dos' 'batch-alto|batch-hondo' (@((Bloques $r0.Salida).Keys) -join '|')
+}
+
+$Pruebas['m123 (d) la lista va por Nombre (la hoja) y, con el mismo Nombre, por Carpeta; sin ningun batch dice hasta 4 niveles'] = {
+  $E = Nuevo-Escenario 'm123-d'
+  $raiz = $E.Raiz
+  $s = [ordered]@{}
+  foreach ($rel in @('batch-zeta', 'otro/batch-hondo', 'grupo/sub/batch-hondo', 'batch-alto')) {
+    $nom = ($rel -split '/')[-1]
+    $s[$rel] = [System.IO.Path]::GetFullPath((Nuevo-Batch $E $rel (Estado-Base $nom (Get-Ruta $raiz $rel)) @{} ('migracion-' + $nom)).Salida)
+  }
+  $r = Donde $E @('-Panel')
+  Igual 'sale con 0' 0 $r.Codigo
+  Igual 'los bloques, por Nombre (la hoja) y no por la ruta' 'batch-alto|batch-hondo|batch-hondo|batch-zeta' ((@([regex]::Matches($r.Salida, '(?m)^=== (.+) ===\s*$') | ForEach-Object { $_.Groups[1].Value })) -join '|')
+  $d = Panel-Datos $E
+  Comprueba 'panel-datos.js se lee' ($null -ne $d) (Cola $r.Salida)
+  if ($null -ne $d) {
+    Igual 'el panel, en el mismo orden y, con el mismo Nombre, por Carpeta' ((@($s['batch-alto'], $s['grupo/sub/batch-hondo'], $s['otro/batch-hondo'], $s['batch-zeta'])) -join '|') ((@($d.batches | ForEach-Object { $_.datos })) -join '|')
+  }
+  # sin ningun batch: dice hasta cuantos niveles mira y que carpetas salta
+  $E0 = Nuevo-Escenario 'm123-d0'
+  $r0 = Donde $E0
+  Comprueba 'sin batch dice hasta 4 niveles' ($r0.Salida -match 'hasta 4 niveles') (Cola $r0.Salida)
+  Comprueba 'y que salta -rescate, target y los repos git que no son un batch' ($r0.Salida -match '-rescate' -and $r0.Salida -match 'target' -and $r0.Salida -match 'git') (Cola $r0.Salida)
+  Comprueba 'y sigue diciendo lo de siempre: no he encontrado ningun batch y -Migrado' ($r0.Salida -match 'No he encontrado ningun batch' -and $r0.Salida -match '-Migrado') (Cola $r0.Salida)
 }
 
 # ================================ LANZADOR ================================
