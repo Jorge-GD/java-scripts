@@ -68,6 +68,12 @@ window.PLAN = {
    "titulo": "Claves con valor por defecto que faltan en un entorno",
    "donde": "configmap",
    "texto": "PROMPT 64 (claves que el migrado lee con un valor por defecto y que un entorno del configmap no pone; abre Copilot en la carpeta del repo de configmap nuevo del batch)\n\nEl migrado lee algunas claves con un valor por defecto (en su application.yml, como ${CLAVE:valor}). Si este repo no las pone en un entorno, alli se usa ese valor por defecto, que puede no valer. PENDIENTE.md las lista en \"Con valor por defecto en el migrado\". No escribas contrasenas ni valores de secretos. No hagas commits en el repo del original ni en los de referencia, y no deshagas el que hay. En el migrado no cambies nada. Sin push. Los datos estan en la carpeta del migrado: <migrado>\\migracion-<batch>\\datos\\configmap.json (referencia es la carpeta del repo de configmap de referencia) y <migrado>\\migracion-<batch>\\datos\\estado.json (legacy es el original y plantilla el repo de aplicacion de referencia). Cita fichero:linea de todo.\n1. Una fila por clave y entorno de este repo que el migrado lee con valor por defecto y este repo no pone: clave | valor por defecto en el migrado | valor en el original para ese entorno | lo pone el configmap de referencia en ese entorno? con que valor | valor por defecto en el repo de aplicacion de referencia.\n2. Haz lo que hace la referencia. Si el configmap de referencia la pone en ese entorno, ponla aqui igual, con este batch en lugar del suyo. Si no la pone, no la pongas. Una excepcion: un valor de negocio del original (dias, puertos, limites; no rutas de su servidor, que en el contenedor no existen) distinto del valor por defecto va al entorno donde el original lo tiene. Si dudas, pon <PENDIENTE: el motivo> y apuntalo en PENDIENTE.md.\n3. Un commit con los cambios, sin PENDIENTE.md.\n4. Comprobacion final: la tabla del 1 con una columna mas (que has puesto, o por que nada), git status limpio y git log --oneline -2.\nAl final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte."
+  },
+  {
+   "n": "65",
+   "titulo": "Avisos del cierre que no cambian lo que hace el batch",
+   "donde": "rescate",
+   "texto": "PROMPT 65 (avisos del cierre que no cambian lo que hace el batch; abre Copilot en la carpeta de rescate del batch: la del migrado acabada en -rescate)\n\nEl cierre ya esta hecho y dejo avisos que no lo paran. Estan en la carpeta del migrado (sin -rescate): migracion-<batch>\\datos\\estado.json, en cierre.avisos. Arreglalos aqui sin cambiar lo que hace el batch. No hagas commits en el repo del original y no deshagas el que hay. Cita fichero:linea de todo.\n1. javadoc-tipo y javadoc-metodo: pon el Javadoc que falta, en el idioma del resto del batch, sin tocar el codigo.\n2. estilo-logger: pasa esa clase a @Slf4j de Lombok, como el resto del batch (el campo se llama log), y quita el campo del logger. Nada mas en esa clase.\n3. limpieza (puede ser codigo muerto): para cada clase, busca quien la usa en src/main, en la configuracion (yml, properties, xml) y por su nombre en texto (reflexion, nombres de bean). Busca tambien su equivalente en el original (legacy en estado.json): si el original lo usa en algun job, no la borres y dime donde lo usa, porque puede faltar algo en el migrado. Borrala, con sus tests, solo si nadie la usa y el original no usa su equivalente. Si dudas, no la borres y dime por que.\n4. Cualquier otro aviso: dime que es y no lo cambies.\n5. mvn test en verde y un commit.\n6. Comprobacion final: una fila por aviso: aviso | fichero:linea | que has hecho (o por que nada). Despues, git status limpio y git log --oneline -2.\nAl final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte."
   }
  ],
  "pasos": {
@@ -96,26 +102,50 @@ window.PLAN = {
    {
     "id": "cierre-2",
     "tipo": "comando",
-    "comando": "cierre"
+    "comando": "cierre",
+    "hecho": true,
+    "nota": "Hecho el 30-11: 6 commits juntados, cobertura 78,8 %, 11 avisos."
+   },
+   {
+    "id": "p65",
+    "tipo": "prompt",
+    "prompt": "65",
+    "nota": "En rescate: 2 de Javadoc, 2 de logger y 7 clases que pueden ser codigo muerto."
+   },
+   {
+    "id": "prueba-3",
+    "tipo": "comando",
+    "comando": "prueba",
+    "opcional": true,
+    "nota": "Solo si el 65 hace un commit."
+   },
+   {
+    "id": "cierre-3",
+    "tipo": "comando",
+    "comando": "cierre",
+    "opcional": true,
+    "nota": "Solo si el 65 hace un commit. No mientras Copilot trabaja en la carpeta de configmap."
    },
    {
     "id": "p58",
     "tipo": "prompt",
     "prompt": "58",
-    "nota": "Despues del cierre (el cierre rehace el configmap). En su carpeta de configmap, que no es git."
+    "aLaVez": true,
+    "nota": "En su carpeta de configmap, que todavia no es git."
    },
    {
     "id": "p62",
     "tipo": "prompt",
     "prompt": "62",
-    "nota": "En la misma carpeta, en una ventana nueva."
+    "aLaVez": true,
+    "nota": "Despues del 58, en la misma carpeta y en una ventana nueva."
    },
    {
     "id": "p64",
     "tipo": "prompt",
     "prompt": "64",
-    "opcional": true,
-    "nota": "Solo si su PENDIENTE.md tiene Con valor por defecto en el migrado."
+    "aLaVez": true,
+    "nota": "Despues del 62: 29 claves con valor por defecto."
    },
    {
     "id": "p56",
@@ -147,13 +177,21 @@ window.PLAN = {
    {
     "id": "conflicto-2",
     "tipo": "espera",
-    "texto": "Sin juntar todavia: ventana NUEVA de Copilot en rescate (no la del 61), con el texto del chat."
+    "texto": "Conflicto juntado en rescate el 30-11: los dos lados, mvn test en verde.",
+    "hecho": true
    },
    {
     "id": "cierre-3",
     "tipo": "comando",
     "comando": "cierre",
-    "nota": "Otra vez: repite el solo la prueba completa."
+    "nota": "Ahora: repite el solo la prueba completa."
+   },
+   {
+    "id": "p65",
+    "tipo": "prompt",
+    "prompt": "65",
+    "opcional": true,
+    "nota": "Solo si el cierre deja avisos. Si hace un commit: la prueba completa y el cierre."
    },
    {
     "id": "p62",
@@ -287,7 +325,7 @@ window.PLAN = {
     "id": "p57-2",
     "tipo": "prompt",
     "prompt": "57",
-    "nota": "Otra vez, en una ventana nueva en rescate: no sabemos si se lanzo y repetirlo no hace dano. Foto."
+    "nota": "Lanzado otra vez el 30-11: cuando acabe, foto."
    },
    {
     "id": "p60",
