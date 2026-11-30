@@ -291,7 +291,7 @@ window.PLAN = {
    {
     "id": "sftp-64",
     "tipo": "espera",
-    "texto": "En la misma ventana del 64, el texto del chat: deja las rutas del SFTP como estaban, sin las de la referencia, en un commit nuevo."
+    "texto": "En la misma ventana del 64, el texto de PROMPTS.txt (COMANDOS, BATCH 3): deja las rutas del SFTP como estaban, sin las de la referencia, en un commit nuevo."
    },
    {
     "id": "p56-2",
@@ -356,12 +356,19 @@ window.PLAN = {
    {
     "id": "incrementer-57",
     "tipo": "espera",
-    "texto": "En la misma ventana del 57: el texto del chat (incrementer, su test y la URL de BATCH en el configmap). Foto."
+    "texto": "Hecho el 01-12: incrementer y su test (commit en rescate).",
+    "hecho": true
+   },
+   {
+    "id": "oracle-57",
+    "tipo": "espera",
+    "texto": "En la misma ventana del 57, el texto de PROMPTS.txt (COMANDOS, BATCH 5): la base de Spring Batch en el configmap. Solo lee. Foto."
    },
    {
     "id": "p61",
     "tipo": "prompt",
-    "prompt": "61"
+    "prompt": "61",
+    "aLaVez": true
    },
    {
     "id": "prueba-2",

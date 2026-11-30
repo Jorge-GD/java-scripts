@@ -165,10 +165,18 @@ BATCH 2
 2. Si el cierre deja avisos: PROMPT 65 y, si hace un commit, la prueba completa y el cierre.
 
 BATCH 3
-1. Hecho: el fichero de salida fuera de git y los dos Javadoc (un commit en rescate).
-2. Ahora: la prueba completa y despues el cierre (el Javadoc cambia src/main).
-3. A la vez: PROMPT 64 en su repo de configmap (rutas y puerto que PRE y PRO no ponen).
-4. PROMPT 56 otra vez.
+1. Hecho: la prueba, el cierre y el PROMPT 64.
+2. Ahora, en la MISMA ventana del 64 (en su repo de configmap), pega este texto:
+---
+Esa ultima parte no se pedia y hay que deshacerla: la ruta de entrada del SFTP de la referencia es la de su batch, no la de este. No reescribas ni deshagas commits; todo en un commit nuevo.
+1. git show del commit que acabas de hacer: lista lo que cambia aparte de los dias de copia.
+2. Las rutas de entrada, salida y copia del SFTP: dime si las lee el migrado (fichero:linea) y que valor tenian en este repo antes de ese commit en cada entorno, y de donde salia.
+3. Deja esas tres rutas como estaban antes de ese commit. Si antes no tenian un valor de este batch, pon <PENDIENTE: ruta del SFTP de este batch> y apuntalo en PENDIENTE.md. No copies ninguna ruta de la referencia.
+4. Las otras dos claves del SFTP que copiaste (la que lo activa y la que no comprueba la clave del servidor): dejalas como la referencia y dime si el migrado las lee (fichero:linea).
+5. Un commit nuevo, sin PENDIENTE.md.
+Comprobacion final: git show --stat HEAD, las tres rutas del SFTP de cada entorno con fichero:linea, y git status limpio.
+---
+3. Despues: PROMPT 56 en una ventana nueva, en la carpeta del migrado (ya lleva el punto 5f).
 
 BATCH 4
 El 61 ya esta: un commit en rescate (el codigo de salida). No encontro estado.json porque el prompt iba sin rellenar: en este batch cambia <migrado> y <batch> a mano hasta que el panel lo vea.
@@ -177,8 +185,16 @@ El 61 ya esta: un commit en rescate (el codigo de salida). No encontro estado.js
 .\migracion.ps1 -Legacy "<original>" -Migrado "<migrado>"
 
 BATCH 5
-El 57 ya esta (un commit en rescate: arranca solo el unico job, como la referencia). La duda ya esta: el job no tiene incrementer y la URL de BATCH sale del configmap. En la misma ventana del 57, el texto del chat (un commit con el incrementer y su test).
-1. PROMPT 61 en la carpeta de rescate.
-2. Si hace un commit, o el 57 ya lo hizo: la prueba completa y despues el cierre.
+Hecho: el 57 y el incrementer (un commit en rescate con su test).
+1. Ahora, en la MISMA ventana del 57, pega este texto (solo lee):
+---
+Solo lee, no cambies nada. Cita fichero:linea.
+1. En el migrado: que datasources hay (el de negocio y el de BATCH)? De cada uno: url, driver y usuario, y de que clave del configmap sale cada valor. Esta spring.batch.jdbc.initialize-schema y con que valor?
+2. En la referencia (plantilla en estado.json, y su repo de configmap en datos\configmap.json): que valor tiene spring-batch-datasource.jdbc-url en cada entorno? Que base usa de verdad Spring Batch al arrancar? Antes dijiste que su Application elige H2 en fichero.
+3. En el repo de configmap bueno de este batch (el clon del remoto): de donde sale el Oracle de spring-batch-datasource.jdbc-url, del inventario del original o de la referencia (configmap.json)? Es la misma URL que la del datasource de negocio?
+4. Con eso: en PRE, Spring Batch escribiria sus tablas BATCH_ en ese Oracle? Las crearia el o tienen que existir? El original no las usaba nunca.
+---
+2. A la vez: PROMPT 61 en una ventana nueva, en la carpeta de rescate.
+3. Si el 61 hace un commit, o el incrementer ya lo hizo: la prueba completa y despues el cierre.
 
 Antes del push de cada batch: PROMPT 56, en la carpeta del migrado. El push de ninguno, todavia.
