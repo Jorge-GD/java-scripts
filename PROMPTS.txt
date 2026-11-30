@@ -117,7 +117,7 @@ PROMPT 63 (zona horaria y repos de configmap de todos los batch; solo lee; abre 
 Solo lee: no cambies, no borres ni muevas nada, y sin commits ni push en ningun repo. No hagas commits en el repo del original y no deshagas el que hay. Cada batch tiene sus datos en la carpeta de su migrado, en migracion-(nombre del batch)\datos\: estado.json (legacy es la carpeta del original y plantilla la del repo de aplicacion de referencia) y, si ya tiene configmap, configmap.json (destino es la carpeta del repo de configmap nuevo y referencia la del repo de configmap de referencia). Buscalos aqui y en las subcarpetas, hasta 4 niveles, sin entrar en carpetas acabadas en -rescate, -prueba-local o -antes, ni en target o .git. Cita fichero:linea de todo.
 1. Los batch: carpeta del migrado | rama | remoto (git remote get-url origin) | destino del configmap.
 2. Zona horaria. En el repo de aplicacion de referencia y en cada migrado, en su fichero de valores del despliegue (values.yaml, dentro de las carpetas que empiezan por punto; no el del repo de configmap): la linea de la zona horaria (tz o TZ) y las opciones de Java (JAVA_OPTS, -Duser.timezone). En el repo de configmap de cada batch: si alguna variable pone TZ o -Duser.timezone. Una fila por batch: batch | zona en values.yaml (fichero:linea y valor, o no tiene) | zona en las opciones de Java | zona en el configmap | igual que la referencia?
-3. Repos de configmap. Para cada batch: su destino (aunque no sea git) y las demas carpetas de aqui que son clones del mismo remoto (el mismo git remote get-url origin). Una fila por carpeta: carpeta | es el destino de configmap.json? | rama | primera linea de git status -sb | git log --oneline -3 | marcas <PENDIENTE por entorno (sin contar PENDIENTE.md) | PENDIENTE.md esta en git? Si un batch tiene mas de una carpeta: en que se diferencian sus ficheros (git diff --no-index --stat entre las dos, sin .git) y cual esta mas completa.
+3. Repos de configmap. Para cada batch: su destino (aunque no sea git) y las demas carpetas de aqui que son clones del mismo remoto (el mismo git remote get-url origin). Una fila por carpeta: carpeta | es el destino de configmap.json? | rama | primera linea de git status -sb y cuantos ficheros sin commit (git status --short) | git log --oneline -3 | marcas <PENDIENTE por entorno (sin contar PENDIENTE.md) | PENDIENTE.md esta en git? Si un batch tiene mas de una carpeta: en que se diferencian sus ficheros (git diff --no-index --stat entre las dos, sin .git) y cual esta mas completa.
 4. Nombres. En cada carpeta de configmap: el nombre del configmap, el de la imagen y la clave del proyecto de Sonar. Tienen que salir del nombre del remoto del migrado, no del nombre de su carpeta. Una fila: carpeta | fichero:linea | valor | casa con el remoto del migrado?
 5. Comprobacion final: git status de cada repo que has mirado, igual que al empezar (no has cambiado nada), y otra vez las tablas del 2 y del 3.
 Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
@@ -131,6 +131,7 @@ Una vez, para todos los batch: PROMPT 63 (solo lee), en una ventana nueva de Cop
 La prueba completa y el cierre, cuando un paso lo pida:
 .\prueba-local.ps1 -Legacy "<original>" -Migrado "<migrado>"
 .\migracion.ps1 -Legacy "<original>" -Migrado "<migrado>" -Cierre
+Si el cierre para por un conflicto: abre una ventana nueva de Copilot en la carpeta de rescate del batch, pega el texto que da el cierre despues de "Para pegar en Copilot:" y anade esto: "Antes del commit, mvn test en verde. Dime que has dejado de cada lado en cada conflicto (fichero:linea). No hagas commits en el repo del original y no deshagas el que hay. Comprobacion final: git status limpio y git log --oneline -3." Despues, el cierre otra vez: repite el solo la prueba completa.
 
 BATCH 1
 1. La prueba completa: el 59 y el 61 han hecho commits en rescate.
@@ -138,7 +139,8 @@ BATCH 1
 Configmap: todavia no; te digo cuando.
 
 BATCH 2
-1. El cierre, sin la prueba completa antes: junta el commit del 60 (en tu rama) y repite el solo la prueba, ya con el commit del 61.
+1. El cierre paro por un conflicto: lo de arriba (ventana nueva de Copilot en su carpeta de rescate, con la frase anadida).
+2. El cierre otra vez.
 
 BATCH 3
 1. PROMPT 56, en la carpeta del migrado (solo lee; el cierre ya esta). Mandame la foto.
@@ -149,9 +151,10 @@ BATCH 4
 .\migracion.ps1 -Legacy "<original>" -Migrado "<migrado>"
 
 BATCH 5
-1. Cuando acabe PROMPT 57: si su cambio activa un perfil de Spring, PROMPT 60 en la misma ventana.
+El cierre ya esta: juntados 2 commits.
+1. Mandame la foto de PROMPT 57: el cierre avisa de que el job puede no arrancar en el servidor, y eso es lo que mira el 57.
 2. PROMPT 61, en su carpeta de rescate.
 3. Si alguno de los dos ha hecho un commit: la prueba completa y despues el cierre.
-Configmap: el 62 ya esta; quedan los valores que tiene que dar plataforma.
+Configmap: el cierre ha rehecho la carpeta que la herramienta cree suya. No toques ninguna carpeta de configmap de este batch hasta ver PROMPT 63.
 
 Antes del push de cada batch: PROMPT 56, en la carpeta del migrado. El push de ninguno, todavia.

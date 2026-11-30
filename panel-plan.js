@@ -61,7 +61,7 @@ window.PLAN = {
    "n": "63",
    "titulo": "Zona horaria y repos de configmap de todos (solo lee)",
    "donde": "la carpeta padre de java-scripts",
-   "texto": "PROMPT 63 (zona horaria y repos de configmap de todos los batch; solo lee; abre Copilot en la carpeta padre de java-scripts, donde estan los batch)\n\nSolo lee: no cambies, no borres ni muevas nada, y sin commits ni push en ningun repo. No hagas commits en el repo del original y no deshagas el que hay. Cada batch tiene sus datos en la carpeta de su migrado, en migracion-(nombre del batch)\\datos\\: estado.json (legacy es la carpeta del original y plantilla la del repo de aplicacion de referencia) y, si ya tiene configmap, configmap.json (destino es la carpeta del repo de configmap nuevo y referencia la del repo de configmap de referencia). Buscalos aqui y en las subcarpetas, hasta 4 niveles, sin entrar en carpetas acabadas en -rescate, -prueba-local o -antes, ni en target o .git. Cita fichero:linea de todo.\n1. Los batch: carpeta del migrado | rama | remoto (git remote get-url origin) | destino del configmap.\n2. Zona horaria. En el repo de aplicacion de referencia y en cada migrado, en su fichero de valores del despliegue (values.yaml, dentro de las carpetas que empiezan por punto; no el del repo de configmap): la linea de la zona horaria (tz o TZ) y las opciones de Java (JAVA_OPTS, -Duser.timezone). En el repo de configmap de cada batch: si alguna variable pone TZ o -Duser.timezone. Una fila por batch: batch | zona en values.yaml (fichero:linea y valor, o no tiene) | zona en las opciones de Java | zona en el configmap | igual que la referencia?\n3. Repos de configmap. Para cada batch: su destino (aunque no sea git) y las demas carpetas de aqui que son clones del mismo remoto (el mismo git remote get-url origin). Una fila por carpeta: carpeta | es el destino de configmap.json? | rama | primera linea de git status -sb | git log --oneline -3 | marcas <PENDIENTE por entorno (sin contar PENDIENTE.md) | PENDIENTE.md esta en git? Si un batch tiene mas de una carpeta: en que se diferencian sus ficheros (git diff --no-index --stat entre las dos, sin .git) y cual esta mas completa.\n4. Nombres. En cada carpeta de configmap: el nombre del configmap, el de la imagen y la clave del proyecto de Sonar. Tienen que salir del nombre del remoto del migrado, no del nombre de su carpeta. Una fila: carpeta | fichero:linea | valor | casa con el remoto del migrado?\n5. Comprobacion final: git status de cada repo que has mirado, igual que al empezar (no has cambiado nada), y otra vez las tablas del 2 y del 3.\nAl final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte."
+   "texto": "PROMPT 63 (zona horaria y repos de configmap de todos los batch; solo lee; abre Copilot en la carpeta padre de java-scripts, donde estan los batch)\n\nSolo lee: no cambies, no borres ni muevas nada, y sin commits ni push en ningun repo. No hagas commits en el repo del original y no deshagas el que hay. Cada batch tiene sus datos en la carpeta de su migrado, en migracion-(nombre del batch)\\datos\\: estado.json (legacy es la carpeta del original y plantilla la del repo de aplicacion de referencia) y, si ya tiene configmap, configmap.json (destino es la carpeta del repo de configmap nuevo y referencia la del repo de configmap de referencia). Buscalos aqui y en las subcarpetas, hasta 4 niveles, sin entrar en carpetas acabadas en -rescate, -prueba-local o -antes, ni en target o .git. Cita fichero:linea de todo.\n1. Los batch: carpeta del migrado | rama | remoto (git remote get-url origin) | destino del configmap.\n2. Zona horaria. En el repo de aplicacion de referencia y en cada migrado, en su fichero de valores del despliegue (values.yaml, dentro de las carpetas que empiezan por punto; no el del repo de configmap): la linea de la zona horaria (tz o TZ) y las opciones de Java (JAVA_OPTS, -Duser.timezone). En el repo de configmap de cada batch: si alguna variable pone TZ o -Duser.timezone. Una fila por batch: batch | zona en values.yaml (fichero:linea y valor, o no tiene) | zona en las opciones de Java | zona en el configmap | igual que la referencia?\n3. Repos de configmap. Para cada batch: su destino (aunque no sea git) y las demas carpetas de aqui que son clones del mismo remoto (el mismo git remote get-url origin). Una fila por carpeta: carpeta | es el destino de configmap.json? | rama | primera linea de git status -sb y cuantos ficheros sin commit (git status --short) | git log --oneline -3 | marcas <PENDIENTE por entorno (sin contar PENDIENTE.md) | PENDIENTE.md esta en git? Si un batch tiene mas de una carpeta: en que se diferencian sus ficheros (git diff --no-index --stat entre las dos, sin .git) y cual esta mas completa.\n4. Nombres. En cada carpeta de configmap: el nombre del configmap, el de la imagen y la clave del proyecto de Sonar. Tienen que salir del nombre del remoto del migrado, no del nombre de su carpeta. Una fila: carpeta | fichero:linea | valor | casa con el remoto del migrado?\n5. Comprobacion final: git status de cada repo que has mirado, igual que al empezar (no has cambiado nada), y otra vez las tablas del 2 y del 3.\nAl final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte."
   }
  ],
  "pasos": {
@@ -124,10 +124,15 @@ window.PLAN = {
     "nota": "Hecho el 30-11: commit en rescate."
    },
    {
-    "id": "cierre-2",
+    "id": "conflicto",
+    "tipo": "espera",
+    "texto": "El cierre paro por un conflicto: pega su texto en una ventana nueva de Copilot en rescate, con la frase de COMANDOS."
+   },
+   {
+    "id": "cierre-3",
     "tipo": "comando",
     "comando": "cierre",
-    "nota": "Sin la prueba completa antes: junta el commit del 60 y repite el solo la prueba."
+    "nota": "Otra vez: repite el solo la prueba completa."
    },
    {
     "id": "p62",
@@ -221,10 +226,17 @@ window.PLAN = {
   ],
   "5": [
    {
+    "id": "cierre-1",
+    "tipo": "comando",
+    "comando": "cierre",
+    "hecho": true,
+    "nota": "Hecho el 30-11: 2 commits juntados."
+   },
+   {
     "id": "p57",
     "tipo": "prompt",
     "prompt": "57",
-    "nota": "Ya lanzado: cuando acabe, foto."
+    "nota": "Foto: el cierre avisa de que el job puede no arrancar en el servidor; el 57 lo mira."
    },
    {
     "id": "p60",
