@@ -114,7 +114,7 @@ Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un 
 
 PROMPT 63 (zona horaria y repos de configmap de todos los batch; solo lee; abre Copilot en la carpeta padre de java-scripts, donde estan los batch)
 
-Solo lee: no cambies, no borres ni muevas nada, y sin commits ni push en ningun repo. No hagas commits en el repo del original y no deshagas el que hay. Cada batch tiene sus datos en la carpeta de su migrado, en migracion-(nombre del batch)\datos\: estado.json (legacy es la carpeta del original y plantilla la del repo de aplicacion de referencia) y, si ya tiene configmap, configmap.json (destino es la carpeta del repo de configmap nuevo y referencia la del repo de configmap de referencia). Buscalos aqui y en las subcarpetas, hasta 4 niveles, sin entrar en carpetas acabadas en -rescate, -prueba-local o -antes, ni en target o .git. Cita fichero:linea de todo.
+Solo lee: no cambies, no borres ni muevas nada, y sin commits ni push en ningun repo. No hagas commits en el repo del original y no deshagas el que hay. Cada batch tiene sus datos en la carpeta de su migrado, en migracion-(nombre del batch)\datos\: estado.json (legacy es la carpeta del original y plantilla la del repo de aplicacion de referencia) y, si ya tiene configmap, configmap.json (destino es la carpeta del repo de configmap nuevo y referencia la del repo de configmap de referencia). Buscalos aqui y en las subcarpetas, hasta 6 niveles, sin entrar en carpetas acabadas en -rescate, -prueba-local o -antes, ni en target o .git. Cita fichero:linea de todo.
 1. Los batch: carpeta del migrado | rama | remoto (git remote get-url origin) | destino del configmap.
 2. Zona horaria. En el repo de aplicacion de referencia y en cada migrado, en su fichero de valores del despliegue (values.yaml, dentro de las carpetas que empiezan por punto; no el del repo de configmap): la linea de la zona horaria (tz o TZ) y las opciones de Java (JAVA_OPTS, -Duser.timezone). En el repo de configmap de cada batch: si alguna variable pone TZ o -Duser.timezone. Una fila por batch: batch | zona en values.yaml (fichero:linea y valor, o no tiene) | zona en las opciones de Java | zona en el configmap | igual que la referencia?
 3. Repos de configmap. Para cada batch: su destino (aunque no sea git) y las demas carpetas de aqui que son clones del mismo remoto (el mismo git remote get-url origin). Una fila por carpeta: carpeta | es el destino de configmap.json? | rama | primera linea de git status -sb y cuantos ficheros sin commit (git status --short) | git log --oneline -3 | marcas <PENDIENTE por entorno (sin contar PENDIENTE.md) | PENDIENTE.md esta en git? Si un batch tiene mas de una carpeta: en que se diferencian sus ficheros (git diff --no-index --stat entre las dos, sin .git) y cual esta mas completa.
@@ -126,7 +126,6 @@ Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un 
 COMANDOS (en PowerShell, desde la carpeta java-scripts; cambia lo que va entre < > por las rutas de cada batch; -Legacy y -Migrado siempre del MISMO batch. En cada batch, los pasos en orden: no empieces uno hasta que acabe el anterior. El configmap va en otra carpeta y puede ir a la vez. Mandame la foto de cada uno.)
 
 Primero, una vez: git pull en la carpeta java-scripts.
-Una vez, para todos los batch: PROMPT 63 (solo lee), en una ventana nueva de Copilot abierta en la carpeta padre de java-scripts. Mandame la foto de las tablas.
 
 La prueba completa y el cierre, cuando un paso lo pida:
 .\prueba-local.ps1 -Legacy "<original>" -Migrado "<migrado>"
@@ -155,6 +154,11 @@ El cierre ya esta: juntados 2 commits.
 1. Mandame la foto de PROMPT 57: el cierre avisa de que el job puede no arrancar en el servidor, y eso es lo que mira el 57.
 2. PROMPT 61, en su carpeta de rescate.
 3. Si alguno de los dos ha hecho un commit: la prueba completa y despues el cierre.
-Configmap: el cierre ha rehecho la carpeta que la herramienta cree suya. No toques ninguna carpeta de configmap de este batch hasta ver PROMPT 63.
+Configmap: el bueno es el clon del remoto (rama feature, nombres sin sufijo). La carpeta de configmap.json lleva el sufijo en los nombres y cada cierre la rehace: no la uses ni la subas. Tampoco la tercera copia (solo tiene el esqueleto). No borres ninguna.
+4. En el clon bueno, PENDIENTE.md esta en un commit y no se sube. En PowerShell, en esa carpeta:
+   git rm --cached PENDIENTE.md
+   Add-Content .git\info\exclude "PENDIENTE.md"
+   git commit -m "<el mismo prefijo que los commits de esa rama>chore(configmap): keep PENDIENTE.md out of git"
+   git status -sb
 
 Antes del push de cada batch: PROMPT 56, en la carpeta del migrado. El push de ninguno, todavia.
