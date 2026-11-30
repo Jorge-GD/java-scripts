@@ -7541,11 +7541,16 @@ function C4-Pasada([string]$Nombre, $Orden = $null, $Local = $null) {
   $r = Migra-Motor $e $Orden (Corrige $e) (C4-Sistema) $Local
   $s = Estado $e
   Comprueba "$Nombre : la pasada sale con 0, con la fase hecha y la prueba en local hecha" ($r.Codigo -eq 0 -and $s.fase -eq 'hecha' -and $s.pruebaLocal.resultado -eq 'hecha') (Cola $r.Salida)
-  $f = Get-Ruta $e.Out 'datos/prueba-local.json'
-  $j = Lee-Json $f
-  Add-Member -InputObject $j -NotePropertyName commitMigrado -NotePropertyValue (GitEn $e.Wt @('rev-parse', 'HEAD')) -Force
-  Guarda-Json $f $j
+  C4-Probado-Hoy $e
   return $e
+}
+
+# La prueba en local da por probado el HEAD de ahora del worktree (lo que hace la de verdad al acabar; el falso no lo sabe).
+function C4-Probado-Hoy($E) {
+  $f = Get-Ruta $E.Out 'datos/prueba-local.json'
+  $j = Lee-Json $f
+  Add-Member -InputObject $j -NotePropertyName commitMigrado -NotePropertyValue (C4-Head-Wt $E) -Force
+  Guarda-Json $f $j
 }
 
 # El diagnostico del cierre que da el motor falso: por defecto, el B que ya estaba antes y un aviso; con $CommitEn, ademas hace un commit en esa carpeta.
@@ -7570,6 +7575,15 @@ function C4-Commit-Usuario($E, [string]$Rel, [string]$Texto) {
   [void](GitEn $E.Migrado @('add', '--', $Rel))
   [void](GitEn $E.Migrado @('commit', '-q', '-m', 'cambio tuyo'))
   return (GitEn $E.Migrado @('rev-parse', 'HEAD'))
+}
+
+# Un commit en src/main de la carpeta de rescate (un arreglo a mano, o lo que deja una pasada nueva): devuelve su hash.
+function C4-Commit-Rescate($E, [string]$Clase = 'Nueva') {
+  $rel = "src/main/java/com/acme/life/$Clase.java"
+  Escribe $E.Wt $rel $C4Clase.Replace('Tuya', $Clase)
+  [void](GitEn $E.Wt @('add', '--', $rel))
+  [void](GitEn $E.Wt @('commit', '-q', '-m', 'a mano'))
+  return (C4-Head-Wt $E)
 }
 
 function C4-Es-Ancestro($E, [string]$Ancestro, [string]$De) {
@@ -7637,14 +7651,11 @@ $Pruebas['c4 (c) un job de mapa.json sin casos en prueba-local.json: para y no m
 $Pruebas['c4 (d) un commit en src/main del worktree despues de la prueba en local: para con "el codigo ha cambiado" y no mueve nada'] = {
   $e = C4-Pasada 'c4-d'
   $antes = C4-Head $e
-  Escribe $e.Wt 'src/main/java/com/acme/life/Nueva.java' $C4Clase.Replace('Tuya', 'Nueva')
-  [void](GitEn $e.Wt @('add', '--', 'src/main/java/com/acme/life/Nueva.java'))
-  [void](GitEn $e.Wt @('commit', '-q', '-m', 'a mano'))
-  $rescate = C4-Head-Wt $e
+  $rescate = C4-Commit-Rescate $e
   $r = C4-Cierre $e
   Igual 'sale con 2' 2 $r.Codigo
   $s = Estado $e
-  Comprueba 'parada cierre-prueba-local con el texto de que el codigo ha cambiado' ($s.parada.motivo -eq 'cierre-prueba-local' -and $s.parada.detalle.Contains('el codigo ha cambiado desde la prueba en local: relanza la pasada')) "$($s.parada.motivo): $($s.parada.detalle)"
+  Comprueba 'parada cierre-prueba-local con el texto de que el codigo ha cambiado' ($s.parada.motivo -eq 'cierre-prueba-local' -and $s.parada.detalle.Contains('el codigo ha cambiado desde la prueba en local: lanza la prueba en local y despues -Cierre otra vez:')) "$($s.parada.motivo): $($s.parada.detalle)"
   Igual 'tu rama no se mueve' $antes (C4-Head $e)
   Igual 'el worktree conserva su commit' $rescate (C4-Head-Wt $e)
 }
@@ -7890,6 +7901,61 @@ $Pruebas['c4 (l) -Cierre dos veces: la segunda dice "Ya esta juntado" con como d
   Igual 'ningun diagnostico nuevo' $diag (Llamadas-Motor $e 'diagnostico').Count
   Igual 'ningun Maven nuevo' $mvn @(Llamadas-Mvn $e).Count
   Igual 'tu rama sigue en el sha' $s.cierre.sha (C4-Head $e)
+}
+
+# ============================ M113: un segundo -Cierre junta lo nuevo de rescate ============================
+$Pruebas['m113 (a) rescate recibe un commit despues del cierre y la prueba en local se hizo sobre el: el segundo -Cierre lo junta (sale con 0, tu rama y cierre.sha en el commit nuevo) y dice commit(s) nuevo(s), no "Ya esta juntado"'] = {
+  $e = C4-Pasada 'm113-a'
+  Igual 'el primer -Cierre sale con 0' 0 (C4-Cierre $e).Codigo
+  $juntado = (Estado $e).cierre.sha
+  $nuevo = C4-Commit-Rescate $e
+  C4-Probado-Hoy $e
+  $r = C4-Cierre $e
+  $s = Estado $e
+  Igual 'el segundo sale con 0' 0 $r.Codigo
+  Igual 'tu rama esta en el commit nuevo' $nuevo (C4-Head $e)
+  Igual 'cierre.sha es el nuevo' $nuevo $s.cierre.sha
+  Igual 'cierre.antes es el del primer cierre' $juntado $s.cierre.antes
+  Comprueba 'cierre.hecho es true' ($s.cierre.hecho -eq $true)
+  Comprueba 'dice cuantos commits nuevos y desde cual' ($r.Salida.Contains("Rescate tiene 1 commit(s) nuevo(s) desde el cierre anterior ($($juntado.Substring(0, 7))): los junto.")) (Cola $r.Salida)
+  Comprueba 'no dice "Ya esta juntado"' (-not $r.Salida.Contains('Ya esta juntado')) (Cola $r.Salida)
+}
+
+$Pruebas['m113 (b) rescate recibe un commit despues del cierre y no hay prueba en local sobre el: el segundo -Cierre para con el comando de prueba-local.ps1 y no mueve tu rama ni dice "Ya esta juntado"'] = {
+  $e = C4-Pasada 'm113-b'
+  Igual 'el primer -Cierre sale con 0' 0 (C4-Cierre $e).Codigo
+  $juntado = C4-Head $e
+  $nuevo = C4-Commit-Rescate $e
+  $r = C4-Cierre $e
+  $s = Estado $e
+  Igual 'el segundo sale con 2' 2 $r.Codigo
+  $comando = '.\prueba-local.ps1 -Legacy "' + $s.legacy + '" -Migrado "' + $s.migrado + '"'
+  Comprueba 'parada cierre-prueba-local' ($s.parada.motivo -eq 'cierre-prueba-local') "$($s.parada.motivo): $($s.parada.detalle)"
+  Comprueba 'el texto dice que el codigo ha cambiado y que se lance la prueba en local y despues -Cierre' ($s.parada.detalle.Contains('el codigo ha cambiado desde la prueba en local: lanza la prueba en local y despues -Cierre otra vez:')) $s.parada.detalle
+  Comprueba 'y acaba en la linea de prueba-local.ps1 con -Legacy y -Migrado, sin -JavaLegacy' ($s.parada.detalle.EndsWith("`n" + $comando)) $s.parada.detalle
+  Comprueba 'no dice "Ya esta juntado"' (-not $r.Salida.Contains('Ya esta juntado')) (Cola $r.Salida)
+  Igual 'tu rama no se mueve' $juntado (C4-Head $e)
+  Igual 'el worktree conserva el commit nuevo' $nuevo (C4-Head-Wt $e)
+}
+
+$Pruebas['m113 (c) dos -Cierre seguidos sin nada nuevo en rescate: el segundo dice "Ya esta juntado" y no habla de commits nuevos'] = {
+  $e = C4-Pasada 'm113-c'
+  Igual 'el primero sale con 0' 0 (C4-Cierre $e).Codigo
+  $r = C4-Cierre $e
+  Igual 'el segundo sale con 0' 0 $r.Codigo
+  Comprueba 'dice que ya esta juntado' ($r.Salida.Contains('Ya esta juntado (' + (Estado $e).cierre.sha.Substring(0, 7) + ')')) (Cola $r.Salida)
+  Comprueba 'no habla de commits nuevos' (-not $r.Salida.Contains('nuevo(s)')) (Cola $r.Salida)
+}
+
+$Pruebas['m113 (d) la parada del segundo -Cierre, con -JavaLegacy: la linea de prueba-local.ps1 lo lleva con comillas'] = {
+  $e = C4-Pasada 'm113-d'
+  Igual 'el primer -Cierre sale con 0' 0 (C4-Cierre $e $null $null @('-JavaLegacy', 'jdk8-x')).Codigo
+  [void](C4-Commit-Rescate $e)
+  $r = C4-Cierre $e $null $null @('-JavaLegacy', 'jdk8-x')
+  $s = Estado $e
+  Igual 'el segundo sale con 2' 2 $r.Codigo
+  $comando = '.\prueba-local.ps1 -Legacy "' + $s.legacy + '" -Migrado "' + $s.migrado + '" -JavaLegacy "jdk8-x"'
+  Comprueba 'el texto acaba en la linea de prueba-local.ps1 con -JavaLegacy' ($s.parada.detalle.EndsWith("`n" + $comando)) $s.parada.detalle
 }
 
 $Pruebas['c4 (m) -Cierre con -SoloInforme, -Si, -Practicas, -Reglas, -RevisarTodo o -Reintentar: Stop-Arranque "-Cierre va solo" (exit 1)'] = {

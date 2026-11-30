@@ -803,8 +803,15 @@ function Get-TextoHallazgo($H) { return "$($H.Cat): $($H.Fichero):$($H.Linea) $(
 function Invoke-Cierre {
   $previa = $Estado['cierre']
   if ($previa -and $previa.hecho -eq $true -and (Get-Head $MigradoRoot) -ceq [string]$previa.sha) {
-    Info "Ya esta juntado ($(([string]$previa.sha).Substring(0, 7))). Para deshacer: $($previa.deshacer)"
-    return 0
+    # Tu rama esta en lo que se junto, pero rescate puede haber seguido (un arreglo a mano, otra pasada): solo si no tiene commits que no esten en
+    # el sha del cierre anterior esta todo juntado; si los tiene, sigue el cierre entero (comprobaciones y puertas) para juntarlos.
+    $sha7 = ([string]$previa.sha).Substring(0, 7)
+    $nuevos = [int]((Invoke-Git $RepoRoot @('rev-list', '--count', "$($previa.sha)..HEAD")).Salida -join '')
+    if ($nuevos -eq 0) {
+      Info "Ya esta juntado ($sha7). Para deshacer: $($previa.deshacer)"
+      return 0
+    }
+    Info "Rescate tiene $nuevos commit(s) nuevo(s) desde el cierre anterior ($sha7): los junto."
   }
   # 1. Precondiciones: la primera que falla para sin tocar nada
   $D = Read-DatosInforme $Salida
@@ -824,7 +831,9 @@ function Invoke-Cierre {
   $probado = [string]$D.PruebaLocal.commitMigrado
   $cambiado = Test-CodigoCambiado $probado
   if ($cambiado -and (Invoke-Git $RepoRoot @('merge-base', '--is-ancestor', $RamaMigrado, $probado)).Codigo -eq 0) {
-    return (Stop-Cierre 'prueba-local' 'el codigo ha cambiado desde la prueba en local: relanza la pasada.')
+    $local = '.\prueba-local.ps1 -Legacy "' + $LegacyRoot + '" -Migrado "' + $MigradoRoot + '"'
+    if ($JavaLegacy) { $local += ' -JavaLegacy "' + $JavaLegacy + '"' }
+    return (Stop-Cierre 'prueba-local' ("el codigo ha cambiado desde la prueba en local: lanza la prueba en local y despues -Cierre otra vez:`n" + $local))
   }
   $sucio = @(Get-SinCommit $MigradoRoot)
   if ($sucio.Count -gt 0) { return (Stop-Cierre 'cambios-sin-commit' "Tu carpeta tiene cambios sin commit ($(Get-ListaFicheros $sucio)): haz commit o stash y vuelve a lanzar.") }
