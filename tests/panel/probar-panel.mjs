@@ -271,6 +271,142 @@ test('urlFichero: con espacios y con carpeta de red', () => {
   assert.equal(Panel.urlFichero('C:\\a#b\\c?.html'), 'file:///C:/a%23b/c%3F.html');
 });
 
+// ---- los datos de la herramienta (panel-datos.js) ----
+
+// Un batch tal como lo escribe donde-estoy.ps1 -Panel; $cambios pisa campos.
+const ENC = {
+  nombre: 'batch-avisos',
+  migrado: 'C:\\trabajo\\migrados\\batch-avisos',
+  original: 'C:\\trabajo\\originales\\avisos',
+  jdk: 'C:\\Java\\jdk8u402',
+  datos: 'C:\\trabajo\\migrados\\batch-avisos\\migracion-batch-avisos',
+  rescate: 'C:\\trabajo\\migrados\\batch-avisos-rescate',
+  inventario: 'C:\\trabajo\\inventarios\\avisos',
+  configmap: 'C:\\trabajo\\migrados\\cm-batch-avisos',
+  punto: 'terminado (18-11-2026 10:00)',
+  siguiente: 'Pruebalo en pre.',
+  comando: ['git -C "C:\\trabajo\\migrados\\batch-avisos" log --oneline a..b', '.\\migracion.ps1 -Cierre'],
+  rama: 'feat/avisos',
+  sinJuntar: 3,
+  prueba: { commit: '0123456', casos: 12, distintos: 2, sinPreparar: 1 },
+  cierre: { hecho: true, sha: '2222222bbbbbbb' },
+  cm: { pendientes: 4, sinCommit: ['?? app/nuevo.properties', ' M app/a.properties'], sinPush: 2, ultimo: 'abc1234 config del batch' }
+};
+const enc = (cambios) => ({ ...ENC, ...cambios });
+const DATOS = { fecha: '2026-11-30 15:40', batches: [enc({ nombre: 'otro', migrado: 'C:\\x\\otro' }), ENC] };
+
+test('buscarEncontrado: el batch cuyo migrado es el mismo', () => {
+  assert.equal(Panel.buscarEncontrado(B, DATOS), ENC);
+  assert.equal(Panel.buscarEncontrado({ migrado: 'C:\\x\\otro' }, DATOS).nombre, 'otro');
+});
+
+test('buscarEncontrado: sin mayusculas, sin \\ final y con / como \\', () => {
+  assert.equal(Panel.buscarEncontrado(sin({ migrado: 'c:\\TRABAJO\\Migrados\\Batch-Avisos' }), DATOS), ENC);
+  assert.equal(Panel.buscarEncontrado(sin({ migrado: 'C:\\trabajo\\migrados\\batch-avisos\\' }), DATOS), ENC);
+  assert.equal(Panel.buscarEncontrado(sin({ migrado: 'C:/trabajo/migrados/batch-avisos' }), DATOS), ENC);
+  assert.equal(Panel.buscarEncontrado(sin({ migrado: '  C:/trabajo/migrados/batch-avisos/ ' }), DATOS), ENC);
+  const conBarras = { batches: [enc({ migrado: 'C:/trabajo/migrados/Batch-Avisos/' })] };
+  assert.equal(Panel.buscarEncontrado(B, conBarras), conBarras.batches[0]);
+});
+
+test('buscarEncontrado: sin coincidencia, null', () => {
+  assert.equal(Panel.buscarEncontrado(sin({ migrado: 'C:\\trabajo\\migrados\\batch-avisos2' }), DATOS), null);
+  assert.equal(Panel.buscarEncontrado(sin({ migrado: 'C:\\trabajo\\migrados' }), DATOS), null);
+  assert.equal(Panel.buscarEncontrado(sin({ migrado: 'C:\\trabajo\\migrados\\batch-avisos-rescate' }), DATOS), null);
+});
+
+test('buscarEncontrado: sin datos, sin lista o sin migrado, null (un migrado vacio no coincide con otro vacio)', () => {
+  assert.equal(Panel.buscarEncontrado(B, undefined), null);
+  assert.equal(Panel.buscarEncontrado(B, null), null);
+  assert.equal(Panel.buscarEncontrado(B, {}), null);
+  assert.equal(Panel.buscarEncontrado(B, { batches: [] }), null);
+  assert.equal(Panel.buscarEncontrado({}, DATOS), null);
+  assert.equal(Panel.buscarEncontrado(sin({ migrado: '  ' }), { batches: [enc({ migrado: '' })] }), null);
+  assert.equal(Panel.buscarEncontrado(B, { batches: [null, enc({ migrado: undefined }), ENC] }), ENC);
+});
+
+test('aplicarDatos: sobrescribe las siete carpetas con las de lo encontrado', () => {
+  const viejo = { nombre: 'Mio', original: 'D:\\o', migrado: 'D:\\m', inventario: 'D:\\i', jdk: 'D:\\j', configmap: 'D:\\c', datos: 'D:\\m\\migracion-x' };
+  assert.deepEqual(Panel.aplicarDatos(viejo, ENC), {
+    nombre: ENC.nombre, original: ENC.original, migrado: ENC.migrado, inventario: ENC.inventario, jdk: ENC.jdk, configmap: ENC.configmap, datos: ENC.datos
+  });
+  assert.equal(viejo.nombre, 'Mio', 'no cambia el batch que recibe');
+});
+
+test('aplicarDatos: un batch vacio queda relleno; lo que no se sabe queda vacio', () => {
+  assert.deepEqual(Panel.aplicarDatos({}, enc({ inventario: '', configmap: '', datos: undefined })), {
+    nombre: ENC.nombre, original: ENC.original, migrado: ENC.migrado, inventario: '', jdk: ENC.jdk, configmap: '', datos: ''
+  });
+});
+
+test('aplicarDatos: con el jdk vacio, el jdk queda vacio y los comandos salen sin -JavaLegacy', () => {
+  const r = Panel.aplicarDatos(B, enc({ jdk: '' }));
+  assert.equal(r.jdk, '');
+  for (const tipo of ['pasada', 'prueba']) {
+    const c = Panel.comando(tipo, r).texto;
+    assert.ok(c.includes('-Legacy "' + ENC.original + '"'), c);
+    assert.ok(!c.includes('-JavaLegacy'), c);
+  }
+  assert.ok(Panel.comando('pasada', Panel.aplicarDatos(B, ENC)).texto.includes('-JavaLegacy "' + ENC.jdk + '"'));
+});
+
+test('aplicarDatos: sin nada encontrado deja el batch como esta', () => {
+  assert.deepEqual(Panel.aplicarDatos(B, null), B);
+});
+
+test('datosHerramienta: lo que dice la herramienta, fila a fila', () => {
+  const d = Panel.datosHerramienta(ENC);
+  assert.equal(d.siguiente, 'Pruebalo en pre.');
+  assert.equal(d.comando, ENC.comando.join('\n'));
+  assert.deepEqual(d.filas, [
+    ['Punto', 'terminado (18-11-2026 10:00)'],
+    ['Rama', 'feat/avisos'],
+    ['Commits de rescate sin juntar', '3'],
+    ['Prueba en local', 'commit 0123456 · casos 12 · distintos 2 · sin preparar 1'],
+    ['Cierre', 'hecho · 2222222'],
+    ['Configmap', 'C:\\trabajo\\migrados\\cm-batch-avisos'],
+    ['<PENDIENTE> que quedan', '4'],
+    ['Cambios sin commit', '2'],
+    ['Commits sin push', '2'],
+    ['Último commit', 'abc1234 config del batch']
+  ]);
+});
+
+test('datosHerramienta: cada dato que no esta sale como «—» y un 0 sigue siendo 0', () => {
+  const nada = Panel.datosHerramienta({});
+  assert.equal(nada.siguiente, '—');
+  assert.equal(nada.comando, '');
+  assert.ok(nada.filas.every(([, v]) => v === '—'), JSON.stringify(nada.filas));
+  const f = Object.fromEntries(Panel.datosHerramienta(enc({
+    rama: '', sinJuntar: 0, prueba: null, cierre: { hecho: false, sha: '' }, configmap: '', cm: { pendientes: 0, sinCommit: [], sinPush: null, ultimo: '' }
+  })).filas);
+  assert.equal(f.Rama, '—');
+  assert.equal(f['Commits de rescate sin juntar'], '0');
+  assert.equal(f['Prueba en local'], '—');
+  assert.equal(f.Cierre, 'no hecho');
+  assert.equal(f.Configmap, '—');
+  assert.equal(f['<PENDIENTE> que quedan'], '0');
+  assert.equal(f['Cambios sin commit'], '0');
+  assert.equal(f['Commits sin push'], '—');
+  assert.equal(f['Último commit'], '—');
+});
+
+test('panel-datos.js tal como lo escribe donde-estoy.ps1 -Panel: ASCII con \\uXXXX, y se carga como el plan', () => {
+  const texto = [
+    '// Lo escribe donde-estoy.ps1 -Panel en tu maquina. No va a git (.gitignore).',
+    'window.DATOS = {"fecha":"2026-11-30 15:40","batches":[{"nombre":"batch-ca\\u00f1on","migrado":"C:\\\\trabajo\\\\migrados\\\\batch-ca\\u00f1on","jdk":"\\ud83d\\ude00","comando":["uno"],"sinJuntar":null,"cm":null}]};',
+    ''
+  ].join('\n');
+  assert.ok(/^[\x00-\x7f]*$/.test(texto));
+  const ventana = {};
+  vm.runInNewContext(texto, { window: ventana });
+  const [b] = ventana.DATOS.batches;
+  assert.equal(b.nombre, 'batch-cañon');
+  assert.equal(b.jdk, '😀');
+  assert.deepEqual([...b.comando], ['uno']);   // de otro contexto de vm: sus listas no son las de este
+  assert.equal(Panel.buscarEncontrado({ migrado: 'c:/trabajo/migrados/BATCH-CAÑON/' }, ventana.DATOS), b);
+});
+
 // ---- lo guardado y el plan ----
 
 test('estadoDesdeTexto: recupera una copia buena y rechaza lo que no lo es', () => {
