@@ -49,7 +49,7 @@ Quiero saber si el migrado arranca en el servidor igual que el batch de referenc
 2. La referencia: como recibe y traduce esos argumentos (la clase con el main); que propiedades pone (spring.batch.job.enabled, spring.batch.job.name u otras); cuantos beans Job tiene; si usa @EnableBatchProcessing o DefaultBatchConfiguration; si lanza algun job a mano (JobLauncher, CommandLineRunner, ApplicationRunner); y con que DataSource guarda Spring Batch sus tablas BATCH_.
 3. El migrado (esta carpeta): lo mismo que en el 2. Dos reglas de Spring Boot 3 (guia oficial de migracion a 3.0): con varios beans Job, para lanzar uno al arrancar hay que darle spring.batch.job.name; y @EnableBatchProcessing, o un bean DefaultBatchConfiguration, apaga la configuracion automatica de Spring Batch.
 4. Una tabla, una fila por cada forma de lanzar el original: argumentos | que lanzaria al arrancar la referencia | que lanzaria el migrado (ningun job, cual, todos o error al arrancar) | base de datos de las tablas BATCH_ en cada uno.
-5. Si el migrado hace algo distinto que la referencia en esa tabla: cambialo aqui para que lo haga como la referencia, sin cambiar nada mas, con un test unitario que compruebe, con los argumentos del original, que job se lanza. mvn test en verde y un commit. Si la referencia no sirve de modelo (por ejemplo, el original lanza varios jobs a la vez y la referencia uno), no cambies nada y explicamelo.
+5. Si el migrado hace algo distinto que la referencia en esa tabla: cambialo aqui para que lo haga como la referencia, sin cambiar nada mas, con un test unitario que compruebe, con los argumentos del original, que job se lanza, y Javadoc en las clases y metodos publicos que crees. mvn test en verde y un commit. Si la referencia no sirve de modelo (por ejemplo, el original lanza varios jobs a la vez y la referencia uno), no cambies nada y explicamelo.
 6. Comprobacion final: git status limpio aqui, git log --oneline -3 y la tabla del 4 otra vez, ya con el cambio.
 Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
 
@@ -96,7 +96,7 @@ La prueba en local lanza cada job desde un test: no mira como acaba el proceso n
 4. JVM: las opciones -X y -D del script de arranque del original (memoria y otras) y si el migrado o el configmap de referencia las ponen. En el contenedor, las opciones de Java y la zona horaria salen sobre todo del fichero de valores del despliegue (values.yaml) del migrado y de la referencia: miralo antes que el Dockerfile.
 5. Zona horaria y locale: cuales usa el original (script, -Duser.timezone, TZ) y cuales tendra el migrado en el contenedor (values.yaml del despliegue, configmap, Dockerfile; en values.yaml busca tz y TZ); y donde calcula el batch fechas como hoy, ayer o el mes anterior.
 6. Una tabla: punto | original | referencia | migrado | igual o distinto.
-7. Si el 1 o el 2 salen distintos del original: cambialo aqui para que el migrado haga lo mismo que el original, sin cambiar nada mas, con un test unitario que lo compruebe (para el 1: un job que acaba FAILED da un codigo distinto de 0). mvn test en verde y un commit. Del 3 al 5 no cambies codigo: dime que falta y donde se pondria (configmap o guion de pre).
+7. Si el 1 o el 2 salen distintos del original: cambialo aqui para que el migrado haga lo mismo que el original, sin cambiar nada mas, con un test unitario que lo compruebe (para el 1: el mismo codigo que el original cuando el job acaba COMPLETED, cuando acaba FAILED y con una excepcion), y Javadoc en las clases y metodos publicos que crees. mvn test en verde y un commit. Del 3 al 5 no cambies codigo: dime que falta y donde se pondria (configmap o guion de pre).
 8. Comprobacion final: git status limpio aqui, git log --oneline -3 y la tabla del 6 otra vez.
 Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
 
@@ -141,7 +141,7 @@ BATCH 2
 1. El cierre, sin la prueba completa antes: junta el commit del 60 (en tu rama) y repite el solo la prueba, ya con el commit del 61.
 
 BATCH 3
-1. El cierre: la prueba completa ya esta, sin distintos.
+1. PROMPT 56, en la carpeta del migrado (solo lee; el cierre ya esta). Mandame la foto.
 
 BATCH 4
 1. PROMPT 61, en una ventana nueva de Copilot en su carpeta de rescate (el 55 ya esta).
