@@ -1,0 +1,282 @@
+// Lo genera el mantenedor: los prompts y los pasos de cada batch (por numero). Las rutas y los nombres de tus batch
+// los pones en el panel y se quedan en tu navegador.
+window.PLAN = {
+ "fecha": "2026-11-30",
+ "prompts": [
+  {
+   "n": "12",
+   "titulo": "Comprobacion final de un cambio",
+   "donde": "ventana",
+   "texto": "PROMPT 12 (comprobacion final: pegalo en la ventana de Copilot que acabe de cambiar un test guardado, un caso o rescate, cuando acabe; misma carpeta)\n\nAntes de dar esto por acabado, lanza los casos que has tocado o que salen en tu tabla.\n\nComprobacion final, con la herramienta y no con copias tuyas. Desde la carpeta java-scripts (al lado de los batches), con las rutas del original, del migrado y del JDK del original (preguntamelas si no las sabes), un lanzamiento por job:\n  .\\prueba-local.ps1 -Legacy <original> -Migrado <migrado> -JavaLegacy <JDK del original> -Job <job> -Caso <casos separados por comas>\n- Usa lo mismo que la prueba completa: el ultimo commit de rescate, los tests guardados y las entradas de los casos. Compara igual que ella. No llama a la IA. Tarda unos minutos.\n- No la lances mientras corre la prueba completa de este batch.\n- No hagas commits ni cambios en el repo del original, tampoco en src/test: con un commit nuevo en el original la prueba rehace todos los casos con la IA y pisa los arreglos de las entradas.\n- Si para con \"Con -Caso no llamo a la IA\", dimelo: falta un test guardado o las entradas de un caso, y hay que lanzar la prueba sin -Caso.\n- Si has cambiado un test guardado, lanza ademas el mismo comando con -Rapida en lugar de -Job y -Caso: un caso de cada job, para ver que los demas jobs siguen bien.\nDame la tabla que saca cada lanzamiento (Casos, Iguales, Distintos, Sin probar) con sus lineas de grupos y avisos; para cada caso que no salga igual, por que. Y git status de los dos repos (src/main del original sin tocar) y los commits nuevos de rescate."
+  },
+  {
+   "n": "56",
+   "titulo": "Antes del push (solo lee)",
+   "donde": "migrado",
+   "texto": "PROMPT 56 (antes del push; abre Copilot en la carpeta del migrado; solo lee)\n\nEl cierre ya ha juntado la carpeta de rescate en la rama del migrado. Antes del push, comprueba esto. Solo lees: no hagas commits, push, stash ni cambios en ningun repo. No escribas contrasenas ni valores de secretos: de un secreto, solo su nombre y fichero:linea. Los datos del batch estan en migracion-<batch>\\datos.\n1. La rama: git status -sb; que es la rama de la pasada (ramaOrigen en estado.json); los commits que subiria el push (git log --oneline @{u}..HEAD, o -15 si no tiene upstream); los commits posteriores al cierre (git log --oneline <cierre.sha de estado.json>..HEAD), que no deberian tocar codigo; y los ficheros que subiria fuera de src y pom.xml (git diff --stat @{u}..HEAD -- . ':!src' ':!pom.xml').\n2. Los commits que el cierre marco como de configuracion (cierre.revisar en estado.json): de cada uno, que claves cambia y de donde sale su valor (fichero:linea del original si viene de el).\n3. Los avisos del cierre (cierre.avisos en estado.json) que pueden cambiar lo que pasa en el servidor, con cita.\n4. La prueba en local (prueba-local.json): por job, cuantos casos iguales acabaron COMPLETED en los dos lados. Si un job no tiene ninguno, o todos sus iguales son el mismo fallo en los dos lados, dimelo: ese job no se ha probado de verdad.\n5. El repo de configmap (su carpeta es destino en configmap.json):\n   a) si es un repo git; git status; commits sin subir; que PENDIENTE.md no se vaya a subir; que no lleve carpetas ni ficheros de herramientas que no tenga el repo de configmap de referencia; que ningun fichero tenga una contrasena o un token escritos (solo fichero:linea); cuantos <PENDIENTE> quedan en los ficheros por entorno; y que ningun valor lleva el nombre del batch de referencia (nombres de Secret, de configmap, de imagen, de proyecto). Y de los hallazgos de la revision que lista PENDIENTE.md, cuales siguen en los ficheros (fichero:linea).\n   b) las claves del inventario del original (inventario en configmap.json) que en algun entorno no acaban en ninguna variable del configmap, y si el migrado tiene esa clave con un valor fijo en su application*.yml: entonces el valor de ese entorno se pierde.\n   c) las claves que lee el codigo del migrado (@Value, @ConfigurationProperties, System.getenv, o ${...} que solo definen los perfiles local, dev o test) y no tienen valor en el configmap de pre o de pro.\n   d) si algun entorno tomo los valores de otro (secciones \"Puesto de ...\" de PENDIENTE.md) y cual: pro nunca debe llevar valores de pre.\n   e) los secretos que hay que pedir (solo nombres).\n6. Acaba con la lista de lo que falta antes del push y los comandos de push que lanzaria yo, sin lanzarlos: la rama del migrado y el configmap a una rama nueva (nunca directo a main ni a development), cada uno con su PR.\nAl final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte."
+  },
+  {
+   "n": "55",
+   "titulo": "Correos en los arneses",
+   "donde": "migrado",
+   "texto": "PROMPT 55 (abre Copilot en la carpeta del migrado; solo en el batch que te diga)\n\nLa prueba local compara lo que escriben el original y el migrado con dos arneses: migracion-<batch>\\prueba-local\\arnes\\original y arnes\\migrado (sus PruebaLocalTest.java). Con los correos no escriben lo mismo: el del original escribe el toString() del contenido MIME, que lleva un @hash distinto en cada ejecucion, y el del migrado escribe solo una parte del cuerpo, normalizada. Por eso los casos con correo salen distintos aunque el correo sea el mismo, y una diferencia real fuera de esa parte no se veria.\nNo escribas contrasenas. No hagas commits en el repo del original y no deshagas el que hay. No toques src del original. En el migrado, solo lo del punto 3 y en la carpeta de rescate.\n1. En los dos arneses, el codigo que escribe cada correo en su fichero de correo: dame fichero:linea de los dos.\n2. Deja en los dos el MISMO metodo para escribir un correo: asunto, remitente, destinatarios, el texto entero de cada parte de texto con los saltos de linea como \\n, y de cada adjunto su nombre y un SHA-256 de su contenido. Ningun toString() de objetos MIME, no quites texto y no normalices nada mas.\n3. El texto \"null null\" que sale en el migrado: de donde sale (fichero:linea). Si sale de src/main, que hace el original en el mismo caso (fichero:linea). Si el original escribe otra cosa, es una diferencia real: arreglala en la carpeta de rescate con su test unitario y un commit. Si sale del arnes, arregla el arnes para que escriba el valor de verdad.\n4. Comprobacion final, desde la carpeta java-scripts, con un caso con correo de cada job que manda correos (prueba-local-rapida.json dice cuales no eran deterministas):\n.\\prueba-local.ps1 -Legacy \"<original>\" -Migrado \"<migrado>\" -Job <job> -Caso <caso>\nAl arrancar debe decir \"Original con el JDK ... (el guardado de este batch ...)\". Dame si cada caso sale igual o distinto y, si sale distinto, la diferencia entre sus ficheros de correo.\nAl final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte."
+  },
+  {
+   "n": "57",
+   "titulo": "Arranque como en el servidor",
+   "donde": "rescate",
+   "texto": "PROMPT 57 (arranque como en el servidor; abre Copilot en la carpeta de rescate del batch: la del migrado acabada en -rescate)\n\nQuiero saber si el migrado arranca en el servidor igual que el batch de referencia, que alli ya funciona. Los datos del batch estan en la carpeta del migrado (esta, sin -rescate): migracion-<batch>\\datos\\estado.json; legacy es la carpeta del original y plantilla la del batch de referencia. No hagas commits en el repo del original ni en el de referencia, y no deshagas el que hay. No toques la carpeta del migrado: los cambios, solo aqui. Cita fichero:linea de todo.\n1. El original: con que argumentos se lanza en el servidor (sus scripts de arranque, como run\\*.sh, y su main) y como elige el job que corre.\n2. La referencia: como recibe y traduce esos argumentos (la clase con el main); que propiedades pone (spring.batch.job.enabled, spring.batch.job.name u otras); cuantos beans Job tiene; si usa @EnableBatchProcessing o DefaultBatchConfiguration; si lanza algun job a mano (JobLauncher, CommandLineRunner, ApplicationRunner); y con que DataSource guarda Spring Batch sus tablas BATCH_.\n3. El migrado (esta carpeta): lo mismo que en el 2. Dos reglas de Spring Boot 3 (guia oficial de migracion a 3.0): con varios beans Job, para lanzar uno al arrancar hay que darle spring.batch.job.name; y @EnableBatchProcessing, o un bean DefaultBatchConfiguration, apaga la configuracion automatica de Spring Batch.\n4. Una tabla, una fila por cada forma de lanzar el original: argumentos | que lanzaria al arrancar la referencia | que lanzaria el migrado (ningun job, cual, todos o error al arrancar) | base de datos de las tablas BATCH_ en cada uno.\n5. Si el migrado hace algo distinto que la referencia en esa tabla: cambialo aqui para que lo haga como la referencia, sin cambiar nada mas, con un test unitario que compruebe, con los argumentos del original, que job se lanza. mvn test en verde y un commit. Si la referencia no sirve de modelo (por ejemplo, el original lanza varios jobs a la vez y la referencia uno), no cambies nada y explicamelo.\n6. Comprobacion final: git status limpio aqui, git log --oneline -3 y la tabla del 4 otra vez, ya con el cambio.\nAl final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte."
+  },
+  {
+   "n": "58",
+   "titulo": "Repo de configmap que no es git",
+   "donde": "configmap",
+   "texto": "PROMPT 58 (repo de configmap nuevo que no es git; abre Copilot en esa carpeta, al lado del migrado)\n\nLa herramienta escribio este repo de configmap sin git, y asi no se puede subir. No escribas contrasenas ni valores de secretos: de un secreto, solo su nombre. No hagas commits en el repo del original y no deshagas el que hay. Sin push.\n1. Busca su repo en el remoto: el mismo nombre que esta carpeta, en la misma organizacion que el repo de configmap de referencia (su carpeta es referencia en <migrado>\\migracion-<batch>\\datos\\configmap.json; mira su git remote -v). Si no existe o no tienes acceso, para y dimelo.\n2. Si existe: clonalo al lado, con el nombre de esta carpeta acabado en -antes; mueve su carpeta .git a esta y deja la -antes como copia, sin .git. Anade PENDIENTE.md a .git\\info\\exclude. Dame git status y git diff --stat.\n   a) Cada linea que antes tenia un valor y ahora tiene <PENDIENTE> u otro valor: fichero:linea | antes | ahora. Si ahora es <PENDIENTE> y el valor de antes es de este batch y no es secreto, pon el de antes.\n   b) Cada fichero que git status da como borrado: que era y si hace falta. Si es configuracion de este batch que el nuevo no tiene, recuperalo con git checkout -- <fichero> y dimelo.\n3. Cada <PENDIENTE> que quede, una fila: entorno | fichero:linea | variable | de donde sale. Ponlo solo si sale de una fuente que puedas citar: el inventario del original (inventario en el mismo configmap.json), el repo de antes o, si es de la plataforma (vale lo mismo en todos los entornos de la referencia y no lleva el nombre de ningun batch), el configmap de referencia. El nombre y la clave de cada Secret, con el mismo patron que la referencia (cita fichero:linea del patron). Lo que no tenga fuente se queda <PENDIENTE>.\n4. Un commit en este repo con lo que haya, sin PENDIENTE.md.\n5. Comprobacion final: git status limpio, git log --oneline -2, cuantos <PENDIENTE> quedan por entorno, que ningun fichero lleva una contrasena o un token (solo fichero:linea) y el mensaje para plataforma: los Secret con sus claves por entorno, sin valores, y lo que siga faltando.\nAl final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte."
+  },
+  {
+   "n": "59",
+   "titulo": "Filas desplazadas en un informe",
+   "donde": "rescate",
+   "texto": "PROMPT 59 (filas desplazadas en un informe; abre Copilot en la carpeta de rescate del batch: la del migrado acabada en -rescate)\n\nEl cierre ha parado: la prueba en local repetida con lo juntado da distintos en un job que en la prueba completa anterior salia igual. En sus diferencias, la misma linea sale en el migrado una fila mas arriba que en el original (por ejemplo, el original en la fila 14 y el migrado en la 13). Manda el original: el migrado tiene que escribir lo mismo y en la misma fila. No hagas commits en el repo del original y no deshagas el que hay. No toques la carpeta del migrado: los cambios, solo aqui. No uses no-aplica.txt ni cambies el arnes para tapar la diferencia.\n1. Lee las diferencias de ese job en migracion-<batch>\\datos\\prueba-local.json (en la carpeta del migrado: esta, sin -rescate) y dame, por caso, la primera fila distinta en cada lado.\n2. Busca el cambio que lo ha movido: git log -p en esta carpeta sobre el codigo que escribe esa hoja y sus tests, desde el commit que probo la prueba completa anterior. Dime commit, fichero:linea y para que se hizo (si fue para que pasara un test unitario, cual).\n3. Arreglalo para que el migrado escriba en la misma fila que el original (cita la linea del original que lo decide). Si un test unitario esperaba la fila desplazada, cambialo a la del original. mvn test en verde y un commit.\n4. Comprobacion final con la herramienta, desde la carpeta java-scripts, solo ese job (todos sus casos), y dame su tabla: todos sus casos tienen que salir igual o sin probar, como en la prueba completa anterior. No la lances mientras corre otra prueba de este batch.\n   .\\prueba-local.ps1 -Legacy \"<original>\" -Migrado \"<migrado>\" -Job <job>\nAl final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte."
+  },
+  {
+   "n": "60",
+   "titulo": "Perfil de Spring al arrancar",
+   "donde": "ventana",
+   "texto": "PROMPT 60 (en la misma ventana de Copilot del prompt del arranque, si su cambio activa un perfil de Spring al arrancar)\n\nTu cambio del arranque activa un perfil de Spring tambien en el servidor. Antes de probarlo:\n1. Dame cada bean, propiedad o fichero de configuracion que cambia con ese perfil (fichero:linea): datasources, rutas, H2, mocks, servidores falsos de SFTP o de correo, datos de ejemplo.\n2. Si ese perfil solo hace que exista el job, dejalo. Si ademas activa algo de pruebas o de local, no lo actives en el arranque del servidor: deja solo lo necesario para que exista el job, como la referencia. Cambia el test del arranque para que lo compruebe, mvn test en verde y un commit.\n3. Comprobacion final: git status limpio, git log --oneline -3 y, con los argumentos del original, que perfiles quedan activos y que job se lanza.\nAl final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte."
+  },
+  {
+   "n": "61",
+   "titulo": "Lo que el servidor hace y la prueba no",
+   "donde": "rescate",
+   "texto": "PROMPT 61 (lo que el servidor hace y la prueba en local no; abre Copilot en la carpeta de rescate del batch: la del migrado acabada en -rescate)\n\nLa prueba en local lanza cada job desde un test: no mira como acaba el proceso ni que pasa al relanzarlo. Compara el original, la referencia y el migrado en estos puntos. Los datos del batch estan en la carpeta del migrado (esta, sin -rescate): migracion-<batch>\\datos\\estado.json; legacy es la carpeta del original y plantilla la del batch de referencia. No hagas commits en el repo del original ni en el de referencia, y no deshagas el que hay. No toques la carpeta del migrado: los cambios, solo aqui. Cita fichero:linea de todo.\n1. Codigo de salida: con que codigo acaba el proceso cuando el job acaba COMPLETED y cuando acaba FAILED o con una excepcion (System.exit, SpringApplication.exit, ExitCodeGenerator), y que hace con ese codigo el script de arranque del original. El planificador da por bueno un 0.\n2. Relanzar: que pasa si el planificador lanza dos veces seguidas con los mismos argumentos, y si relanza tras un FAILED (incrementer, parametros del job, restartable).\n3. Fin del proceso: si el proceso termina solo cuando acaba el job (spring.main.web-application-type, hilos o pools que se quedan vivos).\n4. JVM: las opciones -X y -D del script de arranque del original (memoria y otras) y si el migrado o el configmap de referencia las ponen.\n5. Zona horaria y locale: cuales usa el original (script, -Duser.timezone, TZ) y cuales tendra el migrado en el contenedor (configmap de referencia, Dockerfile); y donde calcula el batch fechas como hoy, ayer o el mes anterior.\n6. Una tabla: punto | original | referencia | migrado | igual o distinto.\n7. Si el 1 o el 2 salen distintos del original: cambialo aqui para que el migrado haga lo mismo que el original, sin cambiar nada mas, con un test unitario que lo compruebe (para el 1: un job que acaba FAILED da un codigo distinto de 0). mvn test en verde y un commit. Del 3 al 5 no cambies codigo: dime que falta y donde se pondria (configmap o guion de pre).\n8. Comprobacion final: git status limpio aqui, git log --oneline -3 y la tabla del 6 otra vez.\nAl final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte."
+  },
+  {
+   "n": "62",
+   "titulo": "Valores de la referencia en el configmap",
+   "donde": "configmap",
+   "texto": "PROMPT 62 (valores de la referencia en el repo de configmap; abre Copilot en la carpeta del repo de configmap nuevo del batch)\n\nEl repo de configmap nuevo sale del repo de configmap de referencia. Algunos valores son de la plataforma (iguales en todos los batch) y otros son de la aplicacion de referencia y no valen para este batch. No escribas contrasenas ni valores de secretos. No hagas commits en el repo del original ni en el de referencia, y no deshagas el que hay. Sin push. Cambia <migrado> por la carpeta del migrado de este batch. Los datos estan en la carpeta del migrado, no en la referencia: <migrado>\\migracion-<batch>\\datos\\configmap.json (su campo referencia es la carpeta del repo de configmap de referencia) y <migrado>\\migracion-<batch>\\datos\\estado.json (su campo plantilla es la carpeta del repo de aplicacion de referencia).\n1. Busca al lado los repos de configmap de otros batch que ya estan en el remoto (con un nombre del mismo estilo; no la referencia ni las carpetas -antes) y dime cuales usas. Para cada valor de este repo que sea igual que en la referencia (nombres de Secret y sus claves, identificadores de aplicacion o de CI, nombre del configmap, imagen, proyecto de Sonar o Fortify, rutas, hosts), una fila: fichero:linea | valor | igual en los otros batch? | lleva el nombre del batch de referencia?\n2. Si lleva el nombre del batch de referencia, o en los otros batch cambia, es de la aplicacion: ponlo con el mismo patron que en los otros batch pero con este batch (cita el patron) o, si no hay patron, <PENDIENTE: valor de este batch>.\n3. Los ficheros que traia el remoto y ya no estan: si el repo de configmap de referencia tampoco los tiene, bien; si los tiene, dimelo. El nombre del configmap (en los ficheros de valores del despliegue) tiene que ser el que espera el despliegue del migrado: buscalo en el repo del migrado y compara con como casan esos dos nombres en la referencia (su repo de aplicacion y su repo de configmap). Dime tambien el nombre del repo remoto de este configmap y el del migrado (git remote -v en los dos): tienen que casar como en la referencia. Si no casan, no cambies nada de esto, para y dimelo.\n4. Un commit con los cambios.\n5. Comprobacion final: git status limpio, git log --oneline -3, la tabla del 1 con lo que ha quedado, cuantos <PENDIENTE> quedan por entorno y el mensaje para plataforma o para el equipo del batch: los Secret con sus claves por entorno (solo nombres) y los valores que tienen que dar ellos.\nAl final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte."
+  }
+ ],
+ "pasos": {
+  "1": [
+   {
+    "id": "p59",
+    "tipo": "prompt",
+    "prompt": "59",
+    "hecho": true,
+    "nota": "Hecho el 30-11: commit en rescate."
+   },
+   {
+    "id": "p61",
+    "tipo": "prompt",
+    "prompt": "61",
+    "nota": "En una ventana nueva de Copilot."
+   },
+   {
+    "id": "cierre-2",
+    "tipo": "comando",
+    "comando": "cierre",
+    "nota": "Si te pide antes la prueba completa, lanzala y repite el cierre."
+   },
+   {
+    "id": "cm",
+    "tipo": "espera",
+    "texto": "Configmap: te digo cuando."
+   },
+   {
+    "id": "p56",
+    "tipo": "prompt",
+    "prompt": "56",
+    "nota": "En la carpeta del migrado. Solo lee: mandame la foto."
+   },
+   {
+    "id": "push",
+    "tipo": "espera",
+    "texto": "Push: cuando te lo diga."
+   }
+  ],
+  "2": [
+   {
+    "id": "p60",
+    "tipo": "prompt",
+    "prompt": "60",
+    "hecho": true,
+    "nota": "Hecho el 30-11: commit en tu rama."
+   },
+   {
+    "id": "p61",
+    "tipo": "prompt",
+    "prompt": "61",
+    "nota": "En una ventana nueva de Copilot."
+   },
+   {
+    "id": "cierre-2",
+    "tipo": "comando",
+    "comando": "cierre",
+    "nota": "Sin la prueba completa antes: el cierre junta el commit del 60 y repite el la prueba."
+   },
+   {
+    "id": "p62",
+    "tipo": "prompt",
+    "prompt": "62",
+    "aLaVez": true,
+    "hecho": true,
+    "nota": "Hecho el 30-11: nada que cambiar."
+   },
+   {
+    "id": "p56",
+    "tipo": "prompt",
+    "prompt": "56",
+    "nota": "En la carpeta del migrado. Solo lee: mandame la foto."
+   },
+   {
+    "id": "push",
+    "tipo": "espera",
+    "texto": "Push: cuando te lo diga."
+   }
+  ],
+  "3": [
+   {
+    "id": "cierre-1",
+    "tipo": "comando",
+    "comando": "cierre",
+    "hecho": true,
+    "nota": "Juntado en su rama el 30-11."
+   },
+   {
+    "id": "p61",
+    "tipo": "prompt",
+    "prompt": "61",
+    "hecho": true,
+    "nota": "Hecho el 30-11: commit en rescate."
+   },
+   {
+    "id": "prueba-2",
+    "tipo": "comando",
+    "comando": "prueba"
+   },
+   {
+    "id": "cierre-2",
+    "tipo": "comando",
+    "comando": "cierre"
+   },
+   {
+    "id": "p62",
+    "tipo": "prompt",
+    "prompt": "62",
+    "aLaVez": true,
+    "hecho": true,
+    "nota": "Hecho el 30-11: commit en el repo de configmap."
+   },
+   {
+    "id": "p56",
+    "tipo": "prompt",
+    "prompt": "56",
+    "nota": "En la carpeta del migrado. Solo lee: mandame la foto."
+   },
+   {
+    "id": "push",
+    "tipo": "espera",
+    "texto": "Push: cuando te lo diga."
+   }
+  ],
+  "4": [
+   {
+    "id": "p55",
+    "tipo": "prompt",
+    "prompt": "55"
+   },
+   {
+    "id": "p61",
+    "tipo": "prompt",
+    "prompt": "61"
+   },
+   {
+    "id": "pasada",
+    "tipo": "espera",
+    "texto": "La pasada: cuando te lo diga."
+   }
+  ],
+  "5": [
+   {
+    "id": "p57",
+    "tipo": "prompt",
+    "prompt": "57",
+    "nota": "Ya lanzado: cuando acabe, foto."
+   },
+   {
+    "id": "p60",
+    "tipo": "prompt",
+    "prompt": "60",
+    "opcional": true,
+    "nota": "Solo si el 57 activa un perfil de Spring. En la misma ventana."
+   },
+   {
+    "id": "p61",
+    "tipo": "prompt",
+    "prompt": "61"
+   },
+   {
+    "id": "prueba-2",
+    "tipo": "comando",
+    "comando": "prueba",
+    "opcional": true,
+    "nota": "Solo si alguno ha hecho un commit."
+   },
+   {
+    "id": "cierre-2",
+    "tipo": "comando",
+    "comando": "cierre",
+    "opcional": true,
+    "nota": "Solo si alguno ha hecho un commit."
+   },
+   {
+    "id": "p62",
+    "tipo": "prompt",
+    "prompt": "62",
+    "aLaVez": true,
+    "nota": "En una ventana de Copilot abierta en su repo de configmap."
+   },
+   {
+    "id": "p56",
+    "tipo": "prompt",
+    "prompt": "56",
+    "nota": "En la carpeta del migrado. Solo lee: mandame la foto."
+   },
+   {
+    "id": "push",
+    "tipo": "espera",
+    "texto": "Push: cuando te lo diga."
+   }
+  ]
+ },
+ "porDefecto": [
+  {
+   "id": "pasada",
+   "tipo": "comando",
+   "comando": "pasada"
+  },
+  {
+   "id": "cierre",
+   "tipo": "comando",
+   "comando": "cierre"
+  },
+  {
+   "id": "configmap",
+   "tipo": "comando",
+   "comando": "configmap"
+  },
+  {
+   "id": "p56",
+   "tipo": "prompt",
+   "prompt": "56",
+   "nota": "En la carpeta del migrado. Solo lee: mandame la foto."
+  },
+  {
+   "id": "push",
+   "tipo": "espera",
+   "texto": "Push: cuando te lo diga."
+  }
+ ]
+};
