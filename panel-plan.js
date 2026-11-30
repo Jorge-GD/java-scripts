@@ -49,7 +49,7 @@ window.PLAN = {
    "n": "61",
    "titulo": "Lo que el servidor hace y la prueba no",
    "donde": "rescate",
-   "texto": "PROMPT 61 (lo que el servidor hace y la prueba en local no; abre Copilot en la carpeta de rescate del batch: la del migrado acabada en -rescate)\n\nLa prueba en local lanza cada job desde un test: no mira como acaba el proceso ni que pasa al relanzarlo. Compara el original, la referencia y el migrado en estos puntos. Los datos del batch estan en la carpeta del migrado (esta, sin -rescate): migracion-<batch>\\datos\\estado.json; legacy es la carpeta del original y plantilla la del batch de referencia. No hagas commits en el repo del original ni en el de referencia, y no deshagas el que hay. No toques la carpeta del migrado: los cambios, solo aqui. Cita fichero:linea de todo.\n1. Codigo de salida: con que codigo acaba el proceso cuando el job acaba COMPLETED y cuando acaba FAILED o con una excepcion (System.exit, SpringApplication.exit, ExitCodeGenerator), y que hace con ese codigo el script de arranque del original. El planificador da por bueno un 0.\n2. Relanzar: que pasa si el planificador lanza dos veces seguidas con los mismos argumentos, y si relanza tras un FAILED (incrementer, parametros del job, restartable).\n3. Fin del proceso: si el proceso termina solo cuando acaba el job (spring.main.web-application-type, hilos o pools que se quedan vivos).\n4. JVM: las opciones -X y -D del script de arranque del original (memoria y otras) y si el migrado o el configmap de referencia las ponen.\n5. Zona horaria y locale: cuales usa el original (script, -Duser.timezone, TZ) y cuales tendra el migrado en el contenedor (configmap de referencia, Dockerfile); y donde calcula el batch fechas como hoy, ayer o el mes anterior.\n6. Una tabla: punto | original | referencia | migrado | igual o distinto.\n7. Si el 1 o el 2 salen distintos del original: cambialo aqui para que el migrado haga lo mismo que el original, sin cambiar nada mas, con un test unitario que lo compruebe (para el 1: un job que acaba FAILED da un codigo distinto de 0). mvn test en verde y un commit. Del 3 al 5 no cambies codigo: dime que falta y donde se pondria (configmap o guion de pre).\n8. Comprobacion final: git status limpio aqui, git log --oneline -3 y la tabla del 6 otra vez.\nAl final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte."
+   "texto": "PROMPT 61 (lo que el servidor hace y la prueba en local no; abre Copilot en la carpeta de rescate del batch: la del migrado acabada en -rescate)\n\nLa prueba en local lanza cada job desde un test: no mira como acaba el proceso ni que pasa al relanzarlo. Compara el original, la referencia y el migrado en estos puntos. Los datos del batch estan en la carpeta del migrado (esta, sin -rescate): migracion-<batch>\\datos\\estado.json; legacy es la carpeta del original y plantilla la del batch de referencia. No hagas commits en el repo del original ni en el de referencia, y no deshagas el que hay. No toques la carpeta del migrado: los cambios, solo aqui. Cita fichero:linea de todo.\n1. Codigo de salida: con que codigo acaba el proceso cuando el job acaba COMPLETED y cuando acaba FAILED o con una excepcion (System.exit, SpringApplication.exit, ExitCodeGenerator), y que hace con ese codigo el script de arranque del original. El planificador da por bueno un 0.\n2. Relanzar: que pasa si el planificador lanza dos veces seguidas con los mismos argumentos, y si relanza tras un FAILED (incrementer, parametros del job, restartable).\n3. Fin del proceso: si el proceso termina solo cuando acaba el job (spring.main.web-application-type, hilos o pools que se quedan vivos).\n4. JVM: las opciones -X y -D del script de arranque del original (memoria y otras) y si el migrado o el configmap de referencia las ponen. En el contenedor, las opciones de Java y la zona horaria salen sobre todo del fichero de valores del despliegue (values.yaml) del migrado y de la referencia: miralo antes que el Dockerfile.\n5. Zona horaria y locale: cuales usa el original (script, -Duser.timezone, TZ) y cuales tendra el migrado en el contenedor (values.yaml del despliegue, configmap, Dockerfile; en values.yaml busca tz y TZ); y donde calcula el batch fechas como hoy, ayer o el mes anterior.\n6. Una tabla: punto | original | referencia | migrado | igual o distinto.\n7. Si el 1 o el 2 salen distintos del original: cambialo aqui para que el migrado haga lo mismo que el original, sin cambiar nada mas, con un test unitario que lo compruebe (para el 1: un job que acaba FAILED da un codigo distinto de 0). mvn test en verde y un commit. Del 3 al 5 no cambies codigo: dime que falta y donde se pondria (configmap o guion de pre).\n8. Comprobacion final: git status limpio aqui, git log --oneline -3 y la tabla del 6 otra vez.\nAl final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte."
   },
   {
    "n": "62",
@@ -71,13 +71,19 @@ window.PLAN = {
     "id": "p61",
     "tipo": "prompt",
     "prompt": "61",
-    "nota": "En una ventana nueva de Copilot."
+    "hecho": true,
+    "nota": "Hecho el 30-11: commit en rescate."
+   },
+   {
+    "id": "prueba-2",
+    "tipo": "comando",
+    "comando": "prueba",
+    "nota": "El 59 y el 61 han hecho commits en rescate."
    },
    {
     "id": "cierre-2",
     "tipo": "comando",
-    "comando": "cierre",
-    "nota": "Si te pide antes la prueba completa, lanzala y repite el cierre."
+    "comando": "cierre"
    },
    {
     "id": "cm",
@@ -108,13 +114,14 @@ window.PLAN = {
     "id": "p61",
     "tipo": "prompt",
     "prompt": "61",
-    "nota": "En una ventana nueva de Copilot."
+    "hecho": true,
+    "nota": "Hecho el 30-11: commit en rescate."
    },
    {
     "id": "cierre-2",
     "tipo": "comando",
     "comando": "cierre",
-    "nota": "Sin la prueba completa antes: el cierre junta el commit del 60 y repite el la prueba."
+    "nota": "Sin la prueba completa antes: junta el commit del 60 y repite el solo la prueba."
    },
    {
     "id": "p62",
@@ -154,7 +161,9 @@ window.PLAN = {
    {
     "id": "prueba-2",
     "tipo": "comando",
-    "comando": "prueba"
+    "comando": "prueba",
+    "hecho": true,
+    "nota": "Hecha el 30-11: sin distintos."
    },
    {
     "id": "cierre-2",
@@ -185,17 +194,21 @@ window.PLAN = {
    {
     "id": "p55",
     "tipo": "prompt",
-    "prompt": "55"
+    "prompt": "55",
+    "hecho": true,
+    "nota": "Hecho el 30-11: los dos arneses miran el correo igual."
    },
    {
     "id": "p61",
     "tipo": "prompt",
-    "prompt": "61"
+    "prompt": "61",
+    "nota": "En una ventana nueva de Copilot."
    },
    {
     "id": "pasada",
-    "tipo": "espera",
-    "texto": "La pasada: cuando te lo diga."
+    "tipo": "comando",
+    "comando": "pasada",
+    "nota": "Arregla los casos distintos. Cuando acabe, foto."
    }
   ],
   "5": [
@@ -236,7 +249,8 @@ window.PLAN = {
     "tipo": "prompt",
     "prompt": "62",
     "aLaVez": true,
-    "nota": "En una ventana de Copilot abierta en su repo de configmap."
+    "hecho": true,
+    "nota": "Hecho el 30-11: quedan los valores de plataforma."
    },
    {
     "id": "p56",

@@ -93,8 +93,8 @@ La prueba en local lanza cada job desde un test: no mira como acaba el proceso n
 1. Codigo de salida: con que codigo acaba el proceso cuando el job acaba COMPLETED y cuando acaba FAILED o con una excepcion (System.exit, SpringApplication.exit, ExitCodeGenerator), y que hace con ese codigo el script de arranque del original. El planificador da por bueno un 0.
 2. Relanzar: que pasa si el planificador lanza dos veces seguidas con los mismos argumentos, y si relanza tras un FAILED (incrementer, parametros del job, restartable).
 3. Fin del proceso: si el proceso termina solo cuando acaba el job (spring.main.web-application-type, hilos o pools que se quedan vivos).
-4. JVM: las opciones -X y -D del script de arranque del original (memoria y otras) y si el migrado o el configmap de referencia las ponen.
-5. Zona horaria y locale: cuales usa el original (script, -Duser.timezone, TZ) y cuales tendra el migrado en el contenedor (configmap de referencia, Dockerfile); y donde calcula el batch fechas como hoy, ayer o el mes anterior.
+4. JVM: las opciones -X y -D del script de arranque del original (memoria y otras) y si el migrado o el configmap de referencia las ponen. En el contenedor, las opciones de Java y la zona horaria salen sobre todo del fichero de valores del despliegue (values.yaml) del migrado y de la referencia: miralo antes que el Dockerfile.
+5. Zona horaria y locale: cuales usa el original (script, -Duser.timezone, TZ) y cuales tendra el migrado en el contenedor (values.yaml del despliegue, configmap, Dockerfile; en values.yaml busca tz y TZ); y donde calcula el batch fechas como hoy, ayer o el mes anterior.
 6. Una tabla: punto | original | referencia | migrado | igual o distinto.
 7. Si el 1 o el 2 salen distintos del original: cambialo aqui para que el migrado haga lo mismo que el original, sin cambiar nada mas, con un test unitario que lo compruebe (para el 1: un job que acaba FAILED da un codigo distinto de 0). mvn test en verde y un commit. Del 3 al 5 no cambies codigo: dime que falta y donde se pondria (configmap o guion de pre).
 8. Comprobacion final: git status limpio aqui, git log --oneline -3 y la tabla del 6 otra vez.
@@ -121,27 +121,25 @@ La prueba completa y el cierre, cuando un paso lo pida:
 .\migracion.ps1 -Legacy "<original>" -Migrado "<migrado>" -Cierre
 
 BATCH 1
-1. PROMPT 61, en una ventana nueva de Copilot en su carpeta de rescate (el 59 ya esta).
-2. El cierre. Si te pide antes la prueba completa, lanzala y repite el cierre.
+1. La prueba completa: el 59 y el 61 han hecho commits en rescate.
+2. Despues, el cierre.
 Configmap: todavia no; te digo cuando.
 
 BATCH 2
-1. PROMPT 61, en una ventana nueva de Copilot en su carpeta de rescate (el 60 y el 62 ya estan).
-2. El cierre, sin la prueba completa antes: el 60 hizo su commit en tu rama y el cierre lo junta y repite el la prueba.
+1. El cierre, sin la prueba completa antes: junta el commit del 60 (en tu rama) y repite el solo la prueba, ya con el commit del 61.
 
 BATCH 3
-1. La prueba completa (el 61 hizo un commit; el 62 ya esta).
-2. Despues, el cierre.
+1. El cierre: la prueba completa ya esta, sin distintos.
 
 BATCH 4
-1. PROMPT 55, en la carpeta del migrado.
-2. PROMPT 61, en su carpeta de rescate.
-3. La pasada, solo cuando te lo diga.
+1. PROMPT 61, en una ventana nueva de Copilot en su carpeta de rescate (el 55 ya esta).
+2. Despues, la pasada: arregla los casos distintos.
+.\migracion.ps1 -Legacy "<original>" -Migrado "<migrado>"
 
 BATCH 5
 1. Cuando acabe PROMPT 57: si su cambio activa un perfil de Spring, PROMPT 60 en la misma ventana.
 2. PROMPT 61, en su carpeta de rescate.
 3. Si alguno de los dos ha hecho un commit: la prueba completa y despues el cierre.
-Configmap, a la vez: PROMPT 62, en una ventana de Copilot abierta en su repo de configmap.
+Configmap: el 62 ya esta; quedan los valores que tiene que dar plataforma.
 
 Antes del push de cada batch: PROMPT 56, en la carpeta del migrado. El push de ninguno, todavia.
