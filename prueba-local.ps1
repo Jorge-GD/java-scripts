@@ -4457,6 +4457,8 @@ if ($salidaMig.Count -gt 0) { $pruebas = @(Get-ChildItem -LiteralPath (Join-Ruta
 if ($pruebas.Count -eq 0) { Stop-Arranque "No hay casos que probar: falta $MigradoRoot\migracion-<batch>\datos\pruebas\. Lanza antes migracion.ps1 (la fase de pruebas en pre escribe los casos de cada job). Si has dado la carpeta de rescate, usa la del migrado." }
 $Salida = $salidaMig[0].FullName
 $DatosMig = Join-Path $Salida 'datos'
+# El -Legacy tiene que ser el original de este batch (el que guardo migracion.ps1 en datos\estado.json): Get-AvisoLegacyBatch es quien decide. Antes de crear nada.
+$aviso = Get-AvisoLegacyBatch $LegacyRoot $DatosMig; if ($aviso) { Stop-Arranque $aviso }
 # El JDK del original: el de -JavaLegacy o, sin el, el que guardo el batch en datos\estado.json (Get-JavaLegacyBatch es quien decide). Se valida aqui, con el ya decidido,
 # y antes de crear nada del batch.
 $jdkOriginal = Get-JavaLegacyBatch $JavaLegacy $DatosMig

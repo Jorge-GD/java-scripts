@@ -10640,5 +10640,76 @@ $Pruebas['m109 (g) -JavaLegacy que no existe: para al arrancar como hoy, sin cre
   Igual 'estado.json queda como estaba' $texto (Lee $e.Migrado 'migracion-batch-nuevo/datos/estado.json')
 }
 
+# ===================== M114: -Legacy tiene que ser el original de ese batch =====================
+# migracion.ps1 guarda el original de cada batch (legacy) en datos\estado.json. Si prueba-local.ps1 recibe otro -Legacy, para al arrancar y dice cual
+# pasar, sin crear nada. La decision es de Get-AvisoLegacyBatch (comun.ps1). Con la misma carpeta (otra forma de escribirla), sin estado.json, sin legacy
+# o con una carpeta guardada que ya no existe, todo sigue como hoy.
+# Un estado.json como el que deja migracion.ps1: con legacy si se da $Legacy, y sin la clave si no.
+function Escribe-Estado-M114($E, [string]$Legacy = '') {
+  $s = [ordered]@{ version = 1; batch = 'batch-nuevo'; modelo = 'modelo-x'; fase = 'hecha'; creado = '2026-11-30T10:00:00' }
+  if ($Legacy) { $s['legacy'] = $Legacy }
+  Escribe $E.Migrado 'migracion-batch-nuevo/datos/estado.json' (ConvertTo-Json -InputObject $s -Depth 8)
+}
+
+function Texto-Estado-M114($E) { return (Lee $E.Migrado 'migracion-batch-nuevo/datos/estado.json') }
+
+# El texto de la parada, con la carpeta guardada.
+function Aviso-M114([string]$Guardado) {
+  return "-Legacy no es el original de este batch: su pasada se hizo con `"$Guardado`". Lanza otra vez con -Legacy `"$Guardado`" (y el -Migrado de este batch)."
+}
+
+$Pruebas['m114 (a) estado.json con otro original que existe: sale con 1, dice con cual se hizo la pasada y no crea ni toca nada'] = {
+  $e = Nuevo-Escenario 'm114-a' ([ordered]@{ cargaJob = @('importe=5.00') })
+  $otro = Join-Path $e.Raiz 'otro-original'
+  Escribe $otro 'pom.xml' (Pom 'otro-original')
+  Inicia-Repo $otro
+  Escribe-Estado-M114 $e $otro
+  $texto = Texto-Estado-M114 $e
+  $antesLeg = Foto $e.Legacy
+  $antesMig = Foto $e.Migrado
+  $r = Prueba $e
+  Igual 'sale con 1' 1 $r.Codigo
+  Comprueba 'el mensaje lleva la carpeta guardada y dice como lanzar otra vez' ($r.Salida.Contains((Aviso-M114 $otro))) (Cola $r.Salida)
+  Comprueba 'no crea prueba-local en el batch' (-not (Test-Path -LiteralPath $e.Local)) ''
+  Comprueba 'ni la copia del original ni la del migrado (-prueba-local)' ((-not (Test-Path -LiteralPath $e.CopiaOrig)) -and (-not (Test-Path -LiteralPath $e.CopiaMig))) ''
+  Comprueba 'no llama a Copilot' (@(Llamadas $e).Count -eq 0) ''
+  Igual 'estado.json queda como estaba' $texto (Texto-Estado-M114 $e)
+  Igual 'el original y el migrado quedan como estaban' ($antesLeg + '#' + $antesMig) ((Foto $e.Legacy) + '#' + (Foto $e.Migrado))
+}
+
+$Pruebas['m114 (b) la misma carpeta escrita de otra forma (\ o / al final, mayusculas): arranca como hoy'] = {
+  $e = Nuevo-Escenario 'm114-b' ([ordered]@{ cargaJob = @('importe=5.00') })
+  Escribe-Estado-M114 $e ($e.Legacy + '/')
+  $r = Prueba $e
+  Igual 'con / al final sale con 0' 0 $r.Codigo
+  Comprueba 'y no dice que el original sea otro' ($r.Salida -notmatch 'no es el original de este batch') (Cola $r.Salida)
+  Escribe-Estado-M114 $e ($e.Legacy.ToUpperInvariant() + '\')
+  $r = Prueba $e
+  Igual 'con mayusculas y \ al final sale con 0' 0 $r.Codigo
+  Comprueba 'y tampoco lo dice' ($r.Salida -notmatch 'no es el original de este batch') (Cola $r.Salida)
+  Igual 'el caso sale igual' 'igual' ((Resultados $e) -join ',')
+}
+
+$Pruebas['m114 (c) la carpeta guardada ya no existe: arranca como hoy, sin hablar de otro original'] = {
+  $e = Nuevo-Escenario 'm114-c' ([ordered]@{ cargaJob = @('importe=5.00') })
+  $falta = Join-Path $e.Raiz 'original-borrado'
+  Escribe-Estado-M114 $e $falta
+  $texto = Texto-Estado-M114 $e
+  $r = Prueba $e
+  Igual 'sale con 0' 0 $r.Codigo
+  Comprueba 'no dice que el original sea otro' ($r.Salida -notmatch 'no es el original de este batch') (Cola $r.Salida)
+  Igual 'estado.json queda como estaba' $texto (Texto-Estado-M114 $e)
+}
+
+$Pruebas['m114 (d) estado.json sin legacy: arranca como hoy, sin hablar de otro original'] = {
+  $e = Nuevo-Escenario 'm114-d' ([ordered]@{ cargaJob = @('importe=5.00') })
+  Escribe-Estado-M114 $e
+  $texto = Texto-Estado-M114 $e
+  $r = Prueba $e
+  Igual 'sale con 0' 0 $r.Codigo
+  Comprueba 'no dice que el original sea otro' ($r.Salida -notmatch 'no es el original de este batch') (Cola $r.Salida)
+  Igual 'estado.json queda como estaba' $texto (Texto-Estado-M114 $e)
+}
+
 # ================================ LANZADOR ================================
 Invoke-Banco $Pruebas $Script
