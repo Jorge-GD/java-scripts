@@ -103,7 +103,7 @@ Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un 
 
 PROMPT 62 (valores de la referencia en el repo de configmap; abre Copilot en la carpeta del repo de configmap nuevo del batch)
 
-El repo de configmap nuevo sale del repo de configmap de referencia. Algunos valores son de la plataforma (iguales en todos los batch) y otros son de la aplicacion de referencia y no valen para este batch. No escribas contrasenas ni valores de secretos. No hagas commits en el repo del original ni en el de referencia, y no deshagas el que hay. Sin push. Cambia <migrado> por la carpeta del migrado de este batch. En <migrado>\migracion-<batch>\datos: configmap.json (referencia = la carpeta del repo de configmap de referencia) y estado.json (plantilla = la del repo de aplicacion de referencia).
+El repo de configmap nuevo sale del repo de configmap de referencia. Algunos valores son de la plataforma (iguales en todos los batch) y otros son de la aplicacion de referencia y no valen para este batch. No escribas contrasenas ni valores de secretos. No hagas commits en el repo del original ni en el de referencia, y no deshagas el que hay. Sin push. Cambia <migrado> por la carpeta del migrado de este batch. Los datos estan en la carpeta del migrado, no en la referencia: <migrado>\migracion-<batch>\datos\configmap.json (su campo referencia es la carpeta del repo de configmap de referencia) y <migrado>\migracion-<batch>\datos\estado.json (su campo plantilla es la carpeta del repo de aplicacion de referencia).
 1. Busca al lado los repos de configmap de otros batch que ya estan en el remoto (con un nombre del mismo estilo; no la referencia ni las carpetas -antes) y dime cuales usas. Para cada valor de este repo que sea igual que en la referencia (nombres de Secret y sus claves, identificadores de aplicacion o de CI, nombre del configmap, imagen, proyecto de Sonar o Fortify, rutas, hosts), una fila: fichero:linea | valor | igual en los otros batch? | lleva el nombre del batch de referencia?
 2. Si lleva el nombre del batch de referencia, o en los otros batch cambia, es de la aplicacion: ponlo con el mismo patron que en los otros batch pero con este batch (cita el patron) o, si no hay patron, <PENDIENTE: valor de este batch>.
 3. Los ficheros que traia el remoto y ya no estan: si el repo de configmap de referencia tampoco los tiene, bien; si los tiene, dimelo. El nombre del configmap (en los ficheros de valores del despliegue) tiene que ser el que espera el despliegue del migrado: buscalo en el repo del migrado y compara con como casan esos dos nombres en la referencia (su repo de aplicacion y su repo de configmap). Dime tambien el nombre del repo remoto de este configmap y el del migrado (git remote -v en los dos): tienen que casar como en la referencia. Si no casan, no cambies nada de esto, para y dimelo.
@@ -121,20 +121,17 @@ La prueba completa y el cierre, cuando un paso lo pida:
 .\migracion.ps1 -Legacy "<original>" -Migrado "<migrado>" -Cierre
 
 BATCH 1
-1. PROMPT 59, en su carpeta de rescate.
-2. PROMPT 61, en su carpeta de rescate.
-3. Solo el cierre (el repite la prueba completa).
+1. PROMPT 61, en una ventana nueva de Copilot en su carpeta de rescate (el 59 ya esta).
+2. El cierre. Si te pide antes la prueba completa, lanzala y repite el cierre.
 Configmap: todavia no; te digo cuando.
 
 BATCH 2
-1. PROMPT 60, en la misma ventana de Copilot del arranque.
-2. PROMPT 61, en su carpeta de rescate.
-3. La prueba completa y despues el cierre.
-Configmap, a la vez: PROMPT 62, en una ventana de Copilot abierta en su repo de configmap.
+1. PROMPT 61, en una ventana nueva de Copilot en su carpeta de rescate (el 60 y el 62 ya estan).
+2. El cierre, sin la prueba completa antes: el 60 hizo su commit en tu rama y el cierre lo junta y repite el la prueba.
 
-BATCH 3 (cierre hecho)
-1. PROMPT 61, en su carpeta de rescate. Si hace un commit: la prueba completa y despues el cierre.
-Configmap, a la vez: PROMPT 62, en una ventana de Copilot abierta en su repo de configmap.
+BATCH 3
+1. La prueba completa (el 61 hizo un commit; el 62 ya esta).
+2. Despues, el cierre.
 
 BATCH 4
 1. PROMPT 55, en la carpeta del migrado.
