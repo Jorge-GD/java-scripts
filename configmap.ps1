@@ -1558,7 +1558,10 @@ function Invoke-PasosConfigMap([string]$Plantilla, [string]$Migrado, [string]$Re
   if ($conDefecto.Count -gt 0) { $sumaDefecto = ", $($conDefecto.Count) con valor por defecto (mira PENDIENTE.md)" }
   Info "  $($pendientes.Count) pendientes en los ficheros, $nSecretas secretos por pedir, $($hallazgos.Count) hallazgos de la revision, $($atascadas.Count) tareas atascadas$sumaComunes$sumaSin$sumaDefecto. Mira $(Join-Path $destino 'PENDIENTE.md')"
   if (-not $sinInventario) {
-    foreach ($e in @($inv.Keys | Where-Object { -not $inv[$_].Tiene })) { Info "$($e.ToUpperInvariant()) no tiene inventario: si usa los valores de otro entorno, relanza con -ConfigMapSinInventario <ese entorno>." }
+    foreach ($e in @($inv.Keys | Where-Object { -not $inv[$_].Tiene })) {
+      if (Test-EntornoProConfigMap $e) { Info "$($e.ToUpperInvariant()) no tiene inventario: pide sus valores (produccion nunca toma los de otro entorno)." }
+      else { Info "$($e.ToUpperInvariant()) no tiene inventario: si usa los valores de otro entorno, relanza con -ConfigMapSinInventario <ese entorno>." }
+    }
   }
   if ($avisoGit) { Aviso $avisoGit }
   return (New-ResultadoFaseConfigMap 0 $destino $pendientes.Count $atascadas.Count)

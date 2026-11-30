@@ -1907,8 +1907,9 @@ $Pruebas['m115 (d) puesto a mano: un <PENDIENTE> cambiado por un valor sale pues
   Igual 'configmap.json: lo del inventario sigue valor' 'valor' "$(@($v | Where-Object { $_.variable -ceq 'env.ruta-entrada' })[0].estado)"
 }
 
-$Pruebas['m115 (e) -ConfigMapSinInventario: un entorno pro sin inventario no toma valores de otro (queda <PENDIENTE>, con el aviso en consola y en PENDIENTE.md); DES, que no es pro, los toma como hoy y su tabla no dice a mano'] = {
-  $e = Nuevo-Escenario 'm115-e'
+# El escenario de siempre con PRO sin carpeta en el inventario (y DES, como siempre): la IA deja <PENDIENTE> en todo PRO.
+function Escenario-Pro([string]$Nombre) {
+  $e = Nuevo-Escenario $Nombre
   Remove-Item -LiteralPath (Join-Path $e.Inv 'PRO') -Recurse -Force
   Planes-Buenos $e
   $pares = [ordered]@{}
@@ -1916,6 +1917,11 @@ $Pruebas['m115 (e) -ConfigMapSinInventario: un entorno pro sin inventario no tom
   $pares['env.cliente'] = 'ninguna'   # su clave solo estaba en el inventario de PRO
   Plan $e 'configmap-variables-1' $null (Respuesta-Variables $pares)
   Plan $e 'configmap-entorno-pro' (Ficheros-Entorno 'pro' (Ficheros-Referencia) $Valores['des'])
+  return $e
+}
+
+$Pruebas['m115 (e) -ConfigMapSinInventario: un entorno pro sin inventario no toma valores de otro (queda <PENDIENTE>, con el aviso en consola y en PENDIENTE.md); DES, que no es pro, los toma como hoy y su tabla no dice a mano'] = {
+  $e = Escenario-Pro 'm115-e'
   $x = Corre $e @() 'pre'
   Igual 'sale con 0' 0 $x.R.Codigo
   $f = Frase-SinTomar 'pro'
@@ -2007,6 +2013,20 @@ $Pruebas['m115 (g) migracion.ps1 (llamada a Set-Excluidos): el exclude del migra
   $r2 = Migra-C9 $e @('-ConfigMap')
   Igual 'relanzar sale con 0' 0 $r2.Codigo
   Igual 'y no lo cambia' $esperado (Exclude-De $e.Migrado)
+}
+
+$Pruebas['m115 (h) sin -ConfigMapSinInventario: para un entorno pro sin inventario la consola dice que pida sus valores y no sugiere el parametro; DES (no es pro) sigue con la sugerencia de hoy'] = {
+  $e = Escenario-Pro 'm115-h'
+  $x = Corre $e
+  Igual 'sale con 0' 0 $x.R.Codigo
+  $pide = 'PRO no tiene inventario: pide sus valores (produccion nunca toma los de otro entorno).'
+  Comprueba 'PRO: la consola dice que pida sus valores' ($x.Consola.Contains($pide)) $x.Consola
+  Comprueba 'y va despues del resumen' ($x.Consola.IndexOf($pide) -gt $x.Consola.IndexOf('Repo de configmap hecho')) $x.Consola
+  Comprueba 'PRO: no sugiere -ConfigMapSinInventario' (-not $x.Consola.Contains('PRO no tiene inventario: si usa los valores de otro entorno')) $x.Consola
+  Comprueba 'DES: sigue con la sugerencia de hoy' ($x.Consola.Contains($AvisoDes)) $x.Consola
+  Igual 'DES: la sugerencia sale una vez' 1 ([regex]::Matches($x.Consola, [regex]::Escape('relanza con -ConfigMapSinInventario'))).Count
+  $y = Corre $e @() 'pre'
+  Comprueba 'con -ConfigMapSinInventario no sale ni lo uno ni lo otro (como hoy: solo el aviso de pro de m115 (e))' (-not $y.Consola.Contains('pide sus valores (produccion') -and -not $y.Consola.Contains('relanza con -ConfigMapSinInventario')) $y.Consola
 }
 
 Invoke-Banco $Pruebas 'tests/probar-configmap.ps1'
