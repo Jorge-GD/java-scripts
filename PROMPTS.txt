@@ -12,53 +12,37 @@ Comprobacion final, con la herramienta y no con copias tuyas. Desde la carpeta j
 Dame la tabla que saca cada lanzamiento (Casos, Iguales, Distintos, Sin probar) con sus lineas de grupos y avisos; para cada caso que no salga igual, por que. Y git status de los dos repos (src/main del original sin tocar) y los commits nuevos de rescate.
 
 
-PROMPT 53 (abre Copilot en la carpeta del migrado; solo en el batch que te diga)
+PROMPT 54 (abre Copilot en la carpeta del migrado; solo en el batch que te diga)
 
-El cierre paro: al juntar la rama del migrado con la de rescate, un test falla. El recuadro "Siguiente paso" de migracion-<batch>\index.html dice cual; el detalle esta en migracion-<batch>\registros\diagnostico-cierre.log. La causa: la rama del migrado tiene commits que no estan en rescate (se hicieron en la carpeta del migrado en vez de en la de rescate). Lo bueno es rescate: es lo que paso la prueba completa sin distintos.
-No escribas contrasenas. No hagas commits en el repo del original ni en la carpeta del migrado y no deshagas los que hay. Trabaja solo en la carpeta de rescate (la del migrado acabada en -rescate).
-1. La rama del migrado: git -C <carpeta del migrado> branch --show-current. En rescate: git log --oneline HEAD..<esa rama>. De cada commit: que cambia (ficheros) y si rescate ya tiene el mismo arreglo (dime su commit). Apunta el commit de rescate de antes de juntar (git rev-parse HEAD).
-2. En rescate: git merge --no-ff <esa rama>. Donde los dos lados arreglan lo mismo, deja el codigo de rescate y quita el de la rama. Lo que solo esta en la rama y no choca con rescate, dejalo y dime que hace. El test que fallaba tiene que pasar sin cambiar lo que comprueba; si para que pase hay que cambiar lo que comprueba, para y dimelo.
-3. mvn test en rescate, en verde, y el commit del merge. Dame git diff --stat <commit de antes de juntar> HEAD -- src/main: si sale vacio, el codigo probado no cambia.
-4. No lances la prueba local ni el cierre: los lanzo yo.
+La carpeta del migrado no esta en la rama de la que salio la carpeta de rescate, y tiene commits que rescate no tiene. Hay que dejarla en el commit en que la herramienta hizo su diagnostico, sin perder nada: si la pasada se relanza con otro commit, la herramienta rehace el diagnostico y aparta la correccion.
+No escribas contrasenas. No hagas commits en el repo del original y no deshagas el que hay. No borres ramas.
+1. Datos: el campo commit de migracion-<batch>\datos\diagnostico-antes.json; la rama actual de la carpeta del migrado y su HEAD; la rama de la carpeta de rescate (la del migrado acabada en -rescate) y la rama de la que salio (va en su nombre, entre rescate/ y la fecha); git branch --points-at <commit del diagnostico>.
+2. Los commits de la rama actual que no estan en rescate: git log --stat --format="%h %ad %an %s" --date=short <rama de rescate>..HEAD. De cada uno: que cambia y si rescate ya tiene el mismo arreglo (dime su commit).
+3. En la carpeta de rescate: git cherry-pick de cada commit que no tenga equivalente y arregle el codigo o los tests del migrado, del mas viejo al mas nuevo. Donde choque con rescate porque los dos arreglan lo mismo, deja lo de rescate. Lo que solo toque .gitignore o ficheros de herramientas, no lo lleves. Despues, mvn test en rescate, en verde; si falla algo que no viene de lo que has traido, para y dimelo.
+4. En la carpeta del migrado: copia al final de .git\info\exclude las lineas sin commit de .gitignore y deshaz ese cambio (git checkout -- .gitignore). Cambia a la rama cuyo HEAD es el commit del diagnostico (git switch <rama>). Si ninguna rama esta en ese commit, no cambies de rama y dimelo.
+5. Comprobacion final: git status de la carpeta del migrado y de la de rescate (las dos limpias); git rev-parse HEAD del migrado, igual al commit del diagnostico; git log --oneline -6 de rescate. No lances la prueba local ni la pasada.
 Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
 
 
-PROMPT 50 (abre Copilot en la carpeta del migrado; solo en el batch que te diga)
+PROMPT 55 (abre Copilot en la carpeta del migrado; solo en el batch que te diga)
 
-No escribas contrasenas. No hagas commits en el repo del original y no deshagas el que hay. Los cambios de codigo van en la carpeta de rescate (la del migrado acabada en -rescate), con commit.
-1. La prueba se lanza siempre con -Migrado <carpeta del migrado>, nunca con la de rescate: la herramienta coge sola el ultimo commit de rescate. Si dentro de la carpeta de rescate hay una carpeta migracion-* (una copia hecha por error para lanzar la prueba), borrala; solo esa, la de la carpeta del migrado no se toca. Antes, comprueba con git log --stat en rescate que ningun commit la lleva; si alguno la lleva, para y dimelo. Dime tambien si hay alguna carpeta nueva al lado del migrado (por ejemplo, acabada en -rescate-rescate); no la borres.
-2. Copia de seguridad: el batch deja un fichero en una carpeta de copia de seguridad (buscala en el codigo y en la configuracion). En el original, que fichero va a esa carpeta y si lo copia o lo mueve (fichero:linea). En el migrado (en rescate), lo mismo. Si uno copia y el otro mueve, o no es el mismo fichero, arreglalo en rescate como hace el original, con su test unitario, mvn test en verde y commit. No lances la prueba local: la completa la lanzo yo despues.
-3. En el repo de configmap nuevo (su ruta esta en migracion-<batch>\datos\configmap.json, campo destino): PENDIENTE.md es de la herramienta y no va al repo; anade la linea PENDIENTE.md a .git\info\exclude. Si sus cambios no tienen commit, haz uno, sin push, con todo lo demas: git add o git rm de cada fichero por su nombre (nunca git add -A ni git add .), con el mensaje "chore(config): adapt configmap to the java 21 batch". Dame git show --stat de ese commit.
-4. Dame git status de los tres repos y los commits nuevos de rescate.
-Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
-
-
-PROMPT 51 (abre Copilot en la carpeta del migrado; solo en el batch que te diga; antes de su prueba completa)
-
-Una comprobacion. No cambies nada. No hagas commits en el repo del original y no deshagas el que hay.
-1. En el test guardado del migrado (migracion-<batch>\prueba-local\arnes\migrado) hay una normalizacion del tipo MIME de los correos que puede dejar "null null". Dame fichero:linea de esa normalizacion y la del test guardado del original (migracion-<batch>\prueba-local\arnes\original), si la hay. Que entra, que sale y que es "null null".
-2. Si solo un lado normaliza, o la normalizacion hace iguales dos correos que en produccion serian distintos (otro tipo de adjunto, otro asunto, otro destinatario, otro cuerpo), dimelo con un ejemplo de cada lado: eso no se puede tapar. Si los dos lados normalizan igual y solo quitan lo que cambia en cada ejecucion (fechas, identificadores), dimelo tambien.
-3. En la ultima prueba rapida (migracion-<batch>\datos\prueba-local-rapida.json) hubo casos no deterministas: que cambia entre dos ejecuciones del original (un ejemplo) y si su job tiene otro caso que salio igual en la ultima prueba completa (migracion-<batch>\datos\prueba-local.json).
-4. Ramas. La carpeta de rescate se creo desde una rama del migrado: su nombre va dentro del de la rama de rescate, entre rescate/ y la fecha. Dime la rama actual de la carpeta del migrado y si es esa. Si no lo es: git log --oneline <una>..<otra> en los dos sentidos (como mucho 10 lineas cada uno), cual lleva el trabajo del migrado y quien parece haber creado la otra. Y que cambia en .gitignore de la carpeta del migrado (git diff .gitignore).
+La prueba local compara lo que escriben el original y el migrado con dos arneses: migracion-<batch>\prueba-local\arnes\original y arnes\migrado (sus PruebaLocalTest.java). Con los correos no escriben lo mismo: el del original escribe el toString() del contenido MIME, que lleva un @hash distinto en cada ejecucion, y el del migrado escribe solo una parte del cuerpo, normalizada. Por eso los casos con correo salen distintos aunque el correo sea el mismo, y una diferencia real fuera de esa parte no se veria.
+No escribas contrasenas. No hagas commits en el repo del original y no deshagas el que hay. No toques src del original. En el migrado, solo lo del punto 3 y en la carpeta de rescate.
+1. En los dos arneses, el codigo que escribe cada correo en su fichero de correo: dame fichero:linea de los dos.
+2. Deja en los dos el MISMO metodo para escribir un correo: asunto, remitente, destinatarios, el texto entero de cada parte de texto con los saltos de linea como \n, y de cada adjunto su nombre y un SHA-256 de su contenido. Ningun toString() de objetos MIME, no quites texto y no normalices nada mas.
+3. El texto "null null" que sale en el migrado: de donde sale (fichero:linea). Si sale de src/main, que hace el original en el mismo caso (fichero:linea). Si el original escribe otra cosa, es una diferencia real: arreglala en la carpeta de rescate con su test unitario y un commit. Si sale del arnes, arregla el arnes para que escriba el valor de verdad.
+4. Comprobacion final, desde la carpeta java-scripts, con un caso con correo de cada job que manda correos (prueba-local-rapida.json dice cuales no eran deterministas):
+.\prueba-local.ps1 -Legacy "<original>" -Migrado "<migrado>" -Job <job> -Caso <caso>
+Al arrancar debe decir "Original con el JDK ... (el guardado de este batch ...)". Dame si cada caso sale igual o distinto y, si sale distinto, la diferencia entre sus ficheros de correo.
 Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
 
 
 COMANDOS (en PowerShell, desde la carpeta java-scripts; cambia lo que va entre < > por las rutas de cada batch)
 
-0. Si no lo has hecho hoy, y sin nada corriendo en ninguna ventana:
-git pull
+1. BATCH 1. El cierre ya corre: cuando acabe, mandame la foto.
 
-1. BATCH 1. Pega su prompt en Copilot. A la vez, en PowerShell, su repo de configmap (no toca rescate). Si dice "Ya existe <carpeta>", cambia el nombre de esa carpeta a <carpeta>-antes y vuelve a lanzar:
-.\migracion.ps1 -Legacy "<original>" -Migrado "<migrado>" -ConfigMap -Inventario "<inventario del original>" -ConfigMapSinInventario pre
-Cuando acaben los dos, el cierre. Si lo juntado cambia el codigo, repite el solo la prueba completa (unas 2 horas):
+2. BATCH 2 y BATCH 3. Cuando acabe su prueba completa, el cierre, y mandame la foto:
 .\migracion.ps1 -Legacy "<original>" -Migrado "<migrado>" -Cierre
 
-2. BATCH 2. La prueba completa. Si pregunta por tareas de IA, contesta n y dime cuantas. El cierre, solo cuando te diga que hagas otro git pull (sin el arreglo nuevo, el cierre dice "Ya esta juntado" y no junta nada):
-.\prueba-local.ps1 -Legacy "<original>" -Migrado "<migrado>" -JavaLegacy "<JDK del original>"
-.\migracion.ps1 -Legacy "<original>" -Migrado "<migrado>" -Cierre
-
-3. BATCH 3. Primero su prompt en Copilot. Cuando acabe, la prueba completa (contesta n a las tareas de IA y dime cuantas). El cierre, solo cuando te diga que hagas otro git pull:
-.\prueba-local.ps1 -Legacy "<original>" -Migrado "<migrado>" -JavaLegacy "<JDK del original>"
-.\migracion.ps1 -Legacy "<original>" -Migrado "<migrado>" -Cierre
-
-4. BATCH 4. Solo su prompt en Copilot, y mandame la foto. Nada mas todavia.
+3. BATCH 4. Sus dos prompts en Copilot, uno detras de otro: primero el de las ramas. Mandame la foto de cada uno. La pasada, solo cuando te lo diga: su comando sale en la linea "Siguiente" de esto (solo lee):
+.\donde-estoy.ps1 -Migrado "<migrado>"
