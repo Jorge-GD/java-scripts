@@ -172,11 +172,57 @@
     return salida;
   }
 
+  // El batch de los datos de la herramienta (panel-datos.js) cuyo migrado es el de este: sin mayusculas, sin \ final y con / como \. null si no esta.
+  function buscarEncontrado(batch, datos) {
+    const k = clave(campo(batch, 'migrado'));
+    const lista = datos && Array.isArray(datos.batches) ? datos.batches : [];
+    return (k && lista.find((e) => e && clave(e.migrado) === k)) || null;
+  }
+
+  // El batch con las siete carpetas de lo encontrado: el usuario lo ha elegido, asi que manda. Con el jdk vacio queda vacio: la herramienta
+  // usa el que guardo el batch y los comandos salen sin -JavaLegacy.
+  function aplicarDatos(batch, encontrado) {
+    const nuevo = Object.assign({}, batch);
+    if (encontrado) CAMPOS.forEach((k) => { nuevo[k] = texto(encontrado[k]); });
+    return nuevo;
+  }
+
+  // Lo que dice la herramienta de un batch encontrado, listo para pintar: filas [etiqueta, valor], el siguiente paso y su comando (lineas unidas).
+  // Lo que no esta sale como «—»; un 0 es un 0.
+  function datosHerramienta(e) {
+    const f = e || {};
+    const cm = esObjeto(f.cm) ? f.cm : null;
+    const prueba = esObjeto(f.prueba) ? f.prueba : null;
+    const cierre = esObjeto(f.cierre) ? f.cierre : null;
+    const dato = (v) => (v == null || v === '' ? '—' : String(v));
+    const deCm = (k) => (cm ? dato(cm[k]) : '—');
+    const sha = cierre ? texto(cierre.sha).slice(0, 7) : '';
+    return {
+      siguiente: dato(f.siguiente),
+      comando: (Array.isArray(f.comando) ? f.comando : []).join('\n'),
+      filas: [
+        ['Punto', dato(f.punto)],
+        ['Rama', dato(f.rama)],
+        ['Commits de rescate sin juntar', dato(f.sinJuntar)],
+        ['Prueba en local', prueba ? 'commit ' + dato(prueba.commit) + ' · casos ' + dato(prueba.casos) + ' · distintos ' + dato(prueba.distintos) + ' · sin preparar ' + dato(prueba.sinPreparar) : '—'],
+        ['Cierre', cierre ? (cierre.hecho ? 'hecho' : 'no hecho') + (sha ? ' · ' + sha : '') : '—'],
+        ['Configmap', dato(f.configmap)],
+        ['<PENDIENTE> que quedan', deCm('pendientes')],
+        ['Cambios sin commit', cm && Array.isArray(cm.sinCommit) ? String(cm.sinCommit.length) : '—'],
+        ['Commits sin push', deCm('sinPush')],
+        ['Último commit', deCm('ultimo')]
+      ]
+    };
+  }
+
   const numerosBatch = (plan, guardado) => numeros(Object.assign({}, plan && plan.pasos, guardado && guardado.batches));
   const pasosDe = (plan, n) => (plan.pasos && plan.pasos[n]) || plan.porDefecto || [];
   const buscarPrompt = (plan, n) => (plan.prompts || []).find((p) => String(p.n) === String(n)) || null;
 
-  const Panel = { rellenar, partes, datosBatch, comando, carpeta, valorPaso, pasoActual, aLaVez, chip, avisosRutas, urlFichero, estadoDesdeTexto, numerosBatch, pasosDe, buscarPrompt };
+  const Panel = {
+    rellenar, partes, datosBatch, comando, carpeta, valorPaso, pasoActual, aLaVez, chip, avisosRutas, urlFichero, estadoDesdeTexto,
+    buscarEncontrado, aplicarDatos, datosHerramienta, numerosBatch, pasosDe, buscarPrompt
+  };
   if (typeof window !== 'undefined') window.Panel = Panel;
   if (typeof module !== 'undefined' && module.exports) module.exports = Panel;
 
@@ -186,6 +232,7 @@
 
   const PLAN_VACIO = { fecha: '?', prompts: [], pasos: {}, porDefecto: [] };
   const plan = window.PLAN || PLAN_VACIO;
+  const DATOS = window.DATOS && Array.isArray(window.DATOS.batches) ? window.DATOS : null;   // panel-datos.js: lo que ya sabe la herramienta
   const $ = (id) => document.getElementById(id);
   const extras = {};   // job y caso de «Un caso», por batch; no se guardan
   const mensajes = {}; // «Hecho. Mándame la foto.», por batch; no se guarda
@@ -380,9 +427,11 @@
     const actual = pasoActual(pasos, est);
     const datos = datosBatch(b).ruta;
     const cm = campo(b, 'configmap');
+    const encontrado = buscarEncontrado(b, DATOS);
     return h('article', { class: 'card bt' + (elegida ? ' sel' : ''), tabindex: '0', onclick: () => elegir(n), onkeydown: (e) => { if (e.key === 'Enter' && e.target === e.currentTarget) elegir(n); } },
       h('div', { class: 'cab' }, h('span', { class: 'eyebrow' }, 'Batch ' + n), h('span', { class: 'chip ' + CLASE_CHIP[etiqueta] }, etiqueta)),
       h('h2', { class: campo(b, 'nombre') ? '' : 'sinnombre' }, campo(b, 'nombre') || 'Sin nombre'),
+      encontrado ? h('div', { class: 'nota carpeta' }, encontrado.nombre) : null,
       h('div', { class: 'puntos' }, pasos.filter((p) => !p.aLaVez).map((p) => {
         const v = valorPaso(p, est);
         return h('i', { class: v === 'hecho' ? 'si' : v === 'saltado' ? 'salt' : p === actual ? 'ahora' : '', title: rotulo(p) });
@@ -390,6 +439,7 @@
       mensajes[n] ? h('div', { class: 'foto' }, mensajes[n]) : null,
       bloqueAhora(n, pasos, est),
       aLaVez(pasos, est).map((p) => lineaALaVez(n, p)),
+      encontrado ? h('div', { class: 'nota herramienta' }, 'Herramienta: ' + (texto(encontrado.punto) || '—')) : null,
       datos || cm ? h('div', { class: 'enlaces' }, datos ? enlace('Informe', sinBarra(datos) + '\\index.html') : null, cm ? enlace('PENDIENTE.md', sinBarra(cm) + '\\PENDIENTE.md') : null) : null);
   }
 
@@ -401,6 +451,23 @@
   }
 
   // ---- Detalle: carpetas ----
+
+  // Con DATOS, un desplegable con los batch que ha encontrado la herramienta: al elegir uno, sus carpetas pasan a este batch y se guardan.
+  function selectorDatos(n) {
+    if (!DATOS) return h('span', { class: 'nota' }, 'Para rellenarlo solo: .\\donde-estoy.ps1 -Panel y recarga esta página.');
+    const lista = DATOS.batches;
+    return h('div', { class: 'campo' },
+      h('label', {}, 'Rellenar con un batch encontrado'),
+      h('select', {
+        disabled: !lista.length, 'aria-label': 'Rellenar con un batch encontrado',
+        onchange: (e) => {
+          if (!lista[e.target.value]) return;
+          g.batches[n] = aplicarDatos(batchDe(n), lista[e.target.value]);
+          guardar();
+          pintar();
+        }
+      }, h('option', { value: '' }, lista.length ? 'Elige uno…' : 'La herramienta no ha encontrado ninguno'), lista.map((e, i) => h('option', { value: String(i) }, texto(e.nombre) || 'Sin nombre'))));
+  }
 
   function pintarCarpetas() {
     const n = seleccionado();
@@ -420,11 +487,12 @@
     refs.avisos = h('div', { class: 'avisos' });
     $('col-carpetas').replaceChildren(refs.titulo,
       h('div', { class: 'form' },
+        selectorDatos(n),
         caja('nombre', 'Nombre del batch', 'Pedidos'),
         caja('original', 'Original (-Legacy)', 'C:\\trabajo\\originales\\pedidos'),
         caja('migrado', 'Migrado (-Migrado)', 'C:\\trabajo\\migrados\\batch-pedidos', refs.rescate),
         caja('inventario', 'Inventario (-Inventario)', 'C:\\trabajo\\inventarios\\pedidos'),
-        caja('jdk', 'JDK del original (-JavaLegacy)', 'C:\\Java\\jdk8'),
+        caja('jdk', 'JDK del original (-JavaLegacy, puede ir vacío: la herramienta usa el que guardó el batch)', 'C:\\Java\\jdk8'),
         caja('configmap', 'Repo de configmap', 'C:\\trabajo\\migrados\\cm-batch-pedidos'),
         caja('datos', 'Carpeta de datos (migracion-…)', '', refs.datos),
         refs.avisos,
@@ -524,6 +592,26 @@
       h('span', { class: 'nota' }, '-Legacy y -Migrado salen siempre del mismo batch.'));
   }
 
+  // ---- Detalle: segun la herramienta ----
+
+  function pintarHerramienta() {
+    const n = seleccionado();
+    if (!n) return;
+    const encontrado = buscarEncontrado(batchDe(n), DATOS);
+    const titulo = h('h3', {}, 'Según la herramienta', DATOS ? h('span', { class: 'nota' }, ' · datos del ' + texto(DATOS.fecha)) : null);
+    if (!encontrado) {
+      $('col-herramienta').replaceChildren(titulo, h('p', { class: 'nota' }, 'No está en los datos de la herramienta: lanza .\\donde-estoy.ps1 -Panel.'));
+      return;
+    }
+    const d = datosHerramienta(encontrado);
+    $('col-herramienta').replaceChildren(titulo,
+      h('div', { class: 'herr' }, d.filas.map(([etiqueta, valor]) => h('div', { class: 'dato' }, h('span', { class: 'eyebrow' }, etiqueta), h('span', { class: 'v' }, valor)))),
+      h('div', { class: 'siguiente' },
+        h('span', { class: 'eyebrow' }, 'Siguiente paso'),
+        h('span', { class: 'v' }, d.siguiente),
+        d.comando ? h('div', { class: 'cmd' }, h('code', {}, d.comando), btn('Copiar', { clave: 'herr-' + n, alClic: () => copiarYMarcar(d.comando, 'herr-' + n) })) : null));
+  }
+
   // ---- Cabecera ----
 
   function dialogoPrompts() {
@@ -587,6 +675,7 @@
     pintarTablero();
     pintarPasos();
     pintarComandos();
+    pintarHerramienta();
     pintarDeriv();
   }
 
@@ -596,6 +685,7 @@
   }
 
   $('fecha').textContent = plan.fecha;
+  $('datos-herramienta').textContent = DATOS ? 'Datos de la herramienta: ' + texto(DATOS.fecha) : 'sin datos de la herramienta';
   $('aviso-plan').hidden = plan !== PLAN_VACIO;
   $('b-prompts').addEventListener('click', dialogoPrompts);
   $('b-batch').addEventListener('click', nuevoBatch);

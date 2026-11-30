@@ -127,6 +127,18 @@ dialog .fila { display: flex; gap: 8px; }
 .pr .t { font-weight: 600; }
 .pr .d { font-size: 13px; color: var(--muted); }
 
+/* Segun la herramienta: una cuarta tarjeta, a lo ancho */
+#col-herramienta { grid-column: 1 / -1; display: grid; gap: 14px; }
+#col-herramienta h3 { margin: 0; }
+#col-herramienta h3 .nota { font-weight: 400; }
+.herr { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px 24px; }
+.dato { display: grid; gap: 2px; align-content: start; min-width: 0; }
+.dato .v, .siguiente .v { overflow-wrap: anywhere; }
+.siguiente { display: grid; gap: 6px; border-top: 1px solid var(--line); padding-top: 12px; }
+.bt .carpeta { margin-top: -6px; overflow-wrap: anywhere; }
+.bt .herramienta { overflow-wrap: anywhere; }
+.campo select { font: inherit; font-size: 13px; padding: 7px 9px; border: 1px solid var(--line); border-radius: 8px; background: #fbfcfd; color: var(--ink); width: 100%; }
+
 header.top { flex-wrap: wrap; }
 @media (max-width: 1100px) {
   .detalle { grid-template-columns: minmax(0, 1fr); }
@@ -138,6 +150,7 @@ header.top { flex-wrap: wrap; }
 <header class="top">
   <h1>Panel de migración</h1>
   <span class="sub">Plan del <span id="fecha"></span>. Si no es el de hoy, haz <span class="mono">git pull</span></span>
+  <span class="sub" id="datos-herramienta"></span>
   <span class="esp"></span>
   <button type="button" class="btn" id="b-prompts">Todos los prompts</button>
   <button type="button" class="btn" id="b-batch">+ Batch</button>
@@ -150,10 +163,12 @@ header.top { flex-wrap: wrap; }
     <div class="card" id="col-carpetas"></div>
     <div class="card" id="col-pasos"></div>
     <div class="card" id="col-comandos"></div>
+    <div class="card" id="col-herramienta"></div>
   </section>
 </main>
 <dialog id="dlg"></dialog>
 <script src="panel-plan.js"></script>
+<script src="panel-datos.js"></script>
 <script src="panel.js"></script>
 </body>
 </html>

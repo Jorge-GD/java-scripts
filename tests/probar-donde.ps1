@@ -139,15 +139,21 @@ function Esperado-De([string]$Html) {
 }
 
 # El codigo de un script sin su cabecera de ayuda ni sus comentarios de linea entera.
-function Codigo-De([string]$Ruta) { return ([System.IO.File]::ReadAllText($Ruta) -replace '(?s)^<#.*?#>', '' -replace '(?m)^\s*#.*$', '') }
+# Con -SinPanel quita tambien lo que hay entre las marcas EL PANEL y FIN DEL PANEL: ese codigo si lee con git y escribe panel-datos.js (lo vigilan las pruebas panel).
+function Codigo-De([string]$Ruta, [switch]$SinPanel) {
+  $t = [System.IO.File]::ReadAllText($Ruta)
+  if ($SinPanel) { $t = [regex]::Replace($t, '(?s)\n# =+ EL PANEL =+.*?\n# =+ FIN DEL PANEL =+', '') }
+  return ($t -replace '(?s)^<#.*?#>', '' -replace '(?m)^\s*#.*$', '')
+}
 
 # Una foto de una carpeta: cada fichero con su tamano y su fecha, ordenados. Las fechas se ponen antiguas antes, para que cualquier escritura se note.
 function Envejece([string]$Carpeta) {
   foreach ($f in @(Get-ChildItem -LiteralPath $Carpeta -Recurse -File)) { [System.IO.File]::SetLastWriteTimeUtc($f.FullName, [datetime]::new(2026, 1, 1, 0, 0, 0, [System.DateTimeKind]::Utc)) }
 }
-function Foto([string]$Carpeta) {
+# Con -SinGit no cuenta lo de dentro de .git: un git de lectura (status) puede refrescar su indice sin cambiar nada del repo; lo que vale ahi es git status y git log.
+function Foto([string]$Carpeta, [switch]$SinGit) {
   $base = (Resolve-Path -LiteralPath $Carpeta).Path
-  return ((@(Get-ChildItem -LiteralPath $Carpeta -Recurse -File | ForEach-Object { $_.FullName.Substring($base.Length) + '|' + $_.Length + '|' + $_.LastWriteTimeUtc.Ticks } | Sort-Object)) -join "`n")
+  return ((@(Get-ChildItem -LiteralPath $Carpeta -Recurse -File | Where-Object { -not $SinGit -or $_.FullName.Substring($base.Length) -notmatch '^[\\/]\.git([\\/]|$)' } | ForEach-Object { $_.FullName.Substring($base.Length) + '|' + $_.Length + '|' + $_.LastWriteTimeUtc.Ticks } | Sort-Object)) -join "`n")
 }
 
 function Diag-Error([string]$Batch, [int]$Errores) {
@@ -388,9 +394,9 @@ $Pruebas['f) solo lectura: ni un fichero de migracion-* ni el repo cambian'] = {
   Comprueba 'no deja nada nuevo junto a los scripts' (@(Get-ChildItem -LiteralPath $E.Scripts -File | Where-Object { $_.Name -notin @('comun.ps1', 'tareas.ps1', 'informe.ps1', 'donde-estoy.ps1') }).Count -eq 0)
   # y el script no llama a nada que escriba, ni a Copilot ni a Maven
   if (Test-Path -LiteralPath $Script) {
-    $t = Codigo-De $Script
-    Comprueba 'el codigo no llama a git, mvn ni copilot' ($t -notmatch '(?i)(^|[\s;(&|])(git|mvn|mvnw|copilot)(\.exe|\.cmd)?\s+-' -and $t -notmatch 'Invoke-Nativo|Invoke-Proceso|Get-Lanzador|Invoke-Llamadas|Invoke-Ronda|Start-Process')
-    Comprueba 'el codigo no escribe: nada de Save/Write/Set/Out/Add/New/Remove/Move/Copy' ($t -notmatch 'Save-Json|Write-Json|Write-Informes|Save-Pagina|Set-Content|Out-File|Add-Content|New-Item|Remove-Item|Move-Item|Copy-Item|Rename-Item|WriteAll|AppendAll|\.Delete\(|SetLastWrite')
+    $t = Codigo-De $Script -SinPanel
+    Comprueba 'el codigo (sin el del panel) no llama a git, mvn ni copilot' ($t -notmatch '(?i)(^|[\s;(&|])(git|mvn|mvnw|copilot)(\.exe|\.cmd)?\s+-' -and $t -notmatch 'Invoke-Nativo|Invoke-Proceso|Get-Lanzador|Invoke-Llamadas|Invoke-Ronda|Start-Process')
+    Comprueba 'el codigo (sin el del panel) no escribe: nada de Save/Write/Set/Out/Add/New/Remove/Move/Copy' ($t -notmatch 'Save-Json|Write-Json|Write-Informes|Save-Pagina|Set-Content|Out-File|Add-Content|New-Item|Remove-Item|Move-Item|Copy-Item|Rename-Item|WriteAll|AppendAll|\.Delete\(|SetLastWrite')
   }
 }
 
@@ -547,6 +553,305 @@ $Pruebas['m42 (e) el comando lleva las opciones de la pasada que guarda estado.j
   $c = Campo-De $bl['e-con'] 'Siguiente'
   Comprueba 'con practicas = true el comando lleva -Practicas' ($c.Comando.Count -eq 1 -and $c.Comando[0] -cmatch ' -Practicas( |$)') ($c.Comando -join ' / ')
   Igual 'y las demas opciones guardadas, en orden y sin -Reglas (estaba en false)' ($base.Replace('<M>', $mCon) + ' -Practicas -MaxHoras 2 -Limite 5 -SinPruebaLocal') ($c.Comando -join ' / ')
+}
+
+# ================================ EL PANEL (-Panel) ================================
+# panel-datos.js, que escribe donde-estoy.ps1 -Panel junto a los scripts: su texto y, ya leido, el JSON de su linea 'window.DATOS = ...;'. $null si no hay fichero.
+function Panel-Texto($E) {
+  $f = Join-Path $E.Scripts 'panel-datos.js'
+  if (-not (Test-Path -LiteralPath $f)) { return $null }
+  return [System.IO.File]::ReadAllText($f)
+}
+
+function Panel-Datos($E) {
+  $t = Panel-Texto $E
+  $marca = 'window.DATOS = '
+  if ($null -eq $t -or $t.IndexOf($marca) -lt 0) { return $null }
+  return ($t.Substring($t.IndexOf($marca) + $marca.Length).Trim().TrimEnd(';') | ConvertFrom-Json)
+}
+
+function Panel-De($Datos, [string]$Nombre) { return @($Datos.batches | Where-Object { $_.nombre -ceq $Nombre })[0] }
+
+# Un repo de configmap de juguete: PENDIENTE.md (3 marcas, que no cuentan), un fichero con 1 marca en un commit cuyo mensaje tambien la lleva (su texto
+# queda en .git, que tampoco cuenta) y un fichero nuevo sin commit con otra: 2 <PENDIENTE que quedan y una linea de git status.
+function Nuevo-Configmap([string]$Dir) {
+  Escribe $Dir 'PENDIENTE.md' "# Pendiente`n- <PENDIENTE> a`n- <PENDIENTE> b`n- <PENDIENTE> c`n"
+  Escribe $Dir 'app/config.properties' "url=<PENDIENTE-url>`nusuario=acme`n"
+  Inicia-Repo $Dir
+  [void](GitEn $Dir @('commit', '-q', '--allow-empty', '-m', 'config del batch <PENDIENTE>'))
+  Escribe $Dir 'app/nuevo.properties' "clave=<PENDIENTE>`n"
+}
+
+# La carpeta de rescate de un batch: un worktree de su repo en una rama rescate/ con $Commits commits que la rama del migrado no tiene.
+function Nuevo-Rescate($B, [int]$Commits) {
+  $wt = $B.Dir + '-rescate'
+  [void](GitEn $B.Dir @('worktree', 'add', '-q', '-b', 'rescate/feat-recibos-20261118-0900', $wt))
+  for ($i = 1; $i -le $Commits; $i++) {
+    Escribe $wt "src/main/java/com/acme/Rescate$i.java" "package com.acme;`npublic class Rescate$i { }`n"
+    [void](GitEn $wt @('add', '-A'))
+    [void](GitEn $wt @('commit', '-q', '-m', "rescate: lote $i"))
+  }
+  return $wt
+}
+
+$Pruebas['panel (a) -Panel: panel-datos.js con cada batch; el de configmap trae su cm (PENDIENTE.md y .git no cuentan) y el de rescate sus commits sin juntar'] = {
+  $E = Nuevo-Escenario 'panel-a'
+  $cm = Join-Path $E.Raiz 'cm-batch-uno'
+  $inv = Join-Path $E.Raiz 'inventario-uno'
+  Nuevo-Configmap $cm
+  $pl = Local-Datos 1
+  $pl['commitMigrado'] = '0123456789abcdef0123456789abcdef01234567'
+  $uno = Join-Path $E.Raiz 'batch-uno'
+  $b1 = Nuevo-Batch $E 'batch-uno' (Estado-Base 'batch-uno' $uno) @{ 'configmap.json' = ([ordered]@{ version = 1; destino = $cm; inventario = $inv }); 'prueba-local.json' = $pl }
+  $dos = Join-Path $E.Raiz 'batch-dos'
+  $cierre = [ordered]@{ antes = '1111111aaaaaaa'; sha = '2222222bbbbbbb'; hecho = $true; avisos = @(); revisar = @() }
+  $b2 = Nuevo-Batch $E 'batch-dos' (Estado-Base 'batch-dos' $dos @{ javaLegacy = 'C:\Java\jdk8u402'; cierre = $cierre }) @{ 'prueba-local.json' = (Local-Incompleta 2) }
+  $wt = Nuevo-Rescate $b2 1
+  $r = Donde $E @('-Panel')
+  Igual 'sale con 0' 0 $r.Codigo
+  $t = Panel-Texto $E
+  Comprueba 'existe panel-datos.js junto a los scripts' ($null -ne $t) (Cola $r.Salida)
+  if ($null -eq $t) { return }
+  Comprueba 'lleva una linea que empieza por window.DATOS = y la nota de que no va a git' ($t -cmatch '(?m)^window\.DATOS = \{' -and $t.StartsWith('// Lo escribe donde-estoy.ps1 -Panel')) $t.Substring(0, [Math]::Min(120, $t.Length))
+  Comprueba 'la fecha es "aaaa-mm-dd hh:mm"' ($t -cmatch '"fecha":\s*"\d{4}-\d{2}-\d{2} \d{2}:\d{2}"')
+  $lineas = @($r.Salida -split "\r?\n" | Where-Object { $_.Trim() })
+  Igual 'la ultima linea dice donde queda el fichero' ('Panel: ' + (Join-Path $E.Scripts 'panel-datos.js') + '. Abre panel.html con doble clic (o recargalo).') $lineas[-1]
+  $d = Panel-Datos $E
+  Igual 'dos batch, por orden alfabetico' 'batch-dos|batch-uno' ((@($d.batches | ForEach-Object { $_.nombre })) -join '|')
+  $bl = Bloques $r.Salida
+  # el batch con configmap
+  $u = Panel-De $d 'batch-uno'
+  Igual 'uno : migrado' $uno $u.migrado
+  Igual 'uno : original (estado.legacy)' (Join-Path $E.Raiz 'original-acme') $u.original
+  Igual 'uno : jdk vacio' '' $u.jdk
+  Igual 'uno : datos es su carpeta migracion-*' $b1.Salida $u.datos
+  Igual 'uno : sin carpeta de rescate, rescate vacio' '' $u.rescate
+  Igual 'uno : inventario de configmap.json' $inv $u.inventario
+  Igual 'uno : configmap es el destino de configmap.json' $cm $u.configmap
+  Igual 'uno : punto, el mismo texto que Punto' (Campo-De $bl['batch-uno'] 'Punto').Texto $u.punto
+  $s = Campo-De $bl['batch-uno'] 'Siguiente'
+  Igual 'uno : siguiente, el mismo texto que Siguiente' $s.Texto $u.siguiente
+  Igual 'uno : comando, las mismas lineas' ($s.Comando -join ' / ') (@($u.comando) -join ' / ')
+  Igual 'uno : rama' 'main' $u.rama
+  Comprueba 'uno : sin rescate, sinJuntar es null' ($null -eq $u.sinJuntar)
+  Igual 'uno : prueba, commit corto' '0123456' $u.prueba.commit
+  Igual 'uno : prueba, casos' 2 $u.prueba.casos
+  Igual 'uno : prueba, distintos' 1 $u.prueba.distintos
+  Igual 'uno : prueba, sin preparar' 0 $u.prueba.sinPreparar
+  Comprueba 'uno : sin cierre, cierre es null' ($null -eq $u.cierre)
+  Comprueba 'uno : tiene cm' ($null -ne $u.cm)
+  if ($null -ne $u.cm) {
+    Igual 'uno : cm.pendientes cuenta 2 (PENDIENTE.md y .git no cuentan)' 2 $u.cm.pendientes
+    Igual 'uno : cm.sinCommit, la linea de git status --porcelain' '?? app/nuevo.properties' (@($u.cm.sinCommit) -join '|')
+    Comprueba 'uno : sin upstream, cm.sinPush es null' ($null -eq $u.cm.sinPush)
+    Igual 'uno : cm.ultimo, hash corto y asunto del ultimo commit' (GitEn $cm @('log', '-1', '--format=%h %s')) $u.cm.ultimo
+  }
+  # el batch con rescate
+  $v = Panel-De $d 'batch-dos'
+  Igual 'dos : jdk (estado.javaLegacy)' 'C:\Java\jdk8u402' $v.jdk
+  Igual 'dos : rescate, la carpeta que existe' $wt $v.rescate
+  Igual 'dos : sinJuntar, el commit de rescate' 1 $v.sinJuntar
+  Igual 'dos : sin configmap.json, inventario vacio' '' $v.inventario
+  Igual 'dos : sin configmap.json, configmap vacio' '' $v.configmap
+  Comprueba 'dos : sin configmap, cm es null' ($null -eq $v.cm)
+  Igual 'dos : prueba, casos' 3 $v.prueba.casos
+  Igual 'dos : prueba, sin preparar' 2 $v.prueba.sinPreparar
+  Igual 'dos : prueba, sin commit guardado, commit vacio' '' $v.prueba.commit
+  Comprueba 'dos : cierre hecho y su sha' ($v.cierre.hecho -eq $true -and $v.cierre.sha -ceq '2222222bbbbbbb') ($v.cierre | ConvertTo-Json -Compress)
+}
+
+$Pruebas['panel (b) sin configmap.json: cm es null e inventario es vacio; con un destino que no existe o que no es un repo, cm tambien es null'] = {
+  $E = Nuevo-Escenario 'panel-b'
+  [void](Nuevo-Batch $E 'batch-sin' (Estado-Base 'batch-sin' (Join-Path $E.Raiz 'batch-sin')))
+  $noRepo = Join-Path $E.Raiz 'cm-sin-git'
+  Escribe $noRepo 'app/x.properties' "a=<PENDIENTE>`n"
+  [void](Nuevo-Batch $E 'batch-no-repo' (Estado-Base 'batch-no-repo' (Join-Path $E.Raiz 'batch-no-repo')) @{ 'configmap.json' = ([ordered]@{ version = 1; destino = $noRepo; inventario = 'C:\inv\x' }) })
+  $falta = Join-Path $E.Raiz 'cm-borrado'
+  [void](Nuevo-Batch $E 'batch-borrado' (Estado-Base 'batch-borrado' (Join-Path $E.Raiz 'batch-borrado')) @{ 'configmap.json' = ([ordered]@{ version = 1; destino = $falta; inventario = '' }) })
+  $r = Donde $E @('-Panel')
+  Igual 'sale con 0' 0 $r.Codigo
+  $d = Panel-Datos $E
+  Comprueba 'hay panel-datos.js con 3 batch' ($null -ne $d -and @($d.batches).Count -eq 3) (Cola $r.Salida)
+  if ($null -eq $d) { return }
+  $a = Panel-De $d 'batch-sin'
+  Comprueba 'sin configmap.json: cm es null' ($null -eq $a.cm)
+  Igual 'sin configmap.json: inventario es vacio' '' $a.inventario
+  Igual 'sin configmap.json: configmap es vacio' '' $a.configmap
+  Comprueba 'sin configmap.json el campo cm sale como null (no falta)' ((Panel-Texto $E) -cmatch '"cm":\s*null')
+  $b = Panel-De $d 'batch-no-repo'
+  Comprueba 'destino que no es un repo git: cm es null' ($null -eq $b.cm)
+  Igual 'pero configmap e inventario salen' ($noRepo + '|C:\inv\x') ($b.configmap + '|' + $b.inventario)
+  $c = Panel-De $d 'batch-borrado'
+  Comprueba 'destino que ya no existe: cm es null' ($null -eq $c.cm)
+  Igual 'pero configmap sale como lo dice configmap.json' $falta $c.configmap
+}
+
+$Pruebas['panel (c) sin ningun batch: batches es [] y sale con 0'] = {
+  $E = Nuevo-Escenario 'panel-c'
+  Escribe $E.Raiz 'otra-carpeta/leeme.txt' 'no es un batch'
+  [void](Nuevo-Batch $E 'batch-sin-empezar' $null)
+  $r = Donde $E @('-Panel')
+  Igual 'sale con 0' 0 $r.Codigo
+  $t = Panel-Texto $E
+  Comprueba 'escribe panel-datos.js' ($null -ne $t) (Cola $r.Salida)
+  if ($null -eq $t) { return }
+  Comprueba 'batches es una lista vacia (un batch sin empezar no sale)' ($t -cmatch '"batches":\s*\[\s*\]') $t
+  Comprueba 'sigue diciendo lo de siempre: no he encontrado ningun batch y -Migrado' ($r.Salida -match 'No he encontrado ningun batch' -and $r.Salida -match '-Migrado') (Cola $r.Salida)
+  Comprueba 'y dice donde queda el fichero' ($r.Salida -cmatch 'Panel: .*panel-datos\.js\. Abre panel\.html') (Cola $r.Salida)
+  $d = Panel-Datos $E
+  Comprueba 'el JSON se lee y no trae batch' ($null -ne $d -and @($d.batches).Count -eq 0)
+}
+
+$Pruebas['panel (d) sin -Panel no se escribe el fichero y la salida es la de siempre; con -Panel es la misma mas la linea Panel'] = {
+  $E = Nuevo-Escenario 'panel-d'
+  Escribe $E.Scripts 'preflight-resultado.txt' "resultado inventado`n"
+  [void](Nuevo-Batch $E 'batch-a' (Estado-Base 'batch-a' (Join-Path $E.Raiz 'batch-a')))
+  [void](Nuevo-Batch $E 'batch-c' $null)
+  # la salida de un batch, tal como la daba el script antes de -Panel (capturada con la version sin el cambio)
+  $antes = @('', '=== batch-a ===', 'Punto:     terminado (18-11-2026 10:00)', ('Siguiente: Pru' + $e_ + 'balo en pre: cada job tiene su guion en la p' + $a_ + 'gina 1.'), '', ('Los pasos completos est' + $a_ + 'n en FLUJO.md.')) -join "`n"
+  $r0 = Donde $E
+  Igual 'sin -Panel sale con 0' 0 $r0.Codigo
+  Igual 'sin -Panel la salida es la de siempre, linea a linea' $antes $r0.Salida
+  Comprueba 'sin -Panel no se escribe panel-datos.js' (-not (Test-Path -LiteralPath (Join-Path $E.Scripts 'panel-datos.js')))
+  $r1 = Donde $E @('-Panel')
+  Igual 'con -Panel tambien sale con 0' 0 $r1.Codigo
+  Comprueba 'con -Panel se escribe' (Test-Path -LiteralPath (Join-Path $E.Scripts 'panel-datos.js')) (Cola $r1.Salida)
+  $sin = @($r1.Salida -split "\r?\n" | Where-Object { $_ -cnotmatch '^Panel: ' }) -join "`n"
+  Igual 'con -Panel, quitada la linea Panel, es la salida de siempre' $antes $sin
+  Igual 'y esa linea es una sola' 1 @($r1.Salida -split "\r?\n" | Where-Object { $_ -cmatch '^Panel: ' }).Count
+  # con mas batch (uno corriendo, uno parado) el panel tampoco cambia lo que sale por pantalla
+  [void](Nuevo-Batch $E 'batch-b' (Estado-Base 'batch-b' (Join-Path $E.Raiz 'batch-b') @{ fase = 'mapa'; fin = '' }))
+  [void](Nuevo-Batch $E 'batch-p' (Estado-Base 'batch-p' (Join-Path $E.Raiz 'batch-p') @{ fase = 'correccion'; parada = [ordered]@{ motivo = 'fallo-raro'; detalle = 'algo'; registro = 'registros/c.log'; ayuda = 'Pega esto' } }))
+  $r2 = Donde $E
+  $r3 = Donde $E @('-Panel')
+  Igual 'con varios batch: sin -Panel, 0' 0 $r2.Codigo
+  Igual 'con varios batch: con -Panel, 0' 0 $r3.Codigo
+  $sin3 = @($r3.Salida -split "\r?\n" | Where-Object { $_ -cnotmatch '^Panel: ' }) -join "`n"
+  Igual 'con varios batch, la salida con -Panel (sin su linea) es la de sin -Panel' $r2.Salida $sin3
+  Igual 'y el fichero lleva los tres' 'batch-a|batch-b|batch-p' ((@((Panel-Datos $E).batches | ForEach-Object { $_.nombre })) -join '|')
+  # un panel-datos.js de una pasada anterior no se toca sin -Panel
+  Escribe $E.Scripts 'panel-datos.js' "// viejo`n"
+  [void](Donde $E)
+  Igual 'sin -Panel no toca el que ya habia' "// viejo`n" (Lee $E.Scripts 'panel-datos.js')
+}
+
+$Pruebas['panel (e) con -Carpeta busca los batch en esa carpeta, con y sin -Panel; si no existe, falla'] = {
+  $E = Nuevo-Escenario 'panel-e'
+  [void](Nuevo-Batch $E 'batch-junto' (Estado-Base 'batch-junto' (Join-Path $E.Raiz 'batch-junto')))
+  $otra = Join-Path $E.Raiz 'otra-carpeta'
+  [void](Nuevo-Batch $E 'otra-carpeta/batch-lejos' (Estado-Base 'batch-lejos' (Join-Path $otra 'batch-lejos')) @{} 'migracion-batch-lejos')
+  $r = Donde $E @('-Panel', '-Carpeta', $otra)
+  Igual 'sale con 0' 0 $r.Codigo
+  $d = Panel-Datos $E
+  Igual 'el fichero lleva solo el de esa carpeta' 'batch-lejos' ((@($d.batches | ForEach-Object { $_.nombre })) -join '|')
+  Igual 'y la pantalla, el mismo' 'batch-lejos' (@((Bloques $r.Salida).Keys) -join '|')
+  $r2 = Donde $E @('-Carpeta', $otra)
+  Igual 'sin -Panel tambien busca alli' 'batch-lejos' (@((Bloques $r2.Salida).Keys) -join '|')
+  [void](Donde $E @('-Panel'))
+  Igual 'sin -Carpeta, los de junto a los scripts' 'batch-junto' ((@((Panel-Datos $E).batches | ForEach-Object { $_.nombre })) -join '|')
+  $r4 = Donde $E @('-Panel', '-Carpeta', (Join-Path $E.Raiz 'no-existe'))
+  Comprueba 'una carpeta que no existe: falla y lo dice' ($r4.Codigo -ne 0 -and $r4.Salida -match 'no-existe') (Cola $r4.Salida)
+}
+
+$Pruebas['panel (f) una ruta con n con tilde: el fichero es ASCII puro y, leido, da la n con tilde y el resto de caracteres'] = {
+  $E = Nuevo-Escenario 'panel-f'
+  $nombre = 'batch-ca' + [char]0xF1 + 'on'
+  $jdk = 'C:\Java\jdk-' + [char]0x20AC + '-' + [char]::ConvertFromUtf32(0x1F600)
+  $dir = Join-Path $E.Raiz $nombre
+  [void](Nuevo-Batch $E $nombre (Estado-Base $nombre $dir @{ javaLegacy = $jdk }))
+  $r = Donde $E @('-Panel')
+  Igual 'sale con 0' 0 $r.Codigo
+  $f = Join-Path $E.Scripts 'panel-datos.js'
+  Comprueba 'existe' (Test-Path -LiteralPath $f) (Cola $r.Salida)
+  if (-not (Test-Path -LiteralPath $f)) { return }
+  Igual 'el fichero no tiene ningun byte mayor de 0x7F' 0 @([System.IO.File]::ReadAllBytes($f) | Where-Object { $_ -gt 127 }).Count
+  $t = [System.IO.File]::ReadAllText($f)
+  Comprueba 'la n con tilde va escrita como \u00f1' ($t -cmatch '\\u00f1')
+  $d = Panel-Datos $E
+  $b = @($d.batches)[0]
+  Igual 'leido, el nombre lleva su n con tilde' $nombre $b.nombre
+  Igual 'y el migrado' $dir $b.migrado
+  Igual 'y un euro y un par suplente (U+1F600) tambien vuelven' $jdk $b.jdk
+}
+
+$Pruebas['panel (g) con un solo batch, batches (y sus listas) siguen siendo listas'] = {
+  $E = Nuevo-Escenario 'panel-g'
+  $cm = Join-Path $E.Raiz 'cm-batch-unico'
+  Nuevo-Configmap $cm
+  Escribe $cm 'app/nuevo.properties' ''   # un solo fichero sin commit, para que sinCommit tenga una sola linea
+  $m = Join-Path $E.Raiz 'batch-unico'
+  [void](Nuevo-Batch $E 'batch-unico' (Estado-Base 'batch-unico' $m @{ fin = ''; fase = 'mapa' }) @{ 'configmap.json' = ([ordered]@{ version = 1; destino = $cm; inventario = '' }) })
+  $r = Donde $E @('-Panel')
+  Igual 'sale con 0' 0 $r.Codigo
+  $t = Panel-Texto $E
+  Comprueba 'hay panel-datos.js' ($null -ne $t) (Cola $r.Salida)
+  if ($null -eq $t) { return }
+  Comprueba 'batches es una lista con un objeto' ($t -cmatch '"batches":\s*\[\s*\{') $t
+  Comprueba 'comando es una lista con una sola linea' ($t -cmatch '"comando":\s*\[\s*"(?:[^"\\]|\\.)*"\s*\]') $t
+  Comprueba 'cm.sinCommit es una lista con una sola linea' ($t -cmatch '"sinCommit":\s*\[\s*"\?\? app/nuevo\.properties"\s*\]') $t
+  $d = Panel-Datos $E
+  Igual 'leido, un batch' 1 @($d.batches).Count
+  Igual 'leido, un comando' 1 @($d.batches[0].comando).Count
+}
+
+$Pruebas['panel (h) solo lee: ni el migrado, ni su rescate, ni el configmap, ni migracion-* cambian; solo aparece panel-datos.js junto a los scripts, y sus git son de lectura'] = {
+  $E = Nuevo-Escenario 'panel-h'
+  $cm = Join-Path $E.Raiz 'cm-batch-uno'
+  Nuevo-Configmap $cm
+  $uno = Join-Path $E.Raiz 'batch-uno'
+  $b1 = Nuevo-Batch $E 'batch-uno' (Estado-Base 'batch-uno' $uno) @{ 'configmap.json' = ([ordered]@{ version = 1; destino = $cm; inventario = '' }); 'prueba-local.json' = (Local-Datos 1) }
+  $wt = Nuevo-Rescate $b1 2
+  Escribe $b1.Salida 'registros/correccion.log' 'linea'
+  $carpetas = @($b1.Dir, $wt, $cm)
+  foreach ($c in $carpetas) { Envejece $c }
+  $antes = @{}
+  $gitAntes = @{}
+  foreach ($c in $carpetas) { $antes[$c] = Foto $c -SinGit; $gitAntes[$c] = GitEn $c @('status', '--porcelain', '--ignored') }
+  $logAntes = GitEn $b1.Dir @('log', '--all', '--format=%H %D')
+  $r = Donde $E @('-Panel')
+  Igual 'sale con 0' 0 $r.Codigo
+  foreach ($c in $carpetas) {
+    Igual ((Split-Path $c -Leaf) + ' : mismos ficheros, tamanos y fechas') $antes[$c] (Foto $c -SinGit)
+    Igual ((Split-Path $c -Leaf) + ' : mismo git status --porcelain --ignored') $gitAntes[$c] (GitEn $c @('status', '--porcelain', '--ignored'))
+  }
+  Igual 'mismas ramas y commits' $logAntes (GitEn $b1.Dir @('log', '--all', '--format=%H %D'))
+  Igual 'junto a los scripts solo aparece panel-datos.js' 'panel-datos.js' ((@(Get-ChildItem -LiteralPath $E.Scripts -File | Where-Object { $_.Name -notin @('comun.ps1', 'tareas.ps1', 'informe.ps1', 'donde-estoy.ps1') } | ForEach-Object { $_.Name })) -join '|')
+  # el codigo del panel: sus git son de lectura y solo escribe un fichero
+  $crudo = [System.IO.File]::ReadAllText($Script)
+  $m = [regex]::Match($crudo, '(?s)\n# =+ EL PANEL =+.*?\n# =+ FIN DEL PANEL =+')
+  Comprueba 'el codigo del panel va entre las marcas EL PANEL y FIN DEL PANEL' $m.Success
+  if (-not $m.Success) { return }
+  $panel = $m.Value -replace '(?m)^\s*#.*$', ''
+  $subs = @([regex]::Matches($panel, "Get-(?:Salida|Cuenta)Git\s+\S+\s+@\('([\w-]+)'") | ForEach-Object { $_.Groups[1].Value })
+  Comprueba 'lo llama con rev-parse, rev-list, status y log, y con nada mas' ($subs.Count -ge 5 -and @($subs | Where-Object { @('rev-parse', 'rev-list', 'status', 'log') -cnotcontains $_ }).Count -eq 0) ($subs -join ' ')
+  Igual 'no llama a git ni a un proceso por otro camino que su envoltorio Get-SalidaGit' 1 ([regex]::Matches($panel, 'Invoke-Git|Invoke-Nativo|Invoke-Proceso|Start-Process|Get-Lanzador|\bgit\s+-')).Count
+  Comprueba 'no usa mvn, copilot ni nada que escriba salvo WriteAllText' ($panel -notmatch '(?i)\b(mvn|mvnw|copilot)\b|Save-Json|Write-Json|Write-Informes|Set-Content|Out-File|Add-Content|New-Item|Remove-Item|Move-Item|Copy-Item|Rename-Item|AppendAll|\.Delete\(|SetLastWrite')
+  Igual 'y WriteAllText una sola vez' 1 ([regex]::Matches($panel, 'WriteAllText')).Count
+}
+
+$Pruebas['panel (i) cm.sinPush cuenta los commits por delante de su upstream'] = {
+  $E = Nuevo-Escenario 'panel-i'
+  $cm = Join-Path $E.Raiz 'cm-batch-uno'
+  Nuevo-Configmap $cm
+  $remoto = Join-Path $E.Raiz 'remoto-cm.git'
+  [void](New-Item -ItemType Directory -Path $remoto -Force)
+  [void](GitEn $remoto @('init', '-q', '--bare'))
+  [void](GitEn $cm @('remote', 'add', 'origin', $remoto))
+  [void](GitEn $cm @('push', '-q', '-u', 'origin', 'main'))
+  [void](GitEn $cm @('commit', '-q', '--allow-empty', '-m', 'uno sin subir'))
+  [void](GitEn $cm @('commit', '-q', '--allow-empty', '-m', 'dos sin subir'))
+  [void](Nuevo-Batch $E 'batch-uno' (Estado-Base 'batch-uno' (Join-Path $E.Raiz 'batch-uno')) @{ 'configmap.json' = ([ordered]@{ version = 1; destino = $cm; inventario = '' }) })
+  $r = Donde $E @('-Panel')
+  Igual 'sale con 0' 0 $r.Codigo
+  $d = Panel-Datos $E
+  $u = Panel-De $d 'batch-uno'
+  Comprueba 'tiene cm' ($null -ne $u -and $null -ne $u.cm) (Cola $r.Salida)
+  if ($null -eq $u -or $null -eq $u.cm) { return }
+  Igual 'dos commits sin push' 2 $u.cm.sinPush
+  Igual 'el ultimo es el segundo' (GitEn $cm @('log', '-1', '--format=%h %s')) $u.cm.ultimo
+  [void](GitEn $cm @('push', '-q'))
+  [void](Donde $E @('-Panel'))
+  Igual 'tras subirlos, 0 (y no null)' '0' ('' + (Panel-De (Panel-Datos $E) 'batch-uno').cm.sinPush)
 }
 
 # ================================ LANZADOR ================================
