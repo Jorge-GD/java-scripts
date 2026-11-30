@@ -62,6 +62,12 @@ window.PLAN = {
    "titulo": "Zona horaria y repos de configmap de todos (solo lee)",
    "donde": "la carpeta padre de java-scripts",
    "texto": "PROMPT 63 (zona horaria y repos de configmap de todos los batch; solo lee; abre Copilot en la carpeta padre de java-scripts, donde estan los batch)\n\nSolo lee: no cambies, no borres ni muevas nada, y sin commits ni push en ningun repo. No hagas commits en el repo del original y no deshagas el que hay. Cada batch tiene sus datos en la carpeta de su migrado, en migracion-(nombre del batch)\\datos\\: estado.json (legacy es la carpeta del original y plantilla la del repo de aplicacion de referencia) y, si ya tiene configmap, configmap.json (destino es la carpeta del repo de configmap nuevo y referencia la del repo de configmap de referencia). Buscalos aqui y en las subcarpetas, hasta 6 niveles, sin entrar en carpetas acabadas en -rescate, -prueba-local o -antes, ni en target o .git. Cita fichero:linea de todo.\n1. Los batch: carpeta del migrado | rama | remoto (git remote get-url origin) | destino del configmap.\n2. Zona horaria. En el repo de aplicacion de referencia y en cada migrado, en su fichero de valores del despliegue (values.yaml, dentro de las carpetas que empiezan por punto; no el del repo de configmap): la linea de la zona horaria (tz o TZ) y las opciones de Java (JAVA_OPTS, -Duser.timezone). En el repo de configmap de cada batch: si alguna variable pone TZ o -Duser.timezone. Una fila por batch: batch | zona en values.yaml (fichero:linea y valor, o no tiene) | zona en las opciones de Java | zona en el configmap | igual que la referencia?\n3. Repos de configmap. Para cada batch: su destino (aunque no sea git) y las demas carpetas de aqui que son clones del mismo remoto (el mismo git remote get-url origin). Una fila por carpeta: carpeta | es el destino de configmap.json? | rama | primera linea de git status -sb y cuantos ficheros sin commit (git status --short) | git log --oneline -3 | marcas <PENDIENTE por entorno (sin contar PENDIENTE.md) | PENDIENTE.md esta en git? Si un batch tiene mas de una carpeta: en que se diferencian sus ficheros (git diff --no-index --stat entre las dos, sin .git) y cual esta mas completa.\n4. Nombres. En cada carpeta de configmap: el nombre del configmap, el de la imagen y la clave del proyecto de Sonar. Tienen que salir del nombre del remoto del migrado, no del nombre de su carpeta. Una fila: carpeta | fichero:linea | valor | casa con el remoto del migrado?\n5. Comprobacion final: git status de cada repo que has mirado, igual que al empezar (no has cambiado nada), y otra vez las tablas del 2 y del 3.\nAl final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte."
+  },
+  {
+   "n": "64",
+   "titulo": "Claves con valor por defecto que faltan en un entorno",
+   "donde": "configmap",
+   "texto": "PROMPT 64 (claves que el migrado lee con un valor por defecto y que un entorno del configmap no pone; abre Copilot en la carpeta del repo de configmap nuevo del batch)\n\nEl migrado lee algunas claves con un valor por defecto (en su application.yml, como ${CLAVE:valor}). Si este repo no las pone en un entorno, alli se usa ese valor por defecto, que puede no valer. PENDIENTE.md las lista en \"Con valor por defecto en el migrado\". No escribas contrasenas ni valores de secretos. No hagas commits en el repo del original ni en los de referencia, y no deshagas el que hay. En el migrado no cambies nada. Sin push. Los datos estan en la carpeta del migrado: <migrado>\\migracion-<batch>\\datos\\configmap.json (referencia es la carpeta del repo de configmap de referencia) y <migrado>\\migracion-<batch>\\datos\\estado.json (legacy es el original y plantilla el repo de aplicacion de referencia). Cita fichero:linea de todo.\n1. Una fila por clave y entorno de este repo que el migrado lee con valor por defecto y este repo no pone: clave | valor por defecto en el migrado | valor en el original para ese entorno | lo pone el configmap de referencia en ese entorno? con que valor | valor por defecto en el repo de aplicacion de referencia.\n2. Haz lo que hace la referencia. Si el configmap de referencia la pone en ese entorno, ponla aqui igual, con este batch en lugar del suyo. Si no la pone, no la pongas. Una excepcion: un valor de negocio del original (dias, puertos, limites; no rutas de su servidor, que en el contenedor no existen) distinto del valor por defecto va al entorno donde el original lo tiene. Si dudas, pon <PENDIENTE: el motivo> y apuntalo en PENDIENTE.md.\n3. Un commit con los cambios, sin PENDIENTE.md.\n4. Comprobacion final: la tabla del 1 con una columna mas (que has puesto, o por que nada), git status limpio y git log --oneline -2.\nAl final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte."
   }
  ],
  "pasos": {
@@ -84,7 +90,8 @@ window.PLAN = {
     "id": "prueba-2",
     "tipo": "comando",
     "comando": "prueba",
-    "nota": "El 59 y el 61 han hecho commits en rescate."
+    "hecho": true,
+    "nota": "Hecha el 30-11: 0 distintos, 13 sin probar."
    },
    {
     "id": "cierre-2",
@@ -92,9 +99,23 @@ window.PLAN = {
     "comando": "cierre"
    },
    {
-    "id": "cm",
-    "tipo": "espera",
-    "texto": "Configmap: te digo cuando."
+    "id": "p58",
+    "tipo": "prompt",
+    "prompt": "58",
+    "nota": "Despues del cierre (el cierre rehace el configmap). En su carpeta de configmap, que no es git."
+   },
+   {
+    "id": "p62",
+    "tipo": "prompt",
+    "prompt": "62",
+    "nota": "En la misma carpeta, en una ventana nueva."
+   },
+   {
+    "id": "p64",
+    "tipo": "prompt",
+    "prompt": "64",
+    "opcional": true,
+    "nota": "Solo si su PENDIENTE.md tiene Con valor por defecto en el migrado."
    },
    {
     "id": "p56",
@@ -124,9 +145,9 @@ window.PLAN = {
     "nota": "Hecho el 30-11: commit en rescate."
    },
    {
-    "id": "conflicto",
+    "id": "conflicto-2",
     "tipo": "espera",
-    "texto": "El cierre paro por un conflicto: pega su texto en una ventana nueva de Copilot en rescate, con la frase de COMANDOS."
+    "texto": "Sin juntar todavia: ventana NUEVA de Copilot en rescate (no la del 61), con el texto del chat."
    },
    {
     "id": "cierre-3",
@@ -195,7 +216,37 @@ window.PLAN = {
     "id": "p56",
     "tipo": "prompt",
     "prompt": "56",
-    "nota": "En la carpeta del migrado. Solo lee: mandame la foto."
+    "hecho": true,
+    "nota": "Hecho el 30-11: un fichero de salida en un commit, dos Javadoc y claves que PRE y PRO no ponen."
+   },
+   {
+    "id": "arreglo-1",
+    "tipo": "espera",
+    "texto": "Ventana nueva de Copilot en rescate: el texto del chat (el fichero de salida y los dos Javadoc)."
+   },
+   {
+    "id": "prueba-3",
+    "tipo": "comando",
+    "comando": "prueba",
+    "nota": "El Javadoc cambia src/main."
+   },
+   {
+    "id": "cierre-3",
+    "tipo": "comando",
+    "comando": "cierre"
+   },
+   {
+    "id": "p64",
+    "tipo": "prompt",
+    "prompt": "64",
+    "aLaVez": true,
+    "nota": "En su repo de configmap: rutas y puerto que PRE y PRO no ponen."
+   },
+   {
+    "id": "p56-2",
+    "tipo": "prompt",
+    "prompt": "56",
+    "nota": "Otra vez, despues del cierre. Solo lee: mandame la foto."
    },
    {
     "id": "push",
@@ -233,10 +284,10 @@ window.PLAN = {
     "nota": "Hecho el 30-11: 2 commits juntados."
    },
    {
-    "id": "p57",
+    "id": "p57-2",
     "tipo": "prompt",
     "prompt": "57",
-    "nota": "Foto: el cierre avisa de que el job puede no arrancar en el servidor; el 57 lo mira."
+    "nota": "Otra vez, en una ventana nueva en rescate: no sabemos si se lanzo y repetirlo no hace dano. Foto."
    },
    {
     "id": "p60",

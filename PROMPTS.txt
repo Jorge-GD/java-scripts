@@ -123,6 +123,16 @@ Solo lee: no cambies, no borres ni muevas nada, y sin commits ni push en ningun 
 Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
 
 
+PROMPT 64 (claves que el migrado lee con un valor por defecto y que un entorno del configmap no pone; abre Copilot en la carpeta del repo de configmap nuevo del batch)
+
+El migrado lee algunas claves con un valor por defecto (en su application.yml, como ${CLAVE:valor}). Si este repo no las pone en un entorno, alli se usa ese valor por defecto, que puede no valer. PENDIENTE.md las lista en "Con valor por defecto en el migrado". No escribas contrasenas ni valores de secretos. No hagas commits en el repo del original ni en los de referencia, y no deshagas el que hay. En el migrado no cambies nada. Sin push. Los datos estan en la carpeta del migrado: <migrado>\migracion-<batch>\datos\configmap.json (referencia es la carpeta del repo de configmap de referencia) y <migrado>\migracion-<batch>\datos\estado.json (legacy es el original y plantilla el repo de aplicacion de referencia). Cita fichero:linea de todo.
+1. Una fila por clave y entorno de este repo que el migrado lee con valor por defecto y este repo no pone: clave | valor por defecto en el migrado | valor en el original para ese entorno | lo pone el configmap de referencia en ese entorno? con que valor | valor por defecto en el repo de aplicacion de referencia.
+2. Haz lo que hace la referencia. Si el configmap de referencia la pone en ese entorno, ponla aqui igual, con este batch en lugar del suyo. Si no la pone, no la pongas. Una excepcion: un valor de negocio del original (dias, puertos, limites; no rutas de su servidor, que en el contenedor no existen) distinto del valor por defecto va al entorno donde el original lo tiene. Si dudas, pon <PENDIENTE: el motivo> y apuntalo en PENDIENTE.md.
+3. Un commit con los cambios, sin PENDIENTE.md.
+4. Comprobacion final: la tabla del 1 con una columna mas (que has puesto, o por que nada), git status limpio y git log --oneline -2.
+Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
+
+
 COMANDOS (en PowerShell, desde la carpeta java-scripts; cambia lo que va entre < > por las rutas de cada batch; -Legacy y -Migrado siempre del MISMO batch. En cada batch, los pasos en orden: no empieces uno hasta que acabe el anterior. El configmap va en otra carpeta y puede ir a la vez. Mandame la foto de cada uno.)
 
 Primero, una vez: git pull en la carpeta java-scripts.
@@ -133,16 +143,22 @@ La prueba completa y el cierre, cuando un paso lo pida:
 Si el cierre para por un conflicto: abre una ventana nueva de Copilot en la carpeta de rescate del batch, pega el texto que da el cierre despues de "Para pegar en Copilot:" y anade esto: "Antes del commit, mvn test en verde. Dime que has dejado de cada lado en cada conflicto (fichero:linea). No hagas commits en el repo del original y no deshagas el que hay. Comprobacion final: git status limpio y git log --oneline -3." Despues, el cierre otra vez: repite el solo la prueba completa.
 
 BATCH 1
-1. La prueba completa: el 59 y el 61 han hecho commits en rescate.
-2. Despues, el cierre.
-Configmap: todavia no; te digo cuando.
+La prueba completa ya esta: 0 distintos.
+1. El cierre.
+2. Despues del cierre (el cierre rehace el configmap): PROMPT 58 en su carpeta de configmap, que todavia no es git.
+3. PROMPT 62 en esa misma carpeta, en una ventana nueva.
+4. Si su PENDIENTE.md tiene "Con valor por defecto en el migrado": PROMPT 64, en una ventana nueva.
 
 BATCH 2
-1. El cierre paro por un conflicto: lo de arriba (ventana nueva de Copilot en su carpeta de rescate, con la frase anadida).
+1. El cierre paro por un conflicto y todavia no esta juntado: lo de arriba, en una ventana NUEVA de Copilot en su carpeta de rescate (no en la del 61). El texto esta en el chat.
 2. El cierre otra vez.
 
 BATCH 3
-1. PROMPT 56, en la carpeta del migrado (solo lee; el cierre ya esta). Mandame la foto.
+El 56 ha encontrado tres cosas antes del push.
+1. Ventana nueva de Copilot en su carpeta de rescate: el texto del chat (un fichero de salida que se colo en un commit y los dos avisos de Javadoc del cierre).
+2. La prueba completa y despues el cierre: el Javadoc cambia src/main.
+3. A la vez: PROMPT 64 en su repo de configmap (rutas y puerto que PRE y PRO no ponen).
+4. PROMPT 56 otra vez.
 
 BATCH 4
 1. PROMPT 61, en una ventana nueva de Copilot en su carpeta de rescate (el 55 ya esta).
@@ -151,7 +167,7 @@ BATCH 4
 
 BATCH 5
 El cierre ya esta: juntados 2 commits.
-1. Mandame la foto de PROMPT 57: el cierre avisa de que el job puede no arrancar en el servidor, y eso es lo que mira el 57.
+1. PROMPT 57 otra vez, en una ventana nueva de Copilot en su carpeta de rescate: no sabemos si se lanzo y repetirlo no hace dano. Mandame la foto: el cierre avisa de que el job puede no arrancar en el servidor, y eso es lo que mira el 57.
 2. PROMPT 61, en su carpeta de rescate.
 3. Si alguno de los dos ha hecho un commit: la prueba completa y despues el cierre.
 Configmap: el bueno es el clon del remoto (rama feature, nombres sin sufijo). La carpeta de configmap.json lleva el sufijo en los nombres y cada cierre la rehace: no la uses ni la subas. Tampoco la tercera copia (solo tiene el esqueleto). No borres ninguna.
