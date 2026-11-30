@@ -62,18 +62,40 @@ La herramienta escribio este repo de configmap sin git, y asi no se puede subir.
 Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
 
 
+PROMPT 59 (filas desplazadas en un informe; abre Copilot en la carpeta de rescate del batch: la del migrado acabada en -rescate)
+
+El cierre ha parado: la prueba en local repetida con lo juntado da distintos en un job que en la prueba completa anterior salia igual. En sus diferencias, la misma linea sale en el migrado una fila mas arriba que en el original (por ejemplo, el original en la fila 14 y el migrado en la 13). Manda el original: el migrado tiene que escribir lo mismo y en la misma fila. No hagas commits en el repo del original y no deshagas el que hay. No toques la carpeta del migrado: los cambios, solo aqui. No uses no-aplica.txt ni cambies el arnes para tapar la diferencia.
+1. Lee las diferencias de ese job en migracion-<batch>\datos\prueba-local.json (en la carpeta del migrado: esta, sin -rescate) y dame, por caso, la primera fila distinta en cada lado.
+2. Busca el cambio que lo ha movido: git log -p en esta carpeta sobre el codigo que escribe esa hoja y sus tests, desde el commit que probo la prueba completa anterior. Dime commit, fichero:linea y para que se hizo (si fue para que pasara un test unitario, cual).
+3. Arreglalo para que el migrado escriba en la misma fila que el original (cita la linea del original que lo decide). Si un test unitario esperaba la fila desplazada, cambialo a la del original. mvn test en verde y un commit.
+4. Comprobacion final con la herramienta, desde la carpeta java-scripts, solo ese job (todos sus casos), y dame su tabla: todos sus casos tienen que salir igual o sin probar, como en la prueba completa anterior. No la lances mientras corre otra prueba de este batch.
+   .\prueba-local.ps1 -Legacy "<original>" -Migrado "<migrado>" -Job <job>
+Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
+
+
+PROMPT 60 (en la misma ventana de Copilot del prompt del arranque, si su cambio activa un perfil de Spring al arrancar)
+
+Tu cambio del arranque activa un perfil de Spring tambien en el servidor. Antes de probarlo:
+1. Dame cada bean, propiedad o fichero de configuracion que cambia con ese perfil (fichero:linea): datasources, rutas, H2, mocks, servidores falsos de SFTP o de correo, datos de ejemplo.
+2. Si ese perfil solo hace que exista el job, dejalo. Si ademas activa algo de pruebas o de local, no lo actives en el arranque del servidor: deja solo lo necesario para que exista el job, como la referencia. Cambia el test del arranque para que lo compruebe, mvn test en verde y un commit.
+3. Comprobacion final: git status limpio, git log --oneline -3 y, con los argumentos del original, que perfiles quedan activos y que job se lanza.
+Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
+
+
 COMANDOS (en PowerShell, desde la carpeta java-scripts; cambia lo que va entre < > por las rutas de cada batch; -Legacy y -Migrado siempre del MISMO batch)
 
-1. BATCH 1. El cierre ya corre: cuando acabe, mandame la foto.
+1. BATCH 1. El cierre ha parado por distintos en un job. El prompt de las filas desplazadas, en su carpeta de rescate; mandame la foto. Cuando su comprobacion salga igual, el cierre otra vez (repite el solo la prueba completa):
+.\migracion.ps1 -Legacy "<original>" -Migrado "<migrado>" -Cierre
 
-2. BATCH 2 y BATCH 5. El prompt del arranque en Copilot, en la carpeta de rescate de cada uno. Mandame la foto. Si ha hecho un commit, lanza ya la prueba completa y, cuando acabe, el cierre:
+2. BATCH 2. El prompt del perfil, en la misma ventana del arranque; mandame la foto. Despues la prueba completa y, cuando acabe, el cierre:
 .\prueba-local.ps1 -Legacy "<original>" -Migrado "<migrado>"
 .\migracion.ps1 -Legacy "<original>" -Migrado "<migrado>" -Cierre
-El push, todavia no.
 
-3. BATCH 5, a la vez que el 2: el prompt del repo de configmap sin git, en la carpeta de su repo de configmap nuevo. Mandame la foto.
+3. BATCH 5. Cuando acabe el prompt del arranque, mandame la foto. Si su cambio activa un perfil, el prompt del perfil antes de probar. Si ha hecho un commit, la prueba completa y el cierre (los dos comandos del 2). A la vez, el prompt del repo de configmap sin git, en la carpeta de su repo de configmap nuevo.
 
-4. BATCH 3. La prueba completa; cuando acabe, el cierre (los dos comandos del 2). Mandame la foto de cada uno.
+4. BATCH 3. Mandame la foto del cierre.
 
 5. BATCH 4. Sus dos prompts en Copilot, uno detras de otro: primero el de las ramas. Mandame la foto de cada uno. La pasada, solo cuando te lo diga: su comando sale en la linea "Siguiente" de esto (solo lee):
 .\donde-estoy.ps1 -Migrado "<migrado>"
+
+El push de ninguno, todavia.
