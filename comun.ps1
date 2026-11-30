@@ -532,7 +532,8 @@ function Get-Cobertura([string]$Dir, [string]$Registro, [bool]$Compila, [bool]$C
 # ============================== WORKTREE ==============================
 # .rescate, target y migracion-* se ignoran solo en local (no toca .gitignore).
 # info/exclude lo comparten el repo y todos sus worktrees.
-function Set-Excluidos([string]$Dir) {
+# Con $Lineas (m115) anade solo esas, las que falten, y nada de lo de siempre.
+function Set-Excluidos([string]$Dir, [string[]]$Lineas = @()) {
   $exc = ((Invoke-Git $Dir @('rev-parse', '--git-path', 'info/exclude')).Salida -join '').Trim()
   if (-not $exc) { return }
   if (-not [System.IO.Path]::IsPathRooted($exc)) { $exc = Join-Path $Dir $exc }
@@ -540,6 +541,10 @@ function Set-Excluidos([string]$Dir) {
   if (-not (Test-Path -LiteralPath $dirExc)) { [void](New-Item -ItemType Directory -Path $dirExc) }
   $ya = ''
   if (Test-Path -LiteralPath $exc) { $ya = [System.IO.File]::ReadAllText($exc) }
+  if ($Lineas.Count -gt 0) {
+    foreach ($l in $Lineas) { if ($ya -notmatch ('(?m)^' + [regex]::Escape($l) + '\r?$')) { [System.IO.File]::AppendAllText($exc, "`n$l`n") } }
+    return
+  }
   if ($ya -notmatch '(?m)^\.rescate/') { [System.IO.File]::AppendAllText($exc, "`n.rescate/`ntarget/`n") }
   if ($ya -notmatch '(?m)^migracion-\*/') { [System.IO.File]::AppendAllText($exc, "`nmigracion-*/`n") }
 }
