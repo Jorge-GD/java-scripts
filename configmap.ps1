@@ -23,7 +23,11 @@ y para PowerShell 7.
       sin IA, si su linea vale lo mismo en la referencia y en todos ellos (Set-ComunesConfigMap): es de la plataforma, no del batch. PENDIENTE.md y datos\configmap.json (comunes)
       lo apuntan.
       Con SinInventario (-ConfigMapSinInventario de migracion.ps1: un entorno de la referencia que tiene inventario), cada entorno que no tiene carpeta en el inventario toma, sin IA, los
-      valores de ese (Set-SinInventarioConfigMap, con las mismas guardas); PENDIENTE.md y datos\configmap.json (sinInventario) lo apuntan.
+      valores de ese (Set-SinInventarioConfigMap, con las mismas guardas); PENDIENTE.md y datos\configmap.json (sinInventario) lo apuntan. Un entorno pro, prod o produccion sin inventario no toma
+      nada de otro: avisa (en la consola y en PENDIENTE.md) y queda <PENDIENTE>.
+      PENDIENTE.md no se sube: si el repo nuevo es un repo git, queda en su .git/info/exclude (Set-Excluidos) y avisa si ya esta en un commit; si no lo es, avisa (y PENDIENTE.md lo dice al
+      principio) de como traer el .git del repo de configmap del batch. En la tabla por entorno, una fila pendiente cuya variable ya tiene valor en un fichero del entorno (no puesto por el
+      script sin IA ni en un comentario) sale 'a mano' (configmap.json: estado 'a mano'; PENDIENTE.md: puesto a mano, compruebalo).
       PENDIENTE.md dice ademas que variables con ${X:defecto} siguen pendientes y ninguna referencia pone (Get-ConDefectoConfigMap): solo informa, no cambia ningun fichero.
 
   Guardas (las comprueba el script, siempre)
@@ -53,6 +57,7 @@ $Cfg += @{
 $CmMinLetras = 4        # la parte del nombre que cambia tiene que tener al menos estas letras
 $CmMinSecreto = 4       # un valor de un secreto con menos caracteres no se vigila (saldria en cualquier sitio)
 $CmMarca = '<PENDIENTE(?::[^>]*)?>'
+$CmComentario = '^\s*(#|//|;)'   # una linea de comentario no cuenta como valor
 $CmE = [string][char]0xE9
 $CmI = [string][char]0xED
 $CmO = [string][char]0xF3
@@ -578,6 +583,12 @@ function New-MotivoConfigMap($Problemas) {
   return $m
 }
 
+# La variable como palabra entera en una linea (como nombre de variable: ni letra, digito, _ o - delante; ni letra, digito, _, . o - detras).
+function Get-ReVariableConfigMap([string]$Variable) { return '(?<![\w\-])' + [regex]::Escape($Variable) + '(?![\w.\-])' }
+
+# La variable tiene valor en su linea: va seguida de = o : y de algo que no es <PENDIENTE>. Lo usan la comprobacion de un secreto (no puede llevar valor) y la tabla de PENDIENTE.md (a mano).
+function Test-LineaConValorConfigMap([string]$Linea, [string]$Variable) { return [regex]::IsMatch($Linea, (Get-ReVariableConfigMap $Variable) + '\s*[=:]\s*(?!<PENDIENTE)\S') }
+
 # (a), (b), (c) y (d) de una tarea de entorno: Dir es la carpeta del repo nuevo.
 function Test-SalidaEntornoConfigMap($T, [string]$Dir) {
   $e = $T.entradas
@@ -595,14 +606,14 @@ function Test-SalidaEntornoConfigMap($T, [string]$Dir) {
   Add-ProblemasSecretosConfigMap $Dir @($revisar | Select-Object -Unique) $p
   foreach ($rel in @($textos.Keys)) { if (-not (Test-Path -LiteralPath (Join-Ruta $Dir $rel))) { $textos.Remove($rel) } }
   $lineas = @()
-  foreach ($t in $textos.Values) { $lineas += @($t -split '\r?\n' | Where-Object { $_ -notmatch '^\s*(#|//|;)' }) }   # una linea de comentario no cuenta
+  foreach ($t in $textos.Values) { $lineas += @($t -split '\r?\n' | Where-Object { $_ -notmatch $CmComentario }) }
   # (a) y (b) cada variable de la tabla sale en algun fichero: la no secreta con su valor (palabra entera, despues de su nombre) o con <PENDIENTE> en su linea; la secreta sin valor
   foreach ($f in @($e.tabla)) {
-    $re = '(?<![\w\-])' + [regex]::Escape($f.variable) + '(?![\w.\-])'
+    $re = Get-ReVariableConfigMap $f.variable
     $suyas = @($lineas | Where-Object { [regex]::IsMatch($_, $re) })
     if ($suyas.Count -eq 0) { $p.Add("La variable $($f.variable) no sale en ningun fichero de $($e.carpeta)."); continue }
     if ($f.estado -ceq 'secreto') {
-      $conValor = @($suyas | Where-Object { [regex]::IsMatch($_, $re + '\s*[=:]\s*(?!<PENDIENTE)\S') })
+      $conValor = @($suyas | Where-Object { Test-LineaConValorConfigMap $_ $f.variable })
       if ($conValor.Count -gt 0) { $p.Add("La variable $($f.variable) es secreta y lleva un valor: va solo como referencia a un Secret, sin valor.") }
     }
     elseif ($f.estado -ceq 'valor') {
@@ -992,6 +1003,10 @@ function Set-ComunesConfigMap([string]$Destino, [string]$Nombre, [string]$Refere
 
 # La fuente de -ConfigMapSinInventario: su nombre como sale en $Inv (los entornos de la referencia, de Read-InventarioConfigMap; sin distinguir mayusculas) y, si no vale (no es un
 # entorno de la referencia o no tiene inventario), Motivo. Sin $Fuente, todo vacio.
+# Produccion (pro, prod o produccion, con cualquier mayuscula): se despliega con sus propios hosts y rutas, nunca con los de otro entorno.
+function Test-EntornoProConfigMap([string]$Entorno) { return ($Entorno -match '^(pro|prod|produccion)$') }
+function Get-FraseSinTomarConfigMap([string]$Entorno) { return ($Entorno.ToUpperInvariant() + ' no toma valores de otro entorno (-ConfigMapSinInventario): pide sus valores.') }
+
 function Get-FuenteSinInventarioConfigMap($Inv, [string]$Fuente) {
   $r = [pscustomobject]@{ Nombre = ''; Motivo = '' }
   if (-not $Fuente) { return $r }
@@ -1006,7 +1021,7 @@ function Get-FuenteSinInventarioConfigMap($Inv, [string]$Fuente) {
 # en cada fichero config/<entorno>/... del repo nuevo, un <PENDIENTE> se cambia por lo que vale esa linea en la pareja, el mismo fichero con <entorno> cambiado por la fuente
 # (Get-LineaComunConfigMap, con las mismas guardas que Set-ComunesConfigMap: la linea de la fuente no puede estar vacia, ni pendiente, ni ser un secreto, ni llevar el nombre de
 # una referencia, $PatronesParte; y solo una linea casa). Sin $Fuente no hace nada; si no es un entorno de la referencia o no tiene inventario, avisa y tampoco. No toca los $Cambiados
-# (los del usuario) y deja como estan los saltos de linea, la sangria y la codificacion de cada fichero.
+# (los del usuario) y deja como estan los saltos de linea, la sangria y la codificacion de cada fichero. Un entorno de produccion (Test-EntornoProConfigMap) no toma nada: avisa.
 # Devuelve una entrada por linea puesta: fichero, linea, entorno y fuente.
 function Set-SinInventarioConfigMap([string]$Destino, [string]$Fuente, $Inv, $PatronesParte, $Cambiados) {
   $puestos = @()
@@ -1016,6 +1031,7 @@ function Set-SinInventarioConfigMap([string]$Destino, [string]$Fuente, $Inv, $Pa
   $carp = [string]$Cfg.ConfigMapCarpeta
   $rels = @(Get-FicherosSinGit $Destino @('.git', '.rescate'))
   foreach ($e in @($Inv.Keys | Where-Object { -not $Inv[$_].Tiene })) {
+    if (Test-EntornoProConfigMap $e) { Aviso (Get-FraseSinTomarConfigMap $e); continue }
     $prefijo = $carp + '/' + $e + '/'
     foreach ($rel in @($rels | Where-Object { $_.StartsWith($prefijo, [System.StringComparison]::Ordinal) -and @($Cambiados) -cnotcontains $_ })) {
       $pareja = Join-Ruta $Destino ($carp + '/' + $f.Nombre + '/' + $rel.Substring($prefijo.Length))
@@ -1056,6 +1072,32 @@ function Get-PuestosFinalesConfigMap($Previas, $Nuevas, [string]$Dir, $Cambiados
   return $res.ToArray()
 }
 
+# La tabla de un entorno ($Tabla, de Get-TablaEntornoConfigMap): una fila pendiente cuya variable ya tiene valor en una linea de un fichero del entorno ($Ficheros) pasa a 'a mano': lo ha puesto
+# el usuario. No cuentan las lineas de comentario, ni las que puso el script sin IA ($PuestasSinIA: "fichero|linea"), ni las filas de un secreto o con valor del inventario (no estan pendientes).
+function Set-AManoTablaConfigMap($Tabla, [string[]]$Ficheros, [string]$Dir, $PuestasSinIA) {
+  $lineas = New-Object 'System.Collections.Generic.List[string]'
+  foreach ($rel in $Ficheros) {
+    $ruta = Join-Ruta $Dir $rel
+    if (-not (Test-Path -LiteralPath $ruta -PathType Leaf)) { continue }
+    $ls = @((Read-TextoConfigMap $ruta) -split '\r?\n')
+    for ($i = 0; $i -lt $ls.Count; $i++) { if ($ls[$i] -notmatch $CmComentario -and -not $PuestasSinIA.Contains("$rel|$($i + 1)")) { $lineas.Add($ls[$i]) } }
+  }
+  $res = @()
+  foreach ($f in @($Tabla)) {
+    $v = [string]$f.variable
+    if ($f.estado -ceq 'pendiente' -and @($lineas | Where-Object { Test-LineaConValorConfigMap $_ $v }).Count -gt 0) { $f = [pscustomobject]@{ variable = $v; clave = $f.clave; estado = 'a mano'; valor = '' } }
+    $res += $f
+  }
+  return $res
+}
+
+# PENDIENTE.md no se sube. Si $Destino es un repo git, lo deja en su info/exclude (una sola vez) y devuelve el aviso de que ya esta en un commit ('' si no lo esta).
+function Set-PendienteFueraDeGitConfigMap([string]$Destino) {
+  Set-Excluidos $Destino @('PENDIENTE.md')
+  if ((Invoke-Git $Destino @('ls-files', '--error-unmatch', 'PENDIENTE.md')).Codigo -ne 0) { return '' }
+  return 'PENDIENTE.md ya esta en un commit del repo de configmap: sacalo con git rm --cached PENDIENTE.md y un commit.'
+}
+
 # ================================ PENDIENTE.md ================================
 # Cada <PENDIENTE...> de los ficheros del repo nuevo (menos PENDIENTE.md), con su fichero, su linea y el texto de esa linea.
 function Get-PendientesFicherosConfigMap([string]$Dir) {
@@ -1075,6 +1117,7 @@ function Get-TextoPendienteConfigMap($D) {
   $tilde = [string][char]96
   $l.Add("# Pendiente de $($D.nombre)")
   $l.Add('')
+  if ($D.sinGit) { $l.Add($D.sinGit); $l.Add('') }
   $l.Add("Lo escribe migracion.ps1 -ConfigMap en cada pasada. Resumen: $($D.pendientes.Count) pendientes en los ficheros, $($D.secretas) secretos por pedir, $($D.hallazgos.Count) hallazgos de la revision y $($D.atascadas.Count) tareas atascadas.")
   foreach ($e in $D.entornos) {
     $l.Add('')
@@ -1088,6 +1131,7 @@ function Get-TextoPendienteConfigMap($D) {
         $frase = "No hay carpeta de este entorno en el inventario: toma los valores de $fu donde su l${CmI}nea casa (mira " + [char]0xAB + "Puesto de $fu porque $($e.nombre.ToUpperInvariant()) no tiene inventario" + [char]0xBB + '). La tabla dice lo que sali' + $CmO + ' del inventario.'
       }
       $l.Add($frase)
+      if ($e.sinTomar) { $l.Add(''); $l.Add((Get-FraseSinTomarConfigMap $e.nombre)) }
       $l.Add('')
     }
     $l.Add('| Variable | De donde sale | Estado |')
@@ -1096,7 +1140,7 @@ function Get-TextoPendienteConfigMap($D) {
       $origen = '-'
       if ($f.clave) { $origen = $tilde + $f.clave + $tilde + ' (inventario, IA)' }
       $estado = 'pendiente'
-      if ($f.estado -ceq 'valor') { $estado = 'valor puesto' } elseif ($f.estado -ceq 'secreto') { $estado = 'secreto: hay que pedir el Secret' }
+      if ($f.estado -ceq 'valor') { $estado = 'valor puesto' } elseif ($f.estado -ceq 'secreto') { $estado = 'secreto: hay que pedir el Secret' } elseif ($f.estado -ceq 'a mano') { $estado = 'puesto a mano (compruebalo)' }
       $l.Add("| $($f.variable) | $origen | $estado |")
     }
   }
@@ -1445,6 +1489,11 @@ function Invoke-PasosConfigMap([string]$Plantilla, [string]$Migrado, [string]$Re
     foreach ($h in @($t.resultado.hallazgos)) { if ($h) { $hallazgos += [pscustomobject]@{ fichero = $h.fichero; linea = $h.linea; cita = (Hide-SecretosConfigMap ([string]$h.cita)); problema = (Hide-SecretosConfigMap ([string]$h.problema)) } } }
   }
   $atascadas = @($todas | Where-Object { $_.estado -eq 'atascada' } | ForEach-Object { [pscustomobject]@{ id = $_.id; motivo = (Hide-SecretosConfigMap ("$($_.motivo)" -replace '\r?\n', ' / ')) } })
+  $comunesFinal = @(Get-PuestosFinalesConfigMap @($previo.comunes) $puestos $destino $cambiados)
+  $sinInvFinal = @(Get-PuestosFinalesConfigMap @($previo.sinInventario.lista) $puestosSin $destino $cambiados)
+  $fuenteHoy = (Get-FuenteSinInventarioConfigMap $inv $sinInventario).Nombre
+  $puestasSinIA = New-Object 'System.Collections.Generic.HashSet[string]'
+  foreach ($x in @($comunesFinal) + @($sinInvFinal)) { [void]$puestasSinIA.Add("$($x.fichero)|$($x.linea)") }
   # lo que dice PENDIENTE.md sale del estado final: un entorno con su tarea atascada o con un fichero que falta no tiene nada puesto
   $datosEntornos = @()
   foreach ($e in $entornos) {
@@ -1453,19 +1502,24 @@ function Invoke-PasosConfigMap([string]$Plantilla, [string]$Migrado, [string]$Re
     $t = @($tEntorno | Where-Object { $_.entradas.entorno -ceq $e })[0]
     $completo = ($t.estado -eq 'hecha') -and (@($t.entradas.ficheros | Where-Object { -not (Test-Path -LiteralPath (Join-Ruta $destino $_) -PathType Leaf) }).Count -eq 0)
     if (-not $completo) { $tabla = @($tabla | ForEach-Object { [pscustomobject]@{ variable = $_.variable; clave = $_.clave; estado = 'pendiente'; valor = '' } }) }
-    $datosEntornos += [pscustomobject]@{ nombre = $e; inventario = [bool]$inv[$e].Tiene; tabla = $tabla }
+    else { $tabla = @(Set-AManoTablaConfigMap $tabla $t.entradas.ficheros $destino $puestasSinIA) }
+    $sinTomar = [bool]($fuenteHoy -and -not $inv[$e].Tiene -and (Test-EntornoProConfigMap $e))
+    $datosEntornos += [pscustomobject]@{ nombre = $e; inventario = [bool]$inv[$e].Tiene; sinTomar = $sinTomar; tabla = $tabla }
   }
   $dif = @(Get-DiferenciasConfigMap $pares $inv)
   $nSecretas = @($vars | Where-Object { $secretas.ContainsKey($_.variable) }).Count
-  $comunesFinal = @(Get-PuestosFinalesConfigMap @($previo.comunes) $puestos $destino $cambiados)
-  $sinInvFinal = @(Get-PuestosFinalesConfigMap @($previo.sinInventario.lista) $puestosSin $destino $cambiados)
-  $fuenteSin = (Get-FuenteSinInventarioConfigMap $inv $sinInventario).Nombre
+  $fuenteSin = $fuenteHoy
   if (-not $fuenteSin -and $sinInvFinal.Count -gt 0) { $fuenteSin = [string]$sinInvFinal[0].fuente }   # sin -ConfigMapSinInventario en esta pasada, la fuente con que se pusieron los de antes
   $conDefecto = @(Get-ConDefectoConfigMap @(Get-DefectosConfigMap $Migrado) $pendientes (@($Referencia) + $comparar))
   $nRefs = $comparar.Count + 1   # sin -ConfigMapComparar en esta pasada, los repos con que se pusieron los de antes
   if ($comparar.Count -eq 0 -and $comunesFinal.Count -gt 0) { $nRefs = [int](@($comunesFinal | ForEach-Object { $_.referencias }) | Measure-Object -Maximum).Maximum }
-  $D = [pscustomobject]@{ nombre = $nombre; entornos = $datosEntornos; diferencias = $dif; pendientes = $pendientes; hallazgos = $hallazgos; atascadas = $atascadas; cambiados = @($cambiados); borrados = $borrados; aMano = $aMano; comunes = $CmComunes.ToArray(); secretas = $nSecretas; comparar = $comparar.Count; referencias = $nRefs; puestos = $comunesFinal; sinInventario = $sinInvFinal; conDefecto = $conDefecto }
+  $esRepo = Test-Path -LiteralPath (Join-Path $destino '.git')
+  $sinGit = ''
+  if (-not $esRepo) { $sinGit = "$destino no es un repo git. Antes de subirlo: clona en otra carpeta el repo de configmap de este batch, mueve su carpeta .git aqui y relanza -ConfigMap (dejara PENDIENTE.md fuera de git). Despues, git status te dice que cambia frente al remoto." }
+  $D = [pscustomobject]@{ nombre = $nombre; sinGit = $sinGit; entornos = $datosEntornos; diferencias = $dif; pendientes = $pendientes; hallazgos = $hallazgos; atascadas = $atascadas; cambiados = @($cambiados); borrados = $borrados; aMano = $aMano; comunes = $CmComunes.ToArray(); secretas = $nSecretas; comparar = $comparar.Count; referencias = $nRefs; puestos = $comunesFinal; sinInventario = $sinInvFinal; conDefecto = $conDefecto }
   [System.IO.File]::WriteAllText((Join-Path $destino 'PENDIENTE.md'), (Get-TextoPendienteConfigMap $D), $Utf8)
+  $avisoGit = $sinGit
+  if ($esRepo) { $avisoGit = Set-PendienteFueraDeGitConfigMap $destino }
   $ficheros = @()
   foreach ($rel in @(Get-FicherosSinGit $destino @('.git', '.rescate'))) {
     if ($rel -ceq 'PENDIENTE.md') { continue }
@@ -1504,7 +1558,11 @@ function Invoke-PasosConfigMap([string]$Plantilla, [string]$Migrado, [string]$Re
   if ($conDefecto.Count -gt 0) { $sumaDefecto = ", $($conDefecto.Count) con valor por defecto (mira PENDIENTE.md)" }
   Info "  $($pendientes.Count) pendientes en los ficheros, $nSecretas secretos por pedir, $($hallazgos.Count) hallazgos de la revision, $($atascadas.Count) tareas atascadas$sumaComunes$sumaSin$sumaDefecto. Mira $(Join-Path $destino 'PENDIENTE.md')"
   if (-not $sinInventario) {
-    foreach ($e in @($inv.Keys | Where-Object { -not $inv[$_].Tiene })) { Info "$($e.ToUpperInvariant()) no tiene inventario: si usa los valores de otro entorno, relanza con -ConfigMapSinInventario <ese entorno>." }
+    foreach ($e in @($inv.Keys | Where-Object { -not $inv[$_].Tiene })) {
+      if (Test-EntornoProConfigMap $e) { Info "$($e.ToUpperInvariant()) no tiene inventario: pide sus valores (produccion nunca toma los de otro entorno)." }
+      else { Info "$($e.ToUpperInvariant()) no tiene inventario: si usa los valores de otro entorno, relanza con -ConfigMapSinInventario <ese entorno>." }
+    }
   }
+  if ($avisoGit) { Aviso $avisoGit }
   return (New-ResultadoFaseConfigMap 0 $destino $pendientes.Count $atascadas.Count)
 }

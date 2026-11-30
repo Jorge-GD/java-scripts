@@ -1174,9 +1174,13 @@ function Numero-Linea($E, [string]$Rel, [string]$Prefijo) {
   return 0
 }
 function Titulos([string]$Texto) { return ((@([regex]::Matches($Texto, '(?m)^## (.*)$') | ForEach-Object { $_.Groups[1].Value }) -join ' | ')) }
-function Hashes-Destino($E) {
+# $SinPendiente: sin PENDIENTE.md (entre dos escenarios en carpetas distintas difiere por la ruta del repo nuevo, que lleva la frase de sin git).
+function Hashes-Destino($E, [switch]$SinPendiente) {
   $h = @()
-  foreach ($rel in @(Get-FicherosSinGit $E.Destino @('.git', '.rescate'))) { $h += ($rel + '=' + (Get-HashFicheroConfigMap (Join-Ruta $E.Destino $rel))) }
+  foreach ($rel in @(Get-FicherosSinGit $E.Destino @('.git', '.rescate'))) {
+    if ($SinPendiente -and $rel -ceq 'PENDIENTE.md') { continue }
+    $h += ($rel + '=' + (Get-HashFicheroConfigMap (Join-Ruta $E.Destino $rel)))
+  }
   return ($h -join ';')
 }
 $TituloComunes = 'Puesto porque es igual en las referencias'
@@ -1563,13 +1567,13 @@ $Pruebas['m111 (d) sin inventario: una fuente que no existe, o que tampoco tiene
   $x = Corre $e @() 'nada'
   Igual 'sale con 0' 0 $x.R.Codigo
   Comprueba 'avisa de que no es un entorno de la referencia' ($x.Consola.Contains('-ConfigMapSinInventario nada: no es un entorno de la referencia (des, pre, pro). No pongo nada.')) $x.Consola
-  Igual 'nada cambia: mismos ficheros que sin el parametro' (Hashes-Destino $b) (Hashes-Destino $e)
+  Igual 'nada cambia: mismos ficheros que sin el parametro' (Hashes-Destino $b -SinPendiente) (Hashes-Destino $e -SinPendiente)
   Igual 'configmap.json: sin puestos' 0 @((Json-Datos $e).sinInventario.lista).Count
   Comprueba 'Entorno DES sigue con la frase de siempre' ((Seccion (Pendiente $e) 'Entorno DES').Contains($FraseDesVieja)) (Seccion (Pendiente $e) 'Entorno DES')
   $e2 = Base-M101 'm111-d2' 'acme-plat'
   $x2 = Corre $e2 @() 'des'
   Comprueba 'una fuente sin inventario: avisa del motivo' ($x2.Consola.Contains('-ConfigMapSinInventario des: no tiene inventario. No pongo nada.')) $x2.Consola
-  Igual 'y nada cambia' (Hashes-Destino $b) (Hashes-Destino $e2)
+  Igual 'y nada cambia' (Hashes-Destino $b -SinPendiente) (Hashes-Destino $e2 -SinPendiente)
   Comprueba 'una fuente con otras mayusculas (PRE) vale' ((Corre (Base-M101 'm111-d3' 'acme-plat') @() 'PRE').Consola.Contains(', 5 puestos de pre'))
 }
 
@@ -1787,6 +1791,242 @@ $Pruebas['m104 (f) defecto: un defecto con credenciales sale como (por defecto: 
   Comprueba 'url-auth-clave: nombre de secreto, no ensena el valor y es de desarrollo (changeit)' ($s.Contains('- `env.url-auth-clave` (por defecto: secreto)' + $TextoDes)) $s
   Comprueba 'el valor con credenciales no sale en PENDIENTE.md' (-not $p.Contains('Pa55'))
   Comprueba 'ni changeit' (-not $p.Contains('changeit'))
+}
+
+# ---- m115: PENDIENTE.md fuera de git, una tabla que dice la verdad y pro nunca de otro entorno ----
+$FraseCommit = 'PENDIENTE.md ya esta en un commit del repo de configmap: sacalo con git rm --cached PENDIENTE.md y un commit.'
+# La frase de sin git: la ruta del repo nuevo y lo que hay que hacer.
+function Frase-SinGit($E) { return ($E.Destino + ' no es un repo git. Antes de subirlo: clona en otra carpeta el repo de configmap de este batch, mueve su carpeta .git aqui y relanza -ConfigMap (dejara PENDIENTE.md fuera de git). Despues, git status te dice que cambia frente al remoto.') }
+function Frase-SinTomar([string]$Entorno) { return ($Entorno.ToUpperInvariant() + ' no toma valores de otro entorno (-ConfigMapSinInventario): pide sus valores.') }
+function Exclude-De([string]$Repo) { return [System.IO.File]::ReadAllText((Join-Path (Join-Path (Join-Path $Repo '.git') 'info') 'exclude')) }
+function Lineas-De-Texto([string]$Texto, [string]$Linea) { return @($Texto -split '\r?\n' | Where-Object { $_ -ceq $Linea }).Count }
+# El estado de una variable en la tabla de un entorno de PENDIENTE.md (la ultima columna de su fila), o '' si no sale.
+function Estado-Tabla([string]$Pendiente, [string]$Entorno, [string]$Variable) {
+  $s = Seccion $Pendiente ('Entorno ' + $Entorno.ToUpperInvariant())
+  $m = [regex]::Match($s, '(?m)^\| ' + [regex]::Escape($Variable) + ' \| .*? \| ([^|]*) \|\s*$')
+  return $m.Groups[1].Value
+}
+
+$Pruebas['m115 (a) repo git: tras git init, PENDIENTE.md queda en info/exclude (una sola vez) y git status no lo lista; ya no habla de que no es un repo; sin llamadas a Copilot'] = {
+  $e = Nuevo-Escenario 'm115-a'
+  Planes-Buenos $e
+  $x1 = Corre $e
+  Igual 'la primera pasada sale con 0' 0 $x1.R.Codigo
+  Comprueba 'sin git, la primera dice que no es un repo git' ($x1.Consola.Contains('no es un repo git')) $x1.Consola
+  $n = @(Llamadas-De $e).Count
+  [void](GitEn $e.Destino @('init', '-q'))
+  $x2 = Corre $e
+  Igual 'la segunda sale con 0' 0 $x2.R.Codigo
+  Igual 'la segunda no llama a Copilot' $n @(Llamadas-De $e).Count
+  Igual 'info/exclude lleva PENDIENTE.md una vez' 1 (Lineas-De-Texto (Exclude-De $e.Destino) 'PENDIENTE.md')
+  $st = GitEn $e.Destino @('status', '--porcelain', '--untracked-files=all')
+  Comprueba 'git status no lista PENDIENTE.md' (-not $st.Contains('PENDIENTE.md')) $st
+  Comprueba 'git status si lista los ficheros del repo (el exclude es solo de PENDIENTE.md)' ($st.Contains('config/des/variables')) $st
+  Comprueba 'con git ya no dice que no es un repo git (ni en la consola ni en PENDIENTE.md)' (-not $x2.Consola.Contains('no es un repo git') -and -not (Pendiente $e).Contains('no es un repo git')) $x2.Consola
+  Comprueba 'y no avisa de commit: no esta en ninguno' (-not $x2.Consola.Contains('git rm --cached')) $x2.Consola
+  $x3 = Corre $e
+  Igual 'la tercera no repite la linea' 1 (Lineas-De-Texto (Exclude-De $e.Destino) 'PENDIENTE.md')
+  Igual 'la tercera no llama a Copilot' $n @(Llamadas-De $e).Count
+  Igual 'y sale con 0' 0 $x3.R.Codigo
+}
+
+$Pruebas['m115 (b) sin git: la consola (al final) y el principio de PENDIENTE.md dicen que no es un repo git y como traer el .git; no se crea ningun .git'] = {
+  $e = Nuevo-Escenario 'm115-b'
+  Planes-Buenos $e
+  $x = Corre $e
+  Igual 'sale con 0' 0 $x.R.Codigo
+  $f = Frase-SinGit $e
+  Comprueba 'la consola lleva la frase entera' ($x.Consola.Contains($f)) $x.Consola
+  Comprueba 'y va despues del resumen' ($x.Consola.LastIndexOf($f) -gt $x.Consola.IndexOf('Repo de configmap hecho')) $x.Consola
+  $p = Pendiente $e
+  $princ = (@($p -split '\r?\n') | Select-Object -First 4) -join "`n"
+  Comprueba 'PENDIENTE.md lleva la misma frase al principio (tras el titulo)' ($princ.Contains($f)) $princ
+  Igual 'una sola vez en PENDIENTE.md' 1 ([regex]::Matches($p, [regex]::Escape('no es un repo git'))).Count
+  Comprueba 'no hace git init' (-not (Test-Path -LiteralPath (Join-Path $e.Destino '.git')))
+  $n = @(Llamadas-De $e).Count
+  $x2 = Corre $e
+  Comprueba 'relanzar sin git lo dice otra vez' ($x2.Consola.Contains($f))
+  Igual 'sin llamadas nuevas a Copilot' $n @(Llamadas-De $e).Count
+}
+
+$Pruebas['m115 (c) PENDIENTE.md ya en un commit: avisa de git rm --cached PENDIENTE.md; una vez sacado, ya no avisa; en los dos casos queda en info/exclude'] = {
+  $e = Nuevo-Escenario 'm115-c'
+  Planes-Buenos $e
+  [void](Corre $e)
+  Inicia-Repo $e.Destino
+  Comprueba 'PENDIENTE.md esta en el commit' ((GitEn $e.Destino @('ls-files')).Contains('PENDIENTE.md'))
+  $n = @(Llamadas-De $e).Count
+  $x = Corre $e
+  Igual 'sale con 0' 0 $x.R.Codigo
+  Comprueba 'la consola dice como sacarlo' ($x.Consola.Contains($FraseCommit)) $x.Consola
+  Comprueba 'y va despues del resumen' ($x.Consola.LastIndexOf($FraseCommit) -gt $x.Consola.IndexOf('Repo de configmap hecho')) $x.Consola
+  Igual 'info/exclude lleva PENDIENTE.md una vez' 1 (Lineas-De-Texto (Exclude-De $e.Destino) 'PENDIENTE.md')
+  Igual 'sin llamadas nuevas a Copilot' $n @(Llamadas-De $e).Count
+  [void](GitEn $e.Destino @('rm', '-q', '--cached', 'PENDIENTE.md'))
+  [void](GitEn $e.Destino @('commit', '-q', '-m', 'saca PENDIENTE.md'))
+  $y = Corre $e
+  Comprueba 'sacado del commit, ya no avisa' (-not $y.Consola.Contains('git rm --cached')) $y.Consola
+  Igual 'y sigue una sola vez en info/exclude' 1 (Lineas-De-Texto (Exclude-De $e.Destino) 'PENDIENTE.md')
+  Comprueba 'git status no lo lista' (-not (GitEn $e.Destino @('status', '--porcelain')).Contains('PENDIENTE.md'))
+}
+
+$Pruebas['m115 (d) puesto a mano: un <PENDIENTE> cambiado por un valor sale puesto a mano (compruebalo) y en configmap.json a mano; un secreto, un comentario o lo puesto sin IA no; sin llamadas a Copilot'] = {
+  $e = Nuevo-Escenario 'm115-d'
+  Planes-Buenos $e
+  $x1 = Corre $e
+  Igual 'la primera pasada sale con 0' 0 $x1.R.Codigo
+  $p1 = Pendiente $e
+  Igual 'antes: env.cliente en PRE esta pendiente' 'pendiente' (Estado-Tabla $p1 'pre' 'env.cliente')
+  Igual 'antes: env.cliente en DES esta pendiente' 'pendiente' (Estado-Tabla $p1 'des' 'env.cliente')
+  $mio = (Lee-Destino $e 'config/pre/variables').Replace('pfx.variables.env.cliente=<PENDIENTE>', 'pfx.variables.env.cliente=acme-pre-a-mano')
+  Comprueba 'el valor a mano ha cambiado el fichero' ($mio.Contains('env.cliente=acme-pre-a-mano'))
+  [System.IO.File]::WriteAllText((Get-Ruta $e.Destino 'config/pre/variables'), $mio)
+  $coment = (Lee-Destino $e 'config/des/variables') + "# pfx.variables.env.ruta-entrada=/data/des/entrada`n"
+  [System.IO.File]::WriteAllText((Get-Ruta $e.Destino 'config/des/variables'), $coment)
+  $n = @(Llamadas-De $e).Count
+  $x2 = Corre $e
+  Igual 'la segunda sale con 0' 0 $x2.R.Codigo
+  Igual 'el numero de pendientes del resumen baja en uno' ($x1.R.Pendientes - 1) $x2.R.Pendientes
+  Igual 'el fichero sigue con tu valor' $mio (Lee-Destino $e 'config/pre/variables')
+  Igual 'Copilot no se llama' $n @(Llamadas-De $e).Count
+  $p2 = Pendiente $e
+  Igual 'PRE: env.cliente sale puesto a mano (compruebalo)' 'puesto a mano (compruebalo)' (Estado-Tabla $p2 'pre' 'env.cliente')
+  Igual 'DES: env.cliente sigue pendiente (nadie lo ha tocado)' 'pendiente' (Estado-Tabla $p2 'des' 'env.cliente')
+  Igual 'DES: una linea de comentario con valor no cuenta' 'pendiente' (Estado-Tabla $p2 'des' 'env.ruta-entrada')
+  Igual 'PRE: lo que salio del inventario sigue como valor puesto' 'valor puesto' (Estado-Tabla $p2 'pre' 'env.ruta-entrada')
+  Igual 'PRE: el secreto sigue secreto' 'secreto: hay que pedir el Secret' (Estado-Tabla $p2 'pre' 'env.url-auth-clave')
+  $sec = (Lee-Destino $e 'config/pre/secretos').Replace('<PENDIENTE: nombre del Secret>', 'acme-secreto')
+  [System.IO.File]::WriteAllText((Get-Ruta $e.Destino 'config/pre/secretos'), $sec)
+  $x3 = Corre $e
+  Igual 'con el nombre del Secret puesto a mano: sale con 0' 0 $x3.R.Codigo
+  Igual 'el secreto no cambia de estado (no es puesto a mano)' 'secreto: hay que pedir el Secret' (Estado-Tabla (Pendiente $e) 'pre' 'env.url-auth-clave')
+  Igual 'y env.cliente sigue puesto a mano' 'puesto a mano (compruebalo)' (Estado-Tabla (Pendiente $e) 'pre' 'env.cliente')
+  $v = @((Json-Datos $e).entornos | Where-Object { $_.nombre -ceq 'pre' })[0].variables
+  Igual 'configmap.json: env.cliente en PRE, estado a mano' 'a mano' "$(@($v | Where-Object { $_.variable -ceq 'env.cliente' })[0].estado)"
+  Igual 'configmap.json: el secreto sigue secreto' 'secreto' "$(@($v | Where-Object { $_.variable -ceq 'env.url-auth-clave' })[0].estado)"
+  Igual 'configmap.json: lo del inventario sigue valor' 'valor' "$(@($v | Where-Object { $_.variable -ceq 'env.ruta-entrada' })[0].estado)"
+}
+
+# El escenario de siempre con PRO sin carpeta en el inventario (y DES, como siempre): la IA deja <PENDIENTE> en todo PRO.
+function Escenario-Pro([string]$Nombre) {
+  $e = Nuevo-Escenario $Nombre
+  Remove-Item -LiteralPath (Join-Path $e.Inv 'PRO') -Recurse -Force
+  Planes-Buenos $e
+  $pares = [ordered]@{}
+  foreach ($k in $ParesBuenos.Keys) { $pares[$k] = $ParesBuenos[$k] }
+  $pares['env.cliente'] = 'ninguna'   # su clave solo estaba en el inventario de PRO
+  Plan $e 'configmap-variables-1' $null (Respuesta-Variables $pares)
+  Plan $e 'configmap-entorno-pro' (Ficheros-Entorno 'pro' (Ficheros-Referencia) $Valores['des'])
+  return $e
+}
+
+$Pruebas['m115 (e) -ConfigMapSinInventario: un entorno pro sin inventario no toma valores de otro (queda <PENDIENTE>, con el aviso en consola y en PENDIENTE.md); DES, que no es pro, los toma como hoy y su tabla no dice a mano'] = {
+  $e = Escenario-Pro 'm115-e'
+  $x = Corre $e @() 'pre'
+  Igual 'sale con 0' 0 $x.R.Codigo
+  $f = Frase-SinTomar 'pro'
+  Comprueba 'la consola dice que PRO no toma valores de otro entorno' ($x.Consola.Contains($f)) $x.Consola
+  Igual 'y lo dice una vez' 1 ([regex]::Matches($x.Consola, [regex]::Escape($f))).Count
+  $lp = Lineas-Destino $e 'config/pro/variables'
+  foreach ($k in @('ruta-entrada', 'lote-pedidos-endpoint', 'reintentos', 'url-auth')) {
+    Comprueba "pro: $k sigue <PENDIENTE>" ($lp -ccontains "pfx.variables.env.$k=<PENDIENTE>") (Lee-Destino $e 'config/pro/variables')
+  }
+  $ld = Lineas-Destino $e 'config/des/variables'
+  Comprueba 'des (no es pro): ruta-entrada toma el valor de PRE, como hoy' ($ld -ccontains 'pfx.variables.env.ruta-entrada=/data/pre/entrada') (Lee-Destino $e 'config/des/variables')
+  Comprueba 'des: y url-auth tambien' ($ld -ccontains 'pfx.variables.env.url-auth=https://auth.pre.acme.test/token')
+  $lista = @((Json-Datos $e).sinInventario.lista)
+  Comprueba 'configmap.json: hay puestos y todos son de des' ($lista.Count -gt 0 -and @($lista | Where-Object { $_.entorno -cne 'des' }).Count -eq 0) (($lista | ForEach-Object { "$($_.entorno):$($_.fichero)" }) -join ' ')
+  $p = Pendiente $e
+  Comprueba 'PENDIENTE.md: Entorno PRO lleva la misma frase' ((Seccion $p 'Entorno PRO').Contains($f)) $p
+  Comprueba 'y Entorno DES no' (-not (Seccion $p 'Entorno DES').Contains($f))
+  Comprueba 'y Entorno DES dice que toma los valores de PRE como hoy' ((Seccion $p 'Entorno DES').Contains($FraseDesFuente)) (Seccion $p 'Entorno DES')
+  Igual 'DES: lo que puso el script no es a mano: la tabla sigue pendiente' 'pendiente' (Estado-Tabla $p 'des' 'env.ruta-entrada')
+  Igual 'PRO: la tabla sigue pendiente' 'pendiente' (Estado-Tabla $p 'pro' 'env.ruta-entrada')
+  $y = Corre $e
+  Comprueba 'sin -ConfigMapSinInventario no hay aviso de pro' (-not $y.Consola.Contains($f)) $y.Consola
+}
+
+$Pruebas['m115 (e2) Set-SinInventarioConfigMap: pro, prod y produccion (con cualquier mayuscula) sin inventario no toman nada y avisan; cert y otro nombre parecido (proxy, preprod) siguen tomando'] = {
+  $r = Join-Path $Dir 'm115-e2'
+  if (Test-Path -LiteralPath $r) { Remove-Item -LiteralPath $r -Recurse -Force }
+  Escribe $r 'config/pre/variables' "uno=a`n"
+  $sin = @('pro', 'PROD', 'Produccion', 'cert', 'proxy', 'preprod')
+  foreach ($s in $sin) { Escribe $r "config/$s/variables" "uno=<PENDIENTE>`n" }
+  $script:CmSecretos.Clear()
+  $todo = @(Set-SinInventarioConfigMap $r 'pre' (Inv-Falso @('pre') $sin) @() @() *>&1)
+  $res = @($todo | Where-Object { $_ -is [System.Management.Automation.PSCustomObject] })
+  $txt = ((@($todo | Where-Object { $_ -isnot [System.Management.Automation.PSCustomObject] }) | ForEach-Object { "$_" }) -join "`n")
+  Igual 'toman cert, proxy y preprod (en el orden del inventario)' 'cert,proxy,preprod' (($res | ForEach-Object { $_.entorno }) -join ',')
+  foreach ($s in @('pro', 'PROD', 'Produccion')) {
+    Igual "$s no se toca" "uno=<PENDIENTE>`n" (Lee $r "config/$s/variables")
+    Comprueba "$s avisa" ($txt.Contains((Frase-SinTomar $s))) $txt
+  }
+  foreach ($s in @('cert', 'proxy', 'preprod')) {
+    Igual "$s toma el valor" "uno=a`n" (Lee $r "config/$s/variables")
+    Comprueba "$s no avisa de eso" (-not $txt.Contains((Frase-SinTomar $s))) $txt
+  }
+}
+
+$Pruebas['m115 (f) Set-Excluidos: sin lineas anade .rescate/, target/ y migracion-*/ como siempre (byte a byte, sin repetir); con lineas anade solo esas, una vez'] = {
+  $nuevo = {
+    param($nombre)
+    $d = Join-Path $Dir $nombre
+    if (Test-Path -LiteralPath $d) { Remove-Item -LiteralPath $d -Recurse -Force }
+    [void](New-Item -ItemType Directory -Path $d -Force)
+    [void](GitEn $d @('init', '-q'))
+    return $d
+  }
+  $r = & $nuevo 'm115-f1'
+  $base = Exclude-De $r
+  Set-Excluidos $r
+  $uno = $base + "`n.rescate/`ntarget/`n" + "`nmigracion-*/`n"
+  Igual 'sin lineas: lo de siempre, byte a byte' $uno (Exclude-De $r)
+  Set-Excluidos $r
+  Igual 'una segunda llamada no cambia nada' $uno (Exclude-De $r)
+  $r2 = & $nuevo 'm115-f2'
+  $base2 = Exclude-De $r2
+  [System.IO.File]::AppendAllText((Join-Path $r2 '.git/info/exclude'), "`n.rescate/`ntarget/`n")
+  Set-Excluidos $r2
+  Igual 'con .rescate/ ya puesto: solo anade migracion-*/' ($base2 + "`n.rescate/`ntarget/`n" + "`nmigracion-*/`n") (Exclude-De $r2)
+  $r3 = & $nuevo 'm115-f3'
+  $base3 = Exclude-De $r3
+  Set-Excluidos $r3 @('PENDIENTE.md')
+  Igual 'con una linea: solo esa (ni .rescate/ ni target/ ni migracion-*/)' ($base3 + "`nPENDIENTE.md`n") (Exclude-De $r3)
+  Set-Excluidos $r3 @('PENDIENTE.md')
+  Igual 'repetida: no cambia' ($base3 + "`nPENDIENTE.md`n") (Exclude-De $r3)
+  Set-Excluidos $r3 @('PENDIENTE.md', 'otra.txt')
+  Igual 'con dos, una ya puesta: anade solo la que falta' ($base3 + "`nPENDIENTE.md`n" + "`notra.txt`n") (Exclude-De $r3)
+  $r4 = & $nuevo 'm115-f4'
+  [System.IO.File]::AppendAllText((Join-Path $r4 '.git/info/exclude'), "PENDIENTE.md`r`n")
+  $crlf = Exclude-De $r4
+  Set-Excluidos $r4 @('PENDIENTE.md')
+  Igual 'la linea puesta con CRLF cuenta como puesta' $crlf (Exclude-De $r4)
+}
+
+$Pruebas['m115 (g) migracion.ps1 (llamada a Set-Excluidos): el exclude del migrado queda con .rescate/, target/ y migracion-*/ una vez, como siempre'] = {
+  $e = Migra-Escenario 'm115-g'
+  $base = Exclude-De $e.Migrado
+  $r = Migra-C9 $e @('-ConfigMap', '-Inventario', $e.Inv, '-ConfigMapReferencia', $e.Ref)
+  Igual 'sale con 0' 0 $r.Codigo
+  $esperado = $base + "`n.rescate/`ntarget/`n" + "`nmigracion-*/`n"
+  Igual 'exclude: lo de antes y las tres lineas, byte a byte' $esperado (Exclude-De $e.Migrado)
+  $r2 = Migra-C9 $e @('-ConfigMap')
+  Igual 'relanzar sale con 0' 0 $r2.Codigo
+  Igual 'y no lo cambia' $esperado (Exclude-De $e.Migrado)
+}
+
+$Pruebas['m115 (h) sin -ConfigMapSinInventario: para un entorno pro sin inventario la consola dice que pida sus valores y no sugiere el parametro; DES (no es pro) sigue con la sugerencia de hoy'] = {
+  $e = Escenario-Pro 'm115-h'
+  $x = Corre $e
+  Igual 'sale con 0' 0 $x.R.Codigo
+  $pide = 'PRO no tiene inventario: pide sus valores (produccion nunca toma los de otro entorno).'
+  Comprueba 'PRO: la consola dice que pida sus valores' ($x.Consola.Contains($pide)) $x.Consola
+  Comprueba 'y va despues del resumen' ($x.Consola.IndexOf($pide) -gt $x.Consola.IndexOf('Repo de configmap hecho')) $x.Consola
+  Comprueba 'PRO: no sugiere -ConfigMapSinInventario' (-not $x.Consola.Contains('PRO no tiene inventario: si usa los valores de otro entorno')) $x.Consola
+  Comprueba 'DES: sigue con la sugerencia de hoy' ($x.Consola.Contains($AvisoDes)) $x.Consola
+  Igual 'DES: la sugerencia sale una vez' 1 ([regex]::Matches($x.Consola, [regex]::Escape('relanza con -ConfigMapSinInventario'))).Count
+  $y = Corre $e @() 'pre'
+  Comprueba 'con -ConfigMapSinInventario no sale ni lo uno ni lo otro (como hoy: solo el aviso de pro de m115 (e))' (-not $y.Consola.Contains('pide sus valores (produccion') -and -not $y.Consola.Contains('relanza con -ConfigMapSinInventario')) $y.Consola
 }
 
 Invoke-Banco $Pruebas 'tests/probar-configmap.ps1'
