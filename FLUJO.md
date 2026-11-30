@@ -235,7 +235,7 @@ Qué hace, en este orden. Para en la primera cosa que falla, con una parada `cie
 4. **Avanza tu rama** con `git merge --ff-only`, y solo si es un fast-forward. Antes apunta en `estado.json`, en `cierre`, el commit de tu rama de antes y la línea para deshacerlo. Esa línea sale también por consola: `git -C "C:\ruta\migrado" reset --hard <commit-de-antes>`.
 5. **Te dice qué revisar antes del push**: los commits que tocan `src/main/resources` (la configuración) salen en la consola y en `cierre.revisar`. No hace push: el push es siempre tuyo.
 
-Relanzar la pasada no deshace el cierre. Y lanzar `-Cierre` otra vez con tu rama ya en el commit del cierre solo dice «Ya está juntado» y cómo deshacerlo, sin lanzar Maven.
+Relanzar la pasada no deshace el cierre. Y lanzar `-Cierre` otra vez con tu rama ya en el commit del cierre solo dice «Ya está juntado» y cómo deshacerlo, sin lanzar Maven, si la carpeta de rescate no ha recibido commits desde entonces; si los tiene (un arreglo a mano o una pasada nueva), dice cuántos y los junta con todas las comprobaciones, y si cambian el código para y da la línea de `prueba-local.ps1` que toca lanzar antes.
 
 | Motivo | Qué ha pasado | Qué haces |
 |---|---|---|
