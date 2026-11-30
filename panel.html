@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Panel de migración</title>
+<link rel="icon" href="data:,">
+<style>
+/* Aspecto de la maqueta B (tablero). Sin fuentes ni nada de internet. */
+:root {
+  --bg: #f4f5f8; --card: #ffffff; --ink: #18202f; --muted: #5d6779; --line: #e3e6ec; --soft: #f0f2f6;
+  --accent: #2b63e0; --accent-soft: #e8efff; --ok: #0f7a55; --ok-soft: #e3f5ec; --wait: #6a3fc4; --wait-soft: #f0eafd;
+  --warn: #a8540a; --warn-soft: #fdf0e2; --mono: Consolas, "Cascadia Mono", ui-monospace, monospace;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.45 "Segoe UI", system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--ink); }
+header.top { display: flex; align-items: center; gap: 16px; padding: 14px 28px; background: var(--card); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 2; }
+header.top h1 { font-size: 18px; margin: 0; letter-spacing: -.01em; }
+header.top .sub { color: var(--muted); font-size: 13px; }
+header.top .esp { flex: 1; }
+.btn { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 8px; padding: 6px 11px; font: inherit; font-size: 13px; cursor: pointer; white-space: nowrap; }
+.btn:hover { border-color: #c5cbd6; background: var(--soft); }
+.btn.pri { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn.pri:hover { filter: brightness(1.07); }
+.btn.ok { background: var(--ok); border-color: var(--ok); color: #fff; }
+.chip { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 999px; white-space: nowrap; }
+.chip::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.chip.ok { color: var(--ok); background: var(--ok-soft); }
+.chip.go { color: var(--accent); background: var(--accent-soft); }
+.chip.wait { color: var(--wait); background: var(--wait-soft); }
+.chip.warn { color: var(--warn); background: var(--warn-soft); }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 1px 2px rgba(16, 24, 40, .04); }
+.eyebrow { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.mono, .cmd code { font-family: var(--mono); font-size: 13px; }
+.cmd { display: flex; align-items: center; gap: 10px; background: #101828; color: #e4e9f2; border-radius: 9px; padding: 9px 10px 9px 13px; }
+.cmd code { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cmd .btn { background: #26324a; border-color: #34425f; color: #e4e9f2; }
+.cmd .lbl { font-size: 12px; color: #9aa6bd; min-width: 104px; }
+.cmd { min-width: 0; }
+.ruta { font-family: var(--mono); font-size: 12.5px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.campo { display: grid; gap: 4px; }
+.campo label { font-size: 12px; font-weight: 600; color: var(--muted); }
+.campo input { font-family: var(--mono); font-size: 12.5px; padding: 7px 9px; border: 1px solid var(--line); border-radius: 8px; background: #fbfcfd; color: var(--ink); width: 100%; }
+.campo .deriv { font-size: 12px; color: var(--muted); }
+.paso { display: grid; grid-template-columns: 26px 1fr auto; gap: 10px; align-items: start; padding: 10px 0; border-top: 1px solid var(--line); }
+.paso:first-child { border-top: 0; }
+.caja { width: 20px; height: 20px; border-radius: 6px; border: 1.5px solid #b8c0cc; display: grid; place-items: center; font-size: 13px; color: #fff; margin-top: 1px; }
+.caja.si { background: var(--ok); border-color: var(--ok); }
+.caja.ahora { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.paso .t { font-weight: 600; }
+.paso .d { font-size: 13px; color: var(--muted); }
+.paso.hecho .t { color: var(--muted); text-decoration: line-through; text-decoration-color: #b8c0cc; }
+.nprompt { font-family: var(--mono); font-size: 12px; font-weight: 700; color: var(--accent); background: var(--accent-soft); border-radius: 6px; padding: 1px 6px; }
+.donde { display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; color: var(--muted); }
+.donde b { color: var(--ink); font-weight: 600; }
+.enlaces { display: flex; gap: 14px; font-size: 13px; }
+.enlaces a { color: var(--accent); text-decoration: none; }
+.enlaces a:hover { text-decoration: underline; }
+.nota { font-size: 12.5px; color: var(--muted); }
+.relleno { background: #fff4c2; border-radius: 3px; padding: 0 2px; }
+
+[hidden] { display: none !important; }
+main { padding: 22px 28px 40px; display: grid; gap: 22px; }
+.banner { background: var(--warn-soft); color: var(--warn); border-radius: 10px; padding: 10px 14px; font-size: 13.5px; }
+.tablero { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; }
+.bt { padding: 14px 14px 12px; display: grid; gap: 10px; align-content: start; cursor: pointer; min-width: 0; transition: border-color .15s, box-shadow .15s; }
+.bt:hover { border-color: #c5cbd6; }
+.bt.sel { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.bt h2 { margin: 0; font-size: 17px; letter-spacing: -.01em; overflow-wrap: anywhere; }
+.bt h2.sinnombre { color: var(--muted); font-weight: 500; }
+.bt .cab { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.puntos { display: flex; gap: 4px; }
+.puntos i { height: 5px; flex: 1; border-radius: 3px; background: var(--line); }
+.puntos i.si { background: var(--ok); }
+.puntos i.salt { background: #9bd3bb; }
+.puntos i.ahora { background: var(--accent); }
+.sig { background: var(--soft); border-radius: 10px; padding: 9px 10px; display: grid; gap: 6px; }
+.sig .t { font-weight: 600; font-size: 13.5px; overflow-wrap: anywhere; }
+.sig .fila { display: flex; gap: 6px; flex-wrap: wrap; }
+.sig .motivo { font-size: 12.5px; color: var(--warn); }
+.foto { background: var(--ok-soft); color: var(--ok); border-radius: 8px; padding: 6px 10px; font-size: 13px; font-weight: 600; }
+.alavez { font-size: 12.5px; color: var(--muted); display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.alavez input { margin-left: auto; width: 16px; height: 16px; accent-color: var(--ok); cursor: pointer; }
+.btn.peq { padding: 2px 8px; font-size: 12px; }
+.btn[disabled] { opacity: .5; cursor: not-allowed; }
+.enlaces { flex-wrap: wrap; }
+
+.detalle { display: grid; grid-template-columns: 300px minmax(0, 1fr) minmax(0, 1.25fr); gap: 14px; align-items: start; }
+.detalle > .card { padding: 16px 18px; min-width: 0; }
+.detalle h3 { margin: 0 0 12px; font-size: 15px; overflow-wrap: anywhere; }
+.form, .cmds { display: grid; gap: 11px; }
+.cmds { gap: 8px; }
+.campo { min-width: 0; }
+.campo .deriv { overflow-wrap: anywhere; }
+.campo .deriv:empty { display: none; }
+.avisos { display: grid; gap: 6px; }
+.avisos:empty { display: none; }
+.aviso { background: var(--warn-soft); color: var(--warn); border-radius: 8px; padding: 6px 10px; font-size: 12.5px; overflow-wrap: anywhere; }
+
+button.caja { padding: 0; background: #fff; cursor: pointer; font: inherit; font-size: 13px; }
+button.caja.si { background: var(--ok); }
+button.caja.salt { border-style: dashed; color: var(--muted); }
+.paso > div { min-width: 0; }
+.paso .t, .paso .d { overflow-wrap: anywhere; }
+.paso .acciones { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.vista { margin-top: 12px; border-top: 1px solid var(--line); padding-top: 12px; display: grid; gap: 6px; }
+.prev { background: var(--soft); border-radius: 10px; padding: 10px 12px; font-family: var(--mono); font-size: 12px; white-space: pre-wrap; overflow-wrap: anywhere; color: #344054; max-height: 240px; overflow: auto; }
+.prev .falta { background: #ffd9d6; color: #a3190f; border-radius: 3px; padding: 0 2px; }
+
+.cmd.vacio code { color: #9aa6bd; font-style: italic; }
+.cmd code .falta { color: #ffd76a; }
+.grupo { display: grid; gap: 6px; min-width: 0; }
+.casos { display: flex; gap: 8px; }
+.casos input { flex: 1; min-width: 0; font-family: var(--mono); font-size: 12.5px; padding: 6px 9px; border: 1px solid var(--line); border-radius: 8px; background: #fbfcfd; color: var(--ink); }
+
+dialog { border: 1px solid var(--line); border-radius: 14px; width: min(760px, 92vw); max-height: 84vh; padding: 18px 20px; color: var(--ink); background: var(--card); }
+dialog::backdrop { background: rgba(16, 24, 40, .45); }
+dialog[open] { display: grid; gap: 12px; align-content: start; }
+dialog p { margin: 0; }
+.dlg-cab { display: flex; justify-content: space-between; align-items: center; }
+.dlg-cab h3 { margin: 0; font-size: 16px; }
+dialog .manual { width: 100%; height: 240px; font-family: var(--mono); font-size: 12px; padding: 9px; border: 1px solid var(--line); border-radius: 8px; resize: vertical; }
+dialog .fila { display: flex; gap: 8px; }
+.lista { display: grid; gap: 0; overflow: auto; max-height: 60vh; }
+.pr { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); }
+.pr:first-child { border-top: 0; }
+.pr .t { font-weight: 600; }
+.pr .d { font-size: 13px; color: var(--muted); }
+
+header.top { flex-wrap: wrap; }
+@media (max-width: 1100px) {
+  .detalle { grid-template-columns: minmax(0, 1fr); }
+  header.top, main { padding-left: 16px; padding-right: 16px; }
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Panel de migración</h1>
+  <span class="sub">Plan del <span id="fecha"></span>. Si no es el de hoy, haz <span class="mono">git pull</span></span>
+  <span class="esp"></span>
+  <button type="button" class="btn" id="b-prompts">Todos los prompts</button>
+  <button type="button" class="btn" id="b-batch">+ Batch</button>
+  <button type="button" class="btn" id="b-copia">Copia de seguridad</button>
+</header>
+<main>
+  <div class="banner" id="aviso-plan" hidden>No encuentro panel-plan.js junto a esta página: no hay plan. Haz git pull.</div>
+  <section class="tablero" id="tablero"></section>
+  <section class="detalle" id="detalle">
+    <div class="card" id="col-carpetas"></div>
+    <div class="card" id="col-pasos"></div>
+    <div class="card" id="col-comandos"></div>
+  </section>
+</main>
+<dialog id="dlg"></dialog>
+<script src="panel-plan.js"></script>
+<script src="panel.js"></script>
+</body>
+</html>
