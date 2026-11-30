@@ -73,7 +73,7 @@ window.PLAN = {
    "n": "65",
    "titulo": "Avisos del cierre que no cambian lo que hace el batch",
    "donde": "rescate",
-   "texto": "PROMPT 65 (avisos del cierre que no cambian lo que hace el batch; abre Copilot en la carpeta de rescate del batch: la del migrado acabada en -rescate)\n\nEl cierre ya esta hecho y dejo avisos que no lo paran. Estan en la carpeta del migrado (sin -rescate): migracion-<batch>\\datos\\estado.json, en cierre.avisos. Arreglalos aqui sin cambiar lo que hace el batch. No hagas commits en el repo del original y no deshagas el que hay. Cita fichero:linea de todo.\n1. javadoc-tipo y javadoc-metodo: pon el Javadoc que falta, en el idioma del resto del batch, sin tocar el codigo.\n2. estilo-logger: pasa esa clase a @Slf4j de Lombok, como el resto del batch (el campo se llama log), y quita el campo del logger. Nada mas en esa clase.\n3. limpieza (puede ser codigo muerto): para cada clase, busca quien la usa en src/main, en la configuracion (yml, properties, xml) y por su nombre en texto (reflexion, nombres de bean). Busca tambien su equivalente en el original (legacy en estado.json): si el original lo usa en algun job, no la borres y dime donde lo usa, porque puede faltar algo en el migrado. Borrala, con sus tests, solo si nadie la usa y el original no usa su equivalente. Si dudas, no la borres y dime por que.\n4. Cualquier otro aviso: dime que es y no lo cambies.\n5. mvn test en verde y un commit.\n6. Comprobacion final: una fila por aviso: aviso | fichero:linea | que has hecho (o por que nada). Despues, git status limpio y git log --oneline -2.\nAl final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte."
+   "texto": "PROMPT 65 (avisos del cierre que no cambian lo que hace el batch; abre Copilot en la carpeta de rescate del batch: la del migrado acabada en -rescate)\n\nEl cierre ya esta hecho y dejo avisos que no lo paran. Estan en la carpeta del migrado (sin -rescate): migracion-<batch>\\datos\\estado.json, en cierre.avisos. Arreglalos aqui sin cambiar lo que hace el batch. No hagas commits en el repo del original y no deshagas el que hay. Cita fichero:linea de todo.\n1. javadoc-tipo y javadoc-metodo: pon el Javadoc que falta, en el idioma del resto del batch, sin tocar el codigo.\n2. estilo-logger: pasa esa clase a @Slf4j de Lombok, como el resto del batch (el campo se llama log), y quita el campo del logger. Nada mas en esa clase. Si el logger tiene un nombre propio (getLogger con un texto) o es de otra clase, no lo cambies y dime si ese nombre sale en la configuracion de logs: puede escribir en otro fichero.\n3. limpieza (puede ser codigo muerto): para cada clase, busca quien la usa en src/main, en la configuracion (yml, properties, xml) y por su nombre en texto (reflexion, nombres de bean). Busca tambien su equivalente en el original (legacy en estado.json): si el original lo usa en algun job, no la borres y dime donde lo usa (job y step) y que hace el migrado en ese mismo step (fichero:linea), o di claro que le falta. Borrala, con sus tests, solo si nadie la usa y el original no usa su equivalente. Si dudas, no la borres y dime por que.\n4. Cualquier otro aviso: dime que es y no lo cambies.\n5. mvn test en verde y un commit.\n6. Comprobacion final: una fila por aviso: aviso | fichero:linea | que has hecho (o por que nada). Despues, git status limpio y git log --oneline -2.\nAl final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte."
   }
  ],
  "pasos": {
@@ -110,21 +110,25 @@ window.PLAN = {
     "id": "p65",
     "tipo": "prompt",
     "prompt": "65",
-    "nota": "En rescate: 2 de Javadoc, 2 de logger y 7 clases que pueden ser codigo muerto."
+    "hecho": true,
+    "nota": "Hecho el 30-11: commit en rescate."
+   },
+   {
+    "id": "dudas-65",
+    "tipo": "espera",
+    "texto": "En la misma ventana del 65 (solo lee): el texto del chat. Foto."
    },
    {
     "id": "prueba-3",
     "tipo": "comando",
     "comando": "prueba",
-    "opcional": true,
-    "nota": "Solo si el 65 hace un commit."
+    "nota": "Si las dudas no piden arreglo: el 65 cambia src/main."
    },
    {
     "id": "cierre-3",
     "tipo": "comando",
     "comando": "cierre",
-    "opcional": true,
-    "nota": "Solo si el 65 hace un commit. No mientras Copilot trabaja en la carpeta de configmap."
+    "nota": "No mientras Copilot trabaja en la carpeta de configmap."
    },
    {
     "id": "p58",
@@ -260,13 +264,14 @@ window.PLAN = {
    {
     "id": "arreglo-1",
     "tipo": "espera",
-    "texto": "Ventana nueva de Copilot en rescate: el texto del chat (el fichero de salida y los dos Javadoc)."
+    "texto": "Hecho el 30-11: el fichero de salida fuera de git y los dos Javadoc (commit en rescate).",
+    "hecho": true
    },
    {
     "id": "prueba-3",
     "tipo": "comando",
     "comando": "prueba",
-    "nota": "El Javadoc cambia src/main."
+    "nota": "Ahora: el Javadoc cambia src/main."
    },
    {
     "id": "cierre-3",
@@ -304,7 +309,13 @@ window.PLAN = {
     "id": "p61",
     "tipo": "prompt",
     "prompt": "61",
-    "nota": "En una ventana nueva de Copilot."
+    "hecho": true,
+    "nota": "Hecho el 30-11: commit en rescate (codigo de salida). Iba sin rellenar: no vio la referencia."
+   },
+   {
+    "id": "tz",
+    "tipo": "espera",
+    "texto": "En la misma ventana del 61 (solo lee): busca tz en los values*.yaml del despliegue del migrado y dime fichero:linea."
    },
    {
     "id": "pasada",
@@ -325,14 +336,19 @@ window.PLAN = {
     "id": "p57-2",
     "tipo": "prompt",
     "prompt": "57",
-    "nota": "Lanzado otra vez el 30-11: cuando acabe, foto."
+    "hecho": true,
+    "nota": "Hecho el 30-11: commit en rescate (arranca solo el unico job)."
    },
    {
-    "id": "p60",
-    "tipo": "prompt",
-    "prompt": "60",
-    "opcional": true,
-    "nota": "Solo si el 57 activa un perfil de Spring. En la misma ventana."
+    "id": "dudas-57",
+    "tipo": "espera",
+    "texto": "Hecho el 30-11: sin incrementer; la URL de BATCH sale del configmap.",
+    "hecho": true
+   },
+   {
+    "id": "incrementer-57",
+    "tipo": "espera",
+    "texto": "En la misma ventana del 57: el texto del chat (incrementer, su test y la URL de BATCH en el configmap). Foto."
    },
    {
     "id": "p61",
@@ -343,15 +359,12 @@ window.PLAN = {
     "id": "prueba-2",
     "tipo": "comando",
     "comando": "prueba",
-    "opcional": true,
-    "nota": "Solo si alguno ha hecho un commit."
+    "nota": "El 57 cambia src/main."
    },
    {
     "id": "cierre-2",
     "tipo": "comando",
-    "comando": "cierre",
-    "opcional": true,
-    "nota": "Solo si alguno ha hecho un commit."
+    "comando": "cierre"
    },
    {
     "id": "p62",

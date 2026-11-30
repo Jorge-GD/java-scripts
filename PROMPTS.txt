@@ -137,8 +137,8 @@ PROMPT 65 (avisos del cierre que no cambian lo que hace el batch; abre Copilot e
 
 El cierre ya esta hecho y dejo avisos que no lo paran. Estan en la carpeta del migrado (sin -rescate): migracion-<batch>\datos\estado.json, en cierre.avisos. Arreglalos aqui sin cambiar lo que hace el batch. No hagas commits en el repo del original y no deshagas el que hay. Cita fichero:linea de todo.
 1. javadoc-tipo y javadoc-metodo: pon el Javadoc que falta, en el idioma del resto del batch, sin tocar el codigo.
-2. estilo-logger: pasa esa clase a @Slf4j de Lombok, como el resto del batch (el campo se llama log), y quita el campo del logger. Nada mas en esa clase.
-3. limpieza (puede ser codigo muerto): para cada clase, busca quien la usa en src/main, en la configuracion (yml, properties, xml) y por su nombre en texto (reflexion, nombres de bean). Busca tambien su equivalente en el original (legacy en estado.json): si el original lo usa en algun job, no la borres y dime donde lo usa, porque puede faltar algo en el migrado. Borrala, con sus tests, solo si nadie la usa y el original no usa su equivalente. Si dudas, no la borres y dime por que.
+2. estilo-logger: pasa esa clase a @Slf4j de Lombok, como el resto del batch (el campo se llama log), y quita el campo del logger. Nada mas en esa clase. Si el logger tiene un nombre propio (getLogger con un texto) o es de otra clase, no lo cambies y dime si ese nombre sale en la configuracion de logs: puede escribir en otro fichero.
+3. limpieza (puede ser codigo muerto): para cada clase, busca quien la usa en src/main, en la configuracion (yml, properties, xml) y por su nombre en texto (reflexion, nombres de bean). Busca tambien su equivalente en el original (legacy en estado.json): si el original lo usa en algun job, no la borres y dime donde lo usa (job y step) y que hace el migrado en ese mismo step (fichero:linea), o di claro que le falta. Borrala, con sus tests, solo si nadie la usa y el original no usa su equivalente. Si dudas, no la borres y dime por que.
 4. Cualquier otro aviso: dime que es y no lo cambies.
 5. mvn test en verde y un commit.
 6. Comprobacion final: una fila por aviso: aviso | fichero:linea | que has hecho (o por que nada). Despues, git status limpio y git log --oneline -2.
@@ -155,37 +155,29 @@ La prueba completa y el cierre, cuando un paso lo pida:
 Si el cierre para por un conflicto: abre una ventana nueva de Copilot en la carpeta de rescate del batch, pega el texto que da el cierre despues de "Para pegar en Copilot:" y anade esto: "Antes del commit, mvn test en verde. Dime que has dejado de cada lado en cada conflicto (fichero:linea). No hagas commits en el repo del original y no deshagas el que hay. Comprobacion final: git status limpio y git log --oneline -3." Despues, el cierre otra vez: repite el solo la prueba completa.
 
 BATCH 1
-El cierre ya esta: 6 commits juntados, cobertura 78,8 %, 11 avisos.
-1. PROMPT 65, en una ventana nueva de Copilot en su carpeta de rescate: los avisos (2 de Javadoc, 2 de logger y 7 clases que pueden ser codigo muerto).
-2. Si hace un commit: la prueba completa y despues el cierre. No lances el cierre mientras Copilot este trabajando en su carpeta de configmap.
-3. A la vez, el configmap, uno detras de otro y cada uno en una ventana nueva en su carpeta de configmap: PROMPT 58 (todavia no es git), PROMPT 62 y PROMPT 64 (29 claves con valor por defecto).
+El 65 ya esta (un commit en rescate). Antes de la prueba, dos dudas: en la misma ventana del 65, el texto del chat (solo lee).
+1. Si no hay que arreglar nada: la prueba completa y despues el cierre. No lances el cierre mientras Copilot este trabajando en su carpeta de configmap.
+2. A la vez, configmap: PROMPT 58 (todavia no es git), despues 62 y despues 64, cada uno en una ventana nueva.
 
 BATCH 2
 1. El conflicto ya esta juntado (los dos lados, mvn test en verde). El cierre otra vez: repite el solo la prueba completa.
 2. Si el cierre deja avisos: PROMPT 65 y, si hace un commit, la prueba completa y el cierre.
 
 BATCH 3
-El 56 ha encontrado tres cosas antes del push.
-1. Ventana nueva de Copilot en su carpeta de rescate: el texto del chat (un fichero de salida que se colo en un commit y los dos avisos de Javadoc del cierre).
-2. La prueba completa y despues el cierre: el Javadoc cambia src/main.
+1. Hecho: el fichero de salida fuera de git y los dos Javadoc (un commit en rescate).
+2. Ahora: la prueba completa y despues el cierre (el Javadoc cambia src/main).
 3. A la vez: PROMPT 64 en su repo de configmap (rutas y puerto que PRE y PRO no ponen).
 4. PROMPT 56 otra vez.
 
 BATCH 4
-1. PROMPT 61, en una ventana nueva de Copilot en su carpeta de rescate (el 55 ya esta).
-2. Despues, la pasada: arregla los casos distintos.
+El 61 ya esta: un commit en rescate (el codigo de salida). No encontro estado.json porque el prompt iba sin rellenar: en este batch cambia <migrado> y <batch> a mano hasta que el panel lo vea.
+1. En la misma ventana del 61 (solo lee): busca tz y TZ en los values*.yaml del despliegue del migrado y dime fichero:linea.
+2. La pasada: arregla los casos distintos.
 .\migracion.ps1 -Legacy "<original>" -Migrado "<migrado>"
 
 BATCH 5
-El cierre ya esta: juntados 2 commits.
-1. PROMPT 57: lanzado otra vez. Cuando acabe, mandame la foto: el cierre avisa de que el job puede no arrancar en el servidor, y eso es lo que mira el 57.
-2. PROMPT 61, en su carpeta de rescate.
-3. Si alguno de los dos ha hecho un commit: la prueba completa y despues el cierre.
-Configmap: el bueno es el clon del remoto (rama feature, nombres sin sufijo). La carpeta de configmap.json lleva el sufijo en los nombres y cada cierre la rehace: no la uses ni la subas. Tampoco la tercera copia (solo tiene el esqueleto). No borres ninguna.
-4. En el clon bueno, PENDIENTE.md esta en un commit y no se sube. En PowerShell, en esa carpeta:
-   git rm --cached PENDIENTE.md
-   Add-Content .git\info\exclude "PENDIENTE.md"
-   git commit -m "<el mismo prefijo que los commits de esa rama>chore(configmap): keep PENDIENTE.md out of git"
-   git status -sb
+El 57 ya esta (un commit en rescate: arranca solo el unico job, como la referencia). La duda ya esta: el job no tiene incrementer y la URL de BATCH sale del configmap. En la misma ventana del 57, el texto del chat (un commit con el incrementer y su test).
+1. PROMPT 61 en la carpeta de rescate.
+2. Si hace un commit, o el 57 ya lo hizo: la prueba completa y despues el cierre.
 
 Antes del push de cada batch: PROMPT 56, en la carpeta del migrado. El push de ninguno, todavia.
