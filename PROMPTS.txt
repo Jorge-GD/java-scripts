@@ -12,6 +12,23 @@ Comprobacion final, con la herramienta y no con copias tuyas. Desde la carpeta j
 Dame la tabla que saca cada lanzamiento (Casos, Iguales, Distintos, Sin probar) con sus lineas de grupos y avisos; para cada caso que no salga igual, por que. Y git status de los dos repos (src/main del original sin tocar) y los commits nuevos de rescate.
 
 
+PROMPT 56 (antes del push; abre Copilot en la carpeta del migrado; solo lee)
+
+El cierre ya ha juntado la carpeta de rescate en la rama del migrado. Antes del push, comprueba esto. Solo lees: no hagas commits, push, stash ni cambios en ningun repo. No escribas contrasenas ni valores de secretos: de un secreto, solo su nombre y fichero:linea. Los datos del batch estan en migracion-<batch>\datos.
+1. La rama: git status -sb; que es la rama de la pasada (ramaOrigen en estado.json); los commits que subiria el push (git log --oneline @{u}..HEAD, o -15 si no tiene upstream); los commits posteriores al cierre (git log --oneline <cierre.sha de estado.json>..HEAD), que no deberian tocar codigo; y los ficheros que subiria fuera de src y pom.xml (git diff --stat @{u}..HEAD -- . ':!src' ':!pom.xml').
+2. Los commits que el cierre marco como de configuracion (cierre.revisar en estado.json): de cada uno, que claves cambia y de donde sale su valor (fichero:linea del original si viene de el).
+3. Los avisos del cierre (cierre.avisos en estado.json) que pueden cambiar lo que pasa en el servidor, con cita.
+4. La prueba en local (prueba-local.json): por job, cuantos casos iguales acabaron COMPLETED en los dos lados. Si un job no tiene ninguno, o todos sus iguales son el mismo fallo en los dos lados, dimelo: ese job no se ha probado de verdad.
+5. El repo de configmap (su carpeta es destino en configmap.json):
+   a) si es un repo git; git status; commits sin subir; que PENDIENTE.md no se vaya a subir; que no lleve carpetas ni ficheros de herramientas que no tenga el repo de configmap de referencia; que ningun fichero tenga una contrasena o un token escritos (solo fichero:linea); cuantos <PENDIENTE> quedan en los ficheros por entorno.
+   b) las claves del inventario del original (inventario en configmap.json) que en algun entorno no acaban en ninguna variable del configmap, y si el migrado tiene esa clave con un valor fijo en su application*.yml: entonces el valor de ese entorno se pierde.
+   c) las claves que lee el codigo del migrado (@Value, @ConfigurationProperties, System.getenv, o ${...} que solo definen los perfiles local, dev o test) y no tienen valor en el configmap de pre o de pro.
+   d) si algun entorno tomo los valores de otro (secciones "Puesto de ..." de PENDIENTE.md) y cual: pro nunca debe llevar valores de pre.
+   e) los secretos que hay que pedir (solo nombres).
+6. Acaba con la lista de lo que falta antes del push y los comandos de push que lanzaria yo, sin lanzarlos: la rama del migrado y el configmap a una rama nueva (nunca directo a main), cada uno con su PR.
+Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
+
+
 PROMPT 54 (abre Copilot en la carpeta del migrado; solo en el batch que te diga)
 
 La carpeta del migrado no esta en la rama de la que salio la carpeta de rescate, y tiene commits que rescate no tiene. Hay que dejarla en el commit en que la herramienta hizo su diagnostico, sin perder nada: si la pasada se relanza con otro commit, la herramienta rehace el diagnostico y aparta la correccion.
@@ -82,20 +99,36 @@ Tu cambio del arranque activa un perfil de Spring tambien en el servidor. Antes 
 Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
 
 
-COMANDOS (en PowerShell, desde la carpeta java-scripts; cambia lo que va entre < > por las rutas de cada batch; -Legacy y -Migrado siempre del MISMO batch)
+PROMPT 61 (lo que el servidor hace y la prueba en local no; abre Copilot en la carpeta de rescate del batch: la del migrado acabada en -rescate)
 
-1. BATCH 1. El cierre ha parado por distintos en un job. El prompt de las filas desplazadas, en su carpeta de rescate; mandame la foto. Cuando su comprobacion salga igual, el cierre otra vez (repite el solo la prueba completa):
+La prueba en local lanza cada job desde un test: no mira como acaba el proceso ni que pasa al relanzarlo. Compara el original, la referencia y el migrado en estos puntos. Los datos del batch estan en la carpeta del migrado (esta, sin -rescate): migracion-<batch>\datos\estado.json; legacy es la carpeta del original y plantilla la del batch de referencia. No hagas commits en el repo del original ni en el de referencia, y no deshagas el que hay. No toques la carpeta del migrado: los cambios, solo aqui. Cita fichero:linea de todo.
+1. Codigo de salida: con que codigo acaba el proceso cuando el job acaba COMPLETED y cuando acaba FAILED o con una excepcion (System.exit, SpringApplication.exit, ExitCodeGenerator), y que hace con ese codigo el script de arranque del original. El planificador da por bueno un 0.
+2. Relanzar: que pasa si el planificador lanza dos veces seguidas con los mismos argumentos, y si relanza tras un FAILED (incrementer, parametros del job, restartable).
+3. Fin del proceso: si el proceso termina solo cuando acaba el job (spring.main.web-application-type, hilos o pools que se quedan vivos).
+4. JVM: las opciones -X y -D del script de arranque del original (memoria y otras) y si el migrado o el configmap de referencia las ponen.
+5. Zona horaria y locale: cuales usa el original (script, -Duser.timezone, TZ) y cuales tendra el migrado en el contenedor (configmap de referencia, Dockerfile); y donde calcula el batch fechas como hoy, ayer o el mes anterior.
+6. Una tabla: punto | original | referencia | migrado | igual o distinto.
+7. Si el 1 o el 2 salen distintos del original: cambialo aqui para que el migrado haga lo mismo que el original, sin cambiar nada mas, con un test unitario que lo compruebe (para el 1: un job que acaba FAILED da un codigo distinto de 0). mvn test en verde y un commit. Del 3 al 5 no cambies codigo: dime que falta y donde se pondria (configmap o guion de pre).
+8. Comprobacion final: git status limpio aqui, git log --oneline -3 y la tabla del 6 otra vez.
+Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
+
+
+COMANDOS (en PowerShell, desde la carpeta java-scripts; cambia lo que va entre < > por las rutas de cada batch; -Legacy y -Migrado siempre del MISMO batch; en un mismo batch, los prompts uno detras de otro, nunca a la vez)
+
+0. TODOS LOS BATCH, antes de su proxima prueba completa: el prompt de lo que el servidor hace y la prueba no, en la carpeta de rescate de cada uno. Mandame la foto de cada uno.
+
+1. BATCH 1. El prompt de las filas desplazadas y despues el del 0, en su carpeta de rescate; foto de cada uno. Cuando los dos esten, el cierre otra vez (repite el solo la prueba completa):
 .\migracion.ps1 -Legacy "<original>" -Migrado "<migrado>" -Cierre
 
-2. BATCH 2. El prompt del perfil, en la misma ventana del arranque; mandame la foto. Despues la prueba completa y, cuando acabe, el cierre:
+2. BATCH 2. El prompt del perfil (en la misma ventana del arranque) y despues el del 0; foto de cada uno. Despues la prueba completa y, cuando acabe, el cierre:
 .\prueba-local.ps1 -Legacy "<original>" -Migrado "<migrado>"
 .\migracion.ps1 -Legacy "<original>" -Migrado "<migrado>" -Cierre
 
-3. BATCH 5. Cuando acabe el prompt del arranque, mandame la foto. Si su cambio activa un perfil, el prompt del perfil antes de probar. Si ha hecho un commit, la prueba completa y el cierre (los dos comandos del 2). A la vez, el prompt del repo de configmap sin git, en la carpeta de su repo de configmap nuevo.
+3. BATCH 5. Cuando acabe el prompt del arranque, foto. Si su cambio activa un perfil, el del perfil. Despues el del 0. Si alguno ha hecho un commit, la prueba completa y el cierre (los dos comandos del 2). A la vez, en otra ventana, el prompt del repo de configmap sin git, en la carpeta de su repo de configmap nuevo.
 
-4. BATCH 3. Mandame la foto del cierre.
+4. BATCH 3. Mandame la foto del cierre. Despues el del 0; si hace un commit, la prueba completa y el cierre otra vez.
 
 5. BATCH 4. Sus dos prompts en Copilot, uno detras de otro: primero el de las ramas. Mandame la foto de cada uno. La pasada, solo cuando te lo diga: su comando sale en la linea "Siguiente" de esto (solo lee):
 .\donde-estoy.ps1 -Migrado "<migrado>"
 
-El push de ninguno, todavia.
+Antes del push de cada batch: el prompt de antes del push, en la carpeta del migrado. El push de ninguno, todavia.
