@@ -37,14 +37,28 @@ Al arrancar debe decir "Original con el JDK ... (el guardado de este batch ...)"
 Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
 
 
-PROMPT 56 (antes del push; abre Copilot en la carpeta del migrado; solo en el batch que te diga; solo lee)
+PROMPT 57 (arranque como en el servidor; abre Copilot en la carpeta de rescate del batch: la del migrado acabada en -rescate)
 
-El cierre ya ha juntado la carpeta de rescate en la rama del migrado. Antes del push, comprueba esto. Solo lees: no hagas commits, push, stash ni cambios en ningun repo. No escribas contrasenas ni valores de secretos: de un secreto, solo su nombre y fichero:linea.
-1. La rama del migrado: git status -sb y los commits que subiria el push (git log --oneline @{u}..HEAD; si no tiene upstream, dilo y dame git log --oneline -10).
-2. Los commits que el cierre marco como de configuracion (migracion-<batch>\datos\estado.json, cierre.revisar): de cada uno, que claves cambia y de donde sale su valor (fichero:linea del original si viene de el).
-3. Los avisos del cierre (estado.json, cierre.avisos): cuales pueden cambiar lo que pasa en el servidor, no solo el estilo, con cita. Si hay uno de enable-batch: como se lanza el job al arrancar en el migrado y en el batch de referencia (su carpeta es plantilla en estado.json), y si en el servidor el job se lanzaria solo al arrancar.
-4. El repo de configmap (su carpeta es destino en migracion-<batch>\datos\configmap.json): si es un repo git; git status; los commits sin subir; que no lleve carpetas ni ficheros de herramientas que no tenga el repo de configmap de referencia; que PENDIENTE.md no se vaya a subir; que ningun fichero tenga una contrasena o un token escritos (solo fichero:linea). De PENDIENTE.md: cuantos <PENDIENTE> quedan por entorno, los tres motivos que mas se repiten y los secretos que hay que pedir (solo nombres).
-5. Acaba con la lista de lo que falta antes del push y los comandos de push que lanzaria yo, sin lanzarlos.
+Quiero saber si el migrado arranca en el servidor igual que el batch de referencia, que alli ya funciona. Los datos del batch estan en la carpeta del migrado (esta, sin -rescate): migracion-<batch>\datos\estado.json; legacy es la carpeta del original y plantilla la del batch de referencia. No hagas commits en el repo del original ni en el de referencia, y no deshagas el que hay. No toques la carpeta del migrado: los cambios, solo aqui. Cita fichero:linea de todo.
+1. El original: con que argumentos se lanza en el servidor (sus scripts de arranque, como run\*.sh, y su main) y como elige el job que corre.
+2. La referencia: como recibe y traduce esos argumentos (la clase con el main); que propiedades pone (spring.batch.job.enabled, spring.batch.job.name u otras); cuantos beans Job tiene; si usa @EnableBatchProcessing o DefaultBatchConfiguration; si lanza algun job a mano (JobLauncher, CommandLineRunner, ApplicationRunner); y con que DataSource guarda Spring Batch sus tablas BATCH_.
+3. El migrado (esta carpeta): lo mismo que en el 2. Dos reglas de Spring Boot 3 (guia oficial de migracion a 3.0): con varios beans Job, para lanzar uno al arrancar hay que darle spring.batch.job.name; y @EnableBatchProcessing, o un bean DefaultBatchConfiguration, apaga la configuracion automatica de Spring Batch.
+4. Una tabla, una fila por cada forma de lanzar el original: argumentos | que lanzaria al arrancar la referencia | que lanzaria el migrado (ningun job, cual, todos o error al arrancar) | base de datos de las tablas BATCH_ en cada uno.
+5. Si el migrado hace algo distinto que la referencia en esa tabla: cambialo aqui para que lo haga como la referencia, sin cambiar nada mas, con un test unitario que compruebe, con los argumentos del original, que job se lanza. mvn test en verde y un commit. Si la referencia no sirve de modelo (por ejemplo, el original lanza varios jobs a la vez y la referencia uno), no cambies nada y explicamelo.
+6. Comprobacion final: git status limpio aqui, git log --oneline -3 y la tabla del 4 otra vez, ya con el cambio.
+Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
+
+
+PROMPT 58 (repo de configmap nuevo que no es git; abre Copilot en esa carpeta, al lado del migrado)
+
+La herramienta escribio este repo de configmap sin git, y asi no se puede subir. No escribas contrasenas ni valores de secretos: de un secreto, solo su nombre. No hagas commits en el repo del original y no deshagas el que hay. Sin push.
+1. Busca su repo en el remoto: el mismo nombre que esta carpeta, en la misma organizacion que el repo de configmap de referencia (su carpeta es referencia en <migrado>\migracion-<batch>\datos\configmap.json; mira su git remote -v). Si no existe o no tienes acceso, para y dimelo.
+2. Si existe: clonalo al lado, con el nombre de esta carpeta acabado en -antes; mueve su carpeta .git a esta y deja la -antes como copia, sin .git. Anade PENDIENTE.md a .git\info\exclude. Dame git status y git diff --stat.
+   a) Cada linea que antes tenia un valor y ahora tiene <PENDIENTE> u otro valor: fichero:linea | antes | ahora. Si ahora es <PENDIENTE> y el valor de antes es de este batch y no es secreto, pon el de antes.
+   b) Cada fichero que git status da como borrado: que era y si hace falta. Si es configuracion de este batch que el nuevo no tiene, recuperalo con git checkout -- <fichero> y dimelo.
+3. Cada <PENDIENTE> que quede, una fila: entorno | fichero:linea | variable | de donde sale. Ponlo solo si sale de una fuente que puedas citar: el inventario del original (inventario en el mismo configmap.json), el repo de antes o, si es de la plataforma (vale lo mismo en todos los entornos de la referencia y no lleva el nombre de ningun batch), el configmap de referencia. El nombre y la clave de cada Secret, con el mismo patron que la referencia (cita fichero:linea del patron). Lo que no tenga fuente se queda <PENDIENTE>.
+4. Un commit en este repo con lo que haya, sin PENDIENTE.md.
+5. Comprobacion final: git status limpio, git log --oneline -2, cuantos <PENDIENTE> quedan por entorno, que ningun fichero lleva una contrasena o un token (solo fichero:linea) y el mensaje para plataforma: los Secret con sus claves por entorno, sin valores, y lo que siga faltando.
 Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
 
 
@@ -52,11 +66,14 @@ COMANDOS (en PowerShell, desde la carpeta java-scripts; cambia lo que va entre <
 
 1. BATCH 1. El cierre ya corre: cuando acabe, mandame la foto.
 
-2. BATCH 2 y BATCH 5. Su prompt de antes del push en Copilot, y mandame la foto. El push, todavia no.
-
-3. BATCH 3. La prueba completa; cuando acabe, el cierre. Mandame la foto de cada uno:
+2. BATCH 2 y BATCH 5. El prompt del arranque en Copilot, en la carpeta de rescate de cada uno. Mandame la foto. Si ha hecho un commit, lanza ya la prueba completa y, cuando acabe, el cierre:
 .\prueba-local.ps1 -Legacy "<original>" -Migrado "<migrado>"
 .\migracion.ps1 -Legacy "<original>" -Migrado "<migrado>" -Cierre
+El push, todavia no.
 
-4. BATCH 4. Sus dos prompts en Copilot, uno detras de otro: primero el de las ramas. Mandame la foto de cada uno. La pasada, solo cuando te lo diga: su comando sale en la linea "Siguiente" de esto (solo lee):
+3. BATCH 5, a la vez que el 2: el prompt del repo de configmap sin git, en la carpeta de su repo de configmap nuevo. Mandame la foto.
+
+4. BATCH 3. La prueba completa; cuando acabe, el cierre (los dos comandos del 2). Mandame la foto de cada uno.
+
+5. BATCH 4. Sus dos prompts en Copilot, uno detras de otro: primero el de las ramas. Mandame la foto de cada uno. La pasada, solo cuando te lo diga: su comando sale en la linea "Siguiente" de esto (solo lee):
 .\donde-estoy.ps1 -Migrado "<migrado>"
