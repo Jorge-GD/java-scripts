@@ -20,24 +20,12 @@ El cierre ya ha juntado la carpeta de rescate en la rama del migrado. Antes del 
 3. Los avisos del cierre (cierre.avisos en estado.json) que pueden cambiar lo que pasa en el servidor, con cita.
 4. La prueba en local (prueba-local.json): por job, cuantos casos iguales acabaron COMPLETED en los dos lados. Si un job no tiene ninguno, o todos sus iguales son el mismo fallo en los dos lados, dimelo: ese job no se ha probado de verdad.
 5. El repo de configmap (su carpeta es destino en configmap.json):
-   a) si es un repo git; git status; commits sin subir; que PENDIENTE.md no se vaya a subir; que no lleve carpetas ni ficheros de herramientas que no tenga el repo de configmap de referencia; que ningun fichero tenga una contrasena o un token escritos (solo fichero:linea); cuantos <PENDIENTE> quedan en los ficheros por entorno.
+   a) si es un repo git; git status; commits sin subir; que PENDIENTE.md no se vaya a subir; que no lleve carpetas ni ficheros de herramientas que no tenga el repo de configmap de referencia; que ningun fichero tenga una contrasena o un token escritos (solo fichero:linea); cuantos <PENDIENTE> quedan en los ficheros por entorno; y que ningun valor lleva el nombre del batch de referencia (nombres de Secret, de configmap, de imagen, de proyecto).
    b) las claves del inventario del original (inventario en configmap.json) que en algun entorno no acaban en ninguna variable del configmap, y si el migrado tiene esa clave con un valor fijo en su application*.yml: entonces el valor de ese entorno se pierde.
    c) las claves que lee el codigo del migrado (@Value, @ConfigurationProperties, System.getenv, o ${...} que solo definen los perfiles local, dev o test) y no tienen valor en el configmap de pre o de pro.
    d) si algun entorno tomo los valores de otro (secciones "Puesto de ..." de PENDIENTE.md) y cual: pro nunca debe llevar valores de pre.
    e) los secretos que hay que pedir (solo nombres).
-6. Acaba con la lista de lo que falta antes del push y los comandos de push que lanzaria yo, sin lanzarlos: la rama del migrado y el configmap a una rama nueva (nunca directo a main), cada uno con su PR.
-Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
-
-
-PROMPT 54 (abre Copilot en la carpeta del migrado; solo en el batch que te diga)
-
-La carpeta del migrado no esta en la rama de la que salio la carpeta de rescate, y tiene commits que rescate no tiene. Hay que dejarla en el commit en que la herramienta hizo su diagnostico, sin perder nada: si la pasada se relanza con otro commit, la herramienta rehace el diagnostico y aparta la correccion.
-No escribas contrasenas. No hagas commits en el repo del original y no deshagas el que hay. No borres ramas.
-1. Datos: el campo commit de migracion-<batch>\datos\diagnostico-antes.json; la rama actual de la carpeta del migrado y su HEAD; la rama de la carpeta de rescate (la del migrado acabada en -rescate) y la rama de la que salio (va en su nombre, entre rescate/ y la fecha); git branch --points-at <commit del diagnostico>.
-2. Los commits de la rama actual que no estan en rescate: git log --stat --format="%h %ad %an %s" --date=short <rama de rescate>..HEAD. De cada uno: que cambia y si rescate ya tiene el mismo arreglo (dime su commit).
-3. En la carpeta de rescate: git cherry-pick de cada commit que no tenga equivalente y arregle el codigo o los tests del migrado, del mas viejo al mas nuevo. Donde choque con rescate porque los dos arreglan lo mismo, deja lo de rescate. Lo que solo toque .gitignore o ficheros de herramientas, no lo lleves. Despues, mvn test en rescate, en verde; si falla algo que no viene de lo que has traido, para y dimelo.
-4. En la carpeta del migrado: copia al final de .git\info\exclude las lineas sin commit de .gitignore y deshaz ese cambio (git checkout -- .gitignore). Cambia a la rama cuyo HEAD es el commit del diagnostico (git switch <rama>). Si ninguna rama esta en ese commit, no cambies de rama y dimelo.
-5. Comprobacion final: git status de la carpeta del migrado y de la de rescate (las dos limpias); git rev-parse HEAD del migrado, igual al commit del diagnostico; git log --oneline -6 de rescate. No lances la prueba local ni la pasada.
+6. Acaba con la lista de lo que falta antes del push y los comandos de push que lanzaria yo, sin lanzarlos: la rama del migrado y el configmap a una rama nueva (nunca directo a main ni a development), cada uno con su PR.
 Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
 
 
@@ -113,6 +101,17 @@ La prueba en local lanza cada job desde un test: no mira como acaba el proceso n
 Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
 
 
+PROMPT 62 (valores de la referencia en el repo de configmap; abre Copilot en la carpeta del repo de configmap nuevo del batch)
+
+El repo de configmap nuevo sale del repo de configmap de referencia. Algunos valores son de la plataforma (iguales en todos los batch) y otros son de la aplicacion de referencia y no valen para este batch. No escribas contrasenas ni valores de secretos. No hagas commits en el repo del original ni en el de referencia, y no deshagas el que hay. Sin push. Cambia <migrado> por la carpeta del migrado de este batch. En <migrado>\migracion-<batch>\datos: configmap.json (referencia = la carpeta del repo de configmap de referencia) y estado.json (plantilla = la del repo de aplicacion de referencia).
+1. Busca al lado los repos de configmap de otros batch que ya estan en el remoto (con un nombre del mismo estilo; no la referencia ni las carpetas -antes) y dime cuales usas. Para cada valor de este repo que sea igual que en la referencia (nombres de Secret y sus claves, identificadores de aplicacion o de CI, nombre del configmap, imagen, proyecto de Sonar o Fortify, rutas, hosts), una fila: fichero:linea | valor | igual en los otros batch? | lleva el nombre del batch de referencia?
+2. Si lleva el nombre del batch de referencia, o en los otros batch cambia, es de la aplicacion: ponlo con el mismo patron que en los otros batch pero con este batch (cita el patron) o, si no hay patron, <PENDIENTE: valor de este batch>.
+3. Los ficheros que traia el remoto y ya no estan: si el repo de configmap de referencia tampoco los tiene, bien; si los tiene, dimelo. El nombre del configmap (en los ficheros de valores del despliegue) tiene que ser el que espera el despliegue del migrado: buscalo en el repo del migrado y compara con como casan esos dos nombres en la referencia (su repo de aplicacion y su repo de configmap). Dime tambien el nombre del repo remoto de este configmap y el del migrado (git remote -v en los dos): tienen que casar como en la referencia. Si no casan, no cambies nada de esto, para y dimelo.
+4. Un commit con los cambios.
+5. Comprobacion final: git status limpio, git log --oneline -3, la tabla del 1 con lo que ha quedado, cuantos <PENDIENTE> quedan por entorno y el mensaje para plataforma o para el equipo del batch: los Secret con sus claves por entorno (solo nombres) y los valores que tienen que dar ellos.
+Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
+
+
 COMANDOS (en PowerShell, desde la carpeta java-scripts; cambia lo que va entre < > por las rutas de cada batch; -Legacy y -Migrado siempre del MISMO batch; en un mismo batch, los prompts uno detras de otro, nunca a la vez)
 
 0. TODOS LOS BATCH, antes de su proxima prueba completa: el prompt de lo que el servidor hace y la prueba no, en la carpeta de rescate de cada uno. Mandame la foto de cada uno.
@@ -124,11 +123,12 @@ COMANDOS (en PowerShell, desde la carpeta java-scripts; cambia lo que va entre <
 .\prueba-local.ps1 -Legacy "<original>" -Migrado "<migrado>"
 .\migracion.ps1 -Legacy "<original>" -Migrado "<migrado>" -Cierre
 
-3. BATCH 5. Cuando acabe el prompt del arranque, foto. Si su cambio activa un perfil, el del perfil. Despues el del 0. Si alguno ha hecho un commit, la prueba completa y el cierre (los dos comandos del 2). A la vez, en otra ventana, el prompt del repo de configmap sin git, en la carpeta de su repo de configmap nuevo.
+3. BATCH 5. Cuando acabe el prompt del arranque, foto. Si su cambio activa un perfil, el del perfil. Despues el del 0. Si alguno ha hecho un commit, la prueba completa y el cierre (los dos comandos del 2).
 
 4. BATCH 3. Mandame la foto del cierre. Despues el del 0; si hace un commit, la prueba completa y el cierre otra vez.
 
-5. BATCH 4. Sus dos prompts en Copilot, uno detras de otro: primero el de las ramas. Mandame la foto de cada uno. La pasada, solo cuando te lo diga: su comando sale en la linea "Siguiente" de esto (solo lee):
-.\donde-estoy.ps1 -Migrado "<migrado>"
+5. BATCH 4. El prompt de los correos; foto. La pasada, solo cuando te lo diga.
+
+6. BATCH 2, 3 y 5, a la vez que lo de arriba (es otra carpeta): el prompt de los valores de la referencia, en una ventana de Copilot abierta en su repo de configmap. Foto de cada uno.
 
 Antes del push de cada batch: el prompt de antes del push, en la carpeta del migrado. El push de ninguno, todavia.
