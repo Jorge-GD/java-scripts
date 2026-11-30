@@ -37,12 +37,26 @@ Al arrancar debe decir "Original con el JDK ... (el guardado de este batch ...)"
 Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
 
 
-COMANDOS (en PowerShell, desde la carpeta java-scripts; cambia lo que va entre < > por las rutas de cada batch)
+PROMPT 56 (antes del push; abre Copilot en la carpeta del migrado; solo en el batch que te diga; solo lee)
+
+El cierre ya ha juntado la carpeta de rescate en la rama del migrado. Antes del push, comprueba esto. Solo lees: no hagas commits, push, stash ni cambios en ningun repo. No escribas contrasenas ni valores de secretos: de un secreto, solo su nombre y fichero:linea.
+1. La rama del migrado: git status -sb y los commits que subiria el push (git log --oneline @{u}..HEAD; si no tiene upstream, dilo y dame git log --oneline -10).
+2. Los commits que el cierre marco como de configuracion (migracion-<batch>\datos\estado.json, cierre.revisar): de cada uno, que claves cambia y de donde sale su valor (fichero:linea del original si viene de el).
+3. Los avisos del cierre (estado.json, cierre.avisos): cuales pueden cambiar lo que pasa en el servidor, no solo el estilo, con cita. Si hay uno de enable-batch: como se lanza el job al arrancar en el migrado y en el batch de referencia (su carpeta es plantilla en estado.json), y si en el servidor el job se lanzaria solo al arrancar.
+4. El repo de configmap (su carpeta es destino en migracion-<batch>\datos\configmap.json): si es un repo git; git status; los commits sin subir; que no lleve carpetas ni ficheros de herramientas que no tenga el repo de configmap de referencia; que PENDIENTE.md no se vaya a subir; que ningun fichero tenga una contrasena o un token escritos (solo fichero:linea). De PENDIENTE.md: cuantos <PENDIENTE> quedan por entorno, los tres motivos que mas se repiten y los secretos que hay que pedir (solo nombres).
+5. Acaba con la lista de lo que falta antes del push y los comandos de push que lanzaria yo, sin lanzarlos.
+Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
+
+
+COMANDOS (en PowerShell, desde la carpeta java-scripts; cambia lo que va entre < > por las rutas de cada batch; -Legacy y -Migrado siempre del MISMO batch)
 
 1. BATCH 1. El cierre ya corre: cuando acabe, mandame la foto.
 
-2. BATCH 2 y BATCH 3. Cuando acabe su prueba completa, el cierre, y mandame la foto:
+2. BATCH 2 y BATCH 5. Su prompt de antes del push en Copilot, y mandame la foto. El push, todavia no.
+
+3. BATCH 3. La prueba completa; cuando acabe, el cierre. Mandame la foto de cada uno:
+.\prueba-local.ps1 -Legacy "<original>" -Migrado "<migrado>"
 .\migracion.ps1 -Legacy "<original>" -Migrado "<migrado>" -Cierre
 
-3. BATCH 4. Sus dos prompts en Copilot, uno detras de otro: primero el de las ramas. Mandame la foto de cada uno. La pasada, solo cuando te lo diga: su comando sale en la linea "Siguiente" de esto (solo lee):
+4. BATCH 4. Sus dos prompts en Copilot, uno detras de otro: primero el de las ramas. Mandame la foto de cada uno. La pasada, solo cuando te lo diga: su comando sale en la linea "Siguiente" de esto (solo lee):
 .\donde-estoy.ps1 -Migrado "<migrado>"
