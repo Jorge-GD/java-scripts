@@ -352,31 +352,14 @@ Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un 
 2. Con su foto te digo si hay que arreglar codigo en rescate antes de la prueba completa.
 
 BATCH 5
-Hecho: el 56 (el migrado, limpio; el parent es el de la referencia: no hace falta el 67) y el 66 (un commit en el clon bueno del configmap).
-1. Ahora, el push del migrado. En PowerShell, en la carpeta del migrado:
+Hecho: -Cobertura (68 % -> 77,1 % de lineas; el resto son clases de configuracion que no se proponen). El configmap ya tiene una PR, pero salio de la COPIA con sufijo, no del clon bueno.
+1. Ahora, solo lee (segundos). En PowerShell, cambia <migrado>, <configmap bueno> y <configmap copia> por sus carpetas:
 ---
-git status -sb
+$m = "<migrado>"; $c = "<configmap bueno>"; $k = "<configmap copia>"
+foreach ($d in $m, $c, $k) { "== $d"; git -C $d status -sb | Select-Object -First 1; git -C $d log --oneline -3; Push-Location $d; gh pr list --state open; Pop-Location }
 ---
-Si dice behind o diverged, para y mandame la foto. Si no:
----
-git push -u origin HEAD
-gh pr create --base development --fill
----
-Si te dice que no existe development, repite la ultima linea con main. Mandame la foto.
-2. A la vez, en una ventana NUEVA de Copilot en el clon bueno del configmap (el de la rama feature, el mismo del 66):
----
-En este repo de configmap, en su rama de ahora. No escribas contrasenas ni valores de secretos. No hagas commits en el repo del original ni en los de referencia, y no deshagas los commits que hay. Sin push. Los datos estan en la carpeta del migrado: <migrado>\migracion-<batch>\datos\configmap.json (inventario, y referencia: el repo de configmap de referencia) y estado.json (legacy es el original y plantilla el repo de aplicacion de referencia). Cita fichero:linea de todo.
-1. Nombres de Secret que llevan el nombre del batch de referencia (por ejemplo el del SFTP, en el fichero de Secret de cada entorno): mira como lo nombran los repos de configmap de otros batch que estan al lado y ya en el remoto (no la referencia ni las carpetas -antes o con sufijo). Si hay patron, ponlo con este batch y las mismas claves. Si todos usan el mismo nombre (es compartido), dejalo y dilo. Si no hay patron, <PENDIENTE: nombre del Secret de este batch> y apuntalo en PENDIENTE.md.
-2. El usuario y la contrasena de la base de negocio (todas las claves que lee el migrado para ella): de que Secret y clave salen ahora en cada entorno, y de donde salen en el configmap de referencia y en el original. Si ahora salen del Secret de la base de Spring Batch y la referencia tiene un Secret propio para su base de negocio, ponlas con el mismo patron que la referencia, con este batch. Si en algun entorno falta el nombre o la clave de su Secret, ponlo con el mismo patron que en los otros entornos.
-3. Las claves del SFTP que siguen con <PENDIENTE> (ruta de salida, puerto, directorio de staging, dominio) y java.io.tmpdir: busca su valor en el original para cada entorno, en sus properties, yml, xml y scripts .sh. Si esta, va su valor exacto. Si es igual al valor por defecto del migrado (por ejemplo el puerto), quita la linea. java.io.tmpdir es del contenedor: como el configmap de referencia en ese entorno (si la referencia no tiene ese entorno, como su pre, y dilo). Nunca copies rutas del SFTP de la referencia. Si no lo encuentras, deja <PENDIENTE: el motivo>.
-4. Un commit, sin PENDIENTE.md y sin tocar .github.
-5. Comprobacion final: git status -sb limpio y git log --oneline -3; cuantos <PENDIENTE> quedan por entorno, con una fila clave | entorno | motivo; que PENDIENTE.md no esta en git; que ningun valor lleva el nombre del batch de referencia (busca ese nombre en todos los ficheros); que ninguna ruta del SFTP es la de la referencia; que ningun fichero tiene una contrasena o un token escritos (solo fichero:linea); que la URL, el usuario y la contrasena de la base de Spring Batch salen del Secret en todos los entornos; que pro no lleva valores de pre; que valores de cert son copia de los de pre (para la PR); y los Secret que hay que pedir, solo nombres y claves.
-Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
----
-3. -Cobertura: dejalo acabar y mandame la foto del final.
-4. Cuando acabe -Cobertura: otro cierre y, en la carpeta del migrado, git push.
-5. Cuando acabe el 2: el push del configmap a una rama nueva, con su PR contra main. Te doy los comandos con su foto. En la descripcion de esa PR (TEXTO DE LA PR, arriba), los <PENDIENTE> que quedan (SFTP y CERT) como datos que faltan y quien los da.
-6. Sonar, con la PR del migrado analizada: git pull en java-scripts y rescate.ps1 -Sonar sin ajustes. El xlsx, del ultimo analisis del codigo migrado (fecha, y Path con rutas del migrado). Si deja ficheros ATASCADO por Javadoc, al acabar -Reintentar (texto comun).
+Mandame la foto. Con ella te digo que PR del configmap se queda y cuando va el cierre 3.
+2. Hasta entonces: nada en el migrado, en el configmap ni en rescate.
 
 Para la CI de la PR de cada batch (la misma que la de BATCH 3): antes de -Cobertura, mira el parent del pom en unos segundos (Select-String -Path "<carpeta del migrado>\pom.xml","<carpeta de la referencia>\pom.xml" -Pattern "<parent>" -Context 0,4) o en el 56. Si no es el de la referencia, antes del push: PROMPT 67 en rescate; despues, a la vez, la prueba completa y .\rescate.ps1 -Repo "<carpeta del migrado>" -Cobertura; despues el cierre y el push. Si el parent esta bien pero la cobertura del cierre es menor del 80 %: solo el -Cobertura y otra vez el cierre (sin prueba). Sonar, cuando su PR tenga el analisis: el xlsx y rescate.ps1 -Sonar como en BATCH 3, y despues la prueba completa, el cierre y el push.
 

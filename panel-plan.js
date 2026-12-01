@@ -710,22 +710,25 @@ window.PLAN = {
     "nota": "Hecho el 01-12: un commit en el clon bueno. Quedan el Secret del SFTP con el nombre de la referencia y las rutas del SFTP."
    },
    {
+    "id": "cobertura",
+    "tipo": "espera",
+    "texto": "Hecho el 01-12: rescate.ps1 -Cobertura, de 68 % a 77,1 % de lineas. Lo que falta son clases de configuracion que no se proponen.",
+    "hecho": true
+   },
+   {
+    "id": "estado-prs",
+    "tipo": "espera",
+    "texto": "Ahora: la foto de las ramas y las PR del migrado y de las dos carpetas del configmap (comando en COMANDOS). Solo lee."
+   },
+   {
     "id": "push",
     "tipo": "espera",
-    "texto": "Ahora: push del migrado a su rama, con su PR contra development.",
-    "aLaVez": true
+    "texto": "El push del migrado y su PR: se ve en la foto de las PR."
    },
    {
     "id": "cm-arreglo",
     "tipo": "espera",
-    "texto": "A la vez, en una ventana nueva en el clon bueno del configmap: el texto de COMANDOS (Secret del SFTP, base de negocio, rutas del SFTP y la comprobacion del 56).",
-    "aLaVez": true
-   },
-   {
-    "id": "cobertura",
-    "tipo": "espera",
-    "texto": "A la vez: rescate.ps1 -Cobertura (68 % de lineas, hace falta 80 %). Solo tests: no hace falta otra prueba.",
-    "aLaVez": true
+    "texto": "El arreglo del configmap (Secret del SFTP, base de negocio, rutas del SFTP), en la carpeta de la PR que se quede."
    },
    {
     "id": "cierre-3",
