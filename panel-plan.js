@@ -789,9 +789,10 @@ window.PLAN = {
     "texto": "git push del migrado (PR 2) y el TEXTO DE LA PR, con la nota para el senior. Con el analisis nuevo de Sonar: cobertura (65 %) y menos de 50 Major."
    },
    {
-    "id": "guia-pre",
-    "tipo": "espera",
-    "texto": "Despues de subir: la guia de PRE corregida y en una pagina HTML fuera de git."
+    "id": "p71",
+    "tipo": "prompt",
+    "prompt": "71",
+    "nota": "Cuando tengas el despliegue en PRE, no esta noche."
    }
   ]
  },
