@@ -523,13 +523,21 @@ window.PLAN = {
    {
     "id": "ref-locales",
     "tipo": "espera",
-    "texto": "Ahora, paso R1, antes del cierre: que carpeta local usa la referencia (solo lee). Con su foto se decide si cambia el valor por defecto del migrado."
+    "texto": "Hecho el 01-12: la referencia no tiene carpetas locales (solo usa el SFTP); los dos Dockerfile ponen WORKDIR /opt/app y un USER que no es root.",
+    "hecho": true
+   },
+   {
+    "id": "disco-local",
+    "tipo": "espera",
+    "texto": "Ahora, paso R1, a la vez que el cierre: si con SFTP el job escribe en el disco del contenedor y si puede (solo lee).",
+    "aLaVez": true
    },
    {
     "id": "cierre-4",
     "tipo": "comando",
     "comando": "cierre",
-    "nota": "Paso R2, despues de R1 (antes, git pull en java-scripts). Si avisa del e2e, no para."
+    "nota": "Ahora, paso R2, a la vez que R1 (antes, git pull en java-scripts). Si avisa del e2e, no para.",
+    "aLaVez": true
    },
    {
     "id": "p56-3",
