@@ -257,9 +257,21 @@ window.PLAN = {
     "aLaVez": true
    },
    {
+    "id": "p67",
+    "tipo": "prompt",
+    "prompt": "67",
+    "aLaVez": true,
+    "nota": "A la vez, en una ventana nueva en la carpeta de rescate: el parent como la referencia (COMANDOS, BATCH 2, paso 3)."
+   },
+   {
     "id": "push",
     "tipo": "espera",
-    "texto": "Push del configmap a una rama nueva y su PR contra main: COMANDOS, BATCH 2, paso 3."
+    "texto": "Push del configmap a una rama nueva y su PR contra main: COMANDOS, BATCH 2, paso 4."
+   },
+   {
+    "id": "sonar-b2",
+    "tipo": "espera",
+    "texto": "Despues de la CI de la PR: la foto de Overview de Sonar en la rama de la PR, su xlsx y rescate.ps1 -Sonar (COMANDOS, BATCH 2, paso 5)."
    }
   ],
   "3": [
@@ -495,6 +507,20 @@ window.PLAN = {
     "hecho": true
    },
    {
+    "id": "p62",
+    "tipo": "prompt",
+    "prompt": "62",
+    "hecho": true,
+    "nota": "Hecho el 30-11: quedan los valores de plataforma."
+   },
+   {
+    "id": "p63",
+    "tipo": "prompt",
+    "prompt": "63",
+    "hecho": true,
+    "nota": "Hecho el 30-11: la zona horaria esta igual que la referencia; el configmap bueno es el clon del remoto."
+   },
+   {
     "id": "prueba-2",
     "tipo": "comando",
     "comando": "prueba",
@@ -508,36 +534,50 @@ window.PLAN = {
     "nota": "Ahora."
    },
    {
-    "id": "p62",
-    "tipo": "prompt",
-    "prompt": "62",
-    "aLaVez": true,
-    "hecho": true,
-    "nota": "Hecho el 30-11: quedan los valores de plataforma."
-   },
-   {
-    "id": "p63",
-    "tipo": "prompt",
-    "prompt": "63",
-    "aLaVez": true,
-    "hecho": true,
-    "nota": "Hecho el 30-11: la zona horaria esta igual que la referencia; el configmap bueno es el clon del remoto."
-   },
-   {
-    "id": "pendiente",
-    "tipo": "espera",
-    "texto": "En el clon bueno del configmap: PENDIENTE.md fuera de git (los comandos estan en COMANDOS)."
-   },
-   {
     "id": "p56",
     "tipo": "prompt",
     "prompt": "56",
-    "nota": "En la carpeta del migrado. Solo lee: mandame la foto."
+    "aLaVez": true,
+    "nota": "Despues del cierre, en la carpeta del migrado y en una ventana nueva. Solo lee."
+   },
+   {
+    "id": "p66",
+    "tipo": "prompt",
+    "prompt": "66",
+    "aLaVez": true,
+    "nota": "A la vez, en el clon bueno del configmap y en otra ventana nueva. Cubre CERT y saca PENDIENTE.md de git."
+   },
+   {
+    "id": "cobertura",
+    "tipo": "espera",
+    "texto": "A la vez: rescate.ps1 -Cobertura (68,5 % de lineas, hace falta 80 %). Solo tests: no hace falta otra prueba.",
+    "aLaVez": true
+   },
+   {
+    "id": "si-parent",
+    "tipo": "espera",
+    "texto": "Si el 56 dice que el parent no es el de la referencia: el 67 en rescate cuando acabe -Cobertura, y despues la prueba."
+   },
+   {
+    "id": "cierre-3",
+    "tipo": "comando",
+    "comando": "cierre",
+    "nota": "Despues de -Cobertura (y del 67 con su prueba, si hace falta)."
    },
    {
     "id": "push",
     "tipo": "espera",
-    "texto": "Push: cuando te lo diga."
+    "texto": "Con el 56 limpio: push del migrado a una rama nueva, con su PR. Cuando te lo diga."
+   },
+   {
+    "id": "push-configmap",
+    "tipo": "espera",
+    "texto": "Con el 66 hecho: push del configmap a una rama nueva, con su PR. Cuando te lo diga."
+   },
+   {
+    "id": "sonar",
+    "tipo": "espera",
+    "texto": "Con la PR analizada: rescate.ps1 -Sonar con el xlsx de esa rama, y otro cierre."
    }
   ]
  },

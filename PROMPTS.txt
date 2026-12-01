@@ -203,21 +203,26 @@ Hecho: el PROMPT 62 (un commit en el configmap, sin push; CODEOWNERS y el workfl
 
 BATCH 2
 Hecho: el cierre, el PROMPT 56 y los dos textos (el fichero de salida fuera de git en el migrado; en el configmap, la base de Spring Batch desde el Secret, las claves y la descripcion).
+Sonar (foto de las 03:44): es la rama main, no la de la PR. De los 447 Major, 438 son Code Smell (Javadoc y refactors): no paran el Quality Gate. Lo paran los Bug, las Vulnerability y la cobertura. Sonar no frena el push (decision del 30-11): primero los pasos 1 a 4; despues, el 5.
 1. En la ventana de Copilot del configmap (la del texto 2), este texto:
 ---
 La lista de claves del servidor SFTP ha quedado con <PENDIENTE> en los tres entornos: asi el despliegue le daria ese texto como valor. Mira en el codigo del migrado que hace con ese valor vacio (su valor por defecto) y cita fichero:linea. Si con el vacio no comprueba la clave del servidor, como el original, que no tenia esa clave: quita esas tres lineas para que use el vacio por defecto, en un commit sin PENDIENTE.md, y apuntalo en PENDIENTE.md para la PR. Si con el vacio falla, no cambies nada y dimelo. No hagas push.
-Comprobacion final: cuantos <PENDIENTE> quedan por entorno en los ficheros (sin contar PENDIENTE.md), git status limpio y git log --oneline -3.
+Comprobacion final: cuantos <PENDIENTE> quedan en cada entorno del repo, todos y no solo pre y pro (sin contar PENDIENTE.md), git status limpio y git log --oneline -3.
 ---
 2. A la vez, el push del migrado: su rama ya esta en el remoto y tiene una PR abierta. En PowerShell, en la carpeta del migrado:
 git status -sb
 Si dice behind o diverged, para y mandame la foto. Si solo dice ahead:
 git push
 La PR que ya tienes se actualiza sola. Despues, el TEXTO DE LA PR (arriba, antes de BATCH 1) en la ventana de Copilot del migrado, y pegalo en la descripcion de la PR.
-3. Cuando acabe el 1, el push del configmap a una rama nueva (nunca a main). En PowerShell, en la carpeta de su repo de configmap:
+3. A la vez, en una ventana NUEVA de Copilot en la carpeta de rescate (la del migrado acabada en -rescate): el PROMPT 67. Si el parent ya es el de la referencia, no cambia nada y no hace commit.
+4. Cuando acabe el 1 y con 0 <PENDIENTE> en todos los entornos, el push del configmap a una rama nueva (nunca a main). En PowerShell, en la carpeta de su repo de configmap:
 git status -sb
 git switch -c feature/migracion-java21
 git push -u origin feature/migracion-java21
 El push te da un enlace para crear la PR: abrelo y pon como base main. Su texto: el TEXTO DE LA PR en la ventana de Copilot del configmap.
+5. Cuando acaben el 2 y el 3 y la CI de la PR del migrado haya pasado por Sonar: en Sonar, cambia main por la rama de la PR (el selector de al lado) y mandame la foto de Overview, con el Quality Gate y sus condiciones. Baja el xlsx de esa rama, el de siempre con la hoja Issues Breakdown, y guardalo fuera de las carpetas de los repos. En PowerShell, en la carpeta java-scripts:
+.\rescate.ps1 -Repo "<carpeta del migrado>" -Sonar "<ruta del .xlsx>"
+Va a ser larga: con el filtro por defecto entran unas 500 incidencias.
 
 BATCH 3
 Hecho: el push del migrado y su PR. En la CI, Java 21 ya se instala, pero fallan las CVE de las dependencias (SCA y la imagen) y el Quality Gate de Sonar (bugs y cobertura).
@@ -252,9 +257,15 @@ El 61 ya esta: un commit en rescate (el codigo de salida). No encontro estado.js
 
 BATCH 5
 Hecho: la prueba completa (9 de 9 iguales).
-1. El cierre, ahora.
-2. En el configmap bueno: PENDIENTE.md fuera de git, si todavia esta.
-3. PROMPT 56 en una ventana nueva, en la carpeta del migrado.
+1. Ahora: el cierre. Mandame la foto del final.
+2. Cuando acabe el cierre, las tres cosas a la vez, cada una en su sitio:
+   a) PROMPT 56 en una ventana nueva de Copilot, en la carpeta del migrado. Solo lee.
+   b) PROMPT 66 en otra ventana nueva, en el clon bueno del configmap (rama feature, sin sufijo). Ya cubre CERT y saca PENDIENTE.md de git.
+   c) En PowerShell, en la carpeta de java-scripts:
+---
+.\rescate.ps1 -Repo "<migrado>" -Cobertura
+---
+3. Mandame las tres fotos. Despues: otro cierre y los dos push, cada uno a una rama nueva con su PR.
 
 Para la CI de la PR de cada batch (la misma que la de BATCH 3): si el 56 dice que el parent del pom no es el de la referencia, antes del push: PROMPT 67 en rescate; despues, a la vez, la prueba completa y .\rescate.ps1 -Repo "<carpeta del migrado>" -Cobertura; despues el cierre y el push. Si el parent esta bien pero la cobertura del cierre es menor del 80 %: solo el -Cobertura y otra vez el cierre (sin prueba). Sonar, cuando su PR tenga el analisis: el xlsx y rescate.ps1 -Sonar como en BATCH 3, y despues la prueba completa, el cierre y el push.
 
