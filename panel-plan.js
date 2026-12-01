@@ -610,14 +610,9 @@ window.PLAN = {
     "texto": "El 67 espera el aviso del organizador (la decision de B3 sobre el parent). Despues: el 67 en rescate, la prueba completa y otro cierre, a la misma rama de la PR."
    },
    {
-    "id": "sonar-ajuste",
-    "tipo": "espera",
-    "texto": "Antes del primer -Sonar, una vez: el comando del texto comun que pone SonarSeveridades (BLOCKER y CRITICAL) en el config.json de rescate."
-   },
-   {
     "id": "sonar",
     "tipo": "espera",
-    "texto": "Con la PR analizada: rescate.ps1 -Sonar con el xlsx de la rama de la PR (nunca de main ni de development), y otro cierre."
+    "texto": "Con la PR analizada: rescate.ps1 -Sonar, sin ajustes, con el xlsx de la rama de la PR (nunca de main ni de development). Al final, menos de 50 Major (mejor 40). Despues, otro cierre."
    }
   ]
  },
