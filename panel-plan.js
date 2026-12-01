@@ -1033,7 +1033,8 @@ window.PLAN = {
     "id": "p56-5",
     "tipo": "prompt",
     "prompt": "56",
-    "nota": "Despues del cierre 5, antes del push."
+    "hecho": true,
+    "nota": "Hecho el 01-12: ningun fallo de codigo; lo de plataforma va a la PR. Antes del push, R9 (comprobacion sin IA)."
    },
    {
     "id": "push-migrado",
