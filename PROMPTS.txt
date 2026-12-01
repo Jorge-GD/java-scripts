@@ -1,6 +1,6 @@
 QUE TOCA AHORA (se rehace al publicar; los dos primeros son los activos: los demas, solo cuando los activos esperan algo largo)
 1. BATCH 3 (ba) [ACTIVO]: R1 (antes del cierre). Si ya lanzaste R2, deja que acabe y haz R1 despues.
-2. BATCH 1 (ls) [ACTIVO]: C1 y, a la vez, R1 (la foto del resumen de la prueba).
+2. BATCH 1 (ls) [ACTIVO]: C1; cuando acabe, C2 y R2.
 3. BATCH 5 (le): R3 (la prueba) y, a la vez, C1 en otra ventana. Despues, R4.
 4. BATCH 2 (cl): R1 (segundos) y R2; a la vez, C1.
 5. BATCH 4 (cs): R1.
@@ -115,18 +115,11 @@ Si el cierre para por un conflicto: abre una ventana nueva de Copilot en la carp
 TEXTO DE LA PR: ahora es el PROMPT 72 (arriba).
 
 BATCH 1 (ls)
-AHORA: C1 y, a la vez, R1 (la foto del resumen de la prueba).
-Hecho: -Sonar y S3749 (2 commits en rescate); la prueba completa (65 min, falta su resumen); en el configmap, un commit con las rutas y 0 PENDIENTE.
+AHORA: C1; cuando acabe, C2 y R2.
+Hecho: -Sonar y S3749 (2 commits en rescate); la prueba completa (42 iguales, 0 distintos, 13 sin probar); en el configmap, un commit con las rutas.
 
 == REPO DEL MIGRADO ==
-R1. El resumen de la prueba completa (ya acabo, 65 min; la consola se cerro).
-Donde: PowerShell, en la carpeta del migrado.
----
-Invoke-Item .\migracion-*\index.html
----
-Al acabar: la foto de la parte de arriba del informe, con las cuentas: iguales, distintos y sin probar.
-
-R2. El cierre (despues de R1 y de C1, con C1 acabado).
+R2. El cierre (despues de C1, con C1 acabado).
 Donde: PowerShell, en la carpeta java-scripts.
 ---
 .\migracion.ps1 -Legacy "<original>" -Migrado "<migrado>" -Cierre

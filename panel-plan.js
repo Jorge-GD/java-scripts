@@ -197,7 +197,7 @@ window.PLAN = {
     "tipo": "comando",
     "comando": "prueba",
     "hecho": true,
-    "nota": "Hecha el 01-12 (65 min): falta la foto de sus cuentas (paso R1)."
+    "nota": "Hecha el 01-12 (65 min): 42 iguales, 0 distintos, 13 sin probar."
    },
    {
     "id": "cierre-5",
