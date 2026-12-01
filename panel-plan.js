@@ -762,12 +762,14 @@ window.PLAN = {
    {
     "id": "cm-rutas-locales",
     "tipo": "espera",
-    "texto": "Despues del push: las rutas locales del contenedor como la referencia (o fuera); otro git push."
+    "texto": "Ahora: las rutas locales del contenedor como la referencia (o fuera); despues, otro git push y el TEXTO DE LA PR.",
+    "aLaVez": true
    },
    {
     "id": "push-configmap",
     "tipo": "espera",
-    "texto": "Configmap: git push en el clon bueno (PR 1), cerrar la PR 2 de la copia y borrar su rama del remoto. Despues, el TEXTO DE LA PR con los Secret nuevos que crea plataforma (nombre y claves)."
+    "texto": "Hecho el 01-12: git push del configmap a la PR 1.",
+    "hecho": true
    },
    {
     "id": "sonar",
@@ -779,14 +781,15 @@ window.PLAN = {
     "id": "prueba-3",
     "tipo": "comando",
     "comando": "prueba",
-    "nota": "Ahora, a la vez que el push del configmap.",
-    "aLaVez": true
+    "hecho": true,
+    "nota": "Hecho el 01-12: 9 casos, 9 iguales, en el HEAD de rescate."
    },
    {
     "id": "cierre-4",
     "tipo": "comando",
     "comando": "cierre",
-    "nota": "Con la prueba en verde y sin Copilot trabajando en la carpeta del migrado."
+    "aLaVez": true,
+    "nota": "Ahora, a la vez que el seguimiento de las rutas locales del configmap."
    },
    {
     "id": "push-migrado",
