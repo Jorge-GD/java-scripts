@@ -16,7 +16,7 @@ QUE HACE
   En el texto cambia <original>, <migrado>, <carpeta del migrado>, <carpeta de rescate>, <carpeta del configmap>, <carpeta de la
   referencia> y <carpeta del configmap de referencia> (la de datos\configmap.json) por sus carpetas. En un paso de PowerShell, cualquier otro <...> con algun espacio (como <sufijo de las carpetas>) se pide antes de lanzarlo; uno de una sola
   palabra (como la etiqueta <parent> de un Select-String) se queda como esta.
-  Deja el resultado en resultados\B<n>-<xx>\<id>-<titulo>.txt (y en esa carpeta ultimo-repo.txt o ultimo-cm.txt, la copia del ultimo) y saca 13 lineas; un paso que
+  Deja el resultado en resultados\B<n>-<xx>\<id>-<titulo>.txt (si ya estaba, el viejo pasa a <id>-<titulo>-<fecha-hora>.txt) (y en esa carpeta ultimo-repo.txt o ultimo-cm.txt, la copia del ultimo) y saca 13 lineas; un paso que
   solo lee (lo dice su titulo o su texto) con 40 lineas o menos, su salida entera. Si Copilot dice que le negaron un permiso, el resumen dice que hacer.
 
 USO
@@ -389,6 +389,12 @@ function Save-Resultado($Paso, $Plan, [string]$Texto, $R, [string]$Min) {
   [void](New-Item -ItemType Directory -Path $carpeta -Force)
   $nombre = $Paso.Id + '-' + (Get-TituloCorto $Paso.Titulo) + '.txt'
   $ruta = Join-Path $carpeta $nombre
+  if (Test-Path -LiteralPath $ruta) {   # relanzar no pisa el log anterior: queda con su fecha y hora (B1, 01-12)
+    $base = $Paso.Id + '-' + (Get-TituloCorto $Paso.Titulo) + '-' + (Get-Item -LiteralPath $ruta).LastWriteTime.ToString('yyyyMMdd-HHmmss')
+    $viejo = Join-Path $carpeta ($base + '.txt')
+    for ($k = 2; Test-Path -LiteralPath $viejo; $k++) { $viejo = Join-Path $carpeta ($base + "-$k.txt") }
+    Move-Item -LiteralPath $ruta -Destination $viejo -ErrorAction Stop
+  }
   $lineas = @(('Fecha: ' + (Get-Date -Format 'yyyy-MM-dd HH:mm:ss')), "Batch: $($Ctx.N) ($($Ctx.Xx))", "Paso: $($Paso.Id)", "Titulo: $($Paso.Titulo)",
     "Tipo: $($Plan.Tipo)", "Carpeta: $($Plan.Carpeta)", '--- Texto lanzado ---', $Texto, '--- Salida ---') + $R.Salida + @('--- Fin ---', "Codigo: $($R.Codigo)", "Duracion: $Min min")
   [System.IO.File]::WriteAllLines($ruta, [string[]]$lineas, $Utf8)

@@ -679,6 +679,27 @@ $Pruebas['Copilot: si su respuesta dice que le negaron un permiso, el resumen di
   }
 }
 
+$Pruebas['Log: relanzar un paso no pisa el log anterior: el viejo queda con su fecha y hora en el nombre'] = {
+  $e = Nuevo-Escenario 'log-relanzar'
+  [void](Paso $e @('5', 'R1'))
+  $primero = Lee $e.Scripts 'resultados/B5-le/R1-la-prueba-completa.txt'
+  [void](Paso $e @('5', 'R1'))
+  $dir = Get-Ruta $e.Scripts 'resultados/B5-le'
+  $viejos = @(Get-ChildItem -LiteralPath $dir -Filter 'R1-la-prueba-completa-*.txt')
+  Igual 'un log viejo' 1 $viejos.Count
+  Comprueba 'con fecha y hora en el nombre' ($viejos[0].Name -match '^R1-la-prueba-completa-\d{8}-\d{6}(-\d+)?\.txt$') $viejos[0].Name
+  Igual 'es el del primer lanzamiento' $primero (Lee $e.Scripts ('resultados/B5-le/' + $viejos[0].Name))
+  (Get-Item -LiteralPath (Join-Path $dir 'R1-la-prueba-completa.txt')).LastWriteTime = $viejos[0].LastWriteTime   # el mismo segundo que el viejo
+  $segundo = Lee $e.Scripts 'resultados/B5-le/R1-la-prueba-completa.txt'
+  [void](Paso $e @('5', 'R1'))
+  $ahora = @(Get-ChildItem -LiteralPath $dir -Filter 'R1-la-prueba-completa-*.txt')
+  Igual 'con un tercer lanzamiento en el mismo segundo, dos viejos' 2 $ahora.Count
+  Igual 'el primero sigue intacto' $primero (Lee $e.Scripts ('resultados/B5-le/' + $viejos[0].Name))
+  $dos = $viejos[0].BaseName + '-2.txt'
+  Igual 'y el segundo lleva -2' 1 @($ahora | Where-Object { $_.Name -ceq $dos }).Count
+  Igual 'con el texto del segundo lanzamiento' $segundo (Lee $e.Scripts ('resultados/B5-le/' + $dos))
+}
+
 $Pruebas['Copilot: --add-dir solo de las carpetas que existen'] = {
   $e = Nuevo-Escenario 'copilot-dirs'
   Remove-Item -LiteralPath $e.Referencia -Recurse -Force
