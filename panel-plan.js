@@ -796,7 +796,12 @@ window.PLAN = {
    {
     "id": "push-configmap-2",
     "tipo": "espera",
-    "texto": "git push del configmap y el TEXTO DE LA PR 1."
+    "texto": "git push del configmap (el clon bueno)."
+   },
+   {
+    "id": "texto-pr-configmap",
+    "tipo": "espera",
+    "texto": "El TEXTO DE LA PR 1 del configmap, con los Secret a pedir, CERT = PRE, sin staging, puerto ni salida local."
    },
    {
     "id": "push-configmap",
