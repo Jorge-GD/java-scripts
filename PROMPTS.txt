@@ -244,16 +244,8 @@ El push te da un enlace para crear la PR: abrelo y pon como base main. Su texto:
 5. El PROMPT 67, todavia no: la referencia sube de version mayor y se decide con lo que traiga B3. Nunca mientras corre el -Sonar.
 
 BATCH 3
-Hecho: el 67 se paro en el punto 2, como debe, sin commit. El parent de la referencia sube Spring Boot 3.5 a 4.0, Spring Batch 5 a 6 y Spring Framework 6 a 7. rescate.ps1 -Sonar va por el lote 3 (47 hallazgos a 20).
-1. Deja que -Sonar acabe: va con el filtro por defecto, que es el que vale (Bug, Vulnerability, Blocker, Critical y Major). No escribas en la ventana del 67: va en la misma carpeta de rescate que -Sonar.
-2. Ahora, en una PowerShell nueva, en la carpeta de rescate (solo lee):
----
-git --no-optional-locks log --oneline -6
-git --no-optional-locks log --oneline -3 -- pom.xml
-Select-String -Path pom.xml -Pattern "<parent>" -Context 0,4
----
-Mandame la foto. No pares -Sonar.
-3. A la vez, en una ventana NUEVA de Copilot en la carpeta del migrado (si la ventana vieja del migrado sigue trabajando, antes ctrl+c en ella):
+Hecho: la carpeta de rescate esta bien (parent 1.5.0, sin commit foto, sin cambios). -Sonar sigue solo: dejalo acabar.
+Paso A. Abre una ventana NUEVA de Copilot en la carpeta del migrado (la que no acaba en -rescate). Pega esto:
 ---
 Solo lees: no cambies ficheros, sin commit ni push. Antes de nada: git status; si pom.xml sale cambiado, deshazlo con git checkout -- pom.xml y dimelo.
 La CI de la PR de esta rama falla por CVE (el analisis SCA y el escaneo de la imagen). El parent del pom.xml es el 1.5.0 (Spring Boot 3.5, Spring Batch 5, Spring Framework 6.2) y el de la referencia es el 2.2.0 (Spring Boot 4, Spring Batch 6, Spring Framework 7). Las dependencias de los dos estan en la carpeta de rescate (la de este repo acabada en -rescate): .rescate\deps-antes.txt y .rescate\deps-referencia.txt.
@@ -263,16 +255,8 @@ La CI de la PR de esta rama falla por CVE (el analisis SCA y el escaneo de la im
 Comprobacion final: una tabla CVE | severidad | dependencia | version | arreglada en | sin version mayor (si o no, y como); las versiones 1.x del parent que hay; cuantas son si y cuantas no; y git status limpio.
 Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
 ---
-4. A la vez tambien, en otra ventana NUEVA de Copilot en la carpeta del migrado: PROMPT 69 (recarga PROMPTS.txt: es nuevo), sin pegar nada debajo. Mide en una copia desechable (la carpeta del migrado acabada en -mayor) cuanto costaria pasar a Spring Boot 4; al final la borra. No toca ni el migrado ni rescate.
-5. Mandame la foto de la tabla, la del final del 69 (el resumen de 5 lineas y sus tablas) y la del final de -Sonar. Con eso te paso la decision del parent: quedarse en 1.x o Spring Boot 4 como la referencia (Spring Boot 3.5 ya no tiene soporte publico desde el 30-06-2026).
-6. Solo si en el paso 2 el ultimo commit que toca pom.xml es "rescate: foto del estado antes de empezar": cuando acabe -Sonar, en esa PowerShell, deja el pom.xml como antes del 67, en un commit solo con el:
----
-$f = git log --format=%h --grep="foto del estado" -1
-git checkout "$f~1" -- pom.xml
-git commit -m "rescate: pom.xml as before PROMPT 67" -- pom.xml
-mvn -q test
----
-7. Despues, si te digo 1.x: PROMPT 67 (recarga PROMPTS.txt: es nuevo y nunca sube version mayor) en una ventana NUEVA de Copilot en la carpeta de rescate, sin pegar nada debajo. Luego, a la vez, la prueba completa y -Cobertura; el cierre; git push en la carpeta del migrado. El PROMPT 66 en el configmap, cuando quieras (ya mira tambien cert).
+Paso B. Abre otra ventana NUEVA de Copilot, tambien en la carpeta del migrado. Pega el PROMPT 69, sin nada debajo. Mide cuanto costaria Spring Boot 4 en una copia que luego borra.
+Paso C. Cuando acaben, mandame tres fotos: la tabla del paso A, el final del paso B y el final de -Sonar. Con eso te digo el parent.
 
 BATCH 4
 El 61 ya esta: un commit en rescate (el codigo de salida). No encontro estado.json porque el prompt iba sin rellenar: en este batch cambia <migrado> y <batch> a mano hasta que el panel lo vea.

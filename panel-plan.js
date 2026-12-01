@@ -403,31 +403,26 @@ window.PLAN = {
    {
     "id": "sonar",
     "tipo": "espera",
-    "texto": "En curso: rescate.ps1 -Sonar (47 hallazgos a 20 en el lote 3). Dejalo acabar y mandame la foto del final."
+    "texto": "En curso: rescate.ps1 -Sonar (47 hallazgos a 18 en el lote 3). Dejalo acabar y mandame la foto del final."
    },
    {
     "id": "pom-rescate",
     "tipo": "espera",
-    "texto": "Ahora, en una PowerShell nueva en la carpeta de rescate: git log y el parent del pom (COMANDOS, BATCH 3, paso 2). Solo lee. No pares -Sonar.",
-    "aLaVez": true
+    "texto": "Hecho el 01-12: rescate bien, parent 1.5.0 y sin commit foto.",
+    "hecho": true
    },
    {
     "id": "cve-tabla",
     "tipo": "espera",
-    "texto": "A la vez, en una ventana NUEVA de Copilot en la carpeta del migrado: el texto de las CVE (COMANDOS, BATCH 3, paso 3). Solo lee.",
+    "texto": "Paso A: ventana NUEVA de Copilot en la carpeta del migrado y el texto de las CVE (COMANDOS, BATCH 3). Solo lee.",
     "aLaVez": true
    },
    {
     "id": "p69",
     "tipo": "prompt",
     "prompt": "69",
-    "nota": "A la vez, en otra ventana NUEVA de Copilot en la carpeta del migrado: mide el salto a Spring Boot 4 en una copia que luego borra.",
+    "nota": "Paso B: otra ventana NUEVA de Copilot en la carpeta del migrado. Mide Spring Boot 4 en una copia que luego borra.",
     "aLaVez": true
-   },
-   {
-    "id": "pom-vuelta",
-    "tipo": "espera",
-    "texto": "Solo si -Sonar se llevo el pom.xml en su commit foto: cuando acabe, el pom.xml como antes del 67 y mvn test (COMANDOS, BATCH 3, paso 6)."
    },
    {
     "id": "parent",
