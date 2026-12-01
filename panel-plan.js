@@ -497,6 +497,12 @@ window.PLAN = {
     "texto": "git push en la carpeta del migrado: la PR se actualiza sola."
    },
    {
+    "id": "push-cm-2",
+    "tipo": "espera",
+    "texto": "Si el cierre cambia el configmap: antes, la comprobacion de .github del texto comun de COMANDOS; despues, git push en su carpeta.",
+    "aLaVez": true
+   },
+   {
     "id": "cm-rutas",
     "tipo": "espera",
     "texto": "Hecho el 01-12: las rutas de fichero de pre y pro, del inventario del original (otro commit). 0 PENDIENTE.",

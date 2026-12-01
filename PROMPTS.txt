@@ -305,7 +305,7 @@ $c = git log --format=%h --grep="lote 10," -1
 git show $c | Select-String "ConfigurationProperties|prefix"
 ---
 Mandame la foto.
-Paso C. Cuando acabe el paso B y te lo confirme con la foto del 69: PROMPT 70 en una ventana NUEVA de Copilot en la carpeta de rescate, sin nada debajo. Pasa el batch a Spring Boot 4 como la referencia. Despues, una sola prueba completa para Sonar y el 70, a la vez que -Cobertura; el cierre y git push a la misma rama de la PR.
+Paso C. Cuando acabe el paso B y te lo confirme con la foto del 69: PROMPT 70 en una ventana NUEVA de Copilot en la carpeta de rescate, sin nada debajo. Pasa el batch a Spring Boot 4 como la referencia. Despues, una sola prueba completa para Sonar y el 70, a la vez que -Cobertura; el cierre y git push a la misma rama de la PR. Si el cierre cambia el configmap: antes de su git push, la comprobacion de .github del texto comun (abajo, despues de BATCH 5).
 Configmap: HECHO el push a una rama nueva y su PR contra main. Cuando quieras, en la ventana de Copilot del configmap, el TEXTO DE LA PR (arriba, antes de BATCH 1), y pegalo en la descripcion de la PR.
 
 BATCH 4
