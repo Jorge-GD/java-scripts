@@ -1,7 +1,7 @@
 QUE TOCA AHORA (se rehace al publicar; los dos primeros son los activos: los demas, solo cuando los activos esperan algo largo)
 1. BATCH 1 (ls) [ACTIVO]: R4 (nuevo), R5 y C6 (git pull antes) y la foto del log de C5.
 2. BATCH 5 (le) [ACTIVO]: R11 (el trabajo del batch, original frente a migrado; solo lee). NO hagas R6 todavia. Despues, R6 y R7.
-3. BATCH 2 (cl): R4, R5 y R10 a la vez (cada uno en su ventana); a la vez, C2 y luego C3.
+3. BATCH 2 (cl): R4, R5, R10 y R12 a la vez (cada uno en su ventana); a la vez, C2 y luego C3.
 4. BATCH 3 (ba): R7 (mirar el codigo, 10 s) y C2 (push del configmap). El push del migrado NO: le falta el trabajo principal del batch.
 5. BATCH 4 (cs): R2. Listo para push: mvn test en verde, la prueba completa sin diferencias sin explicar y el configmap sin PENDIENTE en pre y pro.
 
@@ -220,7 +220,7 @@ Donde: Copilot, ventana NUEVA, en la carpeta del configmap.
 Al acabar: pegalo en la descripcion de la PR del configmap. Anade, si no sale, un apartado Pendiente de plataforma: los Secret de la base y del SFTP (solo nombres y claves), el host del SFTP y su fichero de claves del servidor si C5 no lo cierra, y el lanzamiento de cada job con su perfil (de PENDIENTE.md). Mandame la foto.
 
 BATCH 2 (cl)
-AHORA: R4, R5 y R10 a la vez (cada uno en su ventana); a la vez, C2 y luego C3.
+AHORA: R4, R5, R10 y R12 a la vez (cada uno en su ventana); a la vez, C2 y luego C3.
 Hecho: -Sonar (404 resueltas); la Vulnerability del constructor; los dos Bug de recursos (220 tests en verde); el parent ya es el de la referencia; el 66 (0 PENDIENTE); PasoCarpetas.
 
 == REPO DEL MIGRADO ==
@@ -252,7 +252,7 @@ R7. El PROMPT 56 (arriba; solo lee) (despues de R6 y, si toca, de R11).
 Donde: Copilot, ventana NUEVA, en la carpeta del migrado.
 Al acabar: la foto. Un solo 56: lo que diga y no sea codigo del migrado va al texto de la PR como pendiente de plataforma y no frena el push.
 
-R8. El push del migrado (despues de R7: mvn test en verde, la prueba sin diferencias sin explicar y el configmap sin PENDIENTE en pre y pro).
+R8. El push del migrado (despues de R7 y de R12: mvn test en verde, la prueba sin diferencias sin explicar y el configmap sin PENDIENTE en pre y pro).
 Donde: PowerShell, en la carpeta del migrado.
 ---
 git status -sb
@@ -286,6 +286,34 @@ Comprobacion final: una tabla fichero:linea | antes | ahora | linea de la refere
 Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
 ---
 Al acabar: la foto de la comprobacion final.
+
+R12. Lo que hace trabajo de verdad (datos, lectores, escritores, correo, SFTP), contado en el original y en el migrado (solo lee; a la vez que lo que tengas en marcha; antes de R8).
+Donde: PowerShell, en la carpeta java-scripts.
+---
+& {
+  # Solo lee. Cuenta, en src\main del original y del migrado, lo que hace trabajo de verdad (acceso a datos, lectores, escritores).
+  # Si el migrado tiene mucho menos que el original, puede faltar logica: no se hace push hasta mirarlo (B3, 01-12).
+  $lados = [ordered]@{ original = '<original>'; migrado = '<migrado>' }
+  $pat = 'JdbcTemplate|NamedParameterJdbcTemplate|@Repository|JpaRepository|CrudRepository|EntityManager|@Query|DataSource|ItemReader|ItemProcessor|ItemWriter|\bSELECT\b|\bINSERT\b|\bUPDATE\b|\bDELETE\b|MERGE INTO|JavaMailSender|MimeMessage|ChannelSftp|RestTemplate|WebClient|RestClient'
+  $tabla = @{}
+  foreach ($l in $lados.Keys) {
+    $raiz = Join-Path $lados[$l] 'src\main'
+    if (-not (Test-Path -LiteralPath $raiz)) { throw "No existe $raiz" }
+    $fs = @(Get-ChildItem -LiteralPath $raiz -Recurse -File | Where-Object { $_.Extension -in '.java', '.xml', '.sql' })
+    $lineas = 0; foreach ($f in $fs) { if ($f.Extension -eq '.java') { $lineas += @(Get-Content -LiteralPath $f.FullName).Count } }
+    $tabla["(lineas .java)|$l"] = $lineas
+    foreach ($m in @($fs | Select-String -Pattern $pat -AllMatches -CaseSensitive | ForEach-Object { $_.Matches })) { $k = "$($m.Value)|$l"; $tabla[$k] = 1 + [int]$tabla[$k] }
+  }
+  $nombres = @($tabla.Keys | ForEach-Object { $_.Split('|')[0] } | Sort-Object -Unique)
+  '{0,-28} {1,9} {2,9}' -f 'que', 'original', 'migrado'
+  foreach ($n in $nombres) {
+    $o = [int]$tabla["$n|original"]; $g = [int]$tabla["$n|migrado"]
+    $marca = ''; if ($o -gt 0 -and $g -eq 0) { $marca = '  <- FALTA en el migrado' } elseif ($o -ge 4 -and $g * 2 -lt $o) { $marca = '  <- menos de la mitad' }
+    '{0,-28} {1,9} {2,9}{3}' -f $n, $o, $g, $marca
+  }
+}
+---
+Al acabar: la foto. Si sale FALTA o menos de la mitad en algo que hace trabajo, no hay push (R8) hasta que un Copilot que solo lee diga si la logica esta, con fichero:linea en los dos lados.
 
 == CONFIGMAP ==
 C2. Juntar en un solo commit lo del configmap que no esta en origin/main: GitHub rechaza el push si algun commit toca .github, aunque al final quede igual que en el remoto. Tu main local se queda como estaba (de respaldo).

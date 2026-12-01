@@ -354,6 +354,12 @@ window.PLAN = {
     "aLaVez": true
    },
    {
+    "id": "trabajo-b2",
+    "tipo": "espera",
+    "texto": "A la vez: lo que hace trabajo de verdad, contado en el original y en el migrado (BATCH 2, paso R12; antes del push).",
+    "aLaVez": true
+   },
+   {
     "id": "cierre-4",
     "tipo": "comando",
     "comando": "cierre",
