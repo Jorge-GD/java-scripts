@@ -350,20 +350,24 @@ Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un 
 2. Con su foto te digo si hay que arreglar codigo en rescate antes de la prueba completa.
 
 BATCH 5
-Hecho: el 56 y el 66; -Cobertura (77,1 % de lineas). Hay una PR del configmap que salio de la COPIA con sufijo, no del clon bueno.
-Lo que queda, en orden:
-1. Foto de ramas y PR (solo lee, segundos). En PowerShell:
+Hecho: el 56 y el 66; -Cobertura (77,1 % de lineas). El migrado ya tiene su PR (la 2, en una rama nueva). El configmap tiene dos PR: la 1 (clon bueno, con 4 commits sin subir) y la 2 (salio de la copia con sufijo).
+Decision: el migrado sigue en su PR 2. El configmap se queda con la PR 1 (la del clon bueno) y la 2 se cierra.
+1. Ahora, a la vez:
+   a) Migrado: el cierre 3, en PowerShell en java-scripts (la misma linea del cierre anterior, con -Cierre). Junta los tests nuevos de -Cobertura.
+   b) Configmap: en el clon bueno (la carpeta sin sufijo, rama feature), en una ventana NUEVA de Copilot, el texto de abajo.
+2. Cuando acabe el cierre 3, en la carpeta del migrado:
 ---
-$m = "<migrado>"; $c = "<configmap bueno>"; $k = "<configmap copia>"
-foreach ($d in $m, $c, $k) { "== $d"; git -C $d branch -vv; Push-Location $d; gh pr list --state open; Pop-Location }
+git push
 ---
-2. Migrado: el cierre 3, en PowerShell en java-scripts (la misma linea del cierre anterior, con -Cierre). Junta los tests nuevos de -Cobertura.
-3. Migrado: git push en su carpeta. Despues, en una ventana de Copilot en el migrado, el TEXTO DE LA PR (arriba) y pegalo en la descripcion de la PR. Anade: un test nuevo fija algo que parece un error (una transformacion pierde la marca de tiempo del cliente): que lo revise el senior.
-4. Configmap: en el clon bueno (la carpeta sin sufijo, rama feature), en una ventana NUEVA de Copilot, el texto de abajo.
-5. Configmap: git push en el clon bueno, a su rama, y cerrar la PR que salio de la copia (te doy el comando con la foto del 1).
-6. Configmap: el TEXTO DE LA PR en la ventana del clon bueno. Que diga los <PENDIENTE> que quedan como datos que faltan y quien los da, y que CERT usa los valores de PRE.
-7. Sonar, con la PR del migrado ya analizada: mira la cobertura (umbral 65 %; si no llega, PROMPT 68). Despues git pull en java-scripts y rescate.ps1 -Sonar sin ajustes, con el xlsx del ultimo analisis del migrado (fecha, y Path con rutas del migrado). Al final, menos de 50 Major. Como cambia src/main: la prueba completa, el cierre y git push.
-Texto del paso 4:
+   Despues, en una ventana de Copilot en el migrado, el TEXTO DE LA PR (arriba) y pegalo en la PR 2. Anade: un test nuevo fija algo que parece un error (una transformacion pierde la marca de tiempo del cliente): que lo revise el senior. La PR 1 del migrado (la vieja), no la toques esta noche.
+3. Cuando acabe el texto del 1b, en la carpeta del clon bueno:
+---
+git push
+gh pr close 2 --comment "Sustituida por la 1, que sale del clon del remoto."
+---
+   Si GitHub rechaza el push por .github, no deshagas nada y mandame la foto. Despues, el TEXTO DE LA PR en la ventana del clon bueno, para la PR 1: los <PENDIENTE> que quedan como datos que faltan y quien los da, y que CERT usa los valores de PRE.
+4. Sonar, con la PR 2 del migrado ya analizada: mira la cobertura (umbral 65 %; si no llega, PROMPT 68). Despues git pull en java-scripts y rescate.ps1 -Sonar sin ajustes, con el xlsx del ultimo analisis del migrado (fecha, y Path con rutas del migrado). Al final, menos de 50 Major. Como cambia src/main: la prueba completa, el cierre y git push.
+Texto del paso 1b:
 ---
 En este repo de configmap, en su rama de ahora. No escribas contrasenas ni valores de secretos. No hagas commits en el repo del original ni en los de referencia, y no deshagas los commits que hay. Sin push. Los datos estan en la carpeta del migrado: <migrado>\migracion-<batch>\datos\configmap.json (inventario, y referencia: el repo de configmap de referencia) y estado.json (legacy es el original y plantilla el repo de aplicacion de referencia). Cita fichero:linea de todo.
 1. Nombres de Secret que llevan el nombre del batch de referencia (por ejemplo el del SFTP, en el fichero de Secret de cada entorno): mira como lo nombran los repos de configmap de otros batch que estan al lado y ya en el remoto (no la referencia ni las carpetas -antes o con sufijo). Si hay patron, ponlo con este batch y las mismas claves. Si todos usan el mismo nombre (es compartido), dejalo y dilo. Si no hay patron, <PENDIENTE: nombre del Secret de este batch> y apuntalo en PENDIENTE.md.

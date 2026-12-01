@@ -724,28 +724,32 @@ window.PLAN = {
    {
     "id": "estado-prs",
     "tipo": "espera",
-    "texto": "Ahora: la foto de las ramas y las PR del migrado y de las dos carpetas del configmap (comando en COMANDOS). Solo lee."
+    "texto": "Hecho el 01-12: el migrado tiene su PR 2 en una rama nueva; el configmap, la PR 1 (clon bueno) y la 2 (copia).",
+    "hecho": true
+   },
+   {
+    "id": "push",
+    "tipo": "espera",
+    "texto": "Hecho el 01-12: push del migrado a una rama nueva, con su PR (la 2).",
+    "hecho": true
    },
    {
     "id": "cierre-3",
     "tipo": "comando",
     "comando": "cierre",
-    "nota": "En el migrado: junta los tests nuevos de -Cobertura."
-   },
-   {
-    "id": "push",
-    "tipo": "espera",
-    "texto": "Migrado: git push a la rama de su PR y el TEXTO DE LA PR (con la nota para el senior)."
+    "aLaVez": true,
+    "nota": "Ahora, en el migrado: junta los tests nuevos de -Cobertura. Despues, git push y el TEXTO DE LA PR."
    },
    {
     "id": "cm-arreglo",
     "tipo": "espera",
-    "texto": "Configmap, en el clon bueno y en una ventana nueva: el texto de COMANDOS (Secret del SFTP, base de negocio, rutas del SFTP, CERT con los valores de PRE)."
+    "texto": "A la vez, en el clon bueno y en una ventana nueva: el texto de COMANDOS (Secret del SFTP, base de negocio, rutas del SFTP, CERT con los valores de PRE).",
+    "aLaVez": true
    },
    {
     "id": "push-configmap",
     "tipo": "espera",
-    "texto": "Configmap: git push en el clon bueno a su rama y cerrar la PR que salio de la copia. Despues, el TEXTO DE LA PR con los <PENDIENTE> y quien los da."
+    "texto": "Configmap: git push en el clon bueno (PR 1) y cerrar la PR 2, la de la copia. Despues, el TEXTO DE LA PR con los <PENDIENTE> y quien los da."
    },
    {
     "id": "sonar",
