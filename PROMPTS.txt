@@ -594,7 +594,7 @@ R5. El PROMPT 56 (arriba; solo lee) (despues de R4).
 Donde: Copilot, ventana NUEVA, en la carpeta del migrado.
 Al acabar: la foto. Su parte del configmap mira la copia con sufijo, no el clon bueno: esa parte no cuenta.
 
-R13. Spring ve los dos paquetes raiz? (solo lee, sin IA). Las anotaciones de escaneo con su fichero:linea y su paquete; y, por paquete raiz, cuantos ficheros tienen beans y cuantos definen jobs.
+R13. Spring ve los dos paquetes raiz? Y hay jobs creados por la paridad de rescate? (solo lee, sin IA). Las anotaciones de escaneo con su fichero:linea y su paquete; y, por paquete raiz, cuantos ficheros tienen beans y cuantos definen jobs.
 Donde: PowerShell, en la carpeta java-scripts.
 ---
 & {
@@ -618,9 +618,12 @@ foreach ($f in $fs) {
   if ($txt -match 'JobBuilder') { $t[$r][2]++ }
 }
 foreach ($k in @($t.Keys | Sort-Object)) { '  {0}: {1} .java, {2} con beans, {3} con jobs' -f $k, $t[$k][0], $t[$k][1], $t[$k][2] }
+"== Commits de la paridad de rescate, con sus ficheros (tiene que salir: ninguno)"
+$par = @(git -C $m log --format='%h %ad %s' --date=short --name-only -F --grep 'rescate(paridad)')
+if ($par.Count -eq 0) { '  ninguno' } else { $par | Where-Object { $_ } | ForEach-Object { '  ' + $_ } }
 }
 ---
-Al acabar: la foto. Bien si el SpringBootApplication esta en el paquete comun de los dos o lleva scanBasePackages que los cubre.
+Al acabar: la foto. Bien si el SpringBootApplication esta en el paquete comun de los dos o lleva scanBasePackages que los cubre, y si en la paridad sale "ninguno" (aviso de B3: alli Copilot dejo el nucleo de un job en un log).
 
 R7. El PROMPT 72 (texto de la PR; solo lee) para la PR 2 (despues de R6).
 Donde: Copilot, ventana NUEVA, en la carpeta del migrado.
