@@ -169,6 +169,17 @@ Mandame la foto. Despues, relanza la prueba igual que antes (sin -Rehacer):
 .\prueba-local.ps1 -Legacy "<original>" -Migrado "<migrado>"
 ---
 Mandame la foto del final, y la de -Cobertura cuando acabe. No uses los git merge que saca rescate.ps1 al final: eso lo hace el cierre.
+Paso CM7. A la vez que el D1 (no toca el migrado): has decidido que las rutas locales del contenedor van como en la referencia. En una ventana NUEVA de Copilot en la carpeta del configmap, pega esto:
+---
+Seguimiento de la PR del configmap. Decision del usuario: las rutas del disco local del contenedor van como en el configmap de referencia.
+1. Quita file.input, file.output y file.backup de pre, pro y cert, y cualquier otra ruta del disco local del contenedor, si la referencia no las pone. Para la otra ruta de salida que tiene el configmap (la que no empieza por file. ni por sftp.), mira antes en el codigo del migrado si es una ruta local o del SFTP (fichero:linea).
+2. Las carpetas del inventario se quedan solo en las claves del SFTP (sftp.input-path, sftp.output-path y sftp.backup-path): no las toques. Tampoco los dias de copia ni los Secrets.
+3. Solo lees: el valor por defecto de cada clave que quitas, en el application.yml del migrado (el de la carpeta acabada en -rescate, que es el mas nuevo), tiene que ser una carpeta del contenedor, como en la referencia. Si no lo es, no quites esa clave y dimelo.
+Un commit y git push (la PR del configmap se actualiza sola).
+Comprobacion final: una tabla clave | entorno | quitada o se queda | valor por defecto del migrado (fichero:linea) | la referencia; git status limpio, git log --oneline -3 y la salida del push.
+Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
+---
+Mandame la foto.
 Paso D2. Cuando acaben las dos, el cierre, en la carpeta de los scripts:
 ---
 .\migracion.ps1 -Legacy "<original>" -Migrado "<migrado>" -Cierre

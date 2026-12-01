@@ -536,6 +536,12 @@ window.PLAN = {
     "hecho": true
    },
    {
+    "id": "cm-locales",
+    "tipo": "espera",
+    "texto": "A la vez que el D1, paso CM7: en una ventana NUEVA en la carpeta del configmap, quitar las rutas locales del contenedor (como la referencia) y push.",
+    "aLaVez": true
+   },
+   {
     "id": "texto-pr-cm",
     "tipo": "espera",
     "texto": "Cuando quieras: el TEXTO DE LA PR en la ventana de Copilot del configmap, y pegalo en la descripcion de su PR."
