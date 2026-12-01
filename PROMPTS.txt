@@ -1,6 +1,6 @@
 QUE TOCA AHORA (se rehace al publicar; los dos primeros son los activos: los demas, solo cuando los activos esperan algo largo)
 1. BATCH 3 (ba) [ACTIVO]: git pull; despues, a la vez, R2 (el cierre) y R1 (si el job escribe en el disco del contenedor; solo lee).
-2. BATCH 1 (ls) [ACTIVO]: C1; cuando acabe, C2 y R2.
+2. BATCH 1 (ls) [ACTIVO]: C1 y, a la vez, R1.
 3. BATCH 5 (le): R3 (la prueba) y, a la vez, C1 en otra ventana. Despues, R4.
 4. BATCH 2 (cl): R1 (segundos) y R2; a la vez, C1.
 5. BATCH 4 (cs): R2 (con -Seguido sigue solo con R3 y R4).
@@ -115,11 +115,23 @@ Si el cierre para por un conflicto: abre una ventana nueva de Copilot en la carp
 TEXTO DE LA PR: ahora es el PROMPT 72 (arriba).
 
 BATCH 1 (ls)
-AHORA: C1; cuando acabe, C2 y R2.
+AHORA: C1 y, a la vez, R1.
 Hecho: -Sonar y S3749 (2 commits en rescate); la prueba completa (42 iguales, 0 distintos, 13 sin probar); en el configmap, un commit con las rutas.
 
 == REPO DEL MIGRADO ==
-R2. El cierre (despues de C1, con C1 acabado).
+R1. Como se elige cada job (solo lee), a la vez que C1.
+Donde: Copilot, ventana NUEVA, en la carpeta del migrado.
+---
+Solo lee: no cambies nada ni hagas commits. No hagas commits en el repo del original y no deshagas el que hay. Quiero saber como se elige que job lanza el batch en cada ejecucion, y como hay que pasarselo en la plataforma.
+1. En el original (<original>): los scripts que lo lanzan (.sh, .ksh) y su configuracion. Para cada job, como lo elige: perfil de Spring, argumento, propiedad -D o spring.batch.job.name, con fichero:linea. Si en la carpeta migracion-* de <carpeta del migrado>, en datos, hay un inventario de lanzadores o una ficha de los scripts, usalo y citalo.
+2. En el migrado (<carpeta del migrado>): para cada job, que lo elige hoy (@Profile, application-<perfil>, spring.batch.job.name, spring.batch.job.enabled o argumentos), con fichero:linea. Que pasa si arranca sin perfil, o con dos.
+3. En la plataforma: en el repo de configmap (<carpeta del configmap>) y en el de referencia (<carpeta de la referencia>), donde se dice con que perfil o job arranca cada ejecucion (SPRING_PROFILES_ACTIVE, SPRING_BATCH_JOB_NAME, argumentos del contenedor, CronJob o workflow), con fichero:linea. Si no se dice en ningun sitio, dilo.
+Comprobacion final: una tabla job | como lo elige el original | como lo elige el migrado | como se le pasa en la plataforma (fichero:linea, o no se dice) | que falta para lanzarlo como el original; y git status sin cambios en las carpetas que has leido.
+Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
+---
+Al acabar: la foto de la tabla.
+
+R2. El cierre (despues de C1 y de R1, los dos acabados).
 Donde: PowerShell, en la carpeta java-scripts.
 ---
 .\migracion.ps1 -Legacy "<original>" -Migrado "<migrado>" -Cierre
