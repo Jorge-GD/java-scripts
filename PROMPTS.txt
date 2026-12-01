@@ -445,7 +445,7 @@ Donde: PowerShell, en la carpeta java-scripts.
 ---
 Al acabar: la foto del final. Con -Seguido sigue sola con R6. Despues van a la vez R7 y C1.
 
-R6. Lo que hace trabajo en el original y en el migrado (solo lee; despues de R5; un minuto).
+R6. Lo que hace trabajo en el original y en el migrado, y los jobs que creo rescate.ps1 (solo lee; despues de R5; un minuto).
 Donde: PowerShell, en la carpeta java-scripts.
 ---
 & {
@@ -469,9 +469,13 @@ Donde: PowerShell, en la carpeta java-scripts.
     $marca = ''; if ($o -gt 0 -and $g -eq 0) { $marca = '  <- FALTA en el migrado' } elseif ($o -ge 4 -and $g * 2 -lt $o) { $marca = '  <- menos de la mitad' }
     '{0,-28} {1,9} {2,9}{3}' -f $n, $o, $g, $marca
   }
+  'Commits de paridad (jobs que creo rescate.ps1) en el migrado:'
+  $par = @(git -C "<migrado>" log --oneline --grep 'rescate(paridad)')
+  if ($LASTEXITCODE -ne 0) { throw 'git fallo' }
+  if ($par.Count -eq 0) { 'ninguno' } else { $par }
 }
 ---
-Al acabar: la foto de la tabla. Una fila con FALTA o menos de la mitad en algo que hace trabajo se mira antes del push.
+Al acabar: la foto de la tabla y de los commits de paridad. Una fila con FALTA o menos de la mitad en algo que hace trabajo, o algun commit de paridad, se mira antes del push: te doy un paso que lo compare con el original.
 
 R7. El PROMPT 56 (arriba; solo lee; despues de R5). Uno solo: se repite solo si arreglamos un fallo real del codigo.
 Donde: Copilot, ventana NUEVA, en la carpeta del migrado.
