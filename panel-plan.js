@@ -177,8 +177,8 @@ window.PLAN = {
    {
     "id": "seguimiento-c1",
     "tipo": "espera",
-    "texto": "Ahora (paso C1): Secret propio de la base, ruta del informe en cert y PENDIENTE.md de nuevo; antes del cierre.",
-    "aLaVez": true
+    "texto": "Hecho el 01-12: un commit con las credenciales de la base aparte; falta ver el detalle (paso C2) antes del push (C3).",
+    "hecho": true
    },
    {
     "id": "sonar",
