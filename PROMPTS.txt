@@ -304,6 +304,6 @@ Sonar, en todos los batch (decision del usuario): Bug y Vulnerability (sin Minor
 ---
 $c = "<carpeta de rescate>\.rescate\config.json"; $o = Get-Content -Raw $c | ConvertFrom-Json; $o.PSObject.Properties.Remove('SonarSeveridades'); $o | ConvertTo-Json -Depth 10 | Set-Content -Encoding ascii $c; Get-Content $c
 ---
-No tiene que salir SonarSeveridades. El xlsx de -Sonar, siempre del analisis de la rama de la PR (el codigo migrado), nunca el de main ni el de development.
+No tiene que salir SonarSeveridades. El xlsx de -Sonar, del ultimo analisis del codigo migrado (el de la PR): mira la fecha y que la columna Path tenga rutas del migrado. En un Sonar sin ramas ese analisis sale como main, y vale.
 
 Antes del push de cada batch: PROMPT 56, en la carpeta del migrado. El push, solo cuando el paso de su batch lo diga: el migrado a su rama o a una rama nueva, y el configmap a una rama nueva, cada uno con su PR. Nunca a main ni a development.
