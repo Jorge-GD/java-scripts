@@ -246,20 +246,21 @@ window.PLAN = {
     "hecho": true
    },
    {
+    "id": "sonar-b2",
+    "tipo": "espera",
+    "texto": "Primero, en la carpeta de rescate: la foto de Rule en Sonar, el xlsx y rescate.ps1 -Sonar. Es lo largo (COMANDOS, BATCH 2, paso 1).",
+    "aLaVez": true
+   },
+   {
     "id": "claves-sftp",
     "tipo": "espera",
-    "texto": "En la ventana del configmap: el texto 1 de PROMPTS.txt (COMANDOS, BATCH 2): quitar los <PENDIENTE> de las claves del servidor SFTP."
+    "texto": "A la vez, en la ventana del configmap: el texto del paso 2 (COMANDOS, BATCH 2): quitar los <PENDIENTE> de las claves del servidor SFTP.",
+    "aLaVez": true
    },
    {
     "id": "push-app",
     "tipo": "espera",
-    "texto": "A la vez, el push del migrado a tu rama (su PR se actualiza): COMANDOS, BATCH 2, paso 2.",
-    "aLaVez": true
-   },
-   {
-    "id": "sonar-b2",
-    "tipo": "espera",
-    "texto": "A la vez, en la carpeta de rescate: la foto de Rules de Sonar, el xlsx de la rama de la PR y rescate.ps1 -Sonar (COMANDOS, BATCH 2, paso 3).",
+    "texto": "A la vez, el push del migrado a tu rama (su PR se actualiza): COMANDOS, BATCH 2, paso 3.",
     "aLaVez": true
    },
    {

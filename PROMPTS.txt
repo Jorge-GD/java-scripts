@@ -203,32 +203,31 @@ Hecho: el PROMPT 62 (un commit en el configmap, sin push; CODEOWNERS y el workfl
 
 BATCH 2
 Hecho: el cierre, el PROMPT 56 y los dos textos (el fichero de salida fuera de git en el migrado; en el configmap, la base de Spring Batch desde el Secret, las claves y la descripcion).
-Sonar (decision del usuario, texto comun del final): el filtro por defecto (Bug, Vulnerability, Blocker, Critical y Major), sin ajustes, y al final menos de 50 Major (con margen: 40). Aqui hay unos 447 Major (foto de main): la pasada sera larga, asi que va ya, a la vez que el resto (paso 3).
-1. En la ventana de Copilot del configmap (la del texto 2), este texto:
+Sonar (decision del usuario, texto comun del final): el filtro por defecto, sin ajustes, y al final menos de 50 Major (con margen: 40). Aqui hay 447 Major: la pasada es larga, asi que va la primera.
+En el Sonar de este batch solo hay la rama main, y si es el codigo migrado: lo dicen sus rutas (application/ports, usecases) y la fecha del analisis, hoy. Su xlsx vale.
+1. Primero, Sonar (lo largo):
+- En la misma pagina de Issues (Major y Code Smell), abre Rule, abajo a la izquierda, y mandame la foto: cuantas hay de cada regla.
+- Baja el xlsx, el de siempre (hoja Issues Breakdown), y guardalo fuera de las carpetas de los repos.
+- En PowerShell, en la carpeta de rescate: git status --short. Tiene que salir vacio. Si solo sale pom.xml: git restore pom.xml. Si sale otra cosa, para y mandame la foto.
+- En PowerShell, en la carpeta java-scripts:
+.\rescate.ps1 -Repo "<carpeta del migrado>" -Sonar "<ruta del .xlsx>"
+Dejalo correr. Mientras corre, nada de Copilot en la carpeta de rescate.
+2. A la vez, en la ventana de Copilot del configmap (la del texto 2), este texto:
 ---
 La lista de claves del servidor SFTP ha quedado con <PENDIENTE> en los tres entornos: asi el despliegue le daria ese texto como valor. Mira en el codigo del migrado que hace con ese valor vacio (su valor por defecto) y cita fichero:linea. Si con el vacio no comprueba la clave del servidor, como el original, que no tenia esa clave: quita esas tres lineas para que use el vacio por defecto, en un commit sin PENDIENTE.md, y apuntalo en PENDIENTE.md para la PR. Si con el vacio falla, no cambies nada y dimelo. No hagas push.
 Comprobacion final: cuantos <PENDIENTE> quedan en cada entorno del repo, todos y no solo pre y pro (sin contar PENDIENTE.md), git status limpio y git log --oneline -3.
 ---
-2. A la vez, el push del migrado: su rama ya esta en el remoto y tiene una PR abierta. En PowerShell, en la carpeta del migrado:
+3. A la vez, el push del migrado: su rama ya esta en el remoto y tiene una PR abierta. En PowerShell, en la carpeta del migrado:
 git status -sb
 Si dice behind o diverged, para y mandame la foto. Si solo dice ahead:
 git push
 La PR que ya tienes se actualiza sola. Despues, el TEXTO DE LA PR (arriba, antes de BATCH 1) en la ventana de Copilot del migrado, y pegalo en la descripcion de la PR.
-3. A la vez, Sonar en la carpeta de rescate:
-- En Sonar, cambia main por la rama de la PR (el selector de al lado). Si solo sale main, para y mandame la foto de Activity, con la fecha del ultimo analisis.
-- En Issues, marca Severity Major y Type Code Smell, abre la seccion Rules y mandame la foto: cuantas hay de cada regla.
-- Baja el xlsx de esa rama, el de siempre (hoja Issues Breakdown), y guardalo fuera de las carpetas de los repos. Su columna Path tiene que tener ficheros del migrado.
-- En PowerShell, en la carpeta de rescate: git status --short. Tiene que salir vacio. Si solo sale pom.xml (de un PROMPT 67 que lanzaste): git restore pom.xml. Si sale otra cosa, para y mandame la foto.
-- En PowerShell, en la carpeta java-scripts:
-.\rescate.ps1 -Repo "<carpeta del migrado>" -Sonar "<ruta del .xlsx>"
-Mientras corre, nada de Copilot en la carpeta de rescate.
-4. Cuando acabe el 1 y con 0 <PENDIENTE> en todos los entornos, el push del configmap a una rama nueva (nunca a main). En PowerShell, en la carpeta de su repo de configmap:
+4. Cuando acabe el 2 y con 0 <PENDIENTE> en todos los entornos, el push del configmap a una rama nueva (nunca a main). En PowerShell, en la carpeta de su repo de configmap:
 git status -sb
 git switch -c feature/migracion-java21
 git push -u origin feature/migracion-java21
 El push te da un enlace para crear la PR: abrelo y pon como base main. Su texto: el TEXTO DE LA PR en la ventana de Copilot del configmap.
-5. El PROMPT 67, todavia no: la referencia sube de version mayor y se decide con lo que traiga B3. Nunca mientras corre el -Sonar. Si tienes un momento, mandame la foto del parent. En PowerShell:
-Select-String -Path "<carpeta del migrado>\pom.xml","<carpeta de la referencia>\pom.xml" -Pattern "<parent>" -Context 0,4
+5. El PROMPT 67, todavia no: la referencia sube de version mayor y se decide con lo que traiga B3. Nunca mientras corre el -Sonar.
 
 BATCH 3
 Hecho: el 67 se paro en el punto 2, como debe, sin commit. El parent de la referencia sube Spring Boot 3.5 a 4.0, Spring Batch 5 a 6 y Spring Framework 6 a 7. rescate.ps1 -Sonar va por el lote 3 (47 hallazgos a 20).
