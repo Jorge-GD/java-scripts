@@ -534,6 +534,11 @@ window.PLAN = {
     "nota": "Ahora."
    },
    {
+    "id": "parent",
+    "tipo": "espera",
+    "texto": "Ya, mientras acaba el cierre: Select-String del parent en el pom de rescate y en el de la referencia (comando en COMANDOS)."
+   },
+   {
     "id": "p56",
     "tipo": "prompt",
     "prompt": "56",
@@ -550,19 +555,19 @@ window.PLAN = {
    {
     "id": "cobertura",
     "tipo": "espera",
-    "texto": "A la vez: rescate.ps1 -Cobertura (68,5 % de lineas, hace falta 80 %). Solo tests: no hace falta otra prueba.",
+    "texto": "A la vez, solo si los dos parent son iguales: rescate.ps1 -Cobertura (68,5 % de lineas, hace falta 80 %). Solo tests: no hace falta otra prueba.",
     "aLaVez": true
    },
    {
     "id": "si-parent",
     "tipo": "espera",
-    "texto": "Si el 56 dice que el parent no es el de la referencia: el 67 en rescate cuando acabe -Cobertura, y despues la prueba."
+    "texto": "Si los parent no son iguales: el 67 en rescate y despues, a la vez, la prueba completa y -Cobertura."
    },
    {
     "id": "cierre-3",
     "tipo": "comando",
     "comando": "cierre",
-    "nota": "Despues de -Cobertura (y del 67 con su prueba, si hace falta)."
+    "nota": "Despues de -Cobertura (y del 67 con su prueba, si hace falta). Nunca mientras el 66 trabaja en el configmap."
    },
    {
     "id": "push",
