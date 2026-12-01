@@ -150,12 +150,9 @@ gh pr create --base development --fill
 ---
 Al acabar: la foto. Si gh dice que ya hay una PR, vale. Despues, R6.
 
-R6. El texto de la PR del migrado (despues de R5).
+R6. El TEXTO DE LA PR (arriba; solo lee), despues de R5.
 Donde: Copilot, ventana NUEVA, en la carpeta del migrado.
----
-El TEXTO DE LA PR (arriba, antes de los bloques de batch), y anade al final si no sale: el test nuevo del mapper de persistencia fija dos comportamientos que parecen un error (un null sin comprobar y unas fechas que se pierden al pasar a dominio): que los revise el senior.
----
-Al acabar: pega lo que salga en la descripcion de la PR y mandame la foto.
+Al acabar: pegalo en la descripcion de la PR y anade, si no sale, que el test nuevo del mapper de persistencia fija dos comportamientos que parecen un error (un null sin comprobar y unas fechas que se pierden al pasar a dominio) y que los revise el senior. Mandame la foto.
 
 == CONFIGMAP ==
 C1. Rutas, SFTP y base de negocio (antes de R2: el cierre toca el configmap).
