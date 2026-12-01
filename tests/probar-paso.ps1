@@ -676,7 +676,11 @@ $Pruebas['Copilot: si su respuesta dice que le negaron un permiso, el resumen di
     try { $r = Paso $e @('5', 'R3') } finally { $env:PASO_COPILOT_SALIDA = '' }
     Igual "sale con 0 ($frase)" 0 $r.Codigo
     Igual "una linea dice que la ponga en PasoCarpetas de ajustes.json ($frase)" 1 (@(Resumen $r.Salida | Where-Object { $_ -like '*PasoCarpetas de ajustes.json*' }).Count)
+    Igual "y otra cita lo que se le nego, para ver si importa (B2, 01-12) ($frase)" 1 (@(Resumen $r.Salida | Where-Object { $_ -ceq ('  > ' + $frase) }).Count)
   }
+  $env:PASO_COPILOT_SALIDA = (@(1..4 | ForEach-Object { "Linea $_ denied" }) + @('Todo bien al final')) -join "`n"
+  try { $r = Paso $e @('5', 'R3') } finally { $env:PASO_COPILOT_SALIDA = '' }
+  Igual 'con cuatro lineas negadas, cita las tres primeras' 'Linea 1 denied|Linea 2 denied|Linea 3 denied' ((@(Resumen $r.Salida | Where-Object { $_ -like '  > *' }) | ForEach-Object { $_.Substring(4) }) -join '|')
 }
 
 $Pruebas['Log: relanzar un paso no pisa el log anterior: el viejo queda con su fecha y hora en el nombre'] = {

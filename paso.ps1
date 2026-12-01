@@ -41,10 +41,12 @@ $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'comun.ps1')
 $Cfg += @{ PasoCarpetas = @() }   # carpetas de fuera del batch a las que Copilot tiene que llegar (por ejemplo, la de un script de tu equipo): --add-dir de cada una
 
-# Las tres letras con tilde que dice el script (el codigo es ASCII).
+# Las letras con tilde que dice el script (el codigo es ASCII).
 $e_ = [string][char]0xE9
 $u_ = [string][char]0xFA
 $a_ = [string][char]0xE1
+$i_ = [string][char]0xED
+$o_ = [string][char]0xF3
 
 # La palabra del Donde -> la carpeta del paso (la que sale antes en la linea).
 $PalabrasCarpeta = [ordered]@{
@@ -434,8 +436,11 @@ function Write-Resumen($Paso, $Plan, [string]$Texto, [string]$Nombre, $R, [strin
   if ((($Paso.Titulo + "`n" + $Texto) -match '(?i)solo lee') -and $lineas.Count -le 40) { Info '--- Salida ---' }
   else { Info '--- Final ---'; $lineas = @($lineas | Select-Object -Last 8) }
   foreach ($l in $lineas) { Info $l }
-  if ($Plan.Tipo -eq 'Copilot' -and ((@($R.Salida) -join "`n") -match $PermisoNegado)) {
-    Aviso 'Copilot dice que le negaron un permiso. Si es una carpeta de fuera del batch (como la de un script de tu equipo), pon su ruta en PasoCarpetas de ajustes.json y vuelve a lanzar el paso.'
+  $negadas = @()
+  if ($Plan.Tipo -eq 'Copilot') { $negadas = @(@($R.Salida) | ForEach-Object { "$_".Trim() } | Where-Object { $_ -match $PermisoNegado }) }
+  if ($negadas.Count -gt 0) {
+    Aviso "Copilot dice que le negaron un permiso. Si le hac${i_}a falta una carpeta de fuera del batch (como la de un script de tu equipo), pon su ruta en PasoCarpetas de ajustes.json y vuelve a lanzar el paso; si el paso sali${o_} bien sin ella, no hace falta nada. Lo que dice:"
+    foreach ($l in @($negadas | Select-Object -First 3)) { if ($l.Length -gt 200) { $l = $l.Substring(0, 200) + '...' }; Aviso ('  > ' + $l) }   # para ver si importa (B2, 01-12)
   }
   Info (Get-LineaSiguiente $Paso)
 }
