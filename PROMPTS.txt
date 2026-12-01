@@ -387,9 +387,17 @@ AHORA: R1 (limpiar las carpetas). Despues, R2.
 Hecho: el 66, -Cobertura, -Sonar, la prueba completa (9 de 9), el cierre 4 (78,4 %) con su 56 y su push a la PR 2; en rescate, la salida local por defecto en una carpeta del contenedor (el codigo la crea) y la descripcion de la CI de este batch (el Java de la CI ya era el de la referencia). Configmap: rutas del SFTP del inventario con una sola /, la base de negocio con su propio Secret y la salida local fuera. Copilot nunca en la copia del configmap con sufijo.
 
 == REPO DEL MIGRADO ==
-R1. Limpiar las carpetas del sufijo, antes de seguir (decision del usuario). A mano: los comandos, con las rutas reales, te los da el carril en el chat.
-Donde: PowerShell, en la carpeta que tiene los repos. Antes, cierra las ventanas de Copilot, VS Code y PowerShell abiertas en las carpetas del batch.
-Al acabar: la foto de las comprobaciones; con el visto bueno, la del renombrado. Despues, .\paso.ps1 5 -Configurar otra vez, con las carpetas nuevas.
+R1. Limpiar las carpetas del sufijo, primera parte: solo mira (decision del usuario).
+Donde: PowerShell, en la carpeta que tiene los repos. Antes, cierra VS Code, Copilot, los PowerShell abiertos dentro de las carpetas del batch y cualquier java o mvn colgado.
+---
+$b = Read-Host "Nombre corto del batch"; $s = Read-Host "Sufijo de las carpetas"
+Get-ChildItem -Directory "*$b*" | Select-Object Name
+foreach ($x in (Get-Item "*-batch$b", "*-batch$b-pr", "*-cm*$b-$s").Name) { "== $x (se borra)"; git -C $x status -sb; git -C $x log --branches --not --remotes --oneline; git -C $x stash list; git -C $x worktree list }
+$m = (Get-Item "*-batch$b-$s").Name
+"== $m (se renombra)"; git -C $m status -sb; git -C $m worktree list
+"== configmap bueno"; git -C (Get-Item "*-cm*$b").Name status -sb
+---
+Al acabar: la foto. Con el visto bueno, la segunda parte (borrar, renombrar y git worktree repair) y, despues, .\paso.ps1 5 -Configurar otra vez, con las carpetas nuevas.
 
 R2. La URI de la base documental, por entorno (hoy lleva fija la de pre) (despues de R1).
 Donde: Copilot, ventana NUEVA, en la carpeta de rescate.
