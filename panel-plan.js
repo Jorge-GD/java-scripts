@@ -317,19 +317,26 @@ window.PLAN = {
    {
     "id": "java-ci",
     "tipo": "espera",
-    "texto": "En una ventana nueva en la carpeta del migrado: el texto de PROMPTS.txt (COMANDOS, BATCH 3): Java 21 en la CI."
+    "texto": "Hecho el 01-12: Java 21 en la CI, un commit.",
+    "hecho": true
    },
    {
     "id": "p66",
     "tipo": "prompt",
     "prompt": "66",
     "aLaVez": true,
-    "nota": "A la vez, en su repo de configmap."
+    "nota": "En su repo de configmap, en una ventana nueva."
+   },
+   {
+    "id": "push-app",
+    "tipo": "espera",
+    "texto": "Push del migrado a una rama nueva y su PR contra development: PROMPTS.txt, COMANDOS, BATCH 3, paso 2.",
+    "aLaVez": true
    },
    {
     "id": "push",
     "tipo": "espera",
-    "texto": "Push: cuando te lo diga."
+    "texto": "Push del configmap: cuando acabe el 66 y te lo diga."
    }
   ],
   "4": [

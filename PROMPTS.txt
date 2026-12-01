@@ -195,14 +195,17 @@ Comprobacion final: la tabla del 2 con lo que has puesto, de donde sale cada var
 3. Cuando acaben los dos: mandame las fotos y te doy los comandos del push.
 
 BATCH 3
-Hecho: el 56. Faltan dos cosas, a la vez y cada una en una ventana NUEVA de Copilot:
-1. En la carpeta del migrado, este texto:
+Hecho: el 56 y Java 21 en la CI (un commit en development, sin tocar src ni pom.xml).
+1. Si no lo has lanzado: PROMPT 66 en una ventana NUEVA de Copilot, en la carpeta de su repo de configmap.
+2. A la vez, el push del migrado (ya puedes: su 56 esta limpio). En PowerShell, en la carpeta del migrado:
+git status -sb
+git switch -c feature/migracion-java21
+git push -u origin feature/migracion-java21
+El push te da un enlace para crear la PR: abrelo y pon como base development (nunca hagas push a development). Para el texto de la PR, este texto en la ventana de Copilot del migrado (solo lee):
 ---
-La version de Java de la CI del migrado (properties.env de su carpeta de CI) dice 17, y el pom y la referencia dicen 21: ponla igual que en la referencia, en un commit en la rama de ahora. No toques src ni pom.xml. No hagas push. No hagas commits en el repo del original ni en los de referencia. Cita fichero:linea de los dos.
-Comprobacion final: git show --stat HEAD y git status limpio.
+Solo lee: sin cambios, sin commits y sin push. Escribe en espanol el texto de la PR de la rama de ahora contra development, para el revisor, en menos de 30 lineas: que hace la migracion (version de Java y de Spring Boot, mismo comportamiento que el original); como se ha probado (casos iguales por job, de <migrado>\migracion-<batch>\datos\prueba-local.json); lo que hay que confirmar en pre (los avisos del cierre de estado.json, las rutas del SFTP y lo que diga el PENDIENTE.md del repo de configmap); el codigo de salida frente al del original; y lo que queda para despues (cobertura y Sonar). Sin contrasenas, hosts, usuarios ni valores de secretos: de un secreto, solo su nombre.
 ---
-2. En la carpeta de su repo de configmap: PROMPT 66.
-3. Cuando acaben los dos: mandame las fotos y te doy los comandos del push.
+3. Cuando acabe el 66: mandame la foto y te doy el push del configmap.
 
 BATCH 4
 El 61 ya esta: un commit en rescate (el codigo de salida). No encontro estado.json porque el prompt iba sin rellenar: en este batch cambia <migrado> y <batch> a mano hasta que el panel lo vea.
