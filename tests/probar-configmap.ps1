@@ -2222,11 +2222,15 @@ file:
   dir-copia: ${env.dir-copia:/data/copia}
 salida:
   out: ./x
+sftp:
+  input-dir: .
+  remote:
+    path-out: ${env.sftp-path-out:./out}
 '@
 
 $Pruebas['cierre (f1) ruta-local: una propiedad de carpeta con defecto ., ./, C: o \ avisa; si el configmap pone su variable y la referencia no, tambien; con buen defecto, o la referencia la pone, o sin nombre de carpeta, no'] = {
   $e = Nuevo-Escenario 'cierre-f1' @{ Yml = ($YmlBase + "`n" + $YmlRutas) }
-  $nuevas = @('env.file-input', 'env.dir-salida', 'env.dir-copia')
+  $nuevas = @('env.file-input', 'env.dir-salida', 'env.dir-copia', 'env.sftp-path-out')
   Anade-Linea $e.Ref 'config/pre/variables' 'pfx.variables.env.dir-copia=x'
   Planes-Buenos $e $nuevas
   $p = [ordered]@{}
@@ -2237,7 +2241,7 @@ $Pruebas['cierre (f1) ruta-local: una propiedad de carpeta con defecto ., ./, C:
   Igual 'sale con 0' 0 $x.R.Codigo
   Igual 'ninguna tarea atascada' 0 $x.R.Atascadas
   $a = @(Avisos-De $e 'ruta-local')
-  Igual 'avisa de estas cinco, en el orden del migrado' 'file.input,file.input,file.output,file.backup,file.dir-salida' (Claves-De $a)
+  Igual 'avisa de estas cinco, en el orden del migrado (las del SFTP o remotas no son locales: ni su defecto . ni que la referencia no las ponga)' 'file.input,file.input,file.output,file.backup,file.dir-salida' (Claves-De $a)
   Comprueba 'file.input: su defecto no es una carpeta del contenedor' ($a[0].mensaje.Contains('por defecto no es una carpeta del contenedor')) $a[0].mensaje
   Igual 'y su variable' 'env.file-input' $a[0].variable
   Comprueba 'file.input: tambien la referencia no la pone' ($a[1].mensaje.Contains('la referencia no la pone: qu' + [char]0xED + 'tala del configmap')) $a[1].mensaje

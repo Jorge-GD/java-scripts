@@ -12,8 +12,8 @@ QUE HACE
   ven y se contestan); el log sale del transcript que abre el propio paso, sin su cabecera ni su cierre. Copilot: con CopilotExe y los
   CopilotArgs de ajustes.json; el texto va en resultados\B<n>-<xx>\<id>-texto.md y -p solo dice que lo lea; con --add-dir de cada carpeta del
   batch que exista y de esa carpeta. Si el texto dice 'solo lee': nunca git commit, y no escribe, salvo que diga tambien 'solo escribes'.
-  En el texto cambia <original>, <migrado>, <carpeta del migrado>, <carpeta de rescate>, <carpeta del configmap> y <carpeta de la
-  referencia> por sus carpetas. En un paso de PowerShell, cualquier otro <...> con algun espacio (como <sufijo de las carpetas>) se pide antes de lanzarlo; uno de una sola
+  En el texto cambia <original>, <migrado>, <carpeta del migrado>, <carpeta de rescate>, <carpeta del configmap>, <carpeta de la
+  referencia> y <carpeta del configmap de referencia> (la de datos\configmap.json) por sus carpetas. En un paso de PowerShell, cualquier otro <...> con algun espacio (como <sufijo de las carpetas>) se pide antes de lanzarlo; uno de una sola
   palabra (como la etiqueta <parent> de un Select-String) se queda como esta.
   Deja el resultado en resultados\B<n>-<xx>\<id>-<titulo>.txt (y en esa carpeta ultimo-repo.txt o ultimo-cm.txt, la copia del ultimo) y saca 13 lineas.
 
@@ -61,6 +61,7 @@ $Marcadores = [ordered]@{
   '<carpeta de rescate>'         = 'rescate'
   '<carpeta del configmap>'      = 'configmap'
   '<carpeta de la referencia>'   = 'referencia'
+  '<carpeta del configmap de referencia>' = 'configmap-referencia'
 }
 
 function Termina([int]$Codigo, [string]$Mensaje = '') {
@@ -93,10 +94,10 @@ function Read-ConfigPaso {
   return $todo
 }
 
-# El estado.json mas reciente de <Migrado>\migracion-*\datos, ya leido, o $null si no hay.
-function Get-EstadoMigrado([string]$Migrado) {
+# El $Fichero (estado.json, configmap.json) mas reciente de <Migrado>\migracion-*\datos, ya leido, o $null si no hay.
+function Get-DatoMigrado([string]$Migrado, [string]$Fichero) {
   $estados = @(Get-ChildItem -LiteralPath $Migrado -Directory -Filter 'migracion-*' -ErrorAction SilentlyContinue |
-    ForEach-Object { Get-Item -LiteralPath (Join-Path (Join-Path $_.FullName 'datos') 'estado.json') -ErrorAction SilentlyContinue } |
+    ForEach-Object { Get-Item -LiteralPath (Join-Path (Join-Path $_.FullName 'datos') $Fichero) -ErrorAction SilentlyContinue } |
     Sort-Object LastWriteTime -Descending)
   if ($estados.Count -eq 0) { return $null }
   return ([System.IO.File]::ReadAllText($estados[0].FullName) | ConvertFrom-Json)
@@ -110,7 +111,7 @@ function Read-Carpeta([string]$Pregunta) {
 
 function Save-ConfigPaso([string]$N) {
   $migrado = Read-Carpeta "Carpeta del migrado del batch $N"
-  if ($null -eq (Get-EstadoMigrado $migrado)) { Termina 2 "No encuentro migracion-*\datos\estado.json en $migrado. No guardo nada." }
+  if ($null -eq (Get-DatoMigrado $migrado 'estado.json')) { Termina 2 "No encuentro migracion-*\datos\estado.json en $migrado. No guardo nada." }
   $configmap = Read-Carpeta "Carpeta del configmap del batch $N"
   $todo = Read-ConfigPaso
   $todo[$N] = [ordered]@{ migrado = $migrado; configmap = $configmap }
@@ -138,11 +139,13 @@ function Get-ConfigBatch([string]$N) {
 }
 
 # Las carpetas del batch por su palabra: las dos guardadas, rescate, java-scripts, repos (la de arriba del migrado, donde viven todos los repos) y,
-# de estado.json, el original y la referencia.
+# de estado.json, el original y la referencia; de configmap.json, el configmap de referencia.
 function Get-Carpetas($Config) {
-  $c = [ordered]@{ 'java-scripts' = $PSScriptRoot; repos = (Split-Path -Parent $Config.migrado); migrado = $Config.migrado; rescate = ($Config.migrado + '-rescate'); configmap = $Config.configmap; original = ''; referencia = '' }
-  $estado = Get-EstadoMigrado $Config.migrado
+  $c = [ordered]@{ 'java-scripts' = $PSScriptRoot; repos = (Split-Path -Parent $Config.migrado); migrado = $Config.migrado; rescate = ($Config.migrado + '-rescate'); configmap = $Config.configmap; original = ''; referencia = ''; 'configmap-referencia' = '' }
+  $estado = Get-DatoMigrado $Config.migrado 'estado.json'
   if ($estado) { $c.original = [string]$estado.legacy; $c.referencia = [string]$estado.plantilla }
+  $cm = Get-DatoMigrado $Config.migrado 'configmap.json'
+  if ($cm) { $c['configmap-referencia'] = [string]$cm.referencia }
   return $c
 }
 
@@ -301,7 +304,7 @@ function Get-CarpetaResultados { return (Join-Path (Join-Path $PSScriptRoot 'res
 # Si el texto dice 'solo lee': nunca git commit, y no escribe, salvo que diga tambien 'solo escribes' (un fichero nuevo, como el PROMPT 71).
 function Get-ArgsPasoCopilot([string]$Texto, [string]$RutaTexto, [string]$Resultados) {
   $c = $Ctx.Carpetas
-  $a = Get-ArgsCopilot "Lee el fichero $RutaTexto y sigue sus instrucciones al pie de la letra." '' '' @($c.original, $c.referencia, $c.migrado, $c.rescate, $c.configmap) $false
+  $a = Get-ArgsCopilot "Lee el fichero $RutaTexto y sigue sus instrucciones al pie de la letra." '' '' @($c.original, $c.referencia, $c.migrado, $c.rescate, $c.configmap, $c['configmap-referencia']) $false
   $a += "--add-dir=$Resultados"
   if ($Texto -match '(?i)solo lee') {
     $a += '--deny-tool=shell(git commit)'

@@ -63,6 +63,7 @@ $CmMarca = '<PENDIENTE(?::[^>]*)?>'
 $CmComentario = '^\s*(#|//|;)'   # una linea de comentario no cuenta como valor
 $CmRutaCarpeta = @('file', 'files', 'fichero', 'ficheros', 'path', 'dir', 'directory', 'folder', 'ruta', 'carpeta')   # los trozos del nombre de una propiedad que es una carpeta o un fichero...
 $CmRutaUso = @('input', 'output', 'backup', 'entrada', 'salida', 'copia', 'tmp', 'temp', 'in', 'out')                   # ... y los que dicen para que (ruta-local: las dos listas)
+$CmRutaRemota = @('sftp', 'ftp', 'ftps', 'remote', 'remoto', 'remota', 'server', 'servidor', 'host')   # ... salvo si es del SFTP o remota: no es una carpeta del contenedor (B3, 01-12)
 $CmE = [string][char]0xE9
 $CmI = [string][char]0xED
 $CmO = [string][char]0xF3
@@ -1396,9 +1397,11 @@ function Get-AvisosSobraConfigMap($Config, $Vars, $Lecturas, [string]$TextoRef) 
   return $res.ToArray()
 }
 
-# El nombre de la propiedad es una carpeta o un fichero para algo (entrada, salida, copia...): un trozo de cada lista ($CmRutaCarpeta y $CmRutaUso). Trozos: por . - _ [ ] y por mayusculas.
+# El nombre de la propiedad es una carpeta o un fichero para algo (entrada, salida, copia...): un trozo de cada lista ($CmRutaCarpeta y $CmRutaUso), y ninguno del SFTP o remoto
+# ($CmRutaRemota). Trozos: por . - _ [ ] y por mayusculas.
 function Test-PropiedadRutaLocalConfigMap([string]$Clave) {
   $trozos = @([regex]::Split($Clave, '[.\-_\[\]]+|(?<=[a-z0-9])(?=[A-Z])') | Where-Object { $_ } | ForEach-Object { $_.ToLowerInvariant() })
+  if (@($trozos | Where-Object { $CmRutaRemota -ccontains $_ }).Count -gt 0) { return $false }
   return ((@($trozos | Where-Object { $CmRutaCarpeta -ccontains $_ }).Count -gt 0) -and (@($trozos | Where-Object { $CmRutaUso -ccontains $_ }).Count -gt 0))
 }
 

@@ -115,7 +115,7 @@ Al acabar: la foto. Si sale limpio, R4.
 R4. Seguimiento con marcadores.
 Donde: Copilot, ventana NUEVA, en la carpeta de rescate.
 ---
-Mira <carpeta de rescate> y <carpeta del configmap> contra <carpeta de la referencia>; el original es <original> y el migrado <migrado> o <carpeta del migrado>. Deja <batch> como esta.
+Mira <carpeta de rescate> y <carpeta del configmap> contra <carpeta de la referencia> y <carpeta del configmap de referencia>; el original es <original> y el migrado <migrado> o <carpeta del migrado>. Deja <batch> como esta.
 C9. dentro del texto, no es un paso
 ---
 Al acabar: la foto.
@@ -316,9 +316,9 @@ function Nuevo-Escenario([string]$Nombre, [bool]$ConConfig = $true) {
   $e = [pscustomobject]@{
     Raiz = $raiz; Scripts = $sc; Home = (Join-Path $raiz 'home'); Llamadas = (Join-Path $raiz 'llamadas.jsonl')
     Migrado = (Join-Path $raiz 'b5-le'); Rescate = (Join-Path $raiz 'b5-le-rescate'); Original = (Join-Path $raiz 'original-le')
-    Referencia = (Join-Path $raiz 'referencia-le'); Configmap = (Join-Path $raiz 'cm-le')
+    Referencia = (Join-Path $raiz 'referencia-le'); Configmap = (Join-Path $raiz 'cm-le'); RefCm = (Join-Path $raiz 'cm-referencia')
   }
-  foreach ($c in @($e.Migrado, $e.Rescate, $e.Original, $e.Referencia, $e.Configmap, $e.Home)) { [void](New-Item -ItemType Directory -Path $c -Force) }
+  foreach ($c in @($e.Migrado, $e.Rescate, $e.Original, $e.Referencia, $e.Configmap, $e.RefCm, $e.Home)) { [void](New-Item -ItemType Directory -Path $c -Force) }
   Escribe-Estado $e.Migrado 'le' $e
   Escribe $e.Home 'ajustes.json' (ConvertTo-Json -InputObject ([ordered]@{ CopilotExe = $falso }))
   if ($ConConfig) {
@@ -332,6 +332,7 @@ function Nuevo-Escenario([string]$Nombre, [bool]$ConConfig = $true) {
 # <Migrado>\migracion-<batch>\datos\estado.json con lo que lee paso.ps1: el original (legacy) y la referencia (plantilla).
 function Escribe-Estado([string]$Migrado, [string]$Batch, $E) {
   Escribe $Migrado ("migracion-$Batch/datos/estado.json") (ConvertTo-Json -InputObject ([ordered]@{ version = 1; batch = $Batch; legacy = $E.Original; plantilla = $E.Referencia }))
+  Escribe $Migrado ("migracion-$Batch/datos/configmap.json") (ConvertTo-Json -InputObject ([ordered]@{ version = 1; destino = $E.Configmap; referencia = $E.RefCm }))
 }
 
 # Lanza paso.ps1 del escenario con su RESCATE_HOME y su fichero de llamadas del Copilot falso.
@@ -580,7 +581,7 @@ $Pruebas['Copilot: texto del PROMPT 56, marcadores, flags y add-dir'] = {
   foreach ($f in @('-s', '--allow-all-tools', '--no-ask-user', '--deny-tool=shell(git push)')) { Comprueba "lleva $f (los CopilotArgs)" ($a -ccontains $f) ($a -join ' ') }
   Comprueba 'dice solo lees: --deny-tool=write y --deny-tool=shell(git commit)' (($a -ccontains '--deny-tool=write') -and ($a -ccontains '--deny-tool=shell(git commit)')) ($a -join ' ')
   $dirs = @($a | Where-Object { $_ -like '--add-dir=*' })
-  Igual '--add-dir de original, referencia, migrado, rescate y configmap, en ese orden, y al final el de la carpeta de resultados del batch' (@($e.Original, $e.Referencia, $e.Migrado, $e.Rescate, $e.Configmap, (Get-Ruta $e.Scripts 'resultados/B5-le') | ForEach-Object { "--add-dir=$_" }) -join '|') ($dirs -join '|')
+  Igual '--add-dir de original, referencia, migrado, rescate, configmap y configmap de referencia (de configmap.json), en ese orden, y al final el de la carpeta de resultados del batch' (@($e.Original, $e.Referencia, $e.Migrado, $e.Rescate, $e.Configmap, $e.RefCm, (Get-Ruta $e.Scripts 'resultados/B5-le') | ForEach-Object { "--add-dir=$_" }) -join '|') ($dirs -join '|')
   $s = Resumen $r.Salida
   Igual 'linea 1 del resumen' '== BATCH 5 (le) - R3 - El PROMPT 56 (arriba; solo lee). ==' $s[0]
   Comprueba 'linea 2: Copilot, carpeta, minutos y acabado' ($s[1] -match '^Copilot en migrado - \d+(\.\d+)? min - acabado$') $s[1]
@@ -597,7 +598,7 @@ $Pruebas['Copilot: marcadores en un texto propio; sin solo lee no hay --deny-too
   $r = Paso $e @('5', 'R4')
   Igual 'sale con 0' 0 $r.Codigo
   $a = @((Llamadas $e)[0].args)
-  Igual 'en el fichero de texto, los seis marcadores cambiados y <batch> sin tocar (el C9 de dentro del texto es del texto)' ("Mira $($e.Rescate) y $($e.Configmap) contra $($e.Referencia); el original es $($e.Original) y el migrado $($e.Migrado) o $($e.Migrado). Deja <batch> como esta.`nC9. dentro del texto, no es un paso") (Texto-Copilot $e 'R4')
+  Igual 'en el fichero de texto, los siete marcadores cambiados y <batch> sin tocar (el C9 de dentro del texto es del texto)' ("Mira $($e.Rescate) y $($e.Configmap) contra $($e.Referencia) y $($e.RefCm); el original es $($e.Original) y el migrado $($e.Migrado) o $($e.Migrado). Deja <batch> como esta.`nC9. dentro del texto, no es un paso") (Texto-Copilot $e 'R4')
   Comprueba 'sin solo lee: ni --deny-tool=write ni --deny-tool=shell(git commit)' (-not ($a -ccontains '--deny-tool=write') -and -not ($a -ccontains '--deny-tool=shell(git commit)')) ($a -join ' ')
   Comprueba 'pero sigue el --deny-tool=shell(git push) de CopilotArgs' ($a -ccontains '--deny-tool=shell(git push)') ($a -join ' ')
 }
@@ -631,6 +632,7 @@ $Pruebas['Copilot: --add-dir solo de las carpetas que existen'] = {
   $e = Nuevo-Escenario 'copilot-dirs'
   Remove-Item -LiteralPath $e.Referencia -Recurse -Force
   Remove-Item -LiteralPath $e.Rescate -Recurse -Force
+  Remove-Item -LiteralPath $e.RefCm -Recurse -Force
   $r = Paso $e @('5', 'R3')
   Igual 'sale con 0' 0 $r.Codigo
   $dirs = @((Llamadas $e)[0].args | Where-Object { $_ -like '--add-dir=*' })
