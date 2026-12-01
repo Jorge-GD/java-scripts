@@ -2,7 +2,7 @@ QUE TOCA AHORA (se rehace al publicar; los dos primeros son los activos: los dem
 1. BATCH 1 (ls) [ACTIVO]: R4 (nuevo), R5 y C6 (git pull antes) y la foto del log de C5.
 2. BATCH 5 (le) [ACTIVO]: R13 (Spring ve los dos paquetes?; segundos, solo lee) y R7 (texto de la PR 2). Cuando acaben los checks de la PR 2: la foto de Sonar (cobertura y Major), Fortify y trivy.
 3. BATCH 2 (cl): R4, R5, R10 y R12 a la vez (cada uno en su ventana); a la vez, C2 y luego C3.
-4. BATCH 3 (ba): R7 (mirar el codigo, 10 s) y C2 (push del configmap); despues R8 (el plan para portar; solo lee). El push del migrado NO: le falta el trabajo principal del batch.
+4. BATCH 3 (ba): C2 (push del configmap, pegado en la carpeta del configmap) y R8 (el plan para portar; solo lee; antes, git pull). El push del migrado NO.
 5. BATCH 4 (cs): R2. Listo para push: mvn test en verde, la prueba completa sin diferencias sin explicar y el configmap sin PENDIENTE en pre y pro.
 
 
@@ -359,22 +359,11 @@ git push
 Si git status no dice ahead, no hay nada que subir. Al acabar: la foto. Su PR se actualiza sola.
 
 BATCH 3 (ba)
-AHORA: R7 (mirar el codigo, 10 s) y C2 (push del configmap); despues R8 (el plan para portar; solo lee). El push del migrado NO: le falta el trabajo principal del batch.
-Hecho: las dos PR, Sonar, el 70 (Spring Boot 4), -Cobertura, la prueba completa, el cierre, el 56, R4, R5 (el migrado no procesa: sus pasos de proceso y de correo solo escriben un log), R6 (Java 21 y el CI, commit sin push) y C1 (el driver y el STS, commit sin push).
+AHORA: C2 (push del configmap, pegado en la carpeta del configmap) y R8 (el plan para portar; solo lee; antes, git pull). El push del migrado NO.
+Hecho: las dos PR, Sonar, el 70 (Spring Boot 4), -Cobertura, la prueba completa, el cierre, el 56, R4, R5 y R7 (el migrado no procesa: sus pasos de proceso y de correo solo escriben un log; lo puso asi el paso de paridad de rescate), R6 (Java 21 y el CI, commit sin push) y C1 (el driver y el STS, commit sin push).
 
 == REPO DEL MIGRADO ==
-R7. Ver con tus ojos que los pasos de proceso y de correo del migrado solo escriben un log (10 segundos; solo lee).
-Donde: PowerShell, en la carpeta de rescate.
----
-& {
-  Get-ChildItem -Recurse -Path src\main\java -Filter *Tasklet.java | Select-String -Pattern '(case|if).*(PROCESS_|SEND_EMAIL)' -Context 0,4
-  git log --oneline -S 'Repository' -- src/main/java
-  if ($LASTEXITCODE -ne 0) { throw 'git fallo' }
-}
----
-Al acabar: la foto. Con ella el organizador y yo decidimos como se porta lo que falta.
-
-R8. El plan para portar lo que falta, pieza a pieza (solo lee; despues de R7).
+R8. El plan para portar lo que falta, pieza a pieza (solo lee).
 Donde: Copilot, ventana NUEVA, en la carpeta de rescate.
 ---
 Solo lees: no cambies nada en ningun repo (no hagas commits en el repo del original y no deshagas el que hay).
@@ -388,7 +377,7 @@ Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un 
 Al acabar: la foto del final. Con ella te doy la primera pieza.
 
 == CONFIGMAP ==
-C2. El push del configmap (ya; lleva el driver y el STS).
+C2. El push del configmap (ya; lleva el driver y el STS). paso.ps1 solo te ensena el texto: pegalo tu en una PowerShell abierta en la carpeta del configmap.
 Donde: PowerShell, en la carpeta del configmap.
 ---
 & {

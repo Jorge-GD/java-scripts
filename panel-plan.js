@@ -608,13 +608,13 @@ window.PLAN = {
    {
     "id": "ver-proceso",
     "tipo": "espera",
-    "texto": "Ahora, paso R7 (10 s, solo lee, en rescate): ver el codigo de esos pasos y desde que commit faltan los repositorios.",
-    "aLaVez": true
+    "texto": "Hecho el 01-12: visto en pantalla; los dos tasklets ponen un log en el proceso y en el correo. Lo hizo el paso de paridad de rescate (dos lotes) al crear los jobs que faltaban.",
+    "hecho": true
    },
    {
     "id": "plan-portar",
     "tipo": "espera",
-    "texto": "Paso R8, despues de R7 (solo lee, en rescate): la libreria de la base de negocio para Java 21 y Boot 4, las piezas con sus ficheros y tests, y las semillas de la prueba."
+    "texto": "Ahora, paso R8 (antes, git pull; solo lee, en rescate): la libreria de la base de negocio para Java 21 y Boot 4, las piezas con sus ficheros y tests, y las semillas de la prueba."
    },
    {
     "id": "portar-negocio",
@@ -641,7 +641,7 @@ window.PLAN = {
    {
     "id": "push-cm-2",
     "tipo": "espera",
-    "texto": "Ahora, paso C2, a la vez que R7: push del configmap (lleva el driver y el STS). Si GitHub lo rechaza, mandame la foto.",
+    "texto": "Ahora, paso C2, a la vez que R8: push del configmap (el texto, pegado en una PowerShell en su carpeta) (lleva el driver y el STS). Si GitHub lo rechaza, mandame la foto.",
     "aLaVez": true
    },
    {
