@@ -493,13 +493,14 @@ window.PLAN = {
    {
     "id": "cm-rutas",
     "tipo": "espera",
-    "texto": "Paso CM1: en la ventana del 66, el texto de COMANDOS, BATCH 3: de donde salen las rutas de fichero y el token REST.",
-    "aLaVez": true
+    "texto": "Hecho el 01-12: las rutas de fichero de pre y pro, del inventario del original (otro commit). 0 PENDIENTE.",
+    "hecho": true
    },
    {
     "id": "push",
     "tipo": "espera",
-    "texto": "Paso CM2: push del configmap a una rama nueva y su PR, cuando te lo diga."
+    "texto": "Ahora, paso CM2: push del configmap a una rama nueva y su PR contra main (COMANDOS, BATCH 3). Despues, el TEXTO DE LA PR.",
+    "aLaVez": true
    }
   ],
   "4": [

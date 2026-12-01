@@ -299,17 +299,8 @@ git show $c | Select-String "ConfigurationProperties|prefix"
 ---
 Mandame la foto.
 Paso C. Cuando acabe el paso B y te lo confirme con la foto del 69: PROMPT 70 en una ventana NUEVA de Copilot en la carpeta de rescate, sin nada debajo. Pasa el batch a Spring Boot 4 como la referencia.
-Configmap (otra carpeta, puede ir a la vez que todo). El 66 acabo bien: un commit, sin PENDIENTE.md y git status limpio.
-Paso CM1. En la misma ventana de Copilot del 66, pega esto:
----
-Dos cosas, sin push:
-1. Para env.file.input, env.file.output y env.file.backup: el valor exacto que has puesto en pre y pro, de donde sale (fichero:linea) y que hay en cert. Si no sale de ningun fichero (ni del original, ni de la referencia, ni de este repo, ni del Dockerfile del migrado), cambialo por <PENDIENTE: ruta del contenedor, la decide el equipo> donde lo has puesto y apuntalo para la PR.
-2. El Secret del token REST que tiene la referencia: el migrado lee esa clave? (fichero:linea, o no).
-Si cambias algo, un commit nuevo. Comprobacion final: git grep -n PENDIENTE, git status limpio y git log --oneline -3.
-Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
----
-Mandame la foto.
-Paso CM2. Cuando te lo diga: el push del configmap a una rama nueva. En PowerShell, en la carpeta de su repo de configmap:
+Configmap (otra carpeta, puede ir a la vez que todo). Listo: el 66 y su seguimiento dejan las rutas de fichero de pre y pro con el valor exacto del inventario del original, 0 PENDIENTE y git status limpio. Cert no tiene esas claves (el inventario no tiene cert): usa el valor por defecto.
+Paso CM2. Ahora: el push del configmap a una rama nueva. En PowerShell, en la carpeta de su repo de configmap:
 ---
 git status -sb
 git switch -c feature/migracion-java21
