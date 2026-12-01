@@ -1,7 +1,7 @@
 QUE TOCA AHORA (se rehace al publicar; los dos primeros son los activos: los demas, solo cuando los activos esperan algo largo)
 1. BATCH 3 (ba) [ACTIVO]: R1 y, a la vez, C1 (y C2 si Copilot pregunta por la referencia).
 2. BATCH 1 (ls) [ACTIVO]: C1 y, a la vez, R1 (la foto del resumen de la prueba).
-3. BATCH 5 (le): R1 (limpiar las carpetas). Despues, R2.
+3. BATCH 5 (le): R1 (limpiar las carpetas, con .\paso.ps1 5 R1; no pegar). Despues, -Configurar y R2.
 4. BATCH 2 (cl): R1 y R2 (fotos, solo leen); a la vez, R3 y C1.
 5. BATCH 4 (cs): R1.
 
@@ -386,16 +386,92 @@ Al acabar: la foto del final.
 Nada pendiente.
 
 BATCH 5 (le)
-AHORA: R1 (limpiar las carpetas). Despues, R2.
+AHORA: R1 (limpiar las carpetas, con .\paso.ps1 5 R1; no pegar). Despues, -Configurar y R2.
 Hecho: el 66, -Cobertura, -Sonar, la prueba completa (9 de 9), el cierre 4 (78,4 %) con su 56 y su push a la PR 2; en rescate, la salida local por defecto en una carpeta del contenedor (el codigo la crea) y la descripcion de la CI de este batch (el Java de la CI ya era el de la referencia). Configmap: rutas del SFTP del inventario con una sola /, la base de negocio con su propio Secret y la salida local fuera. Copilot nunca en la copia del configmap con sufijo.
 
 == REPO DEL MIGRADO ==
-R1. Limpiar las carpetas: comprobar donde ha quedado el estado de la herramienta. El bloque anterior, pegado entero, se lio: Read-Host se comio lineas pegadas y cada linea siguio sola despues de un "Para". Ningun git llego a hacer nada; solo pudo moverse el estado.
-Donde: PowerShell NUEVO (cierra el de antes), en la carpeta que tiene los repos.
+R1. Limpiar las carpetas (decision del usuario): la carpeta sin sufijo, que guarda el .git de todas, pasa a ser el migrado; rescate pierde el sufijo; se quitan las copias que sobran. Antes de tocar nada: comprobaciones, la lista de lo que hara y tu "si". Respaldo en respaldo-limpieza-* (bundle del repo y de la copia del configmap y lo ignorado que no sea target).
+Donde: PowerShell, en la carpeta que tiene los repos. Lanzalo con .\paso.ps1 5 R1 desde java-scripts: NO lo pegues. Antes, cierra VS Code y todo lo que tenga abierta una carpeta del batch (PowerShell, java, mvn).
 ---
-Get-ChildItem -Directory -Force -Depth 1 | Where-Object { $_.Name -like "migracion-*" -or $_.Name -eq ".rescate" } | Select-Object FullName
+& {
+$s = '<sufijo de las carpetas>'
+$m = '<carpeta del migrado>'
+$r = '<carpeta de rescate>'
+$cmBueno = '<carpeta del configmap>'
+function G { git @args | Out-Host; if ($LASTEXITCODE -ne 0) { throw "Fallo: git $args (codigo $LASTEXITCODE). Para: no repitas y manda la foto." } }
+function Ruta([string]$p) { [System.IO.Path]::GetFullPath($p).TrimEnd('\') }
+function Igual([string]$a, [string]$b) { (Ruta $a) -ieq (Ruta $b) }
+function Estado([string]$d) { @(Get-ChildItem -LiteralPath $d -Directory -Force -ErrorAction Stop | Where-Object { $_.Name -like 'migracion-*' -or $_.Name -eq '.rescate' }) }
+function Ignorado([string]$d, [string]$libre) { @(git -C $d status --porcelain --ignored | Where-Object { $_ -like '!! *' -and $_ -notmatch $libre }) }
+function AlRespaldo([string]$d, [string[]]$lineas, [string]$dst) { foreach ($x in $lineas) { $rel = $x.Substring(3).TrimEnd('/'); $to = Join-Path $dst $rel; New-Item -ItemType Directory -Force -Path (Split-Path $to -Parent) -ErrorAction Stop | Out-Null; Move-Item -LiteralPath (Join-Path $d $rel) -Destination $to -ErrorAction Stop } }
+$tirar = '^!! (.+/)?(target|\.idea|\.vscode|\.settings)/$|^!! .*\.iml$|^!! (\.classpath|\.project|\.factorypath)$'
+if (-not $m.EndsWith("-$s")) { throw "La carpeta del migrado de paso.ps1 no acaba en -$s. No he tocado nada." }
+$main = $m.Substring(0, $m.Length - $s.Length - 1); $rNueva = "$main-rescate"; $cm = "$cmBueno-$s"; $repos = Split-Path -Parent $m
+$bk = Join-Path $repos ('respaldo-limpieza-' + (Split-Path $main -Leaf)); $prueba = Ruta "$m-prueba-local"
+foreach ($d in $main, $m, $r, $cmBueno) { if (-not (Test-Path -LiteralPath $d -PathType Container)) { throw "No existe $d. No he tocado nada." } }
+if (-not (Test-Path -LiteralPath (Join-Path $main '.git') -PathType Container)) { throw "El .git no esta en $main. No he tocado nada." }
+foreach ($d in $rNueva, $bk) { if (Test-Path -LiteralPath $d) { throw "Ya existe $d. No he tocado nada." } }
+$hayCm = Test-Path -LiteralPath $cm -PathType Container
+foreach ($d in @($r, $m) + @(if ($hayCm) { $cm })) { if (@(git -C $d status --porcelain).Count -gt 0) { git -C $d status -s | Out-Host; throw "$d tiene cambios sin commit. No he tocado nada." } }
+$rama = [string](@(git -C $m branch --show-current)[0]); if (-not $rama) { throw "$m no esta en una rama. No he tocado nada." }
+$enM = Estado $m; $enRepos = Estado $repos
+"Estado de la herramienta en el migrado: " + (($enM | ForEach-Object Name) -join ', ')
+"Estado de la herramienta en la carpeta de los repos: " + (($enRepos | ForEach-Object Name) -join ', ')
+if ($enM.Count -gt 0 -and $enRepos.Count -gt 0) { throw "Hay estado en los dos sitios. No he tocado nada." }
+$fuente = if ($enRepos.Count -gt 0) { $enRepos } else { $enM }
+$est = @($fuente | Where-Object { $_.Name -like 'migracion-*' }); if ($est.Count -ne 1) { throw "Busco un solo migracion-* y hay $($est.Count). No he tocado nada." }
+$j = Get-Content -LiteralPath (Join-Path $est[0].FullName 'datos\estado.json') -Raw -ErrorAction Stop | ConvertFrom-Json
+if (-not (Igual ([string]$j.migrado) $m)) { throw "Ese estado.json es de otra carpeta ($($j.migrado)). No he tocado nada." }
+if ($j.ramaOrigen -and $j.ramaOrigen -ne $rama) { throw "La rama de $m ($rama) no es la de estado.json ($($j.ramaOrigen)). No he tocado nada." }
+$lineas = @(git -C $main worktree list --porcelain); if ($LASTEXITCODE -ne 0) { throw "Fallo: git worktree list. No he tocado nada." }
+$wts = @(); foreach ($l in $lineas) { if ($l -like 'worktree *') { $w = [pscustomobject]@{ Ruta = (Ruta $l.Substring(9)); Head = ''; Suelto = $false }; $wts += $w } elseif ($l -like 'HEAD *') { $w.Head = $l.Substring(5) } elseif ($l -eq 'detached') { $w.Suelto = $true } }
+$quitar = @($wts | Where-Object { -not (Igual $_.Ruta $main) -and -not (Igual $_.Ruta $r) })
+if (@($wts | Where-Object { Igual $_.Ruta $r }).Count -ne 1 -or @($quitar | Where-Object { Igual $_.Ruta $m }).Count -ne 1) { throw "El migrado o rescate no son worktrees de $main. No he tocado nada." }
+foreach ($q in @($quitar | Where-Object { Test-Path -LiteralPath $_.Ruta })) { $null = git -C $q.Ruta status --porcelain; if ($LASTEXITCODE -ne 0) { throw "git no puede leer $($q.Ruta). No he tocado nada." } }
+$libreM = '^!! (.+/)?target/$|^!! (migracion-[^/]+|\.rescate)/$'
+if (@(Ignorado $m $libreM).Count -gt 0) { Ignorado $m $libreM | Out-Host; throw "$m tiene ignorados que no son target ni el estado (arriba). No he tocado nada." }
+"--- Lo que voy a hacer ---"
+"Pasa a ser el migrado, en la rama ${rama}: $main"
+"Rescate: $r  ->  $rNueva"
+"Estado de la herramienta: de $(Split-Path $est[0].FullName -Parent) a $main"
+"Se quitan estos worktrees (con stash de sus cambios y respaldo de lo ignorado):"; $quitar | ForEach-Object { '  ' + $_.Ruta + $(if ($_.Suelto -and -not (Igual $_.Ruta $prueba)) { '  (HEAD suelto: le pongo una rama)' }) }
+if ($hayCm) { "Se borra la copia del configmap: $cm" }
+"Respaldo en: $bk"
+if ((Read-Host 'Escribe si para seguir') -ne 'si') { throw 'No he tocado nada.' }
+New-Item -ItemType Directory -Path $bk -ErrorAction Stop | Out-Null
+foreach ($q in @($quitar | Where-Object { $_.Suelto -and -not (Igual $_.Ruta $prueba) })) { G -C $main branch -f ('respaldo-limpieza-' + (Split-Path $q.Ruta -Leaf)) $q.Head }
+G -C $main bundle create (Join-Path $bk 'repo.bundle') --all; G -C $main bundle verify (Join-Path $bk 'repo.bundle')
+if ($hayCm) { G -C $cm bundle create (Join-Path $bk 'configmap-copia.bundle') --all; G -C $cm bundle verify (Join-Path $bk 'configmap-copia.bundle') }
+if (@(git -C $main status --porcelain).Count -gt 0) { G -C $main stash push -u -m 'limpieza: la carpeta sin sufijo, antes de pasar a ser el migrado' }
+G -C $main checkout --ignore-other-worktrees $rama
+foreach ($e in (Estado $main)) { if (-not (Test-Path -LiteralPath (Join-Path $bk 'principal-antes'))) { New-Item -ItemType Directory -Path (Join-Path $bk 'principal-antes') -ErrorAction Stop | Out-Null }; Move-Item -LiteralPath $e.FullName -Destination (Join-Path $bk 'principal-antes') -ErrorAction Stop }
+foreach ($e in $fuente) { Move-Item -LiteralPath $e.FullName -Destination $main -ErrorAction Stop }
+foreach ($q in $quitar) {
+  if (-not (Test-Path -LiteralPath $q.Ruta)) { continue }
+  if (-not (Igual $q.Ruta $prueba) -and -not (Igual $q.Ruta $m)) {
+    if (@(git -C $q.Ruta status --porcelain).Count -gt 0) { G -C $q.Ruta stash push -u -m ('limpieza: ' + (Split-Path $q.Ruta -Leaf)) }
+    AlRespaldo $q.Ruta (Ignorado $q.Ruta $tirar) (Join-Path $bk (Split-Path $q.Ruta -Leaf))
+  }
+  G -C $main worktree remove --force $q.Ruta
+}
+Rename-Item -LiteralPath $r -NewName (Split-Path $rNueva -Leaf) -ErrorAction Stop
+G -C $main worktree repair $rNueva
+G -C $main worktree prune
+if ($hayCm) { Remove-Item -LiteralPath $cm -Recurse -Force -ErrorAction Stop }
+"--- Comprobacion final ---"
+"Rama de $main (debe ser ${rama}): " + (git -C $main branch --show-current)
+G -C $main worktree list
+if ((git -C $main worktree list) -match [regex]::Escape("-$s")) { 'MAL: queda una ruta con el sufijo' }
+G -C $main status -sb
+G -C $rNueva status -sb
+G -C $rNueva log --oneline -3
+"Stash (los de la limpieza, arriba):"; @(git -C $main stash list) | Select-Object -First 4 | Out-Host
+"Estado de la herramienta en el migrado: " + ((Estado $main | ForEach-Object Name) -join ', ')
+Get-ChildItem -LiteralPath $repos -Directory | Where-Object { $_.Name -like ((Split-Path $main -Leaf) + '*') -or $_.Name -like ((Split-Path $cmBueno -Leaf) + '*') -or $_.Name -like 'respaldo-limpieza-*' } | ForEach-Object Name
+"Ahora: .\paso.ps1 5 -Configurar  (migrado: $main ; configmap: $cmBueno)"
+}
 ---
-Al acabar: la foto. Con ella, el carril publica la limpieza otra vez, dentro de un solo bloque & { } que para entero si algo falla.
+Te pide el sufijo de las carpetas y, despues de la lista de lo que hara, "si". Si sale "Fallo" o "No he tocado nada": no repitas, la foto. Al acabar: la foto de la comprobacion final y .\paso.ps1 5 -Configurar con las carpetas que dice la ultima linea.
 
 R2. La URI de la base documental, por entorno (hoy lleva fija la de pre) (despues de R1).
 Donde: Copilot, ventana NUEVA, en la carpeta de rescate.
