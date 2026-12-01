@@ -422,11 +422,6 @@ window.PLAN = {
     "hecho": true
    },
    {
-    "id": "parar-pom",
-    "tipo": "espera",
-    "texto": "Sin foto aun: lo comprueba al empezar el texto de las CVE (COMANDOS, BATCH 3, paso 3)."
-   },
-   {
     "id": "p67",
     "tipo": "prompt",
     "prompt": "67",
@@ -451,39 +446,28 @@ window.PLAN = {
     "hecho": true
    },
    {
-    "id": "cve-tabla",
-    "tipo": "espera",
-    "texto": "Paso A: ventana NUEVA de Copilot en la carpeta del migrado y el texto de las CVE (COMANDOS, BATCH 3). Solo lee.",
-    "aLaVez": true
-   },
-   {
     "id": "p69",
     "tipo": "prompt",
     "prompt": "69",
-    "nota": "Paso B: otra ventana NUEVA de Copilot en la carpeta del migrado. Mide Spring Boot 4 en una copia que luego borra.",
+    "nota": "Paso A: ventana NUEVA de Copilot en la carpeta del migrado. Mide Spring Boot 4 en una copia que luego borra.",
     "aLaVez": true
    },
    {
     "id": "sonar-reintentar",
     "tipo": "espera",
-    "texto": "Paso C: cuando acabe -Sonar, git pull en la carpeta de los scripts y rescate.ps1 -Sonar con -Reintentar (COMANDOS, BATCH 3). Mandame la foto del final."
+    "texto": "Paso B: cuando acabe -Sonar, git pull en la carpeta de los scripts y rescate.ps1 -Sonar con -Reintentar (COMANDOS, BATCH 3). Mandame la foto del final."
    },
    {
-    "id": "parent",
-    "tipo": "espera",
-    "texto": "Con la tabla de las CVE y el 69 te paso la decision del parent: 1.x o Spring Boot 4 como la referencia."
-   },
-   {
-    "id": "p67-2",
+    "id": "p70",
     "tipo": "prompt",
-    "prompt": "67",
-    "nota": "Si te digo 1.x: el 67 nuevo, en una ventana NUEVA en la carpeta de rescate. Recarga PROMPTS.txt antes."
+    "prompt": "70",
+    "nota": "Paso C: cuando acabe el paso B y te lo confirme con el 69, en una ventana NUEVA en la carpeta de rescate. Pasa a Spring Boot 4."
    },
    {
     "id": "prueba-4",
     "tipo": "comando",
     "comando": "prueba",
-    "nota": "Cuando este el parent: el 67 y Sonar cambian el codigo."
+    "nota": "Cuando acabe el 70: Sonar y el 70 cambian el codigo."
    },
    {
     "id": "cobertura",

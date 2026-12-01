@@ -295,24 +295,15 @@ El push te da un enlace para crear la PR: abrelo y pon como base main. Su texto:
 6. Sin prisa, mientras corre el -Sonar: en Sonar, en la misma pagina de Issues (Major y Code Smell), en Rule, pulsa "@Deprecated code marked for removal" (19) y mandame la foto de la lista: el mensaje y el fichero de cada una.
 
 BATCH 3
-Hecho: la carpeta de rescate esta bien (parent 1.5.0, sin commit foto, sin cambios). -Sonar sigue solo: dejalo acabar.
-Paso A. Abre una ventana NUEVA de Copilot en la carpeta del migrado (la que no acaba en -rescate). Pega esto:
----
-Solo lees: no cambies ficheros, sin commit ni push. Antes de nada: git status; si pom.xml sale cambiado, deshazlo con git checkout -- pom.xml y dimelo.
-La CI de la PR de esta rama falla por CVE (el analisis SCA y el escaneo de la imagen). El parent del pom.xml es el 1.5.0 (Spring Boot 3.5, Spring Batch 5, Spring Framework 6.2) y el de la referencia es el 2.2.0 (Spring Boot 4, Spring Batch 6, Spring Framework 7). Las dependencias de los dos estan en la carpeta de rescate (la de este repo acabada en -rescate): .rescate\deps-antes.txt y .rescate\deps-referencia.txt.
-1. Saca las CVE criticas y altas del ultimo run de la CI de la PR: gh run list --limit 5 y gh run view <id> --log-failed (si no salen ahi, el log entero del job de SCA y el de la imagen).
-2. Para cada una: la dependencia y su version, la version que la arregla y si se llega a ella sin cambiar la version mayor de Spring Boot, Spring Batch ni Spring Framework: con un parent 1.x mas nuevo que el 1.5.0 (mira que versiones del parent hay en el repositorio de Maven) o subiendo solo esa dependencia.
-3. Si alguna CVE de la imagen no es de un jar sino del sistema, compara la imagen base del Dockerfile con la de la referencia.
-Comprobacion final: una tabla CVE | severidad | dependencia | version | arreglada en | sin version mayor (si o no, y como); las versiones 1.x del parent que hay; cuantas son si y cuantas no; y git status limpio.
-Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
----
-Paso B. Abre otra ventana NUEVA de Copilot, tambien en la carpeta del migrado. Pega el PROMPT 69, sin nada debajo. Mide cuanto costaria Spring Boot 4 en una copia que luego borra.
-Paso C. Cuando acabe -Sonar (al final saca los ficheros ATASCADO): la herramienta ya arregla los avisos de Javadoc. En esa misma PowerShell, en la carpeta de los scripts, actualizala y relanza solo los atascados, con el mismo xlsx de antes:
+Hecho: la carpeta de rescate esta bien (parent 1.5.0). -Sonar sigue solo: dejalo acabar. La referencia ya corre con Spring Boot 4 y otro batch ya paso: el plan es pasar este tambien (PROMPT 70). La tabla de CVE ya no hace falta: si ya la pegaste, dejala acabar.
+Paso A. Abre una ventana NUEVA de Copilot en la carpeta del migrado (la que no acaba en -rescate). Pega el PROMPT 69, sin nada debajo. Mide cuanto costaria Spring Boot 4 en una copia que luego borra; no toca ni el migrado ni rescate. Mandame la foto del final.
+Paso B. Cuando acabe -Sonar (al final saca los ficheros ATASCADO): la herramienta ya arregla los avisos de Javadoc. En esa misma PowerShell, en la carpeta de los scripts, actualizala y relanza solo los atascados, con el mismo xlsx de antes:
 ---
 git pull
 .\rescate.ps1 -Repo "<carpeta del migrado>" -Sonar "<ruta del .xlsx>" -Reintentar
 ---
-Paso D. Mandame tres fotos: la tabla del paso A, el final del paso B y el final del paso C. Con eso te digo el parent.
+Mandame la foto del final.
+Paso C. Cuando acabe el paso B y te lo confirme con la foto del 69: PROMPT 70 en una ventana NUEVA de Copilot en la carpeta de rescate, sin nada debajo. Pasa el batch a Spring Boot 4 como la referencia.
 
 BATCH 4
 La pasada acabo: 88 casos, 0 iguales, 15 distintos. El migrado no arranca ningun job: su test de la prueba (arnes\migrado) simula HTTP con una clase propia sin setConnectTimeout, y Spring Boot la busca al fijar el tiempo de conexion. Es del test, no del codigo: se arregla a mano en el test (cuatro metodos), sin -RehacerArnes, que lo escribiria entero otra vez con la IA.
