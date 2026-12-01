@@ -122,7 +122,7 @@ Hecho: -Sonar y S3749 (2 commits en rescate); la prueba completa (65 min, falta 
 R1. El resumen de la prueba completa (ya acabo, 65 min; la consola se cerro).
 Donde: PowerShell, en la carpeta del migrado.
 ---
-start .\migracion-*\index.html
+Invoke-Item .\migracion-*\index.html
 ---
 Al acabar: la foto de la parte de arriba del informe, con las cuentas: iguales, distintos y sin probar.
 
