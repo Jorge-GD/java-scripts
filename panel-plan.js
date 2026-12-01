@@ -257,7 +257,7 @@ window.PLAN = {
    {
     "id": "quality",
     "tipo": "espera",
-    "texto": "Ahora (R17): por que falla Quality en la PR del migrado (R16 guardo el log; la referencia lo pasa).",
+    "texto": "Ahora: falla el quality gate de Sonar en la PR del migrado (sin excepcion); el usuario mira en Sonar que condiciones.",
     "aLaVez": true
    },
    {
