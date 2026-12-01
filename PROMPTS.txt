@@ -2,7 +2,7 @@ QUE TOCA AHORA (se rehace al publicar; los dos primeros son los activos: los dem
 1. BATCH 1 (ls) [ACTIVO]: R7, R9 y R11 (solo leen, segundos) y R10 (un commit).
 2. BATCH 5 (le) [ACTIVO]: R25 (solo lee; si la ultima linea da 0, para). Despues, seguidos: R21, R18 (cierre) y R22 (rama nueva del migrado). R24 (configmap) ya se puede lanzar. Despues, las fotos y R19 (los dos push) cuando te lo diga; la PR nueva y R7.
 3. BATCH 2 (cl): R4, R5, R10, R12 y R13 a la vez (cada uno en su ventana); a la vez, C2 y luego C3.
-4. BATCH 3 (ba): R14 (pieza 1: la base de negocio y su repositorio; Copilot; 30 a 60 minutos, va sola). El push del migrado NO.
+4. BATCH 3 (ba): R14 (pieza 1: la base de negocio y su repositorio; Copilot; 30 a 60 minutos, va sola). Despues R15 (arreglar la prueba) y R16 (el caso 20 en rojo). El push del migrado NO.
 5. BATCH 4 (cs): R2 y, a la vez, R10. Listo para push: mvn test en verde, la prueba completa sin diferencias sin explicar y el configmap sin PENDIENTE en pre y pro.
 
 
@@ -571,7 +571,7 @@ git push
 Si git status no dice ahead, no hay nada que subir. Al acabar: la foto. Su PR se actualiza sola.
 
 BATCH 3 (ba)
-AHORA: R14 (pieza 1: la base de negocio y su repositorio; Copilot; 30 a 60 minutos, va sola). El push del migrado NO.
+AHORA: R14 (pieza 1: la base de negocio y su repositorio; Copilot; 30 a 60 minutos, va sola). Despues R15 (arreglar la prueba) y R16 (el caso 20 en rojo). El push del migrado NO.
 Hecho: las dos PR, Sonar, el 70 (Spring Boot 4), -Cobertura, la prueba completa, el cierre, el 56, R4, R5 y R7 (el migrado no procesa: sus pasos de proceso y de correo solo escriben un log; lo puso asi el paso de paridad de rescate), R8 (el plan por piezas), R9 y R10 (la libreria: se usa la 2.0.0, la de Spring Boot 4; rescate tiene una sola clase de arranque), R11, R12 y R13 (la prueba completa siembra la base de negocio, pero solo compara el estado, las entradas y las tablas sembradas: no ve lo que el batch escribe ni el correo; y el original no llego a conectar con su segunda base), R6 (Java 21 y el CI, commit sin push), C1 y C2 (el driver y el STS, con push).
 
 == REPO DEL MIGRADO ==
@@ -590,6 +590,49 @@ Comprobacion final: la version de Spring Boot antes y despues; una tabla fichero
 Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
 ---
 Al acabar: la foto del final. Si sale en verde, la libreria vale y seguimos con las piezas 2 y 3.
+
+R15. Arreglar la prueba para que vea el trabajo del batch: en los dos lados, lo que el batch envia (SFTP y correo) a envios/; la segunda base del original en el H2; y las semillas del caso 20 del job mensual, que casen con sus ficheros de entrada (30 a 60 minutos; no toca rescate).
+Donde: Copilot, ventana NUEVA, en la carpeta que tiene los repos.
+---
+No hagas commits en el repo del original y no deshagas el que hay. No hagas commits en ningun repo. No cambies nada en <carpeta de rescate> ni el src/main de ninguna carpeta.
+Contexto: la prueba local de la herramienta (prueba-local.ps1, en la carpeta que tiene paso.ps1) ejecuta el original y el migrado con un test de JUnit por lado (el arnes) y compara lo que dejan. Hoy no ve el trabajo del batch: el arnes no guarda lo que el batch envia, y en el original el segundo pool de conexiones falla contra el H2 ("Schema PUBLIC no encontrado"). Por eso los dos lados salen iguales sin haber hecho nada.
+Donde esta cada cosa: en la migracion-* mas reciente de <carpeta del migrado> que tenga prueba-local\arnes. Dentro, prueba-local\arnes\original y prueba-local\arnes\migrado (los ficheros del arnes de cada lado, con la misma ruta relativa que en su copia) y prueba-local\casos\<job>\<caso>\ (las entradas de cada caso: ficheros\, datos.sql y parametros.properties). En cada lanzamiento, la prueba copia el arnes y las entradas a las dos copias, <original>-prueba-local y <migrado>-prueba-local: lo que vale es lo de arnes\ y casos\, y ahi es donde cambias.
+1. Lee la especificacion del arnes, tareas\arnes-local.md de la herramienta, sobre todo "Lo de fuera, simulado" y "Formato de la salida" (envios/<n>-<tipo>.txt). Lee el arnes de los dos lados y el ultimo log del original en el caso 20 del job mensual (prueba-local\registros\mvn-*-original-*-caso-20.log).
+2. Arnes del original. (a) Que sus bases lleguen al mismo H2 donde se carga datos.sql, sin el error del esquema: busca la causa en su application-prueba-local.yml y en la configuracion de bases del original (esquema, url, init) y arreglala solo en el arnes. (b) Por cada cosa que el original envia fuera con su configuracion por defecto (el fichero por SFTP, el correo...), sustituye la clase de la libreria que abre la conexion (no una clase del batch) por una que guarde cada envio en target/prueba-local/<job>/<caso>/envios/<n>-<tipo>.txt, con el formato de la especificacion. El sustituto del correo que ya hay captura pero no guarda: que guarde.
+3. Arnes del migrado: lo mismo, traducido, para el codigo del ultimo commit de <carpeta de rescate>, sin cambiarlo (ya trae, o traera en unos minutos, la base de negocio con la libreria 2.0.0: su arnes tiene que llevar esa base al mismo H2 y apagar lo que esa libreria conecta fuera al arrancar). Hoy el migrado aun no envia nada: pon los sustitutos de las mismas clases si su libreria ya esta en el classpath del migrado; si no esta, dilo y no inventes clases. Los mismos nombres de fichero y el mismo formato que en el original.
+4. Semillas del caso 20 del job mensual (prueba-local\casos\<job>\caso-20\datos.sql): que casen con sus ficheros de entrada, para que el original encuentre lo que busca y haga su trabajo. Las claves de los ficheros tienen que estar en las tablas que leen sus tres consultas. Una fila por rama: encuentra, no encuentra y producto especial. No cambies los ficheros de entrada ni los parametros. Valores inventados, como los que ya hay.
+5. Comprueba: copia tu arnes y el caso 20 a las dos copias y ejecuta mvn -q -o test-compile en cada una. En la copia del original, ejecuta mvn -o test -Dtest=PruebaLocalTest -Dsurefire.timeout=300 y mira que en target/prueba-local/<job>/caso-20/ haya envios/ y lo que el batch escribe. Si no los hay, corrige las semillas o el arnes y repite (tres veces como mucho).
+Comprobacion final: una tabla fichero cambiado | lado | que hace; la causa del error del esquema y como queda; que clase sustituyes en cada lado; y, en la copia del original, la lista de envios/ y de ficheros que deja el caso 20, con su estado.txt.
+Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
+---
+Al acabar: la foto del final.
+
+R16. El caso 20 del job mensual con la prueba arreglada. Tiene que salir DISTINTO: el original envia y el migrado de hoy aun no. Es el rojo antes de portar las piezas 2 y 3 (unos minutos).
+Donde: PowerShell, en la carpeta java-scripts.
+---
+& {
+  $mig = @(Get-ChildItem -LiteralPath '<carpeta del migrado>' -Directory -Filter 'migracion-*' | Where-Object { Test-Path -LiteralPath (Join-Path $_.FullName 'prueba-local\casos') } | Sort-Object LastWriteTimeUtc -Descending)
+  if ($mig.Count -eq 0) { throw 'No encuentro migracion-*\prueba-local\casos en la carpeta del migrado.' }
+  $sql = @(Get-ChildItem -LiteralPath (Join-Path $mig[0].FullName 'prueba-local\casos') -Recurse -Filter datos.sql | Where-Object { $_.Directory.Name -eq 'caso-20' } | Sort-Object Length -Descending)
+  if ($sql.Count -eq 0) { throw 'No hay ningun caso-20 con datos.sql.' }
+  $job = $sql[0].Directory.Parent.Name
+  '== Job: ' + $job + ', caso 20'
+  .\prueba-local.ps1 -Legacy "<original>" -Migrado "<migrado>" -Job $job -Caso 20
+  '== Codigo de la prueba: ' + $LASTEXITCODE + ' (aqui se espera distinto)'
+  $salidas = Join-Path $mig[0].FullName 'prueba-local\salidas'
+  foreach ($lado in 'original', 'original-2', 'migrado') {
+    $d = Join-Path $salidas ($lado + '\' + $job + '\caso-20')
+    $env = @(Get-ChildItem -LiteralPath (Join-Path $d 'envios') -File -ErrorAction SilentlyContinue)
+    $fic = @(Get-ChildItem -LiteralPath (Join-Path $d 'ficheros') -File -Recurse -ErrorAction SilentlyContinue)
+    $est = (Get-Content -LiteralPath (Join-Path $d 'estado.txt') -ErrorAction SilentlyContinue) -join ' '
+    '{0,-11} {1} envios={2} ficheros={3}' -f $lado, $est, $env.Count, $fic.Count
+    foreach ($e in $env) { '  ' + $e.Name; Get-Content -LiteralPath $e.FullName -TotalCount 6 | ForEach-Object { '    ' + $_ } }
+  }
+  $global:LASTEXITCODE = 0
+}
+---
+Mientras corre: nada de Copilot ni de git en la carpeta de rescate.
+Al acabar: la foto del final.
 
 == CONFIGMAP ==
 Nada ahora. El configmap ya tiene el push. Cambiara cuando se porte la base de negocio (sus claves y su Secret).
