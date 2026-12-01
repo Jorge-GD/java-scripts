@@ -459,7 +459,7 @@ window.PLAN = {
     "id": "p69",
     "tipo": "prompt",
     "prompt": "69",
-    "nota": "Paso A: ventana NUEVA de Copilot en la carpeta del migrado. Mide Spring Boot 4 en una copia que luego borra.",
+    "nota": "Paso A, puede ir ya: ventana NUEVA de Copilot en la carpeta del migrado. Mide Spring Boot 4 en una copia que luego borra.",
     "aLaVez": true
    },
    {
@@ -477,7 +477,7 @@ window.PLAN = {
     "id": "prueba-4",
     "tipo": "comando",
     "comando": "prueba",
-    "nota": "Cuando acabe el 70: Sonar y el 70 cambian el codigo."
+    "nota": "Cuando acabe el 70: una sola prueba para Sonar y el 70. Mira que los jobs lean las propiedades de la clase que partio el lote 10: un prefijo mal puesto da un valor vacio sin error."
    },
    {
     "id": "cobertura",

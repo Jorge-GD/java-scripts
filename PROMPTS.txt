@@ -290,8 +290,7 @@ El push te da un enlace para crear la PR: abrelo y pon como base main. Su texto:
 
 BATCH 3
 Hecho: los dos push con su PR (el migrado y el configmap). La carpeta de rescate esta bien (parent 1.5.0). -Sonar sigue solo: dejalo acabar. La referencia ya corre con Spring Boot 4 y otro batch ya paso: el plan es pasar este tambien (PROMPT 70). La tabla de CVE ya no hace falta: si ya la pegaste, dejala acabar.
-Pausa: cuando acabe -Sonar, sigue por aqui.
-Paso A. Abre una ventana NUEVA de Copilot en la carpeta del migrado (la que no acaba en -rescate). Pega el PROMPT 69, sin nada debajo. Mide cuanto costaria Spring Boot 4 en una copia que luego borra; no toca ni el migrado ni rescate. Mandame la foto del final.
+Paso A (puede ir ya, a la vez que -Sonar: trabaja en una copia aparte; lo esperan los otros batch). Abre una ventana NUEVA de Copilot en la carpeta del migrado (la que no acaba en -rescate). Pega el PROMPT 69, sin nada debajo. Mide cuanto costaria Spring Boot 4 en una copia que luego borra; no toca ni el migrado ni rescate. Mandame la foto del final.
 Paso B. Cuando acabe -Sonar (al final saca los ficheros ATASCADO): la herramienta ya arregla los avisos de Javadoc. En esa misma PowerShell, en la carpeta de los scripts, actualizala y relanza solo los atascados, con el mismo xlsx de antes:
 ---
 git pull
@@ -303,7 +302,7 @@ $c = git log --format=%h --grep="lote 10," -1
 git show $c | Select-String "ConfigurationProperties|prefix"
 ---
 Mandame la foto.
-Paso C. Cuando acabe el paso B y te lo confirme con la foto del 69: PROMPT 70 en una ventana NUEVA de Copilot en la carpeta de rescate, sin nada debajo. Pasa el batch a Spring Boot 4 como la referencia.
+Paso C. Cuando acabe el paso B y te lo confirme con la foto del 69: PROMPT 70 en una ventana NUEVA de Copilot en la carpeta de rescate, sin nada debajo. Pasa el batch a Spring Boot 4 como la referencia. Despues, una sola prueba completa para Sonar y el 70, a la vez que -Cobertura; el cierre y git push a la misma rama de la PR.
 Configmap: HECHO el push a una rama nueva y su PR contra main. Cuando quieras, en la ventana de Copilot del configmap, el TEXTO DE LA PR (arriba, antes de BATCH 1), y pegalo en la descripcion de la PR.
 
 BATCH 4
