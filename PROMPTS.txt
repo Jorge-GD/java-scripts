@@ -1,7 +1,7 @@
 QUE TOCA AHORA (se rehace al publicar; los dos primeros son los activos: los demas, solo cuando los activos esperan algo largo)
 1. BATCH 1 (ls) [ACTIVO]: R4 y R5 y, a la vez, C5.
 2. BATCH 5 (le) [ACTIVO]: R9 (comprobar antes del push; solo lee). Despues, R6 y R7.
-3. BATCH 2 (cl): R4 y R5 a la vez (cada uno en su ventana); a la vez, C2.
+3. BATCH 2 (cl): R4, R5 y R10 a la vez (cada uno en su ventana); a la vez, C2 y luego C3.
 4. BATCH 3 (ba): git pull; despues, a la vez, R5 (la base de negocio del original; solo lee), R6 (Java 21 y el CI del migrado) y C1 (la variable del driver). Ningun push todavia.
 5. BATCH 4 (cs): R1. Listo para push: mvn test en verde, la prueba completa sin diferencias sin explicar y el configmap sin PENDIENTE en pre y pro.
 
@@ -180,7 +180,7 @@ Donde: Copilot, ventana NUEVA, en la carpeta del configmap.
 Al acabar: pegalo en la descripcion de la PR del configmap. Anade, si no sale, un apartado Pendiente de plataforma: los Secret de la base y del SFTP (solo nombres y claves), el host del SFTP y su fichero de claves del servidor si C5 no lo cierra, y el lanzamiento de cada job con su perfil (de PENDIENTE.md). Mandame la foto.
 
 BATCH 2 (cl)
-AHORA: R4 y R5 a la vez (cada uno en su ventana); a la vez, C2.
+AHORA: R4, R5 y R10 a la vez (cada uno en su ventana); a la vez, C2 y luego C3.
 Hecho: -Sonar (404 resueltas); la Vulnerability del constructor; los dos Bug de recursos (220 tests en verde); el parent ya es el de la referencia; el 66 (0 PENDIENTE); PasoCarpetas.
 
 == REPO DEL MIGRADO ==
@@ -218,7 +218,7 @@ Donde: PowerShell, en la carpeta del migrado.
 git status -sb
 git push
 ---
-Si git status dice behind o diverged, el push no sube nada: mandame la foto.
+Si git status dice behind o diverged, el push no sube nada: mandame la foto. Si algun commit nuevo toca .github (git diff --name-only "@{u}" HEAD -- .github saca algo), no hagas el push: mandame la foto.
 Al acabar: la foto. Su PR se actualiza sola. Despues, el PROMPT 72 (texto de la PR, arriba) en Copilot de la carpeta del migrado, y pegalo en la descripcion de la PR. Tiene que decir, como pendiente de plataforma, como se lanza cada job (perfil o argumento): si no lo dice, anadelo.
 
 R9. Sonar otra vez, con el analisis nuevo (cuando la CI de la PR haya pasado por Sonar, despues de R8; no frena el push).
@@ -248,17 +248,36 @@ Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un 
 Al acabar: la foto de la comprobacion final.
 
 == CONFIGMAP ==
-C2. El push del configmap a una rama nueva, con su PR contra main.
-Donde: PowerShell, en la carpeta del configmap (antes, cd a esa carpeta).
+C2. Juntar en un solo commit lo del configmap que no esta en origin/main: GitHub rechaza el push si algun commit toca .github, aunque al final quede igual que en el remoto. Tu main local se queda como estaba (de respaldo).
+Donde: PowerShell, en la carpeta del configmap.
 ---
-git switch -c feature/migracion-java21
+& {
+if ((git branch --show-current) -ne 'feature/migracion-java21') { throw 'no estas en la rama feature/migracion-java21' }
+git fetch origin
+if ($LASTEXITCODE -ne 0) { throw 'git fallo' }
+if (git status --porcelain) { throw 'hay cambios sin commit: mandame la foto' }
+if (git log --oneline HEAD..origin/main) { throw 'origin/main tiene commits que tu rama no tiene: mandame la foto' }
+if (git diff --name-only origin/main HEAD -- .github) { throw '.github no es igual que en origin/main: mandame la foto' }
+git reset --soft origin/main
+if ($LASTEXITCODE -ne 0) { throw 'git fallo' }
+git commit -m "feat: configmap para la migracion a Java 21"
+if ($LASTEXITCODE -ne 0) { throw 'git fallo' }
+git log --oneline -3
+git diff --stat origin/main HEAD
+}
+---
+Al acabar: la foto (un commit encima de origin/main y ningun fichero de .github en la lista).
+
+C3. El push del configmap a la rama nueva, con su PR contra main (despues de C2).
+Donde: PowerShell, en la carpeta del configmap.
+---
 git push -u origin feature/migracion-java21
 gh pr create --base main --fill
 ---
 Si GitHub rechaza el push, no deshagas nada y mandame la foto.
 Al acabar: el PROMPT 72 (texto de la PR, arriba) en Copilot de la carpeta del configmap, y pegalo en la descripcion de la PR. Tiene que decir que la plataforma debe crear el Secret nuevo de la base de negocio en pre, cert y pro: si no lo dice, anadelo.
 
-C3. Otra vez el push del configmap, por si el cierre (R6) cambio algo.
+C4. Otra vez el push del configmap, por si el cierre (R6) cambio algo (sin commits que toquen .github).
 Donde: PowerShell, en la carpeta del configmap.
 ---
 git status -sb

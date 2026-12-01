@@ -337,7 +337,7 @@ window.PLAN = {
    {
     "id": "push",
     "tipo": "espera",
-    "texto": "A la vez: push del configmap a una rama nueva y su PR contra main (BATCH 2, paso C2).",
+    "texto": "A la vez: GitHub rechazo el push por commits que tocan .github; juntar en un commit (C2) y push con su PR (C3).",
     "aLaVez": true
    },
    {
@@ -361,7 +361,7 @@ window.PLAN = {
    {
     "id": "push-cm-2",
     "tipo": "espera",
-    "texto": "Otra vez el push del configmap, por si el cierre cambio algo (BATCH 2, paso C3)."
+    "texto": "Otra vez el push del configmap, por si el cierre cambio algo (BATCH 2, paso C4)."
    },
    {
     "id": "sonar-b2-2",
