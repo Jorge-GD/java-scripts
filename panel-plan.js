@@ -798,7 +798,7 @@ window.PLAN = {
    {
     "id": "cm-claves-nuevas",
     "tipo": "espera",
-    "texto": "Despues de rescate-56: las variables nuevas en el configmap y lo que el 56 vio en la copia."
+    "texto": "Despues de base-documental: la variable nueva en el configmap, lo que el 56 vio en la copia y los nombres."
    },
    {
     "id": "push-configmap-2",
@@ -864,7 +864,13 @@ window.PLAN = {
    {
     "id": "rescate-56",
     "tipo": "espera",
-    "texto": "Ahora, en rescate: el Java de la CI, los restos de la referencia y las claves fijas que cambian por entorno.",
+    "texto": "Hecho el 01-12: el Java de la CI ya era el de la referencia; la descripcion de la CI, de este batch; las claves fijas, iguales en pre y pro salvo la base documental.",
+    "hecho": true
+   },
+   {
+    "id": "base-documental",
+    "tipo": "espera",
+    "texto": "Ahora, en rescate: la URI de la base documental como variable por entorno (hoy lleva la de pre).",
     "aLaVez": true
    },
    {

@@ -384,19 +384,18 @@ Nada pendiente.
 
 BATCH 5 (le)
 AHORA: R1 y, a la vez, R2.
-Hecho: el 66, -Cobertura, -Sonar, la prueba completa (9 de 9), el cierre 4 (78,4 %) con su 56 y su push a la PR 2, y la salida local por defecto en una carpeta del contenedor (en rescate). Configmap: rutas del SFTP del inventario con una sola /, la base de negocio con su propio Secret y la salida local fuera. Copilot nunca en la copia del configmap con sufijo.
+Hecho: el 66, -Cobertura, -Sonar, la prueba completa (9 de 9), el cierre 4 (78,4 %) con su 56 y su push a la PR 2; en rescate, la salida local por defecto en una carpeta del contenedor (el codigo la crea) y la descripcion de la CI de este batch (el Java de la CI ya era el de la referencia). Configmap: rutas del SFTP del inventario con una sola /, la base de negocio con su propio Secret y la salida local fuera. Copilot nunca en la copia del configmap con sufijo.
 
 == REPO DEL MIGRADO ==
-R1. Lo que ha visto el 56 en el migrado: Java de la CI, restos del batch de referencia y claves fijas que cambian por entorno.
-Donde: Copilot, la MISMA ventana, en la carpeta de rescate.
+R1. La URI de la base documental, por entorno (hoy lleva fija la de pre).
+Donde: Copilot, ventana NUEVA, en la carpeta de rescate.
 ---
-Seguimiento, en la carpeta de rescate. No hagas commits en el repo del original ni en los de referencia. Sin push. No escribas contrasenas ni valores de secretos: de un secreto, solo su nombre y fichero:linea. Cita fichero:linea de todo.
-1. Java de la CI: copia literal de la linea de la version de Java de properties.env (el de la CI) en este repo y en el repo de aplicacion de referencia. Si no son iguales, pon el valor exacto de la referencia.
-2. Restos del batch de referencia: TASK_DESCRIPTION en properties.env (el de la CI) y la carpeta de inventario en .gitignore llevan el nombre del batch de referencia. Pon los de este batch: la descripcion, de la del pom o el README del original; la carpeta, la de este repo si existe, y si no existe, quita la linea. Busca otros restos con el nombre del batch de referencia fuera de src/test y dimelos sin cambiarlos.
-3. Claves con valor fijo en src/main/resources/config/application.yml que el inventario del original tiene por entorno (las de la base documental, las del correo y las de jpa e hibernate): por clave, si el valor de pre y el de pro son iguales o distintos (fichero:linea del inventario) y si coinciden con el fijo. Si son iguales y coinciden, no la toques. Si cambian por entorno, ponla como la referencia pone esa misma clave: una variable ${env.<nombre>} o, si la referencia la saca de un Secret, el mismo Secret y la misma clave. Si el valor lleva usuario o contrasena, va a un Secret. Sin valor por defecto de un entorno.
-4. La carpeta por defecto de la salida local del commit anterior: di si el codigo la crea si no existe (fichero:linea). Si no la crea, dilo, pero no cambies nada.
-5. No cambies lo que hace el batch. mvn test en verde. Un commit.
-6. Comprobacion final: tabla clave | pre | pro | fijo antes | ahora | de donde sale; las variables y los Secret nuevos que tiene que poner el configmap (nombre y clave, sin valores); mvn test; git status -sb y git log --oneline -3.
+En este repo, la carpeta de rescate del migrado, en su rama de ahora. No hagas commits en el repo del original ni en los de referencia, y no deshagas los commits que hay. Sin push. No escribas contrasenas ni valores de secretos: de un secreto, solo su nombre y fichero:linea. Cita fichero:linea de todo.
+1. La URI de la base documental esta fija en src/main/resources/config/application.yml con el valor de pre, y el inventario del original tiene otro valor en pro (la carpeta del inventario es "inventario" en <carpeta del migrado>\migracion-*\datos\configmap.json). Asi, pro usaria la de pre. Ponla como este repo pone la URL de la base de negocio: una variable ${env.<nombre>}, con el mismo estilo de nombre y sin valor por defecto.
+2. Si los tests o la prueba en local necesitan un valor, daselo en src/test, como a las otras variables; nunca en src/main.
+3. Di si el valor del inventario en pre y en pro lleva usuario o contrasena (si o no, sin el valor).
+4. No cambies lo que hace el batch. mvn test en verde. Un commit.
+5. Comprobacion final: antes | ahora (fichero:linea); el nombre de la variable; si lleva credenciales; mvn test; git status -sb y git log --oneline -3.
 Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
 ---
 Al acabar: la foto del final.
@@ -459,13 +458,13 @@ Donde: Copilot, ventana NUEVA, en la carpeta del migrado.
 Al acabar: la foto.
 
 == CONFIGMAP ==
-C1. Las variables nuevas de R1, lo que el 56 vio en la copia y el sufijo de los nombres (despues de R1).
-Donde: Copilot, la MISMA ventana, en la carpeta del configmap (el clon bueno, sin sufijo; nunca la copia con sufijo).
+C1. La variable nueva de R1, lo que el 56 vio en la copia y los nombres (despues de R1).
+Donde: Copilot, ventana NUEVA, en la carpeta del configmap.
 ---
-Seguimiento. No escribas contrasenas ni valores de secretos. Sin push. No toques .github. Cita fichero:linea de todo.
-1. Las variables y los Secret nuevos del ultimo commit de la carpeta de rescate del migrado (git -C "<carpeta de rescate>" show --stat HEAD y su diff): ponlos en pre, pro y cert con el valor exacto del inventario del original (cert, con el de pre). Si es un Secret, solo su nombre y su clave.
-2. Comprueba en este repo, contra el repo de configmap de referencia: que la URL de la base de Spring Batch sale del mismo Secret y clave que en la referencia; que el dominio del SFTP sale de un Secret en los tres entornos si la referencia lo hace asi; y de donde sale el valor del endpoint documental de pre (fichero:linea del inventario). Si es el valor exacto del inventario, no lo cambies.
-3. Si el nombre del batch lleva el sufijo de la carpeta del migrado (git grep -n -i "<sufijo>"): ponlo sin el sufijo, como el nombre del repo remoto (git remote get-url origin), en todos los ficheros menos .github. Dime cada cambio con fichero:linea.
+En este repo de configmap, en su rama de ahora (la de su PR; no cambies de rama). No escribas contrasenas ni valores de secretos. Sin push. No toques .github. Cita fichero:linea de todo.
+1. La variable nueva que lee el migrado desde el ultimo commit de su carpeta de rescate (git -C "<carpeta de rescate>" show HEAD): ponla en pre, pro y cert con el valor exacto del inventario del original (la carpeta del inventario es "inventario" en <carpeta del migrado>\migracion-*\datos\configmap.json); cert, con el de pre. Si el valor lleva usuario o contrasena, sale de un Secret del batch con el mismo estilo de nombre que el de la base de negocio: solo su nombre y su clave.
+2. Comprueba contra el repo de configmap de referencia: que la URL de la base de Spring Batch sale del mismo Secret y clave que en la referencia; que el dominio del SFTP sale de un Secret en los tres entornos si la referencia lo hace asi; y de donde sale el valor del endpoint documental de pre (fichero:linea del inventario). Si es el valor exacto del inventario, no lo cambies.
+3. Nombres: si el nombre del batch lleva el sufijo de la carpeta del migrado (git grep -n -i "<sufijo>"), ponlo sin el sufijo, como el nombre del repo remoto (git remote get-url origin). Busca tambien restos del nombre del batch de referencia (en .gitignore, en los nombres de Secret y en los valores) y pon los de este batch. En todos los ficheros menos .github. Dime cada cambio con fichero:linea.
 4. Un commit, sin PENDIENTE.md.
 5. Comprobacion final: una fila por clave: clave | entorno | antes | ahora | de donde sale; los Secret que hay que pedir (nombre y claves); git status -sb y git log --oneline -3.
 Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
