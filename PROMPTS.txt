@@ -1,5 +1,5 @@
 QUE TOCA AHORA (se rehace al publicar; los dos primeros son los activos: los demas, solo cuando los activos esperan algo largo)
-1. BATCH 3 (ba) [ACTIVO]: git pull; despues, a la vez, R2 (el cierre) y R1 (si el job escribe en el disco del contenedor; solo lee).
+1. BATCH 3 (ba) [ACTIVO]: git pull; despues, a la vez, R3 (el PROMPT 56) y C1 (todas las propiedades para pre; solo lee).
 2. BATCH 1 (ls) [ACTIVO]: C3; despues, R2.
 3. BATCH 5 (le): git pull y R4 (cierre 5); a la vez, la foto del informe de C1. Despues, R5.
 4. BATCH 2 (cl): R1 (segundos); a la vez, C1 a mano.
@@ -261,33 +261,11 @@ git push
 Al acabar: la foto. Su PR se actualiza sola.
 
 BATCH 3 (ba)
-AHORA: git pull; despues, a la vez, R2 (el cierre) y R1 (si el job escribe en el disco del contenedor; solo lee).
-Hecho: las dos PR, Sonar (46 de 47), el 70 (Spring Boot 4), -Cobertura (86,1 %), la prueba completa (0 distintos), las rutas locales quitadas del configmap y vista la referencia (no tiene carpetas locales: solo usa el SFTP).
+AHORA: git pull; despues, a la vez, R3 (el PROMPT 56) y C1 (todas las propiedades para pre; solo lee).
+Hecho: las dos PR, Sonar (46 de 47), el 70 (Spring Boot 4), -Cobertura (86,1 %), la prueba completa (0 distintos), las rutas locales quitadas del configmap, el cierre (110 avisos del configmap) y R1 (con SFTP el job no escribe en el disco del contenedor: "." se queda).
 
 == REPO DEL MIGRADO ==
-R1. Las carpetas locales en pre: si el job las usa y si puede escribir en ellas (solo lee; a la vez que R2).
-Donde: Copilot, ventana NUEVA, en la carpeta de rescate.
----
-Solo lees: no cambies nada en ningun repo.
-En pre, pro y cert el job corre con SFTP activo y sin file.input, file.output ni file.backup en el configmap. Usa su valor por defecto ".", que es la carpeta de trabajo del contenedor (el Dockerfile pone WORKDIR /opt/app y un USER que no es root). La referencia no tiene carpetas locales: solo usa el SFTP. Quiero saber si esto falla en pre.
-1. Con SFTP activo, que hace el job en el disco local, con fichero:linea de cada sitio: si baja alli ficheros del SFTP, si escribe salidas o ficheros de error, si mueve a la copia y si borra por la retencion. De cada uno, di si pasa solo en modo local o tambien con SFTP.
-2. En el Dockerfile de esta carpeta: si ese USER puede escribir en el WORKDIR (un chown o un chmod de esa carpeta, fichero:linea) y si hay un VOLUME.
-3. En este repo y en el configmap de referencia (su carpeta esta en la clave "referencia" de <carpeta del migrado>\migracion-<batch>\datos\configmap.json): si el despliegue monta un volumen o pone el disco de solo lectura (readOnlyRootFilesystem, emptyDir), con fichero:linea.
-4. Las tres claves valen la misma carpeta ".": que pasa al mover a la copia y al borrar por la retencion (fichero:linea).
-Comprobacion final: una linea por pregunta, con si, no o no se sabe, y su fichero:linea. Al final, una de estas dos frases: "con SFTP el job no escribe en el disco local" o "con SFTP el job escribe en <carpetas>, y el USER puede (o no puede) escribir en el WORKDIR".
-Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
----
-Al acabar: la foto del final. Con ella te digo si hay que cambiar el valor por defecto en rescate.
-
-R2. El cierre (a la vez que R1; antes, una vez: git pull en la carpeta java-scripts, sin ningun .ps1 corriendo).
-Donde: PowerShell, en la carpeta java-scripts.
----
-.\migracion.ps1 -Legacy "<original>" -Migrado "<migrado>" -Cierre
----
-Si avisa del e2e, no para el cierre y no hay que arreglarlo. Ahora tambien da avisos del configmap (no lo paran).
-Al acabar: la foto del final y la de los avisos del configmap.
-
-R3. El PROMPT 56 (arriba; solo lee; despues de R2 y de lo que diga R1; a la vez que C1).
+R3. El PROMPT 56 (arriba; solo lee; a la vez que C1). Antes, una vez: git pull en la carpeta java-scripts, sin ningun .ps1 corriendo.
 Donde: Copilot, ventana NUEVA, en la carpeta del migrado.
 Al acabar: la foto. Si sale limpio, R4.
 
@@ -300,8 +278,12 @@ git push
 Si el push lo rechaza (behind o diverged), para y mandame la foto.
 Al acabar: la foto.
 
+R5. El PROMPT 72 del migrado (texto de su PR; solo lee; despues de R4).
+Donde: Copilot, ventana NUEVA, en la carpeta del migrado.
+Al acabar: copia su resultado en la descripcion de la PR del migrado.
+
 == CONFIGMAP ==
-C1. Que el configmap da todas las propiedades que lee el migrado, para pre (solo lee; despues de R2; a la vez que R3).
+C1. Que el configmap da todas las propiedades que lee el migrado, para pre (solo lee; a la vez que R3; antes, el git pull de R3).
 Donde: Copilot, ventana NUEVA, en la carpeta del configmap.
 ---
 Solo lees: no cambies nada en ningun repo (no hagas commits en el repo del original y no deshagas el que hay).
@@ -312,12 +294,15 @@ Marca como riesgo:
 2. un valor por defecto que solo vale en local: ".", una carpeta relativa, localhost, una ruta de Windows o un valor de prueba;
 3. una clave que este repo pone y el migrado ya no lee (por ejemplo, porque se renombro).
 Compara tambien con el configmap de referencia (su carpeta esta en la clave "referencia" de <carpeta del migrado>\migracion-<batch>\datos\configmap.json): las claves de la plataforma que pone la referencia en cada entorno y aqui faltan.
-Comprobacion final: la tabla entera; despues, cuantas claves hay, cuantas con riesgo y la lista de las de riesgo con lo que harias en cada una (sin hacerlo).
+Mira tambien lo que dejo el cierre:
+4. Sus avisos sin IA, en <carpeta del migrado>\migracion-<batch>\datos\comprobaciones-configmap.json (o en PENDIENTE.md de este repo): cuantos hay de cada tipo. Las claves del inventario que no llegan a ningun sitio, agrupalas por prefijo y di si el codigo del original las lee (fichero:linea). Si el original no las lee, no son riesgo.
+5. En PENDIENTE.md de este repo: los secretos por pedir (solo su nombre y su clave) y los hallazgos de la revision que afecten a pre.
+Comprobacion final: la tabla entera; despues, cuantas claves hay, cuantas con riesgo de cada tipo (1, 2 y 3) y la lista de las de riesgo con lo que harias en cada una (sin hacerlo); los avisos del cierre por tipo; lo que ve tu tabla y no los avisos, y al reves, con su tipo; y la lista de lo que hay que pedir o arreglar antes de pre.
 Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
 ---
 Al acabar: la foto del resumen.
 
-C2. El push del configmap, solo si el cierre (R2) lo cambia.
+C2. El push del configmap, solo si el 56 (R3) dice que tiene commits sin subir.
 Donde: PowerShell, en la carpeta del configmap.
 ---
 git status -sb

@@ -540,21 +540,22 @@ window.PLAN = {
    {
     "id": "disco-local",
     "tipo": "espera",
-    "texto": "Ahora, paso R1, a la vez que el cierre: si con SFTP el job escribe en el disco del contenedor y si puede (solo lee).",
-    "aLaVez": true
+    "texto": "Hecho el 01-12: con SFTP el job no escribe en el disco del contenedor (errores, copia y retencion van por SFTP): el valor por defecto \".\" se queda.",
+    "hecho": true
    },
    {
     "id": "cierre-4",
     "tipo": "comando",
     "comando": "cierre",
-    "nota": "Ahora, paso R2, a la vez que R1 (antes, git pull en java-scripts). Si avisa del e2e, no para.",
-    "aLaVez": true
+    "nota": "Hecho el 01-12 (14 min): 110 avisos del configmap sin IA, casi todos claves del inventario que el migrado no lee; 4 secretos por pedir y 15 hallazgos en PENDIENTE.md. Los mira C1.",
+    "hecho": true
    },
    {
     "id": "p56-3",
     "tipo": "prompt",
     "prompt": "56",
-    "nota": "Paso R3: despues del cierre, en una ventana NUEVA en la carpeta del migrado, a la vez que C1. Solo lee."
+    "nota": "Ahora, paso R3 (antes, git pull en java-scripts), a la vez que C1: en una ventana NUEVA en la carpeta del migrado. Solo lee.",
+    "aLaVez": true
    },
    {
     "id": "push-app-2",
@@ -562,9 +563,15 @@ window.PLAN = {
     "texto": "Paso R4: con el 56 limpio, git push en la carpeta del migrado: la PR se actualiza sola."
    },
    {
+    "id": "p72-app",
+    "tipo": "prompt",
+    "prompt": "72",
+    "nota": "Paso R5, despues del push: en una ventana NUEVA en la carpeta del migrado; copia su resultado en la descripcion de su PR."
+   },
+   {
     "id": "push-cm-2",
     "tipo": "espera",
-    "texto": "Paso C2: si el cierre cambia el configmap, git push en su carpeta. Si GitHub lo rechaza, mandame la foto."
+    "texto": "Paso C2: solo si el 56 dice que el configmap tiene commits sin subir, git push en su carpeta. Si GitHub lo rechaza, mandame la foto."
    },
    {
     "id": "cm-rutas",
@@ -611,7 +618,7 @@ window.PLAN = {
    {
     "id": "cm-props",
     "tipo": "espera",
-    "texto": "Paso C1, despues del cierre y a la vez que el 56: que el configmap da todas las propiedades que lee el migrado, para pre. Solo lee.",
+    "texto": "Ahora, paso C1 (antes, git pull), a la vez que el 56: que el configmap da todas las propiedades para pre, con los avisos del cierre, los secretos por pedir y los hallazgos. Solo lee.",
     "aLaVez": true
    },
    {
