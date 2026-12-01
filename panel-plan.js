@@ -165,8 +165,8 @@ window.PLAN = {
    {
     "id": "push",
     "tipo": "espera",
-    "texto": "Ahora: push del migrado y su PR contra development. Despues, el texto de la PR.",
-    "aLaVez": true
+    "texto": "Hecho el 01-12: push del migrado (R13) y su PR ya existia.",
+    "hecho": true
    },
    {
     "id": "rutas-66",
@@ -239,7 +239,13 @@ window.PLAN = {
    {
     "id": "ids-r12",
     "tipo": "espera",
-    "texto": "Ahora (R12): los ID de CI del migrado como la referencia; despues el push (R13) y los textos de las PR (R14, C9).",
+    "texto": "Hecho el 01-12: los ID de CI del migrado como la referencia (R12) y su push (R13), aceptado.",
+    "hecho": true
+   },
+   {
+    "id": "textos-pr",
+    "tipo": "espera",
+    "texto": "Ahora (R14 y C9): el texto de cada PR, con el apartado Pendiente de plataforma.",
     "aLaVez": true
    },
    {
@@ -251,8 +257,8 @@ window.PLAN = {
    {
     "id": "push-2",
     "tipo": "espera",
-    "texto": "R4 hecho el 01-12: ahead 19, sin behind; el log de la prueba es del 30-11 (viejo), el json de hoy. Despues de R5: git push del migrado (R6).",
-    "hecho": false
+    "texto": "R4 hecho el 01-12: ahead 19, sin behind; el log de la prueba es del 30-11 (viejo), el json de hoy. Push hecho el 01-12 (R13).",
+    "hecho": true
    }
   ],
   "2": [
