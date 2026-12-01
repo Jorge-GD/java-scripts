@@ -309,14 +309,12 @@ $t = @(Import-Csv -Delimiter "`t" "<carpeta de rescate>\.rescate\intentos.tsv" |
 
 BATCH 3
 Hecho: los dos push con su PR (el migrado y el configmap) y el 69. Pasar a Spring Boot 4 es sobre todo mecanico: el pom y 27 ficheros solo de imports; queda un writer propio con 4 lineas. Los dos usan el mismo repositorio de Spring Batch en base de datos. Decidido: el PROMPT 70.
-Paso A. A la vez que el paso B, en otra PowerShell en la carpeta del migrado (la que no acaba en -rescate): el pom.xml sigue con el cambio de Copilot de antes, sin commit. Deshazlo:
+Paso A. HECHO: el pom.xml del migrado ya esta como en su commit. Quedan 4 ficheros .TXT sin rastrear: son ficheros KO que escribio el batch el 01-12 hacia las 03:02, cuando Copilot paso mvn verify con el parent nuevo. Sobran. En esa misma PowerShell, en la carpeta del migrado:
 ---
-git status --short
-git diff --stat
-git checkout -- pom.xml
+git clean -f
 git status --short
 ---
-Mandame la foto: tienen que salir solo los 4 ficheros .txt sin rastrear.
+No tiene que salir nada.
 Paso B. Ahora (-Sonar ya acabo: 37 de 47 arreglados, compila y tests en verde): en esa misma PowerShell, en la carpeta de los scripts, actualiza la herramienta y relanza solo los atascados, con el mismo xlsx de antes:
 ---
 git pull

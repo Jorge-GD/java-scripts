@@ -489,7 +489,8 @@ window.PLAN = {
    {
     "id": "pom-migrado",
     "tipo": "espera",
-    "texto": "Paso A: en la carpeta del migrado, deshacer el pom.xml que cambio Copilot antes (COMANDOS, BATCH 3). Mandame la foto."
+    "texto": "Hecho el 01-12: el pom.xml del migrado como en su commit. Falta borrar 4 .TXT sin rastrear (git clean -f, COMANDOS, BATCH 3, paso A).",
+    "aLaVez": true
    },
    {
     "id": "sonar-reintentar",
