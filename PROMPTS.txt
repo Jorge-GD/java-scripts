@@ -141,8 +141,8 @@ BATCH 3 (ba)
 Hecho: las dos PR, Sonar (46 de 47), el 70 (Spring Boot 4.0.8, 34 tests en verde), el R1 (el codigo lee igual /// que /; el lote 10 no cambia claves) y el CM4 (clave del driver renombrada; no hay otra base de datos). Configmap: 3 commits sin push.
 Paso R2. Ahora, en la ventana de Copilot del 70 (carpeta de rescate), pega esto. El configmap dice que el inventario no usa la carpeta de entrada que tiene ahora; hay que ver el valor de verdad:
 ---
-Solo lees, no cambies nada (no hagas commits en el repo del original y no deshagas el que hay). Las rutas del configmap tienen que ser las del inventario del original. Copia tal cual el valor de cada ruta en el inventario del original (el application.properties que citaste, lineas 70-73, y donde esten las del SFTP), en pre y en pro: la de entrada (file.input o la clave que usaba el original para lo mismo), la de salida, la de copia y las tres del SFTP. Si el inventario no tiene alguna, dilo.
-Comprobacion final: una tabla ruta | pre | pro | fichero:linea y git status limpio.
+Solo lees, no cambies nada (no hagas commits en el repo del original y no deshagas el que hay). Las rutas del configmap tienen que ser las del inventario del original. Copia tal cual el valor de cada ruta en el inventario del original, en pre y en pro. El inventario esta en la carpeta del migrado (la que no acaba en -rescate), en migracion-<batch>\datos\configmap.json: la clave "inventario", y los valores por entorno en entornos[].variables. Compara tambien con el application.properties del original que citaste (lineas 70-73). Las rutas: la de entrada (file.input o la clave que usaba el original para lo mismo), la de salida, la de copia y las tres del SFTP. Si el inventario no tiene alguna, dilo.
+Comprobacion final: una tabla ruta | pre | pro | fichero:linea (del configmap.json y del application.properties) y git status limpio.
 Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
 ---
 Mandame la foto.
