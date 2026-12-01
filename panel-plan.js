@@ -809,6 +809,11 @@ window.PLAN = {
     "texto": "R2: .\\paso.ps1 4 R2. Copilot en rescate: plantilla del correo, motivo del rechazo, Java de la imagen y claves de Boot 4. Un commit."
    },
    {
+    "id": "ci-id",
+    "tipo": "espera",
+    "texto": "R10: .\\paso.ps1 4 R10, ya, a la vez que R2: marcadores del ID de CI de la plantilla y properties.env (solo lee). Antes del merge, los IDs reales."
+   },
+   {
     "id": "casos-1",
     "tipo": "espera",
     "texto": "R3: .\\paso.ps1 4 R3 -Seguido: los 12 casos distintos solos (unos 15 min); sigue con R4, R5 y R6."

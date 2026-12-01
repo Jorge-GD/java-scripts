@@ -3,7 +3,7 @@ QUE TOCA AHORA (se rehace al publicar; los dos primeros son los activos: los dem
 2. BATCH 5 (le) [ACTIVO]: R20 (donde esta cada cosa y los commits del Copilot; solo lee). Despues, R16 (si no lo has lanzado ya), R17, R18, R19 y R7, segun lo que salga.
 3. BATCH 2 (cl): R4, R5, R10, R12 y R13 a la vez (cada uno en su ventana); a la vez, C2 y luego C3.
 4. BATCH 3 (ba): R10 (la version 2.0.0 de la libreria y las clases de arranque; solo lee; sin IA). El paso anterior se paro con Ctrl+C: su ultima parte (Maven) no hace falta. El push del migrado NO.
-5. BATCH 4 (cs): R2. Listo para push: mvn test en verde, la prueba completa sin diferencias sin explicar y el configmap sin PENDIENTE en pre y pro.
+5. BATCH 4 (cs): R2 y, a la vez, R10. Listo para push: mvn test en verde, la prueba completa sin diferencias sin explicar y el configmap sin PENDIENTE en pre y pro.
 
 
 PROMPT 56 (antes del push; abre Copilot en la carpeta del migrado; solo lee)
@@ -373,7 +373,7 @@ Al acabar: la foto entera (si no cabe, dos). Con ella te digo si la 2.0.0 vale y
 Nada ahora. El configmap ya tiene el push. Cambiara cuando se porte la base de negocio (sus claves y su Secret).
 
 BATCH 4 (cs)
-AHORA: R2. Listo para push: mvn test en verde, la prueba completa sin diferencias sin explicar y el configmap sin PENDIENTE en pre y pro.
+AHORA: R2 y, a la vez, R10. Listo para push: mvn test en verde, la prueba completa sin diferencias sin explicar y el configmap sin PENDIENTE en pre y pro.
 Hecho: R1 (36 min, en los arneses): los adjuntos se comparan por sus bytes y el reintento HTTP del migrado va como en el original. Quedan 2 diferencias de codigo: tabuladores cambiados por espacios en una plantilla del correo y el texto del motivo de rechazo con una respuesta vacia. Antes, la prueba completa: 53 iguales, 12 distintos de un job y 23 sin probar.
 
 == REPO DEL MIGRADO ==
@@ -496,6 +496,26 @@ Comprobacion final: el texto y, de cada job de la seccion de plataforma, el fich
 Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
 ---
 Al acabar: pegalo en la descripcion de la PR del migrado y anade al final lo del 56 que te dare.
+
+R10. Los marcadores de ID de CI de la plantilla y el properties.env (solo lee; cuando quieras, tambien ahora a la vez que R2; un minuto).
+Donde: PowerShell, en la carpeta java-scripts.
+---
+& {
+  $carpetas = [ordered]@{ migrado = "<migrado>"; configmap = "<carpeta del configmap>"; referencia = "<carpeta de la referencia>" }
+  foreach ($k in $carpetas.Keys) {
+    if (-not (Test-Path -LiteralPath $carpetas[$k])) { throw "No existe la carpeta: $k" }
+    $raiz = (Get-Item -LiteralPath $carpetas[$k]).FullName.TrimEnd('\')
+    $fs = @(Get-ChildItem -LiteralPath $raiz -Recurse -File -Force | Where-Object { $_.FullName.Substring($raiz.Length) -notmatch '\\(\.git|target|node_modules|migracion-[^\\]+)\\' })
+    "== ${k}: marcadores de ID de CI (fichero:linea)"
+    $m = @($fs | Select-String -Pattern '[A-Z]+-CI-ID' -CaseSensitive)
+    if ($m.Count -eq 0) { 'ninguno' } else { foreach ($x in $m) { $t = $x.Line.Trim(); if ($t.Length -gt 150) { $t = $t.Substring(0, 150) }; '{0}:{1}: {2}' -f $x.Path.Substring($raiz.Length + 1), $x.LineNumber, $t } }
+    "== ${k}: properties.env"
+    $pe = @($fs | Where-Object { $_.Name -eq 'properties.env' })
+    if ($pe.Count -eq 0) { 'no hay' } else { foreach ($f in $pe) { '-- ' + $f.FullName.Substring($raiz.Length + 1); Get-Content -LiteralPath $f.FullName } }
+  }
+}
+---
+Al acabar: la foto de todo. Con ella te doy el paso que pone los IDs reales: los escribes tu cuando paso.ps1 los pida, y no van a ningun fichero del carril. Va antes del merge de las PR.
 
 == CONFIGMAP ==
 C1. El PROMPT 62 (despues de R5: el cierre rehace el configmap).
