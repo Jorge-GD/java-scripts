@@ -495,14 +495,14 @@ window.PLAN = {
    {
     "id": "sonar-reintentar",
     "tipo": "espera",
-    "texto": "Paso B, ahora: git pull en la carpeta de los scripts y rescate.ps1 -Sonar con -Reintentar; despues, las claves de propiedades del lote 10 (COMANDOS, BATCH 3). Mandame las fotos.",
-    "aLaVez": true
+    "texto": "Hecho el 01-12: -Reintentar; Sonar queda en 46 de 47. Falta la vulnerabilidad, que va con el 70.",
+    "hecho": true
    },
    {
     "id": "p70",
     "tipo": "prompt",
     "prompt": "70",
-    "nota": "Paso C: cuando acabe el paso B, en una ventana NUEVA en la carpeta de rescate, con el texto de COMANDOS debajo (la vulnerabilidad del codigo de salida). Pasa a Spring Boot 4."
+    "nota": "Ahora, paso C: en una ventana NUEVA en la carpeta de rescate, con el texto de COMANDOS debajo (la vulnerabilidad y las claves del lote 10). Pasa a Spring Boot 4."
    },
    {
     "id": "prueba-4",
@@ -544,6 +544,12 @@ window.PLAN = {
     "tipo": "espera",
     "texto": "Hecho el 01-12: push del configmap a una rama nueva y su PR contra main.",
     "hecho": true
+   },
+   {
+    "id": "cm-cert",
+    "tipo": "espera",
+    "texto": "A la vez, paso CM3: en la ventana del 66, cert con los valores de pre (COMANDOS, BATCH 3); despues git push en la carpeta del configmap.",
+    "aLaVez": true
    },
    {
     "id": "cm-claves",

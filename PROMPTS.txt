@@ -308,32 +308,30 @@ Mandame la foto. Si el migrado no tiene el mismo parent que la referencia: el PR
 $t = @(Import-Csv -Delimiter "`t" "<carpeta de rescate>\.rescate\intentos.tsv" | ? paso -eq 'sonar'); $ok = @($t | ? resultado -eq 'pasa'); "intentos: $($t.Count) | pasan: $($ok.Count) | incidencias en lotes que pasan: $(($ok | Measure-Object hallazgos -Sum).Sum) | primero: $($t[0].fecha) | ultimo: $($t[-1].fecha)"; $t | Select-Object -Last 5 fecha,lote,intento,hallazgos,reglas,resultado | Format-Table -AutoSize
 
 BATCH 3
-Hecho: los dos push con su PR (el migrado y el configmap) y el 69. Pasar a Spring Boot 4 es sobre todo mecanico: el pom y 27 ficheros solo de imports; queda un writer propio con 4 lineas. Los dos usan el mismo repositorio de Spring Batch en base de datos. Decidido: el PROMPT 70.
-Paso A. HECHO: el pom.xml del migrado ya esta como en su commit. Quedan 4 ficheros .TXT sin rastrear: son ficheros KO que escribio el batch el 01-12 hacia las 03:02, cuando Copilot paso mvn verify con el parent nuevo. Sobran. En esa misma PowerShell, en la carpeta del migrado:
+Hecho: las dos PR (el migrado y el configmap), el 69 y Sonar: -Sonar y -Reintentar arreglan 46 de 47, compila y tests en verde. Falta 1, una vulnerabilidad: va con el 70. Decidido: el PROMPT 70 (Spring Boot 4).
+Paso A2. Si no lo has hecho: en una PowerShell en la carpeta del migrado (la que no acaba en -rescate), borra los 4 ficheros .TXT KO que sobran:
 ---
 git clean -f
 git status --short
 ---
 No tiene que salir nada.
-Paso B. Ahora (-Sonar ya acabo: 37 de 47 arreglados, compila y tests en verde): en esa misma PowerShell, en la carpeta de los scripts, actualiza la herramienta y relanza solo los atascados, con el mismo xlsx de antes:
+Paso C. Ahora: PROMPT 70 en una ventana NUEVA de Copilot en la carpeta de rescate (recarga PROMPTS.txt: lo han afinado), y pega esto debajo:
 ---
-git pull
-.\rescate.ps1 -Repo "<carpeta del migrado>" -Sonar "<ruta del .xlsx>" -Reintentar
----
-No uses los git merge que saca rescate.ps1 al final: eso lo hace el cierre. Mandame la foto del final. Despues, en una PowerShell en la carpeta de rescate (solo lee: el lote 10 partio la clase de propiedades y hay que ver que las claves no cambian):
----
-$c = git log --format=%h --grep="lote 10," -1
-git show $c | Select-String "ConfigurationProperties|prefix"
----
-Mandame la foto.
-Paso C. Cuando acabe el paso B: PROMPT 70 en una ventana NUEVA de Copilot en la carpeta de rescate (recarga PROMPTS.txt: lo han afinado), y pega esto debajo:
----
-Despues del 70, en otro commit: Sonar marca una VULNERABILITY Major (java:S3749, "Annotate this member with @Autowired... or remove it") en el campo AtomicInteger que guarda el codigo de salida del job (su clase esta en infrastructure/config). Si esa clase es un componente singleton (lo normal), pasa el campo a private static final AtomicInteger: asi no cambia lo que hace el batch. Si algun test comprueba el codigo de salida, que lo ponga a 0 al empezar, porque al ser estatico se comparte entre tests. No cambies nada mas. mvn -B test en verde.
-Comprobacion final de este punto: el diff de ese commit, el resumen de mvn test y git log --oneline -3.
+Despues del 70, dos cosas mas:
+1. En otro commit: Sonar marca una VULNERABILITY Major (java:S3749, "Annotate this member with @Autowired... or remove it") en el campo AtomicInteger que guarda el codigo de salida del job (su clase esta en infrastructure/config). Si esa clase es un componente singleton (lo normal), pasa el campo a private static final AtomicInteger: asi no cambia lo que hace el batch. Si algun test comprueba el codigo de salida, que lo ponga a 0 al empezar, porque al ser estatico se comparte entre tests. No cambies nada mas. mvn -B test en verde.
+2. Solo lees: el commit "rescate(sonar): lote 10" partio una clase de propiedades en dos. Compara antes y despues de ese commit el prefijo de cada @ConfigurationProperties y el nombre de cada clave que leen (fichero:linea). Si alguna clave cambia de nombre, dimelo y no la arregles.
+Comprobacion final de estos dos puntos: el diff del commit del 1, el resumen de mvn test, la tabla del 2 (clave | antes | despues) y git log --oneline -3.
 Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
 ---
-Mandame la foto del final: si el 70 renombra alguna clave que usa el configmap, te doy un texto para su PR.
-Paso D. Cuando acabe el 70: a la vez, la prueba completa y -Cobertura; el cierre y git push en la carpeta del migrado (la PR se actualiza sola). Si el cierre cambia el configmap: git push en su carpeta; si GitHub lo rechaza, mandame la foto.
+Mandame la foto del final.
+Paso CM3. A la vez, en la ventana de Copilot del configmap (la del 66), pega esto:
+---
+Regla nueva para cert (el inventario del original no tiene cert): cada clave de negocio que el migrado lee y cert no pone, o pone distinta de pre, lleva el valor de pre (por ejemplo las rutas de entrada, salida y copia); lo de la plataforma, como el configmap de referencia en cert. No toques las rutas del SFTP de cert, que puso el usuario a mano, ni los Secrets. Un commit, sin push.
+Comprobacion final: una tabla clave | cert antes | cert ahora | de donde sale (fichero:linea), git grep -n PENDIENTE, git status limpio y git log --oneline -3.
+Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
+---
+Mandame la foto. Despues, en una PowerShell en la carpeta del configmap: git push (la PR del configmap se actualiza sola).
+Paso D. Cuando acabe el 70: a la vez, la prueba completa y -Cobertura; el cierre y git push en la carpeta del migrado (la PR se actualiza sola). Si el cierre cambia el configmap: git push en su carpeta; si GitHub lo rechaza, mandame la foto. No uses los git merge que saca rescate.ps1 al final: eso lo hace el cierre.
 Configmap: cuando quieras, en la ventana de Copilot del configmap, el TEXTO DE LA PR (arriba, antes de BATCH 1), y pegalo en la descripcion de su PR.
 
 BATCH 4
