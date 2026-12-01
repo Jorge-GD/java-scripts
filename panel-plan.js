@@ -592,7 +592,7 @@ window.PLAN = {
     "id": "cierre-3",
     "tipo": "comando",
     "comando": "cierre",
-    "nota": "Despues de -Cobertura. Nunca mientras el 66 trabaja en el configmap."
+    "nota": "Cuando acaben -Cobertura y el 66: el cierre rehace el configmap."
    },
    {
     "id": "push",
