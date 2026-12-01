@@ -175,9 +175,8 @@ Mandame la foto. Si el migrado no tiene el mismo parent que la referencia: el PR
 $t = @(Import-Csv -Delimiter "`t" "<carpeta de rescate>\.rescate\intentos.tsv" | ? paso -eq 'sonar'); $ok = @($t | ? resultado -eq 'pasa'); "intentos: $($t.Count) | pasan: $($ok.Count) | incidencias en lotes que pasan: $(($ok | Measure-Object hallazgos -Sum).Sum) | primero: $($t[0].fecha) | ultimo: $($t[-1].fecha)"; $t | Select-Object -Last 5 fecha,lote,intento,hallazgos,reglas,resultado | Format-Table -AutoSize
 
 BATCH 3 (ba)
-Hecho: las dos PR, el 69, Sonar (46 de 47) y el 70: Spring Boot 4.0.8, Batch 6.0.5 y Framework 7.0.9, como la referencia; la vulnerabilidad arreglada; mvn test en verde (34 tests). En el configmap, cert ya lleva las rutas de pre (commit sin push).
-Las tres barras (///) de las rutas salen del inventario del original: pre y pro ya las llevan y el original funcionaba con ellas. En Linux, ///carpeta es lo mismo que /carpeta para Java y para el sistema. Solo fallarian si el codigo las usa como texto o como URL. Se quedan en el configmap; se comprueba el codigo (paso R1) y, si hace falta, se arregla el codigo.
-Paso R1. Ahora, en la ventana de Copilot del 70 (carpeta de rescate), pega esto:
+Hecho: las dos PR, Sonar (46 de 47), el 70 (Spring Boot 4.0.8, 34 tests en verde) y cert del configmap con las rutas de pre (sin push).
+Paso R1. Ahora, en la ventana de Copilot del 70 (carpeta de rescate), pega esto. Las tres barras (///) de las rutas salen del inventario y se quedan en el configmap; esto mira si el codigo las lee bien:
 ---
 Dos comprobaciones mas. Solo lees: no cambies nada.
 1. Si no la hiciste: la tabla del punto 2 de antes (commit "rescate(sonar): lote 10"; prefijo de cada @ConfigurationProperties y nombre de cada clave, antes y despues).
@@ -189,7 +188,8 @@ Mandame la foto.
 Paso CM4. A la vez, en la ventana de Copilot del configmap, pega esto:
 ---
 El migrado renombra una clave al pasar a Spring Boot 4: spring.batch.datasource.driver-class pasa a ser spring.batch.datasource.driver-class-name. Mira si este repo la pone en algun entorno: git grep -n -i -E "driver.?class". Si la pone, renombrala en todos los entornos con el mismo valor: un commit, sin push. Si no, no cambies nada. Las tres barras (///) de las rutas se quedan como estan.
-Comprobacion final: la salida del git grep, git status limpio y git log --oneline -3.
+Comprueba tambien, solo leyendo: el file.input de pre (y ahora de cert) apunta a una carpeta con el nombre de otro proceso. Dime si el inventario del original lo tiene igual (fichero:linea).
+Comprobacion final: la salida del git grep, la linea del inventario del file.input, git status limpio y git log --oneline -3.
 Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
 ---
 Mandame la foto. Despues, en una PowerShell en la carpeta del configmap: git push (la PR del configmap se actualiza sola).
