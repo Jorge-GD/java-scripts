@@ -184,39 +184,25 @@ Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un 
 2. Con su foto te digo si hay que arreglar codigo en rescate antes de la prueba completa.
 
 BATCH 5 (le)
-Hecho: el 56, el 66, -Cobertura (77,1 %) y el cierre 3; en el configmap, las rutas del SFTP desde el inventario y con una sola /; el migrado tiene su PR 2. Configmap: vale la PR 1 (clon bueno, commits sin subir); la 2 se cierra. Copilot nunca en la copia del configmap con sufijo.
-1. Ahora, a la vez:
-   a) Migrado, en PowerShell en su carpeta:
----
-git push
----
-      Despues, en una ventana NUEVA de Copilot en el migrado, el TEXTO DE LA PR (arriba) y pegalo en la PR 2. Anade: un test nuevo fija algo que parece un error (una transformacion pierde la marca de tiempo del cliente): que lo revise el senior. La PR 1 del migrado (la vieja), no la toques esta noche.
-   b) Configmap, en la MISMA ventana de Copilot del arreglo (clon bueno), este seguimiento:
----
-Seguimiento. No escribas contrasenas ni valores de secretos. Sin push. Cita fichero:linea de todo.
-1. La base de negocio no es la de Spring Batch: el original sacaba su usuario y su contrasena de sus propias variables cifradas. Todas las claves del usuario y la contrasena de la base de negocio que lee el migrado, en los tres entornos, salen de un Secret de este batch y no del de Spring Batch: nombre con el patron del Secret del SFTP de este batch (o el de otro batch del remoto que ya tenga Secret de base de negocio; cita cual) y claves username y password. La URL de la base de negocio se queda como esta. El Secret de Spring Batch, solo para las claves de Spring Batch.
-2. Un commit, sin PENDIENTE.md y sin tocar .github.
-3. Comprobacion final: una fila por clave de las dos bases: clave | entorno | Secret y clave (o el valor del inventario, para la URL); los Secret que hay que pedir, con sus claves y de que variables del original salen sus valores (fichero:linea, sin el valor); git status -sb y git log --oneline -3.
-Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
----
-2. Con la foto del 1b, en la carpeta del clon bueno:
+Hecho: el 56, el 66, -Cobertura (77,1 %) y el cierre 3; en el configmap, las rutas del SFTP desde el inventario y con una sola /, y la base de negocio con su propio Secret; la primera version de la guia de PRE; el migrado tiene su PR 2. Configmap: vale la PR 1 (clon bueno, commits sin subir); la 2 se cierra. Copilot nunca en la copia del configmap con sufijo.
+1. Configmap, listo para subir, en la carpeta del clon bueno:
 ---
 git push
 gh pr close 2 --comment "Sustituida por la 1, que sale del clon del remoto."
 git push origin --delete feature/migracion-java21
 ---
-   Si GitHub rechaza el push por .github, no deshagas nada y mandame la foto. Despues, el TEXTO DE LA PR en la ventana del clon bueno, para la PR 1. Anade: los Secret nuevos que tiene que crear plataforma (solo su nombre y sus claves, entre ellos el de la base de negocio); que CERT usa los valores de PRE; y que el staging y el puerto del SFTP no se ponen porque el original no los tenia (el migrado usa el temporal y el 22).
-3. Sonar, con la PR 2 del migrado ya analizada: mira la cobertura (umbral 65 %; si no llega, PROMPT 68). Nunca arregles en la carpeta del migrado: rompe el cierre. Despues git pull en java-scripts y rescate.ps1 -Sonar sin ajustes, con el xlsx del ultimo analisis del migrado (fecha, y Path con rutas del migrado). Al final, menos de 50 Major. Como cambia src/main: la prueba completa, el cierre y git push.
-4. Guia de prueba en PRE para alguien que no conoce el batch. Cuando quieras, en una ventana NUEVA de Copilot en la carpeta del migrado (solo lee; puede ir a la vez que -Sonar, pero no con un cierre):
+   Si GitHub rechaza el push por .github, no deshagas nada y mandame la foto. Despues, el TEXTO DE LA PR en la ventana del clon bueno, para la PR 1. Anade: los Secret nuevos que tiene que crear plataforma (solo su nombre y sus claves: el de la base de negocio y el del SFTP); que CERT usa los valores de PRE; y que el staging y el puerto del SFTP no se ponen porque el original no los tenia (el migrado usa el temporal y el 22).
+2. Migrado: rescate.ps1 -Sonar esta en marcha; no lances ningun cierre hasta que acabe. Al acabar, la foto. Si deja ficheros ATASCADO, la misma linea con -Reintentar. Despues: la prueba completa, el cierre 4 y, en la carpeta del migrado, git push. Despues, en una ventana NUEVA de Copilot en el migrado, el TEXTO DE LA PR (arriba) y pegalo en la PR 2. Anade: un test nuevo fija algo que parece un error (una transformacion pierde la marca de tiempo del cliente): que lo revise el senior. La PR 1 del migrado (la vieja), no la toques esta noche. Con el analisis nuevo de Sonar: la cobertura (umbral 65 %; si no llega, PROMPT 68) y menos de 50 Major.
+3. Guia de prueba en PRE: la primera version esta bien, pero tiene errores. En la MISMA ventana de Copilot de la guia, este seguimiento (solo escribe un fichero fuera de git; puede ir a la vez que -Sonar, pero no con un cierre):
 ---
-Solo lee: sin cambios y sin commits. Escribe una guia de prueba en pre de este batch para alguien que no lo conoce: frases cortas, pasos numerados y nada de jerga. Usa el codigo del migrado, el del original (legacy en <migrado>\migracion-<batch>\datos\estado.json) y la pagina 1 del informe (<migrado>\migracion-<batch>\1-batch-original.html). Cita fichero:linea de cada dato, sin datos de personas.
-1. Que lee: que base (documental o relacional), que coleccion o tabla y con que filtro. Que tiene que haber en pre para que salga algo.
-2. Que cambia al acabar: si marca solicitudes como consumidas o actualiza algo en alguna base, que campo y con que valor, en el original y en el migrado. Si cambia algo, como dejarlo como estaba para que el segundo encuentre lo mismo.
-3. El fichero: carpeta (clave y su valor en pre, en el original y en el migrado), nombre exacto con la fecha, si sobrescribe o anade lineas al final, y si el migrado lo sube al SFTP o lo deja en local.
-4. El correo: de donde saca los destinatarios, desde que direccion, el asunto y el adjunto. Si en pre le llega a gente real.
-5. Como se lanza cada uno en pre (script, planificador o job, y sus parametros). Si el original esta planificado en pre, hay que pararlo durante la prueba.
-6. La guia, en este orden: antes de empezar; lanzar el original; que guardar y de donde (el fichero, el correo y el log); que deshacer antes del segundo y por que; lanzar el migrado; que comparar.
-Comprobacion final: la guia en menos de 40 lineas, y cada paso dice donde (carpeta, base o pantalla) y que hacer; despues, lo que no has podido saber del codigo y quien lo sabe.
+Seguimiento. No cambies codigo ni hagas commits: solo escribes un fichero nuevo, <migrado>\migracion-<batch>\guia-prueba-pre.html (esa carpeta no entra en git). Antes, corrige la guia:
+1. El migrado en pre no se lanza con el script del original: se despliega con su imagen y su repo de configmap, como el batch de referencia. Di como se lanza la referencia en pre (mira su repo de configmap y la CI: job, cronjob o planificador) y, si no sale del codigo, quien lo sabe.
+2. Los valores de pre salen del inventario del original y del repo de configmap de este batch en pre (rutas, SFTP activo o no, remitente, asunto), no de src/main/resources, que son los de local.
+3. Apartar no es deshacer: el fichero del original se copia a una carpeta "original" antes de lanzar el migrado, porque el migrado lo sobrescribe. Si no hay que deshacer nada en las bases, dilo en una frase.
+4. Si un paso cambia algo en pre (por ejemplo los destinatarios del correo), quien tiene que autorizarlo, y un paso final para dejarlo como estaba y volver a activar el planificador del original.
+5. Donde queda cada salida: la del original (su carpeta en el servidor viejo) y la del migrado (local o el SFTP, segun el configmap de pre).
+El HTML: una sola pagina, sin JavaScript ni enlaces externos, para alguien que no conoce el batch. Arriba, en 3 lineas, que hace el batch. Despues, una tabla "que lee, que escribe, que envia", con donde. Despues, los pasos en 4 bloques (antes de empezar; el original; el migrado; comparar y dejarlo como estaba), cada paso con una casilla, donde y que hacer, y el fichero:linea en letra pequena. Al final, "lo que hay que preguntar", con quien lo sabe. Sin contrasenas ni datos de personas: de los destinatarios, solo cuantos son.
+Comprobacion final: la ruta del fichero, cuantos pasos tiene, que has corregido de los puntos 1 a 5, y git status -sb sin cambios.
 Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
 ---
 

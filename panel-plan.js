@@ -692,12 +692,6 @@ window.PLAN = {
     "hecho": true
    },
    {
-    "id": "push-2",
-    "tipo": "espera",
-    "texto": "Ahora: git push del migrado y el TEXTO DE LA PR (con la nota para el senior).",
-    "aLaVez": true
-   },
-   {
     "id": "cm-negocio",
     "tipo": "espera",
     "texto": "Hecho el 01-12: rutas del SFTP desde el inventario del original (con la triple barra, como los otros batch); fuera java.io.tmpdir, el staging y el puerto; 0 <PENDIENTE>.",
@@ -706,8 +700,8 @@ window.PLAN = {
    {
     "id": "cm-secret-negocio",
     "tipo": "espera",
-    "texto": "A la vez, en la ventana del configmap: el usuario y la contrasena de la base de negocio, de un Secret de este batch y no del de Spring Batch.",
-    "aLaVez": true
+    "texto": "Hecho el 01-12: usuario y contrasena de la base de negocio desde un Secret propio de este batch; Spring Batch, desde el suyo.",
+    "hecho": true
    },
    {
     "id": "cm-barras",
@@ -723,7 +717,7 @@ window.PLAN = {
    {
     "id": "guia-pre",
     "tipo": "espera",
-    "texto": "Cuando quieras: la guia de prueba en PRE para alguien que no conoce el batch (Copilot en el migrado, solo lee).",
+    "texto": "A la vez: la guia de PRE corregida y en una pagina HTML fuera de git (seguimiento en la misma ventana).",
     "aLaVez": true
    },
    {
