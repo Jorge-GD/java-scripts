@@ -1,5 +1,5 @@
 QUE TOCA AHORA (se rehace al publicar; los dos primeros son los activos: los demas, solo cuando los activos esperan algo largo)
-1. BATCH 1 (ls) [ACTIVO]: R6 (Copilot, solo lee) y, a la vez, C7 (push del configmap) y despues C8.
+1. BATCH 1 (ls) [ACTIVO]: R6 (Copilot, solo lee), C7 (push del configmap) y R7 (solo lee, segundos), a la vez.
 2. BATCH 5 (le) [ACTIVO]: R20 (donde esta cada cosa y los commits del Copilot; solo lee). Despues, R16 (si no lo has lanzado ya), R17, R18, R19 y R7, segun lo que salga.
 3. BATCH 2 (cl): R4, R5, R10, R12 y R13 a la vez (cada uno en su ventana); a la vez, C2 y luego C3.
 4. BATCH 3 (ba): R10 (la version 2.0.0 de la libreria y las clases de arranque; solo lee; sin IA). El paso anterior se paro con Ctrl+C: su ultima parte (Maven) no hace falta. El push del migrado NO.
@@ -115,7 +115,7 @@ Si el cierre para por un conflicto: abre una ventana nueva de Copilot en la carp
 TEXTO DE LA PR: ahora es el PROMPT 72 (arriba).
 
 BATCH 1 (ls)
-AHORA: R6 (Copilot, solo lee) y, a la vez, C7 (push del configmap) y despues C8.
+AHORA: R6 (Copilot, solo lee), C7 (push del configmap) y R7 (solo lee, segundos), a la vez.
 Hecho: -Sonar y S3749; la prueba completa (42 iguales, 0 distintos, 13 sin probar); el cierre; el 56; la Java del despliegue (21 como la referencia); nada de .github en los commits nuevos; en el configmap, la base, el correo y el host del SFTP desde su Secret, sin PENDIENTE en pre y pro.
 
 == REPO DEL MIGRADO ==
@@ -130,71 +130,69 @@ Solo lee: no cambies ningun fichero y no hagas commits, stash ni push. No hagas 
 Comprobacion final: una tabla original fichero:linea | que hace | migrado fichero:linea | esta (si / no / no hace falta, y por que); la lista del punto 4; y git status -sb en <migrado> y en <original>, para ver que no has cambiado nada.
 Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
 ---
-Al acabar: la foto del final. Si todo esta (o no hace falta, con su motivo) y el punto 4 sale vacio, R7. Si sale algun FALTA, para: no hay push y se porta en rescate.
+Al acabar: la foto del final. Si todo esta (o no hace falta, con su motivo) y el punto 4 sale vacio, R8. Si sale algun FALTA, para: no hay push y se porta en rescate.
 
-R7. El push del migrado (despues de R6, si salio bien; su PR ya existe y se actualiza sola).
-Donde: PowerShell, en la carpeta del migrado.
----
-git push
----
-Al acabar: la foto. Despues, R8.
-
-R8. La CI y el CD del migrado sin restos de la plantilla (despues de R7; no toca src ni pom).
-Donde: Copilot, ventana NUEVA, en la carpeta del migrado.
----
-Estas en el repo del migrado, en la rama de su PR. Sin push. Antes de nada: git status -sb limpio; si no, para y dimelo. No toques src, pom.xml ni nada de .github. No hagas commits en el repo del original y no deshagas el que hay. La referencia esta en <carpeta de la referencia>.
-1. En los ficheros de la CI y del CD de la plataforma (fuera de src), busca el marcador del ID de CI de la plantilla: Select-String -Pattern '[A-Z]+-CI-ID' -CaseSensitive. Lista cada aparicion con fichero:linea y no la cambies: el usuario la cambia despues por el ID real.
-2. El properties.env de la CI: la version de Java con el mismo valor exacto que en la referencia (fichero:linea de los dos); y la tarea, la descripcion y la imagen con el nombre real de este repo (git remote get-url origin), con el mismo formato que en la referencia. No copies nombres de la referencia ni de la plantilla.
-3. En el resto de ficheros de la CI y del CD, los nombres o valores que son de la plantilla o de la referencia y no de este batch (fichero:linea). Cambialos solo si el valor bueno sale sin duda del nombre del repo; si no, dimelo y no lo toques.
-Un commit con 2 y 3 (si no hay nada que cambiar, sin commit). Sin push.
-Comprobacion final: una tabla fichero:linea | antes | despues | de donde sale; la lista del punto 1; git status -sb limpio; git log --oneline -2; y git diff --stat HEAD~1, sin src, pom.xml ni .github.
-Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
----
-Al acabar: la foto del final. Despues, R9.
-
-R9. Los ID de CI reales en el migrado (te los pide uno a uno; salen de Release Management).
-Donde: PowerShell, en la carpeta del migrado.
+R7. Los marcadores del ID de CI de la plantilla, las lineas de los CD con el ID de CI y los clusters, y el properties.env de la CI: en el migrado, en el configmap y en la referencia (solo lee; segundos; cuando quieras, antes de R8).
+Donde: PowerShell, en la carpeta java-scripts.
 ---
 & {
-  $sucio = git status --porcelain
-  if ($LASTEXITCODE -ne 0) { throw 'git fallo' }
-  if ($sucio) { throw 'Hay cambios sin commit: para y mandame la foto' }
-  $ficheros = @(git ls-files | Where-Object { $_ -notmatch '^(src|\.github)/' -and $_ -ne 'pom.xml' })
-  if ($LASTEXITCODE -ne 0) { throw 'git fallo' }
-  $hits = @($ficheros | ForEach-Object { Select-String -LiteralPath $_ -Pattern '[A-Z]+-CI-ID' -CaseSensitive -AllMatches })
-  if ($hits.Count -eq 0) { 'No hay ningun marcador de ID de CI: nada que cambiar.'; return }
-  $hits | ForEach-Object { '{0}:{1}: {2}' -f $_.Filename, $_.LineNumber, $_.Line.Trim() }
-  $marcas = @($hits | ForEach-Object { $_.Matches } | ForEach-Object { $_.Value } | Sort-Object -Unique)
-  $rutas = @($hits | ForEach-Object { $_.Path } | Sort-Object -Unique)
-  foreach ($m in $marcas) {
-    $v = ([string](Read-Host "ID real de CI para $m (de Release Management)")).Trim()
-    if (-not $v) { throw "Sin valor para $m" }
-    foreach ($p in $rutas) {
-      $b = [IO.File]::ReadAllBytes($p)
-      $bom = $b.Length -ge 3 -and $b[0] -eq 0xEF -and $b[1] -eq 0xBB -and $b[2] -eq 0xBF
-      $t = [IO.File]::ReadAllText($p)
-      $n = [regex]::Replace($t, '(?<![A-Z])' + [regex]::Escape($m), $v.Replace('$', '$$'))
-      if ($n -ne $t) { [IO.File]::WriteAllText($p, $n, (New-Object System.Text.UTF8Encoding($bom))) }
-    }
-  }
-  git add -- $rutas
-  if ($LASTEXITCODE -ne 0) { throw 'git fallo' }
-  git commit -m 'chore(deploy): set real CI ids'
-  if ($LASTEXITCODE -ne 0) { throw 'git fallo' }
-  git show --stat --oneline HEAD
-  git status -sb
+foreach ($d in @('<carpeta del migrado>', '<carpeta del configmap>', '<carpeta de la referencia>')) {
+  "== $(Split-Path -Leaf $d)"
+  $fs = @(Get-ChildItem -LiteralPath $d -Recurse -Force -File | Where-Object { $_.FullName -notmatch '\\(\.git|target|src)\\' })
+  $fs | Select-String -Pattern '[A-Z]+-CI-ID' -CaseSensitive | ForEach-Object { 'MARCADOR {0}:{1}: {2}' -f $_.Path.Substring($d.Length), $_.LineNumber, $_.Line.Trim() }
+  $fs | Where-Object { $_.Extension -in '.yml', '.yaml' } | Select-String -Pattern '(?i)ci[-_]?id|cluster' -Context 0,2 | Where-Object { $_.Line -cnotmatch '[A-Z]+-CI-ID' } | ForEach-Object { '{0}:{1}: {2}' -f $_.Path.Substring($d.Length), $_.LineNumber, $_.Line.Trim(); $_.Context.PostContext | ForEach-Object { '      ' + $_.Trim() } }
+  $fs | Where-Object Name -eq 'properties.env' | ForEach-Object { "-- $($_.FullName.Substring($d.Length))"; Get-Content -LiteralPath $_.FullName }
+}
 }
 ---
-Al acabar: la foto (sin los ID, si prefieres). Despues, R10.
+Al acabar: la foto (si no cabe, la del log). Ten a mano los ID de CI reales del batch en Release Management, por entorno (cert, pre y pro) y por repo: R8 los pide fichero a fichero. Si la referencia tiene en un entorno una estructura que el migrado o el configmap no tienen (por ejemplo, dos clusters en pro frente a uno), cambiar el marcador no basta: mandame la foto y el arreglo va aparte.
 
-R10. El push del migrado otra vez (despues de R9).
+R8. Los ID de CI reales en lugar del marcador de la plantilla, fichero a fichero (se ve el entorno en la ruta), con un commit en cada repo (despues de R6 y de R7, sin ningun Copilot trabajando en el migrado ni en el configmap; antes de R9 y de C8). Los ID los escribes tu cuando los pide: no van a ningun fichero de java-scripts. Si dos ficheros son del mismo entorno, repite el valor.
+Donde: PowerShell, en la carpeta java-scripts.
+---
+& {
+foreach ($d in @('<carpeta del migrado>', '<carpeta del configmap>')) {
+  $n = Split-Path -Leaf $d
+  $hits = @(Get-ChildItem -LiteralPath $d -Recurse -Force -File | Where-Object { $_.FullName -notmatch '\\(\.git|target)\\' } | Select-String -Pattern '[A-Z]+-CI-ID' -CaseSensitive -AllMatches)
+  if ($hits.Count -eq 0) { "${n}: sin marcadores, nada que cambiar"; continue }
+  if (git -C $d status --porcelain) { throw "${n} tiene cambios sin commit: mandame la foto" }
+  $plan = @()
+  foreach ($f in @($hits | ForEach-Object { $_.Path } | Sort-Object -Unique)) {
+    $marcas = @($hits | Where-Object Path -eq $f | ForEach-Object { $_.Matches } | ForEach-Object { $_.Value } | Sort-Object -Unique | Sort-Object Length -Descending)
+    $valor = [ordered]@{}
+    foreach ($m in $marcas) {
+      $v = "$(Read-Host "ID de CI real para $m en $n$($f.Substring($d.Length))")".Trim()
+      if (-not $v -or $v -match 'CI-ID') { throw "sin valor para $m en $f" }
+      $valor[$m] = $v
+    }
+    $plan += [pscustomobject]@{ Fichero = $f; Valor = $valor }
+  }
+  foreach ($p in $plan) {
+    $b = [IO.File]::ReadAllBytes($p.Fichero)
+    $bom = $b.Length -ge 3 -and $b[0] -eq 0xEF -and $b[1] -eq 0xBB -and $b[2] -eq 0xBF
+    $t = [IO.File]::ReadAllText($p.Fichero)
+    foreach ($m in $p.Valor.Keys) { $t = $t.Replace($m, $p.Valor[$m]) }
+    [IO.File]::WriteAllText($p.Fichero, $t, (New-Object Text.UTF8Encoding $bom))
+  }
+  git -C $d add -- @($plan | ForEach-Object { $_.Fichero })
+  if ($LASTEXITCODE -ne 0) { throw 'git fallo' }
+  git -C $d commit -m "fix(cd): CI ids de Release Management"
+  if ($LASTEXITCODE -ne 0) { throw 'git fallo' }
+  git -C $d log --oneline -1
+  git -C $d diff --stat HEAD~1 HEAD
+}
+}
+---
+Al acabar: la foto. Si en R15 el properties.env no tenia Java 21 como la referencia, o la tarea, la descripcion o la imagen no llevaban el nombre real del repo, dimelo con la foto de R15 y te doy el arreglo.
+
+R9. El push del migrado (despues de R8; un solo push; su PR ya existe y se actualiza sola).
 Donde: PowerShell, en la carpeta del migrado.
 ---
 git push
 ---
-Al acabar: la foto. Despues, R11.
+Al acabar: la foto. Despues, R10.
 
-R11. El PROMPT 72 (texto de la PR; solo lee), despues de R10.
+R10. El PROMPT 72 (texto de la PR; solo lee), despues de R9.
 Donde: Copilot, ventana NUEVA, en la carpeta del migrado.
 Al acabar: pegalo en la descripcion de la PR y anade, si no sale, que el test nuevo del mapper de persistencia fija dos comportamientos que parecen un error (un null sin comprobar y unas fechas que se pierden al pasar a dominio) y que los revise el senior; y tambien, si no sale, que 13 casos quedan sin probar en local (perfiles, varios pasos y una ejecucion que no acaba bien) y se prueban en pre; y como se lanza cada job: una ejecucion por job con SPRING_PROFILES_ACTIVE=<entorno>,<perfil del job> (la lista, en la PR del configmap); y un apartado Pendiente de plataforma: el perfil de cada job al lanzarlo, el SFTP (host y fichero de claves del servidor) y los Secret, todo en la PR del configmap. Mandame la foto.
 
@@ -204,64 +202,17 @@ Donde: PowerShell, en la carpeta del configmap.
 ---
 git push
 ---
-Al acabar: la foto (su PR se actualiza sola). Despues, C8.
+Al acabar: la foto (su PR se actualiza sola). Despues, R7 y R8 (los ID de CI van en los dos repos) y C8.
 
-C8. La CI y el CD del configmap sin restos de la plantilla (despues de C7).
-Donde: Copilot, ventana NUEVA, en la carpeta del configmap.
----
-Estas en el repo de configmap del batch, en la rama de su PR. Sin push. Antes de nada: git status -sb limpio; si no, para y dimelo. No toques src, pom.xml ni nada de .github. No hagas commits en el repo del original y no deshagas el que hay. La referencia esta en <carpeta del configmap de referencia>. Si esa carpeta no tiene CI o CD, usa como modelo los de <carpeta de la referencia> y dime cual has usado. Si la CI del configmap no lleva version de Java, salta esa parte del punto 2.
-1. En los ficheros de la CI y del CD de la plataforma (fuera de src), busca el marcador del ID de CI de la plantilla: Select-String -Pattern '[A-Z]+-CI-ID' -CaseSensitive. Lista cada aparicion con fichero:linea y no la cambies: el usuario la cambia despues por el ID real.
-2. El properties.env de la CI: la version de Java con el mismo valor exacto que en la referencia (fichero:linea de los dos); y la tarea, la descripcion y la imagen con el nombre real de este repo (git remote get-url origin), con el mismo formato que en la referencia. No copies nombres de la referencia ni de la plantilla.
-3. En el resto de ficheros de la CI y del CD, los nombres o valores que son de la plantilla o de la referencia y no de este batch (fichero:linea). Cambialos solo si el valor bueno sale sin duda del nombre del repo; si no, dimelo y no lo toques.
-Un commit con 2 y 3 (si no hay nada que cambiar, sin commit). Sin push.
-Comprobacion final: una tabla fichero:linea | antes | despues | de donde sale; la lista del punto 1; git status -sb limpio; git log --oneline -2; y git diff --stat HEAD~1, sin src, pom.xml ni .github.
-Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
----
-Al acabar: la foto del final. Despues, C9.
-
-C9. Los ID de CI reales en el configmap (te los pide uno a uno; salen de Release Management).
+C8. El push del configmap otra vez (despues de R8, que tambien hace su commit; sin commits que toquen .github).
 Donde: PowerShell, en la carpeta del configmap.
 ---
-& {
-  $sucio = git status --porcelain
-  if ($LASTEXITCODE -ne 0) { throw 'git fallo' }
-  if ($sucio) { throw 'Hay cambios sin commit: para y mandame la foto' }
-  $ficheros = @(git ls-files | Where-Object { $_ -notmatch '^(src|\.github)/' -and $_ -ne 'pom.xml' })
-  if ($LASTEXITCODE -ne 0) { throw 'git fallo' }
-  $hits = @($ficheros | ForEach-Object { Select-String -LiteralPath $_ -Pattern '[A-Z]+-CI-ID' -CaseSensitive -AllMatches })
-  if ($hits.Count -eq 0) { 'No hay ningun marcador de ID de CI: nada que cambiar.'; return }
-  $hits | ForEach-Object { '{0}:{1}: {2}' -f $_.Filename, $_.LineNumber, $_.Line.Trim() }
-  $marcas = @($hits | ForEach-Object { $_.Matches } | ForEach-Object { $_.Value } | Sort-Object -Unique)
-  $rutas = @($hits | ForEach-Object { $_.Path } | Sort-Object -Unique)
-  foreach ($m in $marcas) {
-    $v = ([string](Read-Host "ID real de CI para $m (de Release Management)")).Trim()
-    if (-not $v) { throw "Sin valor para $m" }
-    foreach ($p in $rutas) {
-      $b = [IO.File]::ReadAllBytes($p)
-      $bom = $b.Length -ge 3 -and $b[0] -eq 0xEF -and $b[1] -eq 0xBB -and $b[2] -eq 0xBF
-      $t = [IO.File]::ReadAllText($p)
-      $n = [regex]::Replace($t, '(?<![A-Z])' + [regex]::Escape($m), $v.Replace('$', '$$'))
-      if ($n -ne $t) { [IO.File]::WriteAllText($p, $n, (New-Object System.Text.UTF8Encoding($bom))) }
-    }
-  }
-  git add -- $rutas
-  if ($LASTEXITCODE -ne 0) { throw 'git fallo' }
-  git commit -m 'chore(deploy): set real CI ids'
-  if ($LASTEXITCODE -ne 0) { throw 'git fallo' }
-  git show --stat --oneline HEAD
-  git status -sb
-}
----
-Al acabar: la foto (sin los ID, si prefieres). Despues, C10.
-
-C10. El push del configmap otra vez (despues de C9).
-Donde: PowerShell, en la carpeta del configmap.
----
+git status -sb
 git push
 ---
-Al acabar: la foto. Despues, C11.
+Si git status no dice ahead, no hay nada que subir. Al acabar: la foto. Su PR se actualiza sola. Despues, C9.
 
-C11. El PROMPT 72 (texto de la PR; solo lee), despues de C10.
+C9. El PROMPT 72 (texto de la PR; solo lee), despues de C8.
 Donde: Copilot, ventana NUEVA, en la carpeta del configmap.
 Al acabar: pegalo en la descripcion de la PR del configmap. Anade, si no sale, un apartado Pendiente de plataforma: los Secret de la base y del SFTP (solo nombres y claves), el host del SFTP y su fichero de claves del servidor si C5 no lo cierra, y el lanzamiento de cada job con su perfil (de PENDIENTE.md). Mandame la foto.
 
