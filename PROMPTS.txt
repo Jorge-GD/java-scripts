@@ -15,7 +15,7 @@ Dame la tabla que saca cada lanzamiento (Casos, Iguales, Distintos, Sin probar) 
 PROMPT 56 (antes del push; abre Copilot en la carpeta del migrado; solo lee)
 
 El cierre ya ha juntado la carpeta de rescate en la rama del migrado. Antes del push, comprueba esto. Solo lees: no hagas commits, push, stash ni cambios en ningun repo. No escribas contrasenas ni valores de secretos: de un secreto, solo su nombre y fichero:linea. Los datos del batch estan en migracion-<batch>\datos.
-1. La rama: git status -sb; que es la rama de la pasada (ramaOrigen en estado.json); los commits que subiria el push (git log --oneline @{u}..HEAD, o -15 si no tiene upstream); los commits posteriores al cierre (git log --oneline <cierre.sha de estado.json>..HEAD), que no deberian tocar codigo; y los ficheros que subiria fuera de src y pom.xml (git diff --stat @{u}..HEAD -- . ':!src' ':!pom.xml'). Y que la version de Java del despliegue y de la CI del migrado (values y properties.env) es la del pom y la de la referencia (fichero:linea).
+1. La rama: git status -sb; que es la rama de la pasada (ramaOrigen en estado.json); los commits que subiria el push (git log --oneline @{u}..HEAD, o -15 si no tiene upstream); los commits posteriores al cierre (git log --oneline <cierre.sha de estado.json>..HEAD), que no deberian tocar codigo; y los ficheros que subiria fuera de src y pom.xml (git diff --stat @{u}..HEAD -- . ':!src' ':!pom.xml'). Y que la version de Java del despliegue y de la CI del migrado (values y properties.env) tiene el mismo valor exacto que en la referencia, no solo el mismo numero (fichero:linea de los dos); y que el parent del pom y la version de Spring Boot son los de la referencia: si no, dilo, porque la CI de la PR fallara por las CVE de las dependencias.
 2. Los commits que el cierre marco como de configuracion (cierre.revisar en estado.json): de cada uno, que claves cambia y de donde sale su valor (fichero:linea del original si viene de el).
 3. Los avisos del cierre (cierre.avisos en estado.json) que pueden cambiar lo que pasa en el servidor, con cita.
 4. La prueba en local (prueba-local.json): por job, cuantos casos iguales acabaron COMPLETED en los dos lados. Si un job no tiene ninguno, o todos sus iguales son el mismo fallo en los dos lados, dimelo: ese job no se ha probado de verdad.
@@ -159,6 +159,28 @@ Antes del push de este repo de configmap, arregla esto. No escribas contrasenas 
 Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
 
 
+PROMPT 67 (dependencias con CVE y bugs de Sonar que paran la CI de la PR; abre Copilot en la carpeta de rescate del batch: la del migrado acabada en -rescate)
+
+La CI de la PR del migrado falla por dependencias con CVE (el analisis SCA y el de la imagen) y por los bugs de Sonar. Arreglalo aqui, en la rama de rescate, no en la carpeta del migrado. Sin push. No hagas commits en el repo del original ni en el de referencia, y no deshagas los commits que hay. El repo de aplicacion de referencia es plantilla en <migrado>\migracion-<batch>\datos\estado.json, y su CI pasa.
+1. El pom.xml de aqui frente al de la referencia: el parent, la version de Spring Boot y las versiones de las dependencias que tienen los dos. Pon el parent como en la referencia y quita las versiones fijadas a mano que el parent nuevo ya gestiona. No anadas ni quites dependencias.
+2. Las CVE criticas y altas que queden: estan en el log del ultimo run de la PR (en la carpeta del migrado: gh run list --limit 3 y gh run view <id> --log-failed). Sube cada dependencia a la version mas baja que la arregla, sin cambiar de version mayor. Si no se puede sin cambiar de version mayor, no la toques y apuntala.
+3. Los bugs y vulnerabilidades de Sonar, si los pego debajo de este texto: arregla cada uno sin cambiar lo que hace el batch. Si arreglarlo cambiaria lo que hace, no lo toques y dimelo.
+4. mvn test en verde. Si algo falla por el parent nuevo, arreglalo sin cambiar lo que hace el batch; si no puedes, vuelve al parent de antes, dime por que y sigue con el 2 y el 3.
+5. Un commit por punto, en la rama de rescate.
+Comprobacion final: git log --oneline -4, el resumen de mvn test, el parent y la version de Spring Boot antes y despues, y una tabla: CVE o bug | dependencia o fichero:linea | que has hecho.
+Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
+
+
+PROMPT 68 (cobertura para el Quality Gate de Sonar; abre Copilot en la carpeta de rescate del batch: la del migrado acabada en -rescate)
+
+El Quality Gate de Sonar pide una cobertura minima: el umbral sale en el mensaje de la CI o de Sonar; si no lo encuentras, 65 %. Sonar cuenta lineas y ramas juntas: (lineas cubiertas + ramas cubiertas) / (lineas + ramas). Sube la cobertura con tests nuevos en src/test, aqui en la rama de rescate. No cambies src/main ni pom.xml. Sin push. No hagas commits en el repo del original y no deshagas los commits que hay.
+1. Mide sin tocar el pom: mvn org.jacoco:jacoco-maven-plugin:prepare-agent test org.jacoco:jacoco-maven-plugin:report, y calcula la cobertura como Sonar con target/site/jacoco/jacoco.csv (columnas LINE y BRANCH).
+2. Ordena las clases por lineas y ramas sin cubrir y escribe tests para las primeras hasta pasar el umbral con 5 puntos de margen. Cada test comprueba lo que hace el codigo hoy (salidas y casos de error), con los mocks que ya usan los tests de aqui. Nada de tests que llaman a un metodo sin comprobar nada.
+3. mvn test en verde. Un commit con los tests.
+Comprobacion final: la cobertura como Sonar antes y despues, las clases que has cubierto, git log --oneline -2 y git status limpio.
+Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
+
+
 COMANDOS (en PowerShell, desde la carpeta java-scripts; cambia lo que va entre < > por las rutas de cada batch; -Legacy y -Migrado siempre del MISMO batch. En cada batch, los pasos en orden: no empieces uno hasta que acabe el anterior. El configmap va en otra carpeta y puede ir a la vez. Mandame la foto de cada uno.)
 
 Primero, una vez: git pull en la carpeta java-scripts.
@@ -197,14 +219,15 @@ git push -u origin feature/migracion-java21
 El push te da un enlace para crear la PR: abrelo y pon como base main. Su texto: el TEXTO DE LA PR en la ventana de Copilot del configmap.
 
 BATCH 3
-Hecho: el 56 y Java 21 en la CI (un commit en development, sin tocar src ni pom.xml).
-1. Si no lo has lanzado: PROMPT 66 en una ventana NUEVA de Copilot, en la carpeta de su repo de configmap.
-2. A la vez, el push del migrado (ya puedes: su 56 esta limpio). En PowerShell, en la carpeta del migrado:
-git status -sb
-git switch -c feature/migracion-java21
-git push -u origin feature/migracion-java21
-El push te da un enlace para crear la PR: abrelo y pon como base development (nunca hagas push a development). Su texto: el TEXTO DE LA PR (arriba, antes de BATCH 1) en la ventana de Copilot del migrado.
-3. Cuando acabe el 66: mandame la foto y te doy el push del configmap.
+Hecho: el push del migrado y su PR. En la CI, Java 21 ya se instala, pero fallan las CVE de las dependencias (SCA y la imagen) y el Quality Gate de Sonar (bugs y cobertura).
+1. En la ventana de Copilot del migrado: para lo que este haciendo (ctrl+c) y pega este texto:
+---
+Para: el pom.xml no se cambia en esta carpeta, sino en la de rescate, y despues pasa la prueba y el cierre. Deshaz tu cambio (git checkout -- pom.xml), deja git status limpio y no hagas commit ni push. Dime en 5 lineas que fallo en mvn clean verify con el parent nuevo.
+---
+2. PROMPT 67 en una ventana NUEVA de Copilot, en la carpeta de rescate (la del migrado acabada en -rescate). Antes de lanzarlo, pega debajo del texto los bugs y la vulnerabilidad de Sonar: en Sonar, Issues, filtro Type Bug y Vulnerability; selecciona la lista, copiala y pegala.
+3. Cuando acabe el 67: la prueba completa (el 67 cambia el pom). A la vez, PROMPT 68 en otra ventana nueva en la misma carpeta de rescate (solo anade tests, asi que no hace falta otra prueba).
+4. Cuando acaben los dos: el cierre y despues git push en la carpeta del migrado (la PR se actualiza sola).
+5. A la vez, en su repo de configmap: PROMPT 66, si no lo has lanzado.
 
 BATCH 4
 El 61 ya esta: un commit en rescate (el codigo de salida). No encontro estado.json porque el prompt iba sin rellenar: en este batch cambia <migrado> y <batch> a mano hasta que el panel lo vea.
