@@ -372,6 +372,11 @@ window.PLAN = {
     "aLaVez": true
    },
    {
+    "id": "ve-trabajo-b2",
+    "tipo": "espera",
+    "texto": "Despues de la prueba: que vio el trabajo del batch, envios y ficheros por caso (BATCH 2, paso R17; antes del push)."
+   },
+   {
     "id": "cierre-4",
     "tipo": "comando",
     "comando": "cierre",

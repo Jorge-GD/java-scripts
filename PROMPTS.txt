@@ -276,7 +276,7 @@ R7. El PROMPT 56 (arriba; solo lee) (despues de R6 y, si toca, de R11).
 Donde: Copilot, ventana NUEVA, en la carpeta del migrado.
 Al acabar: la foto. Un solo 56: lo que diga y no sea codigo del migrado va al texto de la PR como pendiente de plataforma y no frena el push.
 
-R8. El push del migrado (despues de R7, R12, R13 y R16, y de R14 si toca: mvn test en verde, la prueba sin diferencias sin explicar y el configmap sin PENDIENTE en pre y pro).
+R8. El push del migrado (despues de R7, R12, R13, R16 y R17, y de R14 si toca: mvn test en verde, la prueba sin diferencias sin explicar y el configmap sin PENDIENTE en pre y pro).
 Donde: PowerShell, en la carpeta del migrado.
 ---
 git status -sb
@@ -407,6 +407,27 @@ foreach ($d in @('<carpeta del migrado>', '<carpeta del configmap>')) {
 }
 ---
 Al acabar: la foto. Si en R15 el properties.env no tenia Java 21 como la referencia, o la tarea, la descripcion o la imagen no llevaban el nombre real del repo, dimelo con la foto de R15 y te doy el arreglo.
+
+R17. Que la prueba completa vio el trabajo del batch: envios y ficheros por caso (solo lee; segundos; despues de R4 y antes de R8). Cuando pida la carpeta prueba-local, pon la de R4: la carpeta del migrado con -prueba-local al final.
+Donde: PowerShell, en la carpeta java-scripts.
+---
+& {
+  # Solo lee. Cuenta, por lado, job y caso de la ultima prueba completa, los envios simulados (correo, SFTP, HTTP) y los ficheros que quedaron.
+  # Si en el lado del original ningun caso tiene envios ni mas ficheros que sus entradas, la prueba no ve el trabajo del batch: "iguales" no prueba nada (B3, 01-12).
+  $salidas = '<carpeta prueba-local>\salidas'
+  foreach ($lado in @(Get-ChildItem -LiteralPath $salidas -Directory | Where-Object { $_.Name -notlike 'vacio*' })) {
+    foreach ($job in @(Get-ChildItem -LiteralPath $lado.FullName -Directory)) {
+      foreach ($caso in @(Get-ChildItem -LiteralPath $job.FullName -Directory)) {
+        $env = @(Get-ChildItem -LiteralPath (Join-Path $caso.FullName 'envios') -File -ErrorAction SilentlyContinue)
+        $fic = @(Get-ChildItem -LiteralPath (Join-Path $caso.FullName 'ficheros') -File -Recurse -ErrorAction SilentlyContinue)
+        $tipos = (@($env | ForEach-Object { ($_.BaseName -split '-', 2)[-1] }) | Group-Object | ForEach-Object { "$($_.Name)=$($_.Count)" }) -join ' '
+        '{0,-9} {1,-30} {2,-30} envios={3,-3} ficheros={4,-3} {5}' -f $lado.Name, $job.Name, $caso.Name, $env.Count, $fic.Count, $tipos
+      }
+    }
+  }
+}
+---
+Al acabar: la foto. En el lado del original, algun caso tiene que tener envios mayor que 0, o mas ficheros que sus entradas. Si ninguno, no hay push: mandame la foto.
 
 == CONFIGMAP ==
 C2. Juntar en un solo commit lo del configmap que no esta en origin/main: GitHub rechaza el push si algun commit toca .github, aunque al final quede igual que en el remoto. Tu main local se queda como estaba (de respaldo).
