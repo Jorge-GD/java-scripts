@@ -659,7 +659,7 @@ window.PLAN = {
    {
     "id": "ci-ids",
     "tipo": "espera",
-    "texto": "Antes del merge de las dos PR: buscar el marcador del ID de CI de la plantilla en el CD y la CI del migrado y del configmap, y cambiarlo por los CI reales que da el usuario (Read-Host; ningun ID en ficheros). Un commit en la rama de cada PR, sin 56."
+    "texto": "Al llegar al push (copiar R15 y R16 del COMANDOS de B2, con la numeracion de B3): antes del merge de las dos PR, buscar el marcador del ID de CI de la plantilla en el CD y la CI del migrado y del configmap, y cambiarlo por los CI reales que da el usuario (Read-Host; ningun ID en ficheros). Un commit en la rama de cada PR, sin 56."
    },
    {
     "id": "push-app-2",
@@ -816,7 +816,7 @@ window.PLAN = {
    {
     "id": "ci-id",
     "tipo": "espera",
-    "texto": "R10: .\\paso.ps1 4 R10, ya, a la vez que R2: marcadores del ID de CI de la plantilla y properties.env (solo lee). Antes del merge, los IDs reales."
+    "texto": "R10: .\\paso.ps1 4 R10, ya, a la vez que R2: marcadores del ID de CI, lineas de CI y clusters de los CD y properties.env (solo lee). R11 pone los ID reales despues del cierre y de C2."
    },
    {
     "id": "casos-1",

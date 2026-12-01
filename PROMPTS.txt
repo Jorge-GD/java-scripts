@@ -623,7 +623,7 @@ R7. El PROMPT 56 (arriba; solo lee; despues de R5). Uno solo: se repite solo si 
 Donde: Copilot, ventana NUEVA, en la carpeta del migrado.
 Al acabar: la foto. Lo que no sea codigo del migrado va al texto de la PR.
 
-R8. El push del migrado (despues de R7, si no hay fallo de codigo, y de R6 sin nada que mirar).
+R8. El push del migrado (despues de R7, si no hay fallo de codigo, de R6 sin nada que mirar y de R11).
 Donde: PowerShell, en la carpeta del migrado.
 ---
 & {
@@ -660,25 +660,58 @@ Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un 
 ---
 Al acabar: pegalo en la descripcion de la PR del migrado y anade al final lo del 56 que te dare.
 
-R10. Los marcadores de ID de CI de la plantilla y el properties.env (solo lee; cuando quieras, tambien ahora a la vez que R2; un minuto).
+R10. Los marcadores del ID de CI de la plantilla, las lineas de los CD con el ID de CI y los clusters, y el properties.env de la CI: en el migrado, en el configmap y en la referencia (solo lee; segundos; cuando quieras, tambien ahora a la vez que R2; antes de R11).
 Donde: PowerShell, en la carpeta java-scripts.
 ---
 & {
-  $carpetas = [ordered]@{ migrado = "<migrado>"; configmap = "<carpeta del configmap>"; referencia = "<carpeta de la referencia>" }
-  foreach ($k in $carpetas.Keys) {
-    if (-not (Test-Path -LiteralPath $carpetas[$k])) { throw "No existe la carpeta: $k" }
-    $raiz = (Get-Item -LiteralPath $carpetas[$k]).FullName.TrimEnd('\')
-    $fs = @(Get-ChildItem -LiteralPath $raiz -Recurse -File -Force | Where-Object { $_.FullName.Substring($raiz.Length) -notmatch '\\(\.git|target|node_modules|migracion-[^\\]+)\\' })
-    "== ${k}: marcadores de ID de CI (fichero:linea)"
-    $m = @($fs | Select-String -Pattern '[A-Z]+-CI-ID' -CaseSensitive)
-    if ($m.Count -eq 0) { 'ninguno' } else { foreach ($x in $m) { $t = $x.Line.Trim(); if ($t.Length -gt 150) { $t = $t.Substring(0, 150) }; '{0}:{1}: {2}' -f $x.Path.Substring($raiz.Length + 1), $x.LineNumber, $t } }
-    "== ${k}: properties.env"
-    $pe = @($fs | Where-Object { $_.Name -eq 'properties.env' })
-    if ($pe.Count -eq 0) { 'no hay' } else { foreach ($f in $pe) { '-- ' + $f.FullName.Substring($raiz.Length + 1); Get-Content -LiteralPath $f.FullName } }
-  }
+foreach ($d in @('<carpeta del migrado>', '<carpeta del configmap>', '<carpeta de la referencia>')) {
+  "== $(Split-Path -Leaf $d)"
+  $fs = @(Get-ChildItem -LiteralPath $d -Recurse -Force -File | Where-Object { $_.FullName -notmatch '\\(\.git|target|src)\\' })
+  $fs | Select-String -Pattern '[A-Z]+-CI-ID' -CaseSensitive | ForEach-Object { 'MARCADOR {0}:{1}: {2}' -f $_.Path.Substring($d.Length), $_.LineNumber, $_.Line.Trim() }
+  $fs | Where-Object { $_.Extension -in '.yml', '.yaml' } | Select-String -Pattern '(?i)ci[-_]?id|cluster' -Context 0,2 | Where-Object { $_.Line -cnotmatch '[A-Z]+-CI-ID' } | ForEach-Object { '{0}:{1}: {2}' -f $_.Path.Substring($d.Length), $_.LineNumber, $_.Line.Trim(); $_.Context.PostContext | ForEach-Object { '      ' + $_.Trim() } }
+  $fs | Where-Object Name -eq 'properties.env' | ForEach-Object { "-- $($_.FullName.Substring($d.Length))"; Get-Content -LiteralPath $_.FullName }
+}
 }
 ---
-Al acabar: la foto de todo. Con ella te doy el paso que pone los IDs reales: los escribes tu cuando paso.ps1 los pida, y no van a ningun fichero del carril. Va antes del merge de las PR.
+Al acabar: la foto (si no cabe, la del log). Ten a mano los ID de CI reales del batch en Release Management, por entorno (cert, pre y pro) y por repo: R11 los pide fichero a fichero. Si la referencia tiene en un entorno una estructura que el migrado o el configmap no tienen (por ejemplo, dos clusters en pro frente a uno), cambiar el marcador no basta: mandame la foto y el arreglo va aparte.
+
+R11. Los ID de CI reales en lugar del marcador de la plantilla, fichero a fichero (se ve el entorno en la ruta), con un commit en cada repo (despues de R5, el cierre, y de C2; antes de R8 y de C3). Los ID los escribes tu cuando los pide: no van a ningun fichero de java-scripts. Si dos ficheros son del mismo entorno, repite el valor.
+Donde: PowerShell, en la carpeta java-scripts.
+---
+& {
+foreach ($d in @('<carpeta del migrado>', '<carpeta del configmap>')) {
+  $n = Split-Path -Leaf $d
+  $hits = @(Get-ChildItem -LiteralPath $d -Recurse -Force -File | Where-Object { $_.FullName -notmatch '\\(\.git|target)\\' } | Select-String -Pattern '[A-Z]+-CI-ID' -CaseSensitive -AllMatches)
+  if ($hits.Count -eq 0) { "${n}: sin marcadores, nada que cambiar"; continue }
+  if (git -C $d status --porcelain) { throw "${n} tiene cambios sin commit: mandame la foto" }
+  $plan = @()
+  foreach ($f in @($hits | ForEach-Object { $_.Path } | Sort-Object -Unique)) {
+    $marcas = @($hits | Where-Object Path -eq $f | ForEach-Object { $_.Matches } | ForEach-Object { $_.Value } | Sort-Object -Unique | Sort-Object Length -Descending)
+    $valor = [ordered]@{}
+    foreach ($m in $marcas) {
+      $v = "$(Read-Host "ID de CI real para $m en $n$($f.Substring($d.Length))")".Trim()
+      if (-not $v -or $v -match 'CI-ID') { throw "sin valor para $m en $f" }
+      $valor[$m] = $v
+    }
+    $plan += [pscustomobject]@{ Fichero = $f; Valor = $valor }
+  }
+  foreach ($p in $plan) {
+    $b = [IO.File]::ReadAllBytes($p.Fichero)
+    $bom = $b.Length -ge 3 -and $b[0] -eq 0xEF -and $b[1] -eq 0xBB -and $b[2] -eq 0xBF
+    $t = [IO.File]::ReadAllText($p.Fichero)
+    foreach ($m in $p.Valor.Keys) { $t = $t.Replace($m, $p.Valor[$m]) }
+    [IO.File]::WriteAllText($p.Fichero, $t, (New-Object Text.UTF8Encoding $bom))
+  }
+  git -C $d add -- @($plan | ForEach-Object { $_.Fichero })
+  if ($LASTEXITCODE -ne 0) { throw 'git fallo' }
+  git -C $d commit -m "fix(cd): CI ids de Release Management"
+  if ($LASTEXITCODE -ne 0) { throw 'git fallo' }
+  git -C $d log --oneline -1
+  git -C $d diff --stat HEAD~1 HEAD
+}
+}
+---
+Al acabar: la foto. Si en R10 el properties.env no tenia Java 21 como la referencia, o la tarea, la descripcion o la imagen no llevaban el nombre real del repo, dimelo con la foto de R10 y te doy el arreglo.
 
 == CONFIGMAP ==
 C1. El PROMPT 62 (despues de R5: el cierre rehace el configmap).
@@ -689,7 +722,7 @@ C2. El PROMPT 66 (despues de C1).
 Donde: Copilot, ventana NUEVA, en la carpeta del configmap.
 Al acabar: la foto. Hace falta 0 PENDIENTE en pre y en pro.
 
-C3. El push del configmap (despues de C2).
+C3. El push del configmap (despues de C2 y de R11).
 Donde: PowerShell, en la carpeta del configmap.
 ---
 & {
@@ -751,7 +784,7 @@ R5. El PROMPT 56 (arriba; solo lee) (despues de R4).
 Donde: Copilot, ventana NUEVA, en la carpeta del migrado.
 Al acabar: la foto. Su parte del configmap mira la copia con sufijo, no el clon bueno: esa parte no cuenta.
 
-R20. Donde esta cada cosa y que cambiaron los commits del Copilot (solo lee; hace git fetch). En el migrado y en el configmap: la rama de cada carpeta; si cada rama local ya esta en development, main o master del remoto; y, por cada rama fix/, de que commit sale, que ficheros toca (marca lo que toque src, pom o .github) y sus lineas cambiadas.
+R20. Donde esta cada cosa y que cambiaron los commits del Copilot (solo lee; hace git fetch). En el migrado y en el configmap: la rama de cada carpeta; si cada rama local fix/, migration/ o feature/ ya esta en development, main o master del remoto (un squash no sale aqui: por eso ensena tambien los ultimos commits de esas ramas); y, por cada rama fix/, de que commit sale, que ficheros toca (marca lo que toque src, pom o .github) y sus lineas cambiadas.
 Donde: PowerShell, en la carpeta java-scripts.
 ---
 & {
@@ -761,10 +794,11 @@ foreach ($par in @(@('MIGRADO', $m), @('CONFIGMAP', $cm))) {
   git -C $d fetch -q 2>&1 | Out-Null
   "==== $($par[0]): " + ((@(git -C $d status -sb) | Select-Object -First 1) -join '')
   "== Ramas locales: estan ya en development, main o master del remoto?"
-  foreach ($b in @(git -C $d for-each-ref --format='%(refname:short)' refs/heads)) {
+  foreach ($b in @(git -C $d for-each-ref --format='%(refname:short)' refs/heads | Where-Object { $_ -match '^(fix|migration|feature)/' })) {
     $en = @(git -C $d branch -r --contains $b | ForEach-Object { $_.Trim() } | Where-Object { $_ -match '^origin/(development|main|master)$' })
     '  ' + $b + ' ' + ((@(git -C $d log -1 --format='%h %cd' --date=format:'%d-%m %H:%M' $b)) -join '') + ' -> ' + $(if ($en.Count) { $en -join ', ' } else { 'en ninguna' })
   }
+  foreach ($rb in 'development', 'main', 'master') { if (git -C $d rev-parse --verify -q ('origin/' + $rb)) { "== Ultimos commits de origin/$rb (un squash de una PR sale con su numero)"; @(git -C $d log --format='%h %cd %s' --date=format:'%d-%m %H:%M' -5 ('origin/' + $rb)) | ForEach-Object { '  ' + $_ } } }
   foreach ($f in @(git -C $d for-each-ref --format='%(refname:short)' refs/heads/fix/)) {
     "== Rama ${f}: commits sin subir a ningun remoto"
     $cs = @(git -C $d log --format='%h' $f --not --remotes)
