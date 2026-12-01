@@ -206,18 +206,21 @@ window.PLAN = {
    {
     "id": "push-configmap",
     "tipo": "espera",
-    "texto": "Ahora: push del configmap a una rama nueva, con su PR contra main."
+    "texto": "Ahora: git status -sb en el configmap; si no hay ficheros cambiados, push a una rama nueva con su PR contra main.",
+    "aLaVez": true
    },
    {
     "id": "cierre-4",
     "tipo": "comando",
     "comando": "cierre",
-    "nota": "Despues del push del configmap: otro cierre, sin prueba (solo cambian tests)."
+    "hecho": true,
+    "nota": "Hecho el 01-12: 1 commit juntado, cobertura 84,3 %, configmap respetado."
    },
    {
     "id": "push",
     "tipo": "espera",
-    "texto": "Cuando acabe el cierre: push del migrado y su PR contra development. Despues, el texto de la PR."
+    "texto": "Ahora: push del migrado y su PR contra development. Despues, el texto de la PR.",
+    "aLaVez": true
    },
    {
     "id": "sonar",
