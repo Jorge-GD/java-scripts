@@ -206,7 +206,7 @@ window.PLAN = {
    {
     "id": "push-configmap",
     "tipo": "espera",
-    "texto": "Ahora: git status -sb en el configmap; si no hay ficheros cambiados, push a una rama nueva con su PR contra main.",
+    "texto": "Rechazado por la regla de .github: ahora, un solo commit sin .github (paso 1 de COMANDOS), push y PR contra main.",
     "aLaVez": true
    },
    {
