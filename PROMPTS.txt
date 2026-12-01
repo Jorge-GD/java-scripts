@@ -2,7 +2,7 @@ QUE TOCA AHORA (se rehace al publicar; los dos primeros son los activos: los dem
 1. BATCH 1 (ls) [ACTIVO]: R4 (nuevo), R5 y C6 (git pull antes) y la foto del log de C5.
 2. BATCH 5 (le) [ACTIVO]: R14 (que clase arranca el jar; segundos, solo lee). R7 (texto de la PR 2) espera a R14.
 3. BATCH 2 (cl): R4, R5, R10, R12 y R13 a la vez (cada uno en su ventana); a la vez, C2 y luego C3.
-4. BATCH 3 (ba): C2 (push del configmap: pega su texto en una PowerShell en la carpeta del configmap) y R9 (la libreria; solo lee; sin IA). El push del migrado NO.
+4. BATCH 3 (ba): espera a que acabe R9 (foto del final) y despues R10 (la version 2.0.0 de la libreria; solo lee; sin IA). El push del migrado NO.
 5. BATCH 4 (cs): R2. Listo para push: mvn test en verde, la prueba completa sin diferencias sin explicar y el configmap sin PENDIENTE en pre y pro.
 
 
@@ -380,8 +380,8 @@ git push
 Si git status no dice ahead, no hay nada que subir. Al acabar: la foto. Su PR se actualiza sola.
 
 BATCH 3 (ba)
-AHORA: C2 (push del configmap: pega su texto en una PowerShell en la carpeta del configmap) y R9 (la libreria; solo lee; sin IA). El push del migrado NO.
-Hecho: las dos PR, Sonar, el 70 (Spring Boot 4), -Cobertura, la prueba completa, el cierre, el 56, R4, R5 y R7 (el migrado no procesa: sus pasos de proceso y de correo solo escriben un log; lo puso asi el paso de paridad de rescate), R8 (el plan por piezas), R6 (Java 21 y el CI, commit sin push) y C1 (el driver y el STS, commit sin push).
+AHORA: espera a que acabe R9 (foto del final) y despues R10 (la version 2.0.0 de la libreria; solo lee; sin IA). El push del migrado NO.
+Hecho: las dos PR, Sonar, el 70 (Spring Boot 4), -Cobertura, la prueba completa, el cierre, el 56, R4, R5 y R7 (el migrado no procesa: sus pasos de proceso y de correo solo escriben un log; lo puso asi el paso de paridad de rescate), R8 (el plan por piezas), R6 (Java 21 y el CI, commit sin push), C1 y C2 (el driver y el STS, con push).
 
 == REPO DEL MIGRADO ==
 R9. La libreria de la base de negocio: que versiones tienes y si valen con Java 21 y Spring Boot 4. Y cuantas clases de arranque tiene rescate (solo lee; sin IA; 1 o 2 minutos).
@@ -435,22 +435,58 @@ Donde: PowerShell, en la carpeta del original.
 ---
 Al acabar: la foto entera (si no cabe, dos). Con ella sabemos si la libreria vale o hay que parar.
 
-== CONFIGMAP ==
-C2. El push del configmap (ya; lleva el driver y el STS). paso.ps1 solo te ensena el texto: pegalo tu en una PowerShell abierta en la carpeta del configmap.
-Donde: PowerShell, en la carpeta del configmap.
+R10. La version 2.0.0 de la libreria (la de Spring Boot 4): que proyectos de tu equipo la usan, que Spring Boot lleva rescate y que cambia entre la 1.1.8 y la 2.0.0 (solo lee; sin IA; 1 minuto). Cuando acabe R9.
+Donde: PowerShell, en la carpeta del original.
 ---
 & {
-  git status -sb
-  if ($LASTEXITCODE -ne 0) { throw 'git fallo' }
-  $g = git log --oneline '@{u}..HEAD' -- .github
-  if ($LASTEXITCODE -ne 0) { throw 'git fallo' }
-  if ($g) { $g; throw 'Hay commits que tocan .github: no hay push. Mandame la foto.' }
-  git push
-  if ($LASTEXITCODE -ne 0) { throw 'git fallo' }
+  [xml]$p = Get-Content pom.xml -Raw
+  $d = @($p.project.dependencies.dependency | Where-Object { $_.version -eq '1.1.8' })
+  if ($d.Count -ne 1) { throw 'No hay una sola dependencia 1.1.8 en el pom del original. Mandame la foto.' }
+  $g = $d[0].groupId; $a = $d[0].artifactId
+  [xml]$r = Get-Content '<carpeta de rescate>\pom.xml' -Raw
+  '== Rescate: padre ' + $r.project.parent.groupId + ':' + $r.project.parent.artifactId + ':' + $r.project.parent.version
+  $r.project.properties.ChildNodes | Where-Object { $_.LocalName -match 'java|boot' } | ForEach-Object { '  ' + $_.LocalName + ' = ' + $_.InnerText }
+  '== Proyectos que usan la libreria (pom -> version):'
+  $raiz = Split-Path (Split-Path (Get-Location) -Parent) -Parent
+  Get-ChildItem -Path $raiz -Filter pom.xml -Recurse -Depth 4 -ErrorAction SilentlyContinue | Where-Object { $_.FullName -notmatch '\\target\\' } | ForEach-Object {
+    $t = Get-Content $_.FullName -Raw
+    $i = $t.IndexOf('<artifactId>' + $a + '</artifactId>')
+    if ($i -ge 0) {
+      $v = '(sin version)'
+      if ($t.Substring($i) -match '<version>([^<]+)</version>') { $v = $Matches[1] }
+      '  ' + $_.FullName + ' -> ' + $v
+    }
+  }
+  Add-Type -AssemblyName System.IO.Compression.FileSystem
+  $dir = Join-Path $env:USERPROFILE ('.m2\repository\' + ($g -replace '\.', '\') + '\' + $a)
+  $props = @{}
+  foreach ($ver in '1.1.8', '2.0.0') {
+    $jf = Join-Path $dir ($ver + '\' + $a + '-' + $ver + '.jar')
+    if (-not (Test-Path $jf)) { throw ('Falta ' + $jf) }
+    $pr = @(); $beans = @(); $auto = @()
+    $z = [System.IO.Compression.ZipFile]::OpenRead($jf)
+    try {
+      foreach ($e in @($z.Entries | Where-Object { $_.FullName -match '\.class$|spring-configuration-metadata\.json$|AutoConfiguration\.imports$|spring\.factories$' })) {
+        $rd = New-Object System.IO.StreamReader($e.Open(), [System.Text.Encoding]::GetEncoding(28591))
+        $t = $rd.ReadToEnd(); $rd.Close()
+        if ($e.FullName -like '*.json') { $pr += @([regex]::Matches($t, '"name"\s*:\s*"([^"]+)"') | ForEach-Object { $_.Groups[1].Value }) }
+        elseif ($e.FullName -like '*.class') { $beans += @([regex]::Matches($t, '(?<![/A-Za-z0-9$])([a-z][A-Za-z0-9]*(JdbcTemplate|DataSource)|dataSource|jdbcTemplate)(?![A-Za-z0-9;/])') | ForEach-Object { $_.Value }) }
+        else { $auto += @($t -split "`r?`n" | Where-Object { $_ -match '\w' -and $_ -notmatch '^#' }) }
+      }
+    } finally { $z.Dispose() }
+    $props[$ver] = @($pr | Sort-Object -Unique)
+    '== ' + $ver + ': ' + $props[$ver].Count + ' propiedades'
+    '  nombres de DataSource y JdbcTemplate: ' + ((@($beans | Sort-Object -Unique)) -join ', ')
+    '  autoconfiguracion: ' + ((@($auto | ForEach-Object { ($_ -replace '^[^=]*=', '').Trim(' ', '\', ',') } | Where-Object { $_ } | Sort-Object -Unique)) -join ', ')
+  }
+  '== Propiedades solo en la 1.1.8: ' + ((@($props['1.1.8'] | Where-Object { $props['2.0.0'] -notcontains $_ })) -join ', ')
+  '== Propiedades solo en la 2.0.0: ' + ((@($props['2.0.0'] | Where-Object { $props['1.1.8'] -notcontains $_ })) -join ', ')
 }
 ---
-Antes mira que ningun commit nuevo toque .github: GitHub rechaza el push entero (GH013). Si GitHub lo rechaza, para y mandame la foto. Su PR se actualiza sola.
-Al acabar: la foto.
+Al acabar: la foto entera (si no cabe, dos). Con ella te digo si la 2.0.0 vale y empezamos la pieza 1.
+
+== CONFIGMAP ==
+Nada ahora. El configmap ya tiene el push. Cambiara cuando se porte la base de negocio (sus claves y su Secret).
 
 BATCH 4 (cs)
 AHORA: R2. Listo para push: mvn test en verde, la prueba completa sin diferencias sin explicar y el configmap sin PENDIENTE en pre y pro.

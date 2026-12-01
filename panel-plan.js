@@ -626,12 +626,18 @@ window.PLAN = {
    {
     "id": "lib-negocio",
     "tipo": "espera",
-    "texto": "Ahora, paso R9 (PowerShell en la carpeta del original; solo lee; sin IA): que versiones de la libreria de la base de negocio tienes y si valen con Java 21 y Spring Boot 4; y cuantas clases de arranque tiene rescate."
+    "texto": "Hecho el 01-12 (R9): en la .m2 hay versiones de la libreria para Spring Boot 2.7, 3.5 y una 2.0.0 para Spring Boot 4.1 con clases de Java 17.",
+    "hecho": true
+   },
+   {
+    "id": "lib-2",
+    "tipo": "espera",
+    "texto": "Ahora, paso R10, cuando acabe R9 (PowerShell en la carpeta del original; solo lee; sin IA): que proyectos usan la 2.0.0, que Spring Boot lleva rescate y que cambia entre la 1.1.8 y la 2.0.0."
    },
    {
     "id": "portar-negocio",
     "tipo": "espera",
-    "texto": "Despues de R9, si la libreria vale: portar a rescate, pieza a pieza (base y repositorio; servicio y chunk; correo), cada una con test, mvn test en verde y commit. Antes, las semillas de la prueba. Luego prueba completa, cierre, 56, configmap con esas bases y su Secret, y push."
+    "texto": "Despues de R10, si la 2.0.0 vale: portar a rescate, pieza a pieza (base y repositorio; servicio y chunk; correo), cada una con test, mvn test en verde y commit. Antes, las semillas de la prueba. Luego prueba completa, cierre, 56, configmap con esas bases y su Secret, y push."
    },
    {
     "id": "java21-ci",
@@ -653,8 +659,8 @@ window.PLAN = {
    {
     "id": "push-cm-2",
     "tipo": "espera",
-    "texto": "Ahora, paso C2, a la vez que R9: push del configmap (el texto, pegado en una PowerShell en su carpeta) (lleva el driver y el STS). Si GitHub lo rechaza, mandame la foto.",
-    "aLaVez": true
+    "texto": "Hecho el 01-12: push del configmap con el driver y el STS.",
+    "hecho": true
    },
    {
     "id": "cm-rutas",
