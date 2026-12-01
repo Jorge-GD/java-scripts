@@ -1,6 +1,6 @@
 QUE TOCA AHORA (se rehace al publicar; los dos primeros son los activos: los demas, solo cuando los activos esperan algo largo)
 1. BATCH 1 (ls) [ACTIVO]: R4 (nuevo), R5 y C6 (git pull antes) y la foto del log de C5.
-2. BATCH 5 (le) [ACTIVO]: R6 (push del migrado; lo haces tu). Despues, R7. Si no lo has hecho, pega el texto de C3 en la PR 1 con lo que se anade a mano.
+2. BATCH 5 (le) [ACTIVO]: R13 (Spring ve los dos paquetes?; segundos, solo lee) y R6 (push). Si ya hiciste R6, R13 justo despues. Luego R7.
 3. BATCH 2 (cl): R4, R5, R10 y R12 a la vez (cada uno en su ventana); a la vez, C2 y luego C3.
 4. BATCH 3 (ba): R7 (mirar el codigo, 10 s) y C2 (push del configmap); despues R8 (el plan para portar; solo lee). El push del migrado NO: le falta el trabajo principal del batch.
 5. BATCH 4 (cs): R2. Listo para push: mvn test en verde, la prueba completa sin diferencias sin explicar y el configmap sin PENDIENTE en pre y pro.
@@ -560,7 +560,7 @@ Donde: Copilot, ventana NUEVA, en la carpeta del configmap.
 Al acabar: pegalo en la descripcion de la PR del configmap.
 
 BATCH 5 (le)
-AHORA: R6 (push del migrado; lo haces tu). Despues, R7. Si no lo has hecho, pega el texto de C3 en la PR 1 con lo que se anade a mano.
+AHORA: R13 (Spring ve los dos paquetes?; segundos, solo lee) y R6 (push). Si ya hiciste R6, R13 justo despues. Luego R7.
 Hecho: R12 (hexagonal: ningun hallazgo de capas, estructura ni ficheros antes ni en el cierre 5; las mismas capas y subcarpetas que la referencia, pero en dos paquetes raiz); R11 (trabajo del batch: ninguna fila con FALTA ni menos de la mitad; lineas .java 1219 frente a 2482); R10 (ningun commit sin subir toca .github; la clave sasl-jaas de CERT es Kerberos con fichero de claves, sin password, y el migrado no la lee; la URI documental sale de un Secret en CERT, PRE y PRO); R9 (Dockerfile y technologyVersion en 21, como la referencia; mismo parent, que es Boot 4, y el migrado lee la clave nueva de la URI documental; sasl-jaas sin la palabra password); R5 (el 56: ningun fallo de codigo; lo de plataforma va a la PR); C3 (texto de la PR 1, sin PENDIENTE); C2 (push del configmap); R4 (cierre 5: 3 commits juntados, cobertura 78,4 %; el unico aviso de las comprobaciones del configmap es falso); R3 (9 de 9 iguales); C1 (un commit en el configmap, sin subir, revisado: la URI documental sale del Secret de la base de negocio del batch, con una clave nueva); R2 (en rescate, la URI de la base documental por entorno, sin valor por defecto; lleva credenciales; 88 tests en verde); la limpieza de las carpetas (el migrado y rescate, sin sufijo; respaldo en respaldo-limpieza-*); el 66, -Cobertura, -Sonar, la prueba completa (9 de 9), el cierre 4 (78,4 %) con su 56 y su push a la PR 2; en rescate, la salida local por defecto en una carpeta del contenedor (el codigo la crea) y la descripcion de la CI de este batch (el Java de la CI ya era el de la referencia). Configmap: rutas del SFTP del inventario con una sola /, la base de negocio con su propio Secret y la salida local fuera. Copilot nunca en la copia del configmap con sufijo.
 
 == REPO DEL MIGRADO ==
@@ -595,6 +595,34 @@ Al acabar: la foto del final. Su parte del configmap saldra en rojo ("Ya existe.
 R5. El PROMPT 56 (arriba; solo lee) (despues de R4).
 Donde: Copilot, ventana NUEVA, en la carpeta del migrado.
 Al acabar: la foto. Su parte del configmap mira la copia con sufijo, no el clon bueno: esa parte no cuenta.
+
+R13. Spring ve los dos paquetes raiz? (antes de R6 o justo despues si ya lo hiciste; solo lee, sin IA). Las anotaciones de escaneo con su fichero:linea y su paquete; y, por paquete raiz, cuantos ficheros tienen beans y cuantos definen jobs.
+Donde: PowerShell, en la carpeta java-scripts.
+---
+& {
+$m = '<carpeta del migrado>'
+$raiz = Join-Path $m 'src\main\java'
+$fs = @(Get-ChildItem -LiteralPath $raiz -Recurse -File -Filter '*.java')
+function Paquete([string]$ruta) { $p = @(Select-String -LiteralPath $ruta -Pattern '^\s*package\s+([\w.]+)\s*;' | Select-Object -First 1); if ($p.Count) { $p[0].Matches[0].Groups[1].Value } else { '(sin paquete)' } }
+"== Anotaciones de escaneo, con el paquete de su fichero"
+foreach ($x in @(Select-String -LiteralPath $fs.FullName -Pattern '@SpringBootApplication|scanBasePackages|@ComponentScan|@EnableJpaRepositories|@EntityScan|basePackages|@Import\(')) {
+  '  ' + $x.Path.Substring($raiz.Length).TrimStart('\', '/') + ':' + $x.LineNumber + ': ' + $x.Line.Trim() + '   [paquete ' + (Paquete $x.Path) + ']'
+}
+"== Por paquete raiz: ficheros .java, ficheros con beans y ficheros con definicion de jobs"
+$t = @{}
+foreach ($f in $fs) {
+  $pkg = Paquete $f.FullName
+  $r = if ($pkg -match '^(.*?)\.(application|domain|infrastructure)(\.|$)') { $Matches[1] } else { $pkg + ' (fuera de capas)' }
+  if (-not $t.ContainsKey($r)) { $t[$r] = @(0, 0, 0) }
+  $txt = Get-Content -LiteralPath $f.FullName -Raw
+  $t[$r][0]++
+  if ($txt -match '@(Component|Service|Repository|Configuration|Bean)\b') { $t[$r][1]++ }
+  if ($txt -match 'JobBuilder') { $t[$r][2]++ }
+}
+foreach ($k in @($t.Keys | Sort-Object)) { '  {0}: {1} .java, {2} con beans, {3} con jobs' -f $k, $t[$k][0], $t[$k][1], $t[$k][2] }
+}
+---
+Al acabar: la foto. Bien si el SpringBootApplication esta en el paquete comun de los dos o lleva scanBasePackages que los cubre.
 
 R6. El push del migrado (despues de R12).
 Donde: PowerShell, en la carpeta del migrado.
