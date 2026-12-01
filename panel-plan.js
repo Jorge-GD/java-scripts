@@ -164,14 +164,14 @@ window.PLAN = {
    {
     "id": "sonar",
     "tipo": "espera",
-    "texto": "Corriendo desde las 06:00: rescate.ps1 -Sonar, sin ajustes (96 Major; al final, menos de 50). Dejalo acabar.",
-    "aLaVez": true
+    "texto": "Hecho el 01-12: 88 arregladas, quedan 16 Major (8 Vulnerability y 2 Bug que el modelo no toca: cambiarian el batch).",
+    "hecho": true
    },
    {
     "id": "prueba-5",
     "tipo": "comando",
     "comando": "prueba",
-    "nota": "Despues de -Sonar: la prueba completa (cambia src/main)."
+    "nota": "Ahora: la prueba completa (-Sonar cambio src/main y un Bug a proposito)."
    },
    {
     "id": "cierre-5",

@@ -90,8 +90,12 @@ Solo lee: sin cambios, sin commits y sin push. Escribe en espanol el texto de la
 ---
 
 BATCH 1 (ls)
-Hecho: el cierre 4 (cobertura 84,3 %); -Sonar corriendo (96 Major; al final, menos de 50); el push del configmap, rechazado porque su remoto aun no tiene main.
-1. -Sonar: dejalo acabar y mandame la foto del final. Mientras corre, nada de Copilot en la carpeta de rescate. Despues: la prueba completa, el cierre y el push.
+Hecho: -Sonar (88 arregladas; quedan 16, todas Major: 8 Vulnerability, 2 Bug y 6 Code Smell, que el modelo no toca porque cambiarian lo que hace el batch); el push del configmap, rechazado porque su remoto aun no tiene main.
+1. Ahora, la prueba completa (-Sonar cambio src/main). En PowerShell, en la carpeta java-scripts, con el mismo -Legacy y -Migrado que el cierre:
+---
+.\prueba-local.ps1 -Legacy "<original>" -Migrado "<migrado>"
+---
+Mientras corre, nada de Copilot ni de git en la carpeta de rescate. Si sale algun caso distinto, mandame la foto: -Sonar cambio a proposito el resultado de un Bug (equals y hashCode de un objeto con un array). Despues: el cierre, mirar .github en el configmap y git push del migrado.
 2. El configmap: no toques su rama. Dime si en otro batch el init-workflow del configmap lo lanzaste tu o plataforma. Si fuiste tu, lo lanzas aqui y despues rehacemos la rama sobre main.
 3. Cuando quieras, en la ventana de Copilot del configmap (la del 66), este texto. Sin push hasta que haya main:
 ---
