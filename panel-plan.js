@@ -259,7 +259,7 @@ window.PLAN = {
    {
     "id": "parent-b2",
     "tipo": "espera",
-    "texto": "A la vez, el parent del pom con Select-String; si no es el de la referencia, el PROMPT 67 en rescate (COMANDOS, BATCH 2, paso 3).",
+    "texto": "A la vez, el parent del pom con Select-String y la foto. El 67, todavia no: espera a B3 (COMANDOS, BATCH 2, paso 3).",
     "aLaVez": true
    },
    {

@@ -216,7 +216,10 @@ git push
 La PR que ya tienes se actualiza sola. Despues, el TEXTO DE LA PR (arriba, antes de BATCH 1) en la ventana de Copilot del migrado, y pegalo en la descripcion de la PR.
 3. A la vez, el parent del pom, en unos segundos. En PowerShell:
 Select-String -Path "<carpeta del migrado>\pom.xml","<carpeta de la referencia>\pom.xml" -Pattern "<parent>" -Context 0,4
-Mandame la foto. Si los dos parent no son iguales, el PROMPT 67 en una ventana NUEVA de Copilot en la carpeta de rescate.
+Mandame la foto. El PROMPT 67 todavia NO: la referencia sube de version mayor y se decide con lo que traiga B3. Si ya lo lanzaste, paralo y, en PowerShell en la carpeta de rescate:
+git status --short
+git log --oneline -3
+Si solo sale pom.xml cambiado y no hay commit nuevo del 67: git restore pom.xml. Si hay otra cosa, para y mandame la foto.
 4. Cuando acabe el 1 y con 0 <PENDIENTE> en todos los entornos, el push del configmap a una rama nueva (nunca a main). En PowerShell, en la carpeta de su repo de configmap:
 git status -sb
 git switch -c feature/migracion-java21
