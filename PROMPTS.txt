@@ -2,7 +2,7 @@ QUE TOCA AHORA (se rehace al publicar; los dos primeros son los activos: los dem
 1. BATCH 3 (ba) [ACTIVO]: R4 (la lista de arreglos; solo lee). No hagas ningun push todavia.
 2. BATCH 1 (ls) [ACTIVO]: C4 y, a la vez, R3.
 3. BATCH 5 (le): R5 (el 56) y, a la vez, C3 (texto de la PR 1). Despues, R6 y R7.
-4. BATCH 2 (cl): git pull y R2 (una vez); despues, R3. A la vez, C2.
+4. BATCH 2 (cl): R4 y R5 a la vez (cada uno en su ventana); a la vez, C2.
 5. BATCH 4 (cs): R1.
 
 
@@ -170,45 +170,15 @@ Donde: Copilot, ventana NUEVA, en la carpeta del configmap.
 Al acabar: pegalo en la descripcion de la PR del configmap y mandame la foto.
 
 BATCH 2 (cl)
-AHORA: git pull y R2 (una vez); despues, R3. A la vez, C2.
-Hecho: -Sonar (404 resueltas); la Vulnerability del constructor; el parent ya es el de la referencia (no hace falta el 70); el 66 en el configmap (0 PENDIENTE, commit).
+AHORA: R4 y R5 a la vez (cada uno en su ventana); a la vez, C2.
+Hecho: -Sonar (404 resueltas); la Vulnerability del constructor; los dos Bug de recursos (220 tests en verde); el parent ya es el de la referencia; el 66 (0 PENDIENTE); PasoCarpetas.
 
 == REPO DEL MIGRADO ==
-R2. Una vez para todos los batch: que Copilot pueda lanzar el script de Maven del equipo cuando lo lanza paso.ps1 (pone su carpeta en PasoCarpetas de ajustes.json y guarda una copia .bak).
-Donde: PowerShell, en la carpeta java-scripts. Antes, git pull en esa carpeta (cuando no corra nada lanzado desde ella).
----
-& {
-$f = Join-Path $env:USERPROFILE '.rescate\ajustes.json'
-if (-not (Test-Path $f)) { throw "no esta $f" }
-$d = Read-Host 'Carpeta del script de Maven del equipo'
-if (-not (Test-Path -PathType Container $d)) { throw "no es una carpeta: $d" }
-Copy-Item $f "$f.bak" -ErrorAction Stop
-$j = Get-Content -Raw $f | ConvertFrom-Json
-[string[]]$l = @(@($j.PasoCarpetas) | Where-Object { $_ })
-if ($l -notcontains $d) { $l += $d }
-$j | Add-Member -NotePropertyName PasoCarpetas -NotePropertyValue ([string[]]$l) -Force
-[IO.File]::WriteAllText($f, ($j | ConvertTo-Json -Depth 10), (New-Object Text.UTF8Encoding $false))
-"PasoCarpetas: " + ((Get-Content -Raw $f | ConvertFrom-Json).PasoCarpetas -join ' | ')
-}
----
-Al acabar: la foto (tiene que salir PasoCarpetas con esa carpeta).
-
-R3. Los dos Bug de recursos sin cerrar que quedan (despues de R2: Copilot tiene que poder pasar mvn test).
-Donde: Copilot, ventana NUEVA, en la carpeta de rescate.
----
-En esta carpeta de rescate quedan dos Bug de Sonar que piden cerrar un recurso (try-with-resources): son las dos lineas [BUG de .rescate\sonar-faltan.md sobre un DirectoryStream y sobre un handle de SFTP. Las lineas del informe pueden no coincidir con el codigo de hoy: busca el metodo que abre el recurso. Hoy un adaptador abre el recurso y otra clase, el listado que lo recibe, lo cierra al acabar de iterar: por eso Sonar lo marca. Arreglalo sin cambiar lo que hace el batch: que abra el recurso la misma clase que lo cierra (por ejemplo, el listado recibe lo que necesita para abrirlo, lo abre el mismo y lo sigue cerrando como hoy). La iteracion sigue siendo perezosa: no cargues la lista entera en memoria. Sin silenciar a Sonar (nada de @SuppressWarnings ni NOSONAR). Si un arreglo cambiaria lo que hace el batch, no lo hagas y dimelo con fichero:linea. Solo src. Sin push. No hagas commits en el repo del original y no deshagas los commits que hay.
-Despues: mvn test en verde y un commit con los arreglos.
-Comprobacion final: una tabla incidencia | fichero:linea | que has hecho (o por que no), el resumen de mvn test, git status limpio y git log --oneline -3.
-Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
----
-Al acabar: la foto de la comprobacion final. Si dice que le negaron un permiso, mandame la foto.
-
-R4. La prueba completa (despues de R3; a la vez que R5).
+R4. La prueba completa (a la vez que R5).
 Donde: PowerShell, en la carpeta java-scripts.
 ---
 .\prueba-local.ps1 -Legacy "<original>" -Migrado "<migrado>"
 ---
-Si hubo R3 y la prueba no compila su test guardado, mandame la foto.
 Al acabar: la foto del final.
 
 R5. La cobertura (a la vez que R4).
@@ -251,7 +221,7 @@ Al acabar: la foto del final y, en Sonar, la de Issues con Major y Code Smell (c
 
 == CONFIGMAP ==
 C2. El push del configmap a una rama nueva, con su PR contra main.
-Donde: PowerShell, en la carpeta del configmap.
+Donde: PowerShell, en la carpeta del configmap (antes, cd a esa carpeta).
 ---
 git switch -c feature/migracion-java21
 git push -u origin feature/migracion-java21

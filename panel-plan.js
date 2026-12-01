@@ -313,24 +313,26 @@ window.PLAN = {
    {
     "id": "pasocarpetas",
     "tipo": "espera",
-    "texto": "Ahora: git pull y, una vez para todos los batch, la carpeta del script de Maven del equipo en PasoCarpetas (BATCH 2, paso R2)."
+    "texto": "Hecho el 01-12: la carpeta del script de Maven del equipo en PasoCarpetas (una vez para todos).",
+    "hecho": true
    },
    {
     "id": "recursos-b2",
     "tipo": "espera",
-    "texto": "Despues: los dos Bug de recursos sin cerrar, en Copilot en rescate (BATCH 2, paso R3)."
+    "texto": "Hecho el 01-12: los dos Bug de recursos, abre y cierra la misma clase; 220 tests en verde (commit en rescate).",
+    "hecho": true
+   },
+   {
+    "id": "prueba-4",
+    "tipo": "comando",
+    "comando": "prueba",
+    "nota": "Ahora: la prueba completa y, a la vez, -Cobertura, cada uno en su ventana (BATCH 2, pasos R4 y R5)."
    },
    {
     "id": "push",
     "tipo": "espera",
     "texto": "A la vez: push del configmap a una rama nueva y su PR contra main (BATCH 2, paso C2).",
     "aLaVez": true
-   },
-   {
-    "id": "prueba-4",
-    "tipo": "comando",
-    "comando": "prueba",
-    "nota": "La prueba completa y, a la vez, -Cobertura (BATCH 2, pasos R4 y R5)."
    },
    {
     "id": "cierre-4",
