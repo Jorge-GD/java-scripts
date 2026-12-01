@@ -2,6 +2,7 @@ PROMPT 56 (antes del push; abre Copilot en la carpeta del migrado; solo lee)
 
 El cierre ya ha juntado la carpeta de rescate en la rama del migrado. Antes del push, comprueba esto. Solo lees: no hagas commits, push, stash ni cambios en ningun repo. No escribas contrasenas ni valores de secretos: de un secreto, solo su nombre y fichero:linea. Los datos del batch estan en migracion-<batch>\datos.
 1. La rama: git status -sb; que es la rama de la pasada (ramaOrigen en estado.json); los commits que subiria el push (git log --oneline @{u}..HEAD, o -15 si no tiene upstream); los commits posteriores al cierre (git log --oneline <cierre.sha de estado.json>..HEAD), que no deberian tocar codigo; y los ficheros que subiria fuera de src y pom.xml (git diff --stat @{u}..HEAD -- . ':!src' ':!pom.xml'). Y que la version de Java del despliegue y de la CI del migrado (values y properties.env) tiene el mismo valor exacto que en la referencia, no solo el mismo numero (fichero:linea de los dos); y que el parent del pom y la version de Spring Boot son los de la referencia: si no, dilo, porque la CI de la PR fallara por las CVE de las dependencias.
+   Tambien los restos del batch de referencia en el repo del migrado fuera de src: valores de su CI (properties.env, por ejemplo la descripcion de la tarea), lineas de .gitignore o nombres que son de la referencia y no de este batch (fichero:linea de cada uno).
 2. Los commits que el cierre marco como de configuracion (cierre.revisar en estado.json): de cada uno, que claves cambia y de donde sale su valor (fichero:linea del original si viene de el).
 3. Los avisos del cierre (cierre.avisos en estado.json) que pueden cambiar lo que pasa en el servidor, con cita.
 4. La prueba en local (prueba-local.json): por job, cuantos casos iguales acabaron COMPLETED en los dos lados. Si un job no tiene ninguno, o todos sus iguales son el mismo fallo en los dos lados, dimelo: ese job no se ha probado de verdad.
@@ -13,7 +14,7 @@ El cierre ya ha juntado la carpeta de rescate en la rama del migrado. Antes del 
    e) los secretos que hay que pedir (solo nombres).
    f) los hallazgos de la revision de PENDIENTE.md: de cada uno, si es real (con cita del fichero del configmap) o no, y por que.
    g) las variables que el configmap de referencia saca de un Secret: aqui tienen que salir del mismo Secret y con la misma clave, no del fichero de variables con un valor del original.
-6. Acaba con la lista de lo que falta antes del push y los comandos de push que lanzaria yo, sin lanzarlos: la rama del migrado y el configmap a una rama nueva (nunca directo a main ni a development), cada uno con su PR.
+6. Acaba con la lista de lo que falta antes del push y los comandos de push que lanzaria yo, sin lanzarlos. Antes, mira si la rama del migrado y la del configmap ya tienen una PR abierta (gh pr list --head <rama> --state open): si la tienen, di su numero; el push la actualiza, y no propongas otra rama ni otra PR. Si no la tienen: la rama del migrado y el configmap a una rama nueva (nunca directo a main ni a development), cada uno con su PR.
 Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
 
 
