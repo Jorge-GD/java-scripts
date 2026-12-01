@@ -360,6 +360,12 @@ window.PLAN = {
     "aLaVez": true
    },
    {
+    "id": "paridad-b2",
+    "tipo": "espera",
+    "texto": "A la vez: los commits del paso paridad (BATCH 2, paso R13); si hay, Copilot que solo lee los compara con el original (R14) antes del push.",
+    "aLaVez": true
+   },
+   {
     "id": "cierre-4",
     "tipo": "comando",
     "comando": "cierre",

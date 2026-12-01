@@ -1,7 +1,7 @@
 QUE TOCA AHORA (se rehace al publicar; los dos primeros son los activos: los demas, solo cuando los activos esperan algo largo)
 1. BATCH 1 (ls) [ACTIVO]: R4 (nuevo), R5 y C6 (git pull antes) y la foto del log de C5.
 2. BATCH 5 (le) [ACTIVO]: R13 (Spring ve los dos paquetes?; segundos, solo lee) y R7 (texto de la PR 2). Cuando acaben los checks de la PR 2: la foto de Sonar (cobertura y Major), Fortify y trivy.
-3. BATCH 2 (cl): R4, R5, R10 y R12 a la vez (cada uno en su ventana); a la vez, C2 y luego C3.
+3. BATCH 2 (cl): R4, R5, R10, R12 y R13 a la vez (cada uno en su ventana); a la vez, C2 y luego C3.
 4. BATCH 3 (ba): C2 (push del configmap, pegado en la carpeta del configmap) y R8 (el plan para portar; solo lee; antes, git pull). El push del migrado NO.
 5. BATCH 4 (cs): R2. Listo para push: mvn test en verde, la prueba completa sin diferencias sin explicar y el configmap sin PENDIENTE en pre y pro.
 
@@ -225,7 +225,7 @@ Donde: Copilot, ventana NUEVA, en la carpeta del configmap.
 Al acabar: pegalo en la descripcion de la PR del configmap. Anade, si no sale, un apartado Pendiente de plataforma: los Secret de la base y del SFTP (solo nombres y claves), el host del SFTP y su fichero de claves del servidor si C5 no lo cierra, y el lanzamiento de cada job con su perfil (de PENDIENTE.md). Mandame la foto.
 
 BATCH 2 (cl)
-AHORA: R4, R5, R10 y R12 a la vez (cada uno en su ventana); a la vez, C2 y luego C3.
+AHORA: R4, R5, R10, R12 y R13 a la vez (cada uno en su ventana); a la vez, C2 y luego C3.
 Hecho: -Sonar (404 resueltas); la Vulnerability del constructor; los dos Bug de recursos (220 tests en verde); el parent ya es el de la referencia; el 66 (0 PENDIENTE); PasoCarpetas.
 
 == REPO DEL MIGRADO ==
@@ -257,7 +257,7 @@ R7. El PROMPT 56 (arriba; solo lee) (despues de R6 y, si toca, de R11).
 Donde: Copilot, ventana NUEVA, en la carpeta del migrado.
 Al acabar: la foto. Un solo 56: lo que diga y no sea codigo del migrado va al texto de la PR como pendiente de plataforma y no frena el push.
 
-R8. El push del migrado (despues de R7 y de R12: mvn test en verde, la prueba sin diferencias sin explicar y el configmap sin PENDIENTE en pre y pro).
+R8. El push del migrado (despues de R7, R12 y R13, y de R14 si toca: mvn test en verde, la prueba sin diferencias sin explicar y el configmap sin PENDIENTE en pre y pro).
 Donde: PowerShell, en la carpeta del migrado.
 ---
 git status -sb
@@ -319,6 +319,22 @@ Donde: PowerShell, en la carpeta java-scripts.
 }
 ---
 Al acabar: la foto. Si sale FALTA o menos de la mitad en algo que hace trabajo, no hay push (R8) hasta que un Copilot que solo lee diga si la logica esta, con fichero:linea en los dos lados.
+
+R13. Si la herramienta creo jobs o pasos que faltaban (paso paridad de rescate.ps1): sus commits (solo lee; segundos; antes de R8).
+Donde: PowerShell, en la carpeta del migrado.
+---
+git log --oneline --all --grep "rescate(paridad)"
+---
+Al acabar: la foto. Si no sale nada, basta con R12. Si sale algo, toca R14 y no hay push hasta verlo.
+
+R14. Solo si R13 saca commits: comparar esos jobs con el original, paso a paso (solo lee).
+Donde: Copilot, ventana NUEVA, en la carpeta de rescate.
+---
+Solo lee: sin cambios y sin commits. En esta carpeta de rescate, los commits que salen con git log --oneline --all --grep "rescate(paridad)" crearon jobs o pasos que le faltaban al migrado. Para cada job y cada paso que crearon o tocaron, compara lo que hace con lo que hace el original (carpeta <original>): que lee, que escribe, a que llama y que envia. Pon fichero:linea en los dos lados. Marca los pasos del migrado que solo registran un log, o que no hacen el trabajo que hace el original.
+Comprobacion final: una tabla job | paso | original fichero:linea | migrado fichero:linea | hace lo mismo (si, no o solo log) | que falta.
+Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
+---
+Al acabar: la foto de la tabla. Si algun paso solo registra un log o no hace el trabajo, no hay push hasta arreglarlo.
 
 == CONFIGMAP ==
 C2. Juntar en un solo commit lo del configmap que no esta en origin/main: GitHub rechaza el push si algun commit toca .github, aunque al final quede igual que en el remoto. Tu main local se queda como estaba (de respaldo).
