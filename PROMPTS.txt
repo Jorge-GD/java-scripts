@@ -218,7 +218,7 @@ Donde: PowerShell, en la carpeta del migrado.
 git status -sb
 git push
 ---
-Si git status dice behind o diverged, el push no sube nada: mandame la foto. Si algun commit nuevo toca .github (git diff --name-only "@{u}" HEAD -- .github saca algo), no hagas el push: mandame la foto.
+Si git status dice behind o diverged, el push no sube nada: mandame la foto. Si algun commit que vas a subir toca .github (git log --oneline "@{u}..HEAD" -- .github saca algo), no hagas el push: mandame la foto.
 Al acabar: la foto. Su PR se actualiza sola. Despues, el PROMPT 72 (texto de la PR, arriba) en Copilot de la carpeta del migrado, y pegalo en la descripcion de la PR. Tiene que decir, como pendiente de plataforma, como se lanza cada job (perfil o argumento): si no lo dice, anadelo.
 
 R9. Sonar otra vez, con el analisis nuevo (cuando la CI de la PR haya pasado por Sonar, despues de R8; no frena el push).
@@ -258,17 +258,22 @@ if ($LASTEXITCODE -ne 0) { throw 'git fallo' }
 if (git status --porcelain) { throw 'hay cambios sin commit: mandame la foto' }
 if (git log --oneline HEAD..origin/main) { throw 'origin/main tiene commits que tu rama no tiene: mandame la foto' }
 if (git diff --name-only origin/main HEAD -- .github) { throw '.github no es igual que en origin/main: mandame la foto' }
+$viejo = git rev-parse HEAD
+if ($LASTEXITCODE -ne 0) { throw 'git fallo' }
 git reset --soft origin/main
 if ($LASTEXITCODE -ne 0) { throw 'git fallo' }
 git commit -m "feat: configmap para la migracion a Java 21"
 if ($LASTEXITCODE -ne 0) { throw 'git fallo' }
+git diff --quiet $viejo HEAD
+if ($LASTEXITCODE -ne 0) { throw "el contenido no es identico al de antes ($viejo): mandame la foto" }
+if ((git rev-list --count origin/main..HEAD) -ne '1') { throw 'no queda un solo commit encima de origin/main: mandame la foto' }
 git log --oneline -3
 git diff --stat origin/main HEAD
 }
 ---
 Al acabar: la foto (un commit encima de origin/main y ningun fichero de .github en la lista).
 
-C3. El push del configmap a la rama nueva, con su PR contra main (despues de C2).
+C3. El push del configmap a la rama nueva, con su PR contra main (despues de C2; push normal, sin force).
 Donde: PowerShell, en la carpeta del configmap.
 ---
 git push -u origin feature/migracion-java21
