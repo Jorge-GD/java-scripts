@@ -147,7 +147,7 @@ Al acabar: la foto. Si gh dice que ya hay una PR, vale. Despues, R6.
 
 R6. El PROMPT 72 (texto de la PR; solo lee), despues de R5.
 Donde: Copilot, ventana NUEVA, en la carpeta del migrado.
-Al acabar: pegalo en la descripcion de la PR y anade, si no sale, que el test nuevo del mapper de persistencia fija dos comportamientos que parecen un error (un null sin comprobar y unas fechas que se pierden al pasar a dominio) y que los revise el senior. Mandame la foto.
+Al acabar: pegalo en la descripcion de la PR y anade, si no sale, que el test nuevo del mapper de persistencia fija dos comportamientos que parecen un error (un null sin comprobar y unas fechas que se pierden al pasar a dominio) y que los revise el senior; y tambien, si no sale, que 13 casos quedan sin probar en local (perfiles, varios pasos y una ejecucion que no acaba bien) y se prueban en pre. Mandame la foto.
 
 == CONFIGMAP ==
 C1. Seguimiento del configmap: la base documental con su propio Secret y la ruta del informe en cert (antes de R2: el cierre toca el configmap).
