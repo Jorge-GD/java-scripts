@@ -206,6 +206,17 @@ window.PLAN = {
     "nota": "Despues de la prueba: otro cierre; mirar que ningun commit toque .github en el configmap."
    },
    {
+    "id": "como-se-elige",
+    "tipo": "espera",
+    "texto": "Hecho el 01-12: cada job se elige por perfil de Spring; la plataforma no lo dice en ningun sitio. Va a PENDIENTE.md (C4) y a las dos PR.",
+    "hecho": true
+   },
+   {
+    "id": "lanzamiento-c4",
+    "tipo": "espera",
+    "texto": "Despues del cierre: la seccion Lanzamiento en PENDIENTE.md (C4) y el texto de la PR del configmap (C5)."
+   },
+   {
     "id": "p56-2",
     "tipo": "espera",
     "texto": "Despues del cierre: paso R3, el PROMPT 56 otra vez en el migrado (solo lee)."
@@ -278,22 +289,22 @@ window.PLAN = {
     "hecho": true
    },
    {
-    "id": "parent-b2",
-    "tipo": "espera",
-    "texto": "Ahora: el parent del pom, en segundos (BATCH 2, paso R1)."
-   },
-   {
     "id": "bugs-b2",
     "tipo": "espera",
-    "texto": "A la vez: los Bug y Vulnerability que dejo el -Sonar, en Copilot en rescate (BATCH 2, paso R2).",
-    "aLaVez": true
+    "texto": "Hecho el 01-12: la Vulnerability del constructor (commit en rescate); mvn test lo corren la prueba y -Cobertura.",
+    "hecho": true
+   },
+   {
+    "id": "parent-b2",
+    "tipo": "espera",
+    "texto": "Ahora: lo que no cupo en las fotos (el parent del migrado y la tabla de R2), en segundos (BATCH 2, paso R1)."
    },
    {
     "id": "p66",
     "tipo": "prompt",
     "prompt": "66",
     "aLaVez": true,
-    "nota": "A la vez, en una ventana nueva en la carpeta del configmap (BATCH 2, paso C1)."
+    "nota": "A la vez y a mano: tu Copilot en la carpeta del configmap; con paso.ps1 no pudo leer el inventario ni usar git (BATCH 2, paso C1)."
    },
    {
     "id": "push",
@@ -304,25 +315,25 @@ window.PLAN = {
     "id": "p70",
     "tipo": "prompt",
     "prompt": "70",
-    "nota": "Si el parent no es el de la referencia: en rescate, despues de R2 (BATCH 2, paso R3)."
+    "nota": "Si el parent del migrado no es el de la referencia: a mano en rescate (BATCH 2, paso R2)."
    },
    {
     "id": "prueba-4",
     "tipo": "comando",
     "comando": "prueba",
-    "nota": "La prueba completa y, a la vez, -Cobertura (BATCH 2, pasos R4 y R5)."
+    "nota": "La prueba completa y, a la vez, -Cobertura (BATCH 2, pasos R3 y R4)."
    },
    {
     "id": "cierre-4",
     "tipo": "comando",
     "comando": "cierre",
-    "nota": "Despues de R4, R5 y C1 (BATCH 2, paso R6)."
+    "nota": "Despues de R3, R4 y C1 (BATCH 2, paso R5)."
    },
    {
     "id": "p56-2",
     "tipo": "prompt",
     "prompt": "56",
-    "nota": "Despues del cierre (BATCH 2, paso R7); si sale limpio, el push (R8)."
+    "nota": "Despues del cierre, a mano (BATCH 2, paso R6); si sale limpio, el push (R7)."
    },
    {
     "id": "push-cm-2",
@@ -332,7 +343,7 @@ window.PLAN = {
    {
     "id": "sonar-b2-2",
     "tipo": "espera",
-    "texto": "Con el analisis nuevo de la PR: el xlsx nuevo y -Sonar otra vez (BATCH 2, paso R9)."
+    "texto": "Con el analisis nuevo de la PR: el xlsx nuevo y -Sonar otra vez (BATCH 2, paso R8)."
    }
   ],
   "3": [

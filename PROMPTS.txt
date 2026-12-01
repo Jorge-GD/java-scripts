@@ -1,8 +1,8 @@
 QUE TOCA AHORA (se rehace al publicar; los dos primeros son los activos: los demas, solo cuando los activos esperan algo largo)
 1. BATCH 3 (ba) [ACTIVO]: git pull; despues, a la vez, R2 (el cierre) y R1 (si el job escribe en el disco del contenedor; solo lee).
-2. BATCH 1 (ls) [ACTIVO]: C3 y, a la vez, R1 (corriendo).
+2. BATCH 1 (ls) [ACTIVO]: C3; despues, R2.
 3. BATCH 5 (le): git pull y R4 (cierre 5); a la vez, la foto del informe de C1. Despues, R5.
-4. BATCH 2 (cl): R1 (segundos) y R2; a la vez, C1.
+4. BATCH 2 (cl): R1 (segundos); a la vez, C1 a mano.
 5. BATCH 4 (cs): R2 (con -Seguido sigue solo con R3 y R4).
 
 
@@ -115,23 +115,11 @@ Si el cierre para por un conflicto: abre una ventana nueva de Copilot en la carp
 TEXTO DE LA PR: ahora es el PROMPT 72 (arriba).
 
 BATCH 1 (ls)
-AHORA: C3 y, a la vez, R1 (corriendo).
+AHORA: C3; despues, R2.
 Hecho: -Sonar y S3749 (2 commits en rescate); la prueba completa (42 iguales, 0 distintos, 13 sin probar); en el configmap, 2 commits revisados (rutas; la base con su propio Secret), sin push.
 
 == REPO DEL MIGRADO ==
-R1. Como se elige cada job (solo lee), a la vez que C1.
-Donde: Copilot, ventana NUEVA, en la carpeta del migrado.
----
-Solo lee: no cambies nada ni hagas commits. No hagas commits en el repo del original y no deshagas el que hay. Quiero saber como se elige que job lanza el batch en cada ejecucion, y como hay que pasarselo en la plataforma.
-1. En el original (<original>): los scripts que lo lanzan (.sh, .ksh) y su configuracion. Para cada job, como lo elige: perfil de Spring, argumento, propiedad -D o spring.batch.job.name, con fichero:linea. Si en la carpeta migracion-* de <carpeta del migrado>, en datos, hay un inventario de lanzadores o una ficha de los scripts, usalo y citalo.
-2. En el migrado (<carpeta del migrado>): para cada job, que lo elige hoy (@Profile, application-<perfil>, spring.batch.job.name, spring.batch.job.enabled o argumentos), con fichero:linea. Que pasa si arranca sin perfil, o con dos.
-3. En la plataforma: en el repo de configmap (<carpeta del configmap>) y en el de referencia (<carpeta de la referencia>), donde se dice con que perfil o job arranca cada ejecucion (SPRING_PROFILES_ACTIVE, SPRING_BATCH_JOB_NAME, argumentos del contenedor, CronJob o workflow), con fichero:linea. Si no se dice en ningun sitio, dilo.
-Comprobacion final: una tabla job | como lo elige el original | como lo elige el migrado | como se le pasa en la plataforma (fichero:linea, o no se dice) | que falta para lanzarlo como el original; y git status sin cambios en las carpetas que has leido.
-Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
----
-Al acabar: la foto de la tabla.
-
-R2. El cierre (despues de C1 y de R1, los dos acabados).
+R2. El cierre (despues de C3).
 Donde: PowerShell, en la carpeta java-scripts.
 ---
 .\migracion.ps1 -Legacy "<original>" -Migrado "<migrado>" -Cierre
@@ -159,7 +147,7 @@ Al acabar: la foto. Si gh dice que ya hay una PR, vale. Despues, R6.
 
 R6. El PROMPT 72 (texto de la PR; solo lee), despues de R5.
 Donde: Copilot, ventana NUEVA, en la carpeta del migrado.
-Al acabar: pegalo en la descripcion de la PR y anade, si no sale, que el test nuevo del mapper de persistencia fija dos comportamientos que parecen un error (un null sin comprobar y unas fechas que se pierden al pasar a dominio) y que los revise el senior; y tambien, si no sale, que 13 casos quedan sin probar en local (perfiles, varios pasos y una ejecucion que no acaba bien) y se prueban en pre. Mandame la foto.
+Al acabar: pegalo en la descripcion de la PR y anade, si no sale, que el test nuevo del mapper de persistencia fija dos comportamientos que parecen un error (un null sin comprobar y unas fechas que se pierden al pasar a dominio) y que los revise el senior; y tambien, si no sale, que 13 casos quedan sin probar en local (perfiles, varios pasos y una ejecucion que no acaba bien) y se prueban en pre; y como se lanza cada job: una ejecucion por job con SPRING_PROFILES_ACTIVE=<entorno>,<perfil del job> (la lista, en la PR del configmap). Mandame la foto.
 
 == CONFIGMAP ==
 C3. El push del configmap (ya revisado).
@@ -167,43 +155,52 @@ Donde: PowerShell, en la carpeta del configmap.
 ---
 git push
 ---
-Al acabar: la foto (su PR se actualiza sola). La rama local acabada en -source no es nuestra: no la toques.
+Al acabar: la foto (su PR se actualiza sola). La rama local acabada en -source no es nuestra: no la toques. Despues, R2.
 
-BATCH 2 (cl)
-AHORA: R1 (segundos) y R2; a la vez, C1.
-Hecho: -Sonar acabado (15:39): 404 resueltas, faltan 95 (muchas por lineas que ya no coinciden: se ven con un analisis nuevo); mvn test en verde.
-
-== REPO DEL MIGRADO ==
-R1. El parent del pom (solo lee).
-Donde: PowerShell, en la carpeta del migrado.
+C4. Como se lanza cada job, en PENDIENTE.md (despues de R2: el cierre toca el configmap).
+Donde: Copilot, ventana NUEVA, en la carpeta del configmap.
 ---
-Select-String -Path "pom.xml","<carpeta de la referencia>\pom.xml" -Pattern "parent>" -Context 0,4
----
-Al acabar: la foto. Si no es el mismo parent que la referencia, toca R3.
-
-R2. Los Bug y Vulnerability que ha dejado el -Sonar.
-Donde: Copilot, ventana NUEVA, en la carpeta de rescate.
----
-En esta carpeta de rescate, rescate.ps1 -Sonar ha dejado sin arreglar algunas incidencias de tipo Bug y Vulnerability: son las lineas con [BUG o [VULNERABILITY de .rescate\sonar-faltan.md. Las lineas del informe pueden no coincidir con el codigo de hoy: busca el metodo o el campo que nombra el mensaje. Arreglalas en el codigo sin cambiar lo que hace el batch, y sin silenciar a Sonar (nada de @SuppressWarnings ni NOSONAR). Para "Annotate this member with @Autowired, @Resource, @Inject or @Value, or remove it": asigna el campo en el constructor de su clase, con el mismo valor inicial y en el mismo momento (@StepScope no sirve). Si un arreglo cambiaria lo que hace el batch, no lo hagas y dimelo con fichero:linea. Solo src. Sin push. No hagas commits en el repo del original y no deshagas los commits que hay.
-Despues: mvn test en verde y un commit con los arreglos.
-Comprobacion final: una tabla incidencia | fichero:linea | que has hecho (o por que no), el resumen de mvn test, git status limpio y git log --oneline -3.
+Solo lee el repo y el codigo; solo escribes PENDIENTE.md, que esta fuera de git: no lo anadas a ningun commit. Sin commits y sin push. No hagas commits en el repo del original y no deshagas el que hay.
+El batch elige el job por perfil de Spring. El original lo lanzaba con un script por job que exporta el perfil y ejecuta el JAR sin argumentos. El migrado, sin perfil de negocio, no arranca ningun job, y con dos perfiles de negocio a la vez el contexto no arranca.
+Anade a PENDIENTE.md una seccion Lanzamiento, para la plataforma:
+1. Una fila por job: perfil | script del original que lo lanzaba (en <original>, fichero:linea) | donde lo define el migrado (en <carpeta del migrado>, fichero:linea).
+2. Cada ejecucion arranca con SPRING_PROFILES_ACTIVE=<entorno>,<perfil del job>, con un solo perfil de negocio. Si este repo ya pone spring.profiles.active o SPRING_PROFILES_ACTIVE (fichero:linea), di que la ejecucion suma el perfil del job a ese valor, sin quitarlo.
+3. Cuando corre cada job (dia y hora), si el original lo dice en algun sitio (crontab, script o documentacion, fichero:linea); si no, que lo diga la plataforma.
+Comprobacion final: la seccion tal cual, git status limpio (PENDIENTE.md no sale) y git log --oneline -3.
 Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
 ---
-Al acabar: la foto de la comprobacion final.
+Al acabar: la foto de la seccion. Despues, C5.
 
-R3. El PROMPT 70 (arriba), solo si en R1 el parent no es el de la referencia (despues de R2: nunca dos Copilot en rescate a la vez).
+C5. El PROMPT 72 (texto de la PR; solo lee), despues de C4.
+Donde: Copilot, ventana NUEVA, en la carpeta del configmap.
+Al acabar: pegalo en la descripcion de la PR del configmap y mandame la foto.
+
+BATCH 2 (cl)
+AHORA: R1 (segundos); a la vez, C1 a mano.
+Hecho: -Sonar (404 resueltas); el parent (R1) y la Vulnerability del constructor (R2, commit en rescate; mvn test lo corren R3 y R4). El 66 con paso.ps1 no pudo: le faltaron permisos.
+
+== REPO DEL MIGRADO ==
+R1. Lo que no cupo en las fotos de R1 y R2: el parent del migrado y la tabla de R2 (solo lee).
+Donde: PowerShell, en la carpeta java-scripts.
+---
+Select-String -Path "resultados\B2-cl\R1-*.txt" -Pattern "version>"
+Select-String -Path "resultados\B2-cl\R2-*.txt" -Pattern "^\|"
+---
+Al acabar: la foto. Si el parent del migrado no es el de la referencia, toca R2.
+
+R2. El PROMPT 70 (arriba), solo si en R1 el parent del migrado no es el de la referencia. A mano: abre Copilot tu y pegalo (con paso.ps1, Copilot no puede lanzar mvn).
 Donde: Copilot, ventana NUEVA, en la carpeta de rescate.
 Al acabar: la foto del final.
 
-R4. La prueba completa (despues de R2 y R3; a la vez que R5).
+R3. La prueba completa (despues de R2; a la vez que R4).
 Donde: PowerShell, en la carpeta java-scripts.
 ---
 .\prueba-local.ps1 -Legacy "<original>" -Migrado "<migrado>"
 ---
-Si hubo R3 y la prueba no compila su test guardado, mandame la foto.
+Si hubo R2 y la prueba no compila su test guardado, mandame la foto.
 Al acabar: la foto del final.
 
-R5. La cobertura (a la vez que R4).
+R4. La cobertura (a la vez que R3).
 Donde: PowerShell, en la carpeta java-scripts.
 ---
 .\rescate.ps1 -Repo "<migrado>" -Cobertura
@@ -211,18 +208,18 @@ Donde: PowerShell, en la carpeta java-scripts.
 No uses los git merge que saca al final: eso lo hace el cierre.
 Al acabar: la foto del final.
 
-R6. El cierre (despues de R4, de R5 y de C1: el cierre toca el configmap).
+R5. El cierre (despues de R3, de R4 y de C1: el cierre toca el configmap).
 Donde: PowerShell, en la carpeta java-scripts.
 ---
 .\migracion.ps1 -Legacy "<original>" -Migrado "<migrado>" -Cierre
 ---
 Al acabar: la foto del final.
 
-R7. El PROMPT 56 (arriba; solo lee) (despues de R6).
+R6. El PROMPT 56 (arriba; solo lee) (despues de R5). A mano, como el 70, mientras paso.ps1 no deje a Copilot usar git.
 Donde: Copilot, ventana NUEVA, en la carpeta del migrado.
-Al acabar: la foto. Si sale limpio, R8.
+Al acabar: la foto. Si sale limpio, R7.
 
-R8. El push del migrado (despues de R7, con el 56 limpio).
+R7. El push del migrado (despues de R6, con el 56 limpio).
 Donde: PowerShell, en la carpeta del migrado.
 ---
 git status -sb
@@ -231,7 +228,7 @@ git push
 Si git status dice behind o diverged, el push no sube nada: mandame la foto.
 Al acabar: la foto. Su PR se actualiza sola. Despues, el PROMPT 72 (texto de la PR, arriba) en Copilot de la carpeta del migrado, y pegalo en la descripcion de la PR.
 
-R9. Sonar otra vez, con el analisis nuevo (cuando la CI de la PR haya pasado por Sonar, despues de R8).
+R8. Sonar otra vez, con el analisis nuevo (cuando la CI de la PR haya pasado por Sonar, despues de R7).
 Donde: PowerShell, en la carpeta java-scripts. Antes, baja el xlsx nuevo (mira la fecha del analisis y que Path tenga rutas del migrado).
 ---
 git pull
@@ -241,9 +238,9 @@ Mientras corre: nada de Copilot ni de git en la carpeta de rescate.
 Al acabar: la foto del final y, en Sonar, la de Issues con Major y Code Smell (cuantos quedan).
 
 == CONFIGMAP ==
-C1. El PROMPT 66 (arriba).
+C1. El PROMPT 66 (arriba). A mano: abre Copilot tu y pegalo; cuando pida permiso para leer el inventario o para git, dile que si (con paso.ps1 no pudo).
 Donde: Copilot, ventana NUEVA, en la carpeta del configmap.
-Al acabar: la foto del final. Tiene que quedar 0 <PENDIENTE> en todos los entornos (su tabla del punto 2).
+Al acabar: la foto del final. Tiene que quedar 0 <PENDIENTE> en todos los entornos (su tabla del punto 2). Si cambia el driver de la base por el de la referencia sin que lo diga el inventario, mandame la foto antes del push.
 
 C2. El push del configmap a una rama nueva, con su PR contra main (despues de C1).
 Donde: PowerShell, en la carpeta del configmap.
@@ -255,7 +252,7 @@ gh pr create --base main --fill
 Si GitHub rechaza el push, no deshagas nada y mandame la foto.
 Al acabar: el PROMPT 72 (texto de la PR, arriba) en Copilot de la carpeta del configmap, y pegalo en la descripcion de la PR.
 
-C3. Otra vez el push del configmap (despues de R6: el cierre lo rehace).
+C3. Otra vez el push del configmap (despues de R5: el cierre lo rehace).
 Donde: PowerShell, en la carpeta del configmap.
 ---
 git status -sb
