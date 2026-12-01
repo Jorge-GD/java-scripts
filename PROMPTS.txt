@@ -2,7 +2,7 @@ QUE TOCA AHORA (se rehace al publicar; los dos primeros son los activos: los dem
 1. BATCH 1 (ls) [ACTIVO]: R4 (nuevo), R5 y C6 (git pull antes) y la foto del log de C5.
 2. BATCH 5 (le) [ACTIVO]: R14 (que clase arranca el jar; segundos, solo lee). R7 (texto de la PR 2) espera a R14.
 3. BATCH 2 (cl): R4, R5, R10, R12 y R13 a la vez (cada uno en su ventana); a la vez, C2 y luego C3.
-4. BATCH 3 (ba): C2 (push del configmap, pegado en la carpeta del configmap) y R8 (el plan para portar; solo lee; antes, git pull). El push del migrado NO.
+4. BATCH 3 (ba): C2 (push del configmap: pega su texto en una PowerShell en la carpeta del configmap) y R9 (la libreria; solo lee; sin IA). El push del migrado NO.
 5. BATCH 4 (cs): R2. Listo para push: mvn test en verde, la prueba completa sin diferencias sin explicar y el configmap sin PENDIENTE en pre y pro.
 
 
@@ -380,23 +380,60 @@ git push
 Si git status no dice ahead, no hay nada que subir. Al acabar: la foto. Su PR se actualiza sola.
 
 BATCH 3 (ba)
-AHORA: C2 (push del configmap, pegado en la carpeta del configmap) y R8 (el plan para portar; solo lee; antes, git pull). El push del migrado NO.
-Hecho: las dos PR, Sonar, el 70 (Spring Boot 4), -Cobertura, la prueba completa, el cierre, el 56, R4, R5 y R7 (el migrado no procesa: sus pasos de proceso y de correo solo escriben un log; lo puso asi el paso de paridad de rescate), R6 (Java 21 y el CI, commit sin push) y C1 (el driver y el STS, commit sin push).
+AHORA: C2 (push del configmap: pega su texto en una PowerShell en la carpeta del configmap) y R9 (la libreria; solo lee; sin IA). El push del migrado NO.
+Hecho: las dos PR, Sonar, el 70 (Spring Boot 4), -Cobertura, la prueba completa, el cierre, el 56, R4, R5 y R7 (el migrado no procesa: sus pasos de proceso y de correo solo escriben un log; lo puso asi el paso de paridad de rescate), R8 (el plan por piezas), R6 (Java 21 y el CI, commit sin push) y C1 (el driver y el STS, commit sin push).
 
 == REPO DEL MIGRADO ==
-R8. El plan para portar lo que falta, pieza a pieza (solo lee).
-Donde: Copilot, ventana NUEVA, en la carpeta de rescate.
+R9. La libreria de la base de negocio: que versiones tienes y si valen con Java 21 y Spring Boot 4. Y cuantas clases de arranque tiene rescate (solo lee; sin IA; 1 o 2 minutos).
+Donde: PowerShell, en la carpeta del original.
 ---
-Solo lees: no cambies nada en ningun repo (no hagas commits en el repo del original y no deshagas el que hay).
-El migrado (esta carpeta) no hace el trabajo del batch: en sus dos tasklets, el paso de proceso y el de envio de correo solo escriben un log. El original (<original>) lee los ficheros en un chunk de lector, procesador y escritor. El escritor llama a un servicio que consulta la base de negocio por un DataSource de doble ejecucion (con su libreria del pom) para generar los asientos. El envio de correo lee de otra base la configuracion de destinatarios. Hay que portarlo tal cual (las mismas consultas, el mismo orden y los mismos textos, sin reescribir), con la forma de <carpeta de la referencia> (puertos, adaptadores y paquetes).
-1. La libreria del DataSource de doble ejecucion: su groupId, artifactId y version en el pom del original (fichero:linea); si esta en el pom de <carpeta de la referencia>; que versiones hay en el repositorio local de Maven (la carpeta .m2 del usuario) y de que version de Spring Boot y de Java depende cada una (su pom). Di si alguna vale con Java 21 y Spring Boot 4. Si no hay ninguna, dilo claro y no propongas otra cosa.
-2. Las piezas, en este orden: (1) la configuracion de la base de negocio (DataSource, libreria y propiedades) y el repositorio con sus consultas; (2) el servicio, el lector, el procesador y el escritor en los dos jobs, en lugar del paso que solo escribe un log; (3) el envio de correo, con la lectura de destinatarios de la otra base. De cada pieza: las clases del original (fichero:linea); los ficheros nuevos o cambiados en esta carpeta (ruta y paquete, segun la referencia); las dependencias del pom; las propiedades que lee, con su prefijo; y el test que la fija (copiado o adaptado de los tests del original si los hay, fichero:linea).
-3. La prueba completa: como crean las tablas los arneses de los dos lados (fichero:linea del esquema) y si algun caso siembra filas que devuelvan las tres consultas y la de destinatarios (el datos.sql de cada caso). Propon las semillas: que casos de cada job (los del camino normal), que tablas y que filas, para que el original genere asientos distintos de los del caso vacio. Las mismas semillas valen para los dos lados.
-4. Cuantas clases con @SpringBootApplication hay en esta carpeta (fichero:linea) y cual arranca en el jar (start-class o mainClass del pom). Las piezas nuevas van en el paquete de esa clase.
-Comprobacion final: la libreria (si vale o no, y con que version); cuantas @SpringBootApplication hay y cual arranca; una tabla pieza | ficheros del original | ficheros en rescate | pom | propiedades | test; y la lista de semillas por caso. Sin cambiar nada.
-Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
+& {
+  [xml]$p = Get-Content pom.xml -Raw
+  $d = @($p.project.dependencies.dependency | Where-Object { $_.version -eq '1.1.8' })
+  if ($d.Count -ne 1) { $p.project.dependencies.dependency | ForEach-Object { $_.groupId + ':' + $_.artifactId + ':' + $_.version }; throw 'No hay una sola dependencia 1.1.8 en el pom del original. Mandame la foto.' }
+  $g = $d[0].groupId; $a = $d[0].artifactId
+  'Libreria del original: ' + $g + ':' + $a + ':1.1.8'
+  $dir = Join-Path $env:USERPROFILE ('.m2\repository\' + ($g -replace '\.', '\') + '\' + $a)
+  if (-not (Test-Path $dir)) { throw ('No esta en tu .m2: ' + $dir) }
+  Add-Type -AssemblyName System.IO.Compression.FileSystem
+  foreach ($v in Get-ChildItem $dir -Directory) {
+    '== version ' + $v.Name
+    $pf = Join-Path $v.FullName ($a + '-' + $v.Name + '.pom')
+    if (Test-Path $pf) {
+      [xml]$q = Get-Content $pf -Raw
+      if ($q.project.parent) { '  padre: ' + $q.project.parent.groupId + ':' + $q.project.parent.artifactId + ':' + $q.project.parent.version }
+      $q.project.properties.ChildNodes | Where-Object { $_.LocalName -match 'java|spring|boot|compiler' } | ForEach-Object { '  ' + $_.LocalName + ' = ' + $_.InnerText }
+      $q.project.dependencies.dependency | Where-Object { $_.groupId -match 'springframework|jakarta|javax' } | ForEach-Object { '  usa: ' + $_.groupId + ':' + $_.artifactId + ':' + $_.version }
+    }
+    $jf = Join-Path $v.FullName ($a + '-' + $v.Name + '.jar')
+    if (-not (Test-Path $jf)) { '  (sin jar)'; continue }
+    $z = [System.IO.Compression.ZipFile]::OpenRead($jf)
+    try {
+      $nombres = @($z.Entries | ForEach-Object { $_.FullName })
+      $mayor = 0; $jx = 0; $jk = 0
+      foreach ($e in @($z.Entries | Where-Object { $_.FullName -like '*.class' })) {
+        $r = New-Object System.IO.StreamReader($e.Open(), [System.Text.Encoding]::GetEncoding(28591))
+        $t = $r.ReadToEnd(); $r.Close()
+        if (-not $mayor) { $mayor = [int][char]$t[7] }
+        if ($t -match 'javax/(persistence|annotation|servlet|transaction|validation|inject)') { $jx++ }
+        if ($t -match 'jakarta/') { $jk++ }
+      }
+      '  clases para Java (52=8, 55=11, 61=17, 65=21): ' + $mayor
+      '  clases con javax (Spring Boot 2): ' + $jx + '; con jakarta (Spring Boot 3 o 4): ' + $jk
+      '  autoconfiguracion de Spring Boot 3 o 4: ' + ($nombres -contains 'META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports')
+      '  spring.factories (Spring Boot 2): ' + ($nombres -contains 'META-INF/spring.factories')
+    } finally { $z.Dispose() }
+  }
+  '== Versiones en el repositorio de la empresa (una mas nueva sale con ->):'
+  mvn -N -B org.codehaus.mojo:versions-maven-plugin:2.16.2:display-dependency-updates | Select-String -SimpleMatch -Pattern $a -Context 0,1
+  if ($LASTEXITCODE -ne 0) { '  Maven no pudo preguntar al repositorio (mira la VPN). Sigue igual.' }
+  '== Clases de arranque en rescate:'
+  Get-ChildItem -Recurse -Path '<carpeta de rescate>\src\main\java' -Filter *.java | Select-String -SimpleMatch -Pattern '@SpringBootApplication' | ForEach-Object { '  ' + $_.Path + ':' + $_.LineNumber }
+  $m = Select-String -Path '<carpeta de rescate>\pom.xml' -Pattern 'start-class|mainClass'
+  if ($m) { $m } else { '  el pom de rescate no dice start-class ni mainClass' }
+}
 ---
-Al acabar: la foto del final. Con ella te doy la primera pieza.
+Al acabar: la foto entera (si no cabe, dos). Con ella sabemos si la libreria vale o hay que parar.
 
 == CONFIGMAP ==
 C2. El push del configmap (ya; lleva el driver y el STS). paso.ps1 solo te ensena el texto: pegalo tu en una PowerShell abierta en la carpeta del configmap.
