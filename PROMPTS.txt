@@ -1,6 +1,6 @@
 QUE TOCA AHORA (se rehace al publicar; los dos primeros son los activos: los demas, solo cuando los activos esperan algo largo)
 1. BATCH 1 (ls) [ACTIVO]: R6 (Copilot, solo lee) y, a la vez, C7 (push del configmap).
-2. BATCH 5 (le) [ACTIVO]: R16 (2.a version: estado de los repos y quitar el esqueleto en rescate; sin IA). Despues, segun la foto: R17 (prueba), R18 (cierre), R19 (push) y R7.
+2. BATCH 5 (le) [ACTIVO]: R20 (donde esta cada cosa y los commits del Copilot; solo lee). Despues, R16 (si no lo has lanzado ya), R17, R18, R19 y R7, segun lo que salga.
 3. BATCH 2 (cl): R4, R5, R10, R12 y R13 a la vez (cada uno en su ventana); a la vez, C2 y luego C3.
 4. BATCH 3 (ba): R10 (la version 2.0.0 de la libreria y las clases de arranque; solo lee; sin IA). El paso anterior se paro con Ctrl+C: su ultima parte (Maven) no hace falta. El push del migrado NO.
 5. BATCH 4 (cs): R2. Listo para push: mvn test en verde, la prueba completa sin diferencias sin explicar y el configmap sin PENDIENTE en pre y pro.
@@ -532,7 +532,7 @@ Donde: Copilot, ventana NUEVA, en la carpeta del configmap.
 Al acabar: pegalo en la descripcion de la PR del configmap.
 
 BATCH 5 (le)
-AHORA: R16 (2.a version: estado de los repos y quitar el esqueleto en rescate; sin IA). Despues, segun la foto: R17 (prueba), R18 (cierre), R19 (push) y R7.
+AHORA: R20 (donde esta cada cosa y los commits del Copilot; solo lee). Despues, R16 (si no lo has lanzado ya), R17, R18, R19 y R7, segun lo que salga.
 Hecho: decidido por el usuario: el esqueleto de la plantilla se quita en esta PR (R15 ya no hace falta); R14 (el jar arranca la clase del paquete del original: mainClass del pom y JarLauncher; el otro paquete es el esqueleto, con un job de ejemplo; ninguno importa del otro); los checks de la PR 2 en verde (Sonar, Fortify y trivy; lo dice el usuario); R13 (sin commits de la paridad; pero dos @SpringBootApplication, una por paquete raiz); R6 (push del migrado: 0a21dfb..1801557 a la rama de la PR 2; sin rechazo; checks en marcha: 12 bien, 2 saltados, 4 en curso); R12 (hexagonal: ningun hallazgo de capas, estructura ni ficheros antes ni en el cierre 5; las mismas capas y subcarpetas que la referencia, pero en dos paquetes raiz); R11 (trabajo del batch: ninguna fila con FALTA ni menos de la mitad; lineas .java 1219 frente a 2482); R10 (ningun commit sin subir toca .github; la clave sasl-jaas de CERT es Kerberos con fichero de claves, sin password, y el migrado no la lee; la URI documental sale de un Secret en CERT, PRE y PRO); R9 (Dockerfile y technologyVersion en 21, como la referencia; mismo parent, que es Boot 4, y el migrado lee la clave nueva de la URI documental; sasl-jaas sin la palabra password); R5 (el 56: ningun fallo de codigo; lo de plataforma va a la PR); C3 (texto de la PR 1, sin PENDIENTE); C2 (push del configmap); R4 (cierre 5: 3 commits juntados, cobertura 78,4 %; el unico aviso de las comprobaciones del configmap es falso); R3 (9 de 9 iguales); C1 (un commit en el configmap, sin subir, revisado: la URI documental sale del Secret de la base de negocio del batch, con una clave nueva); R2 (en rescate, la URI de la base documental por entorno, sin valor por defecto; lleva credenciales; 88 tests en verde); la limpieza de las carpetas (el migrado y rescate, sin sufijo; respaldo en respaldo-limpieza-*); el 66, -Cobertura, -Sonar, la prueba completa (9 de 9), el cierre 4 (78,4 %) con su 56 y su push a la PR 2; en rescate, la salida local por defecto en una carpeta del contenedor (el codigo la crea) y la descripcion de la CI de este batch (el Java de la CI ya era el de la referencia). Configmap: rutas del SFTP del inventario con una sola /, la base de negocio con su propio Secret y la salida local fuera. Copilot nunca en la copia del configmap con sufijo.
 
 == REPO DEL MIGRADO ==
@@ -567,6 +567,38 @@ Al acabar: la foto del final. Su parte del configmap saldra en rojo ("Ya existe.
 R5. El PROMPT 56 (arriba; solo lee) (despues de R4).
 Donde: Copilot, ventana NUEVA, en la carpeta del migrado.
 Al acabar: la foto. Su parte del configmap mira la copia con sufijo, no el clon bueno: esa parte no cuenta.
+
+R20. Donde esta cada cosa y que cambiaron los commits del Copilot (solo lee; hace git fetch). En el migrado y en el configmap: la rama de cada carpeta; si cada rama local ya esta en development, main o master del remoto; y, por cada rama fix/, de que commit sale, que ficheros toca (marca lo que toque src, pom o .github) y sus lineas cambiadas.
+Donde: PowerShell, en la carpeta java-scripts.
+---
+& {
+$m = '<carpeta del migrado>'; $cm = '<carpeta del configmap>'
+foreach ($par in @(@('MIGRADO', $m), @('CONFIGMAP', $cm))) {
+  $d = $par[1]
+  git -C $d fetch -q 2>&1 | Out-Null
+  "==== $($par[0]): " + ((@(git -C $d status -sb) | Select-Object -First 1) -join '')
+  "== Ramas locales: estan ya en development, main o master del remoto?"
+  foreach ($b in @(git -C $d for-each-ref --format='%(refname:short)' refs/heads)) {
+    $en = @(git -C $d branch -r --contains $b | ForEach-Object { $_.Trim() } | Where-Object { $_ -match '^origin/(development|main|master)$' })
+    '  ' + $b + ' ' + ((@(git -C $d log -1 --format='%h %cd' --date=format:'%d-%m %H:%M' $b)) -join '') + ' -> ' + $(if ($en.Count) { $en -join ', ' } else { 'en ninguna' })
+  }
+  foreach ($f in @(git -C $d for-each-ref --format='%(refname:short)' refs/heads/fix/)) {
+    "== Rama ${f}: commits sin subir a ningun remoto"
+    $cs = @(git -C $d log --format='%h' $f --not --remotes)
+    if ($cs.Count -eq 0) { '  ninguno'; continue }
+    $padre = (@(git -C $d log -1 --format='%h %s' ($cs[-1] + '~1'))) -join ''
+    '  sale de ' + $padre + '  (lo tienen: ' + ((@(git -C $d branch -r --contains ($cs[-1] + '~1') | ForEach-Object { $_.Trim() })) -join ', ') + ')'
+    foreach ($c in $cs) {
+      '  ' + ((@(git -C $d log -1 --format='%h %s' $c)) -join '')
+      foreach ($fi in @(git -C $d show --format= --name-only $c | Where-Object { $_ })) { $mal = ''; if ($fi -match '^(src/|pom\.xml$|\.github/)') { $mal = '   <- FUERA del CD y la CI' }; '    ' + $fi + $mal }
+      '  -- cambios (lineas + y -):'
+      foreach ($l in @(git -C $d show --format= --unified=0 $c | Where-Object { $_ -match '^[+-]' -and $_ -notmatch '^(\+\+\+|---) ' -or $_ -match '^\+\+\+ ' })) { '    ' + $l }
+    }
+  }
+}
+}
+---
+Al acabar: la foto (o dos, si no cabe). No hagas push de las ramas fix/ todavia.
 
 R16. Quitar el esqueleto de la plantilla, en rescate (sin IA; con Copilot cerrado en esa carpeta). 2.a version: la 1.a paro sin tocar nada por dos claves de log del esqueleto (README y application.yml). Primero ensena, solo leyendo, en que rama esta cada repo y si la rama de la PR 2 ya esta en development o main. Despues deja la clase de arranque del pom, quita el otro paquete raiz (main y test) y su linea de los .imports, y pasa sus claves de log (README y application*.yml) al paquete del batch. Un commit. Para sin tocar nada si rescate tiene cambios, si la clave nueva ya existe o si el esqueleto sale en otro sitio. Al final dice si el configmap nombra el esqueleto (solo lee).
 Donde: PowerShell, en la carpeta java-scripts.
