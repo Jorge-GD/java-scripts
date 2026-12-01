@@ -182,7 +182,13 @@ Hecho: el cierre, el 56 y sus arreglos; -Sonar lanzado en rescate a las 4:13 (fi
 R1. Como va el -Sonar que lanzaste a las 4:13 (solo lee; no lo molesta).
 Donde: PowerShell, en la carpeta de rescate.
 ---
-$t = @(Import-Csv -Delimiter "`t" ".rescate\intentos.tsv" | ? paso -eq 'sonar'); $ok = @($t | ? resultado -eq 'pasa'); "intentos: $($t.Count) | pasan: $($ok.Count) | incidencias en lotes que pasan: $(($ok | Measure-Object hallazgos -Sum).Sum) | primero: $($t[0].fecha) | ultimo: $($t[-1].fecha)"; $t | Select-Object -Last 5 fecha,lote,intento,hallazgos,reglas,resultado | Format-Table -AutoSize
+& {
+if (-not (Test-Path ".rescate\intentos.tsv")) { throw 'no hay .rescate\intentos.tsv: abre PowerShell en la carpeta de rescate' }
+$t = @(Import-Csv -Delimiter "`t" ".rescate\intentos.tsv" | Where-Object paso -eq 'sonar')
+$ok = @($t | Where-Object resultado -eq 'pasa')
+"intentos: $($t.Count) | pasan: $($ok.Count) | incidencias en lotes que pasan: $(($ok | Measure-Object hallazgos -Sum).Sum) | primero: $($t[0].fecha) | ultimo: $($t[-1].fecha)"
+$t | Select-Object -Last 5 fecha,lote,intento,hallazgos,reglas,resultado | Format-Table -AutoSize
+}
 ---
 Al acabar: la foto de esto y la de la ventana del -Sonar (si ha acabado, su final: "Faltan N de Sonar").
 
