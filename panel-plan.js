@@ -162,26 +162,32 @@ window.PLAN = {
     "id": "p62",
     "tipo": "prompt",
     "prompt": "62",
-    "aLaVez": true,
-    "nota": "Ahora, en su repo de configmap y en una ventana nueva."
+    "hecho": true,
+    "nota": "Hecho el 01-12: un commit en el configmap; CODEOWNERS y el workflow, como en el remoto."
    },
    {
     "id": "p66",
     "tipo": "prompt",
     "prompt": "66",
     "aLaVez": true,
-    "nota": "Despues del 62, en una ventana nueva."
+    "nota": "Ahora, en su repo de configmap y en una ventana nueva."
    },
    {
     "id": "p56",
     "tipo": "prompt",
     "prompt": "56",
-    "nota": "En la carpeta del migrado. Solo lee: mandame la foto."
+    "aLaVez": true,
+    "nota": "A la vez que el 66, en la carpeta del migrado y en otra ventana nueva. Solo lee."
    },
    {
     "id": "push",
     "tipo": "espera",
-    "texto": "Push: cuando te lo diga."
+    "texto": "Con el 56 limpio: push del migrado a una rama nueva, con su PR. Cuando te lo diga."
+   },
+   {
+    "id": "push-configmap",
+    "tipo": "espera",
+    "texto": "Con el 66 hecho: push del configmap a una rama nueva, con su PR. Cuando te lo diga."
    }
   ],
   "2": [

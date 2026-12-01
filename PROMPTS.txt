@@ -196,9 +196,10 @@ Solo lee: sin cambios, sin commits y sin push. Escribe en espanol el texto de la
 ---
 
 BATCH 1
-Hecho: el PROMPT 58 y el cierre (cobertura 78,8 %; 4 avisos de posible codigo muerto, para despues).
-1. Ahora, en su repo de configmap: PROMPT 62 en una ventana nueva. Cuando acabe, PROMPT 66 en otra ventana nueva. El 58 dejo unos 31 <PENDIENTE> por entorno, cambio CODEOWNERS y borro un workflow de la plataforma: el 62 y el 66 lo arreglan.
-2. Cuando acabe el 66: PROMPT 56 en una ventana nueva, en la carpeta del migrado.
+Hecho: el PROMPT 62 (un commit en el configmap, sin push; CODEOWNERS y el workflow, como en el remoto). Quedan unos 31 <PENDIENTE> por entorno.
+1. Ahora, en su repo de configmap: PROMPT 66 en una ventana nueva.
+2. A la vez, en la carpeta del migrado: PROMPT 56 en otra ventana nueva. Solo lee. Su punto 5 (el configmap) puede salir a medias por el 66: lo miro yo.
+3. Mandame la foto del final de cada uno. Despues va el push del migrado a una rama nueva, con su PR.
 
 BATCH 2
 Hecho: el cierre, el PROMPT 56 y los dos textos (el fichero de salida fuera de git en el migrado; en el configmap, la base de Spring Batch desde el Secret, las claves y la descripcion).
