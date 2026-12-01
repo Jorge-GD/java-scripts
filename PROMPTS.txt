@@ -316,10 +316,17 @@ Al acabar: la foto del final.
 R7. El push del migrado (despues de R5 y R6; si R5 pide un arreglo de codigo, antes van ese arreglo, otro cierre y otro 56; su PR ya existe y se actualiza sola).
 Donde: PowerShell, en la carpeta del migrado.
 ---
-git status -sb
-git push
+& {
+  git status -sb
+  if ($LASTEXITCODE -ne 0) { throw 'git fallo' }
+  $g = git log --oneline '@{u}..HEAD' -- .github
+  if ($LASTEXITCODE -ne 0) { throw 'git fallo' }
+  if ($g) { $g; throw 'Hay commits que tocan .github: no hay push. Mandame la foto.' }
+  git push
+  if ($LASTEXITCODE -ne 0) { throw 'git fallo' }
+}
 ---
-Si el push lo rechaza (behind o diverged), para y mandame la foto.
+Antes mira que ningun commit nuevo toque .github: GitHub rechaza el push entero (GH013). Si el push lo rechaza (behind o diverged), para y mandame la foto.
 Al acabar: la foto.
 
 R8. El PROMPT 72 del migrado (texto de su PR; solo lee; despues de R7).
@@ -341,10 +348,17 @@ Al acabar: la foto del final.
 C2. El push del configmap (despues de C1).
 Donde: PowerShell, en la carpeta del configmap.
 ---
-git status -sb
-git push
+& {
+  git status -sb
+  if ($LASTEXITCODE -ne 0) { throw 'git fallo' }
+  $g = git log --oneline '@{u}..HEAD' -- .github
+  if ($LASTEXITCODE -ne 0) { throw 'git fallo' }
+  if ($g) { $g; throw 'Hay commits que tocan .github: no hay push. Mandame la foto.' }
+  git push
+  if ($LASTEXITCODE -ne 0) { throw 'git fallo' }
+}
 ---
-Si GitHub lo rechaza, para y mandame la foto. Su PR se actualiza sola.
+Antes mira que ningun commit nuevo toque .github: GitHub rechaza el push entero (GH013). Si GitHub lo rechaza, para y mandame la foto. Su PR se actualiza sola.
 Al acabar: la foto.
 
 C3. El PROMPT 72 (texto de la PR del configmap; solo lee; cuando quieras).
@@ -397,13 +411,18 @@ Donde: PowerShell, en la carpeta del migrado.
   $b = git branch --show-current
   if ($LASTEXITCODE -ne 0) { throw 'git fallo' }
   if ($b -in @('main', 'master', 'development', 'develop')) { throw "Estas en $b: el push va a una rama nueva, no a esta" }
+  git fetch -q origin development
+  if ($LASTEXITCODE -ne 0) { throw 'git fallo' }
+  $gh = @(git log --oneline origin/development..HEAD -- .github)
+  if ($LASTEXITCODE -ne 0) { throw 'git fallo' }
+  if ($gh.Count -gt 0) { $gh; throw 'Hay commits que tocan .github: GitHub rechazaria el push. Para y mandame la foto' }
   git status -sb
   git push -u origin HEAD
   if ($LASTEXITCODE -ne 0) { throw 'git fallo' }
   gh pr create --base development --fill
 }
 ---
-Si el push lo rechaza (behind o diverged), o el 56 da otra rama base, para y mandame la foto. Si la rama ya tiene PR, gh dira que ya existe: vale, se actualiza sola.
+Si para por .github, si el push lo rechaza (behind o diverged) o si el 56 da otra rama base, para y mandame la foto. Si la rama ya tiene PR, gh dira que ya existe: vale, se actualiza sola.
 Al acabar: la foto.
 
 R6. El texto de la PR del migrado (el del 72 con como se lanza cada job; solo lee; despues de R5).
@@ -438,13 +457,18 @@ Donde: PowerShell, en la carpeta del configmap.
   $b = git branch --show-current
   if ($LASTEXITCODE -ne 0) { throw 'git fallo' }
   if ($b -in @('main', 'master', 'development', 'develop')) { throw "Estas en $b: el push va a una rama nueva, no a esta" }
+  git fetch -q origin development
+  if ($LASTEXITCODE -ne 0) { throw 'git fallo' }
+  $gh = @(git log --oneline origin/development..HEAD -- .github)
+  if ($LASTEXITCODE -ne 0) { throw 'git fallo' }
+  if ($gh.Count -gt 0) { $gh; throw 'Hay commits que tocan .github: GitHub rechazaria el push. Para y mandame la foto' }
   git status -sb
   git push -u origin HEAD
   if ($LASTEXITCODE -ne 0) { throw 'git fallo' }
   gh pr create --base development --fill
 }
 ---
-Si GitHub lo rechaza (por ejemplo por .github), no deshagas nada y mandame la foto. Si la rama ya tiene PR, gh dira que ya existe: vale.
+Si para por .github o GitHub lo rechaza, no deshagas nada y mandame la foto. Si la rama ya tiene PR, gh dira que ya existe: vale.
 Al acabar: la foto.
 
 C4. El PROMPT 72 del configmap (texto de su PR; solo lee; despues de C3).
@@ -488,7 +512,7 @@ R5. El PROMPT 56 (arriba; solo lee) (despues de R4).
 Donde: Copilot, ventana NUEVA, en la carpeta del migrado.
 Al acabar: la foto. Su parte del configmap mira la copia con sufijo, no el clon bueno: esa parte no cuenta.
 
-R9. Comprobar antes del push (despues de R5; antes de R6): solo lee. La imagen del Dockerfile y el technologyVersion del CD, como en la referencia (aviso de B3: con Java 17 el pod no arranca); la version de Spring Boot del pom frente a la clave de la URI documental en las propiedades (el 56 pide confirmarla); y si la clave sasl-jaas del configmap lleva password sin Secret (no ensena el valor).
+R9. Comprobar antes del push (despues de R5; antes de R6): solo lee. La imagen del Dockerfile y el technologyVersion del CD, como en la referencia (aviso de B3: con Java 17 el pod no arranca); la version de Spring Boot del pom frente a la clave de la URI documental en las propiedades (el 56 pide confirmarla); si la clave sasl-jaas del configmap lleva password sin Secret (no ensena el valor); y que ningun commit sin subir toque .github (GitHub rechaza el push, aviso de B2).
 Donde: PowerShell, en la carpeta java-scripts.
 ---
 & {
@@ -517,6 +541,11 @@ foreach ($x in @(Select-String -LiteralPath (Get-ChildItem -LiteralPath (Join-Pa
   $que = if (-not $v) { 'vacia' } elseif ($v -match '(?i)password|passwd|pwd') { "LLEVA PASSWORD ($($v.Length) caracteres)" } else { "sin password ($($v.Length) caracteres)" }
   '  ' + (Rel $cm $x.Path) + ':' + $x.LineNumber + ' -> ' + $que
 }
+"== Commits del migrado sin subir que tocan .github (tiene que salir: ninguno)"
+$gh = @(git -C $m log --oneline '@{u}..HEAD' -- .github)
+if ($LASTEXITCODE -ne 0) { '  (no puedo leer la rama remota)' } elseif ($gh.Count -eq 0) { '  ninguno' } else { $gh | ForEach-Object { '  ' + $_ } }
+"== Commits del migrado sin subir (todos)"
+git -C $m log --oneline '@{u}..HEAD' | ForEach-Object { '  ' + $_ }
 }
 ---
 Al acabar: la foto. Si todo cuadra, R6.
