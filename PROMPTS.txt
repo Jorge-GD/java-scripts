@@ -144,8 +144,13 @@ Donde: PowerShell, en la carpeta del migrado.
     '{0,-28} {1,9} {2,9}{3}' -f $n, $o, $g, $marca
   }
 }
+& {
+  '== Commits de paridad (jobs que creo la herramienta; mejor que no salga ninguno)'
+  git log --oneline --grep 'rescate(paridad)'
+  if ($LASTEXITCODE -ne 0) { throw 'git fallo' }
+}
 ---
-Al acabar: la foto. Si no sale FALTA ni menos de la mitad, R5. Si sale en algo que hace trabajo, para y mandame la foto: no hay push hasta mirarlo.
+Al acabar: la foto. Si no sale FALTA ni menos de la mitad, y no sale ningun commit de paridad, R5. Si sale algo de eso, para y mandame la foto: no hay push hasta mirarlo.
 
 R5. La Java del despliegue, igual que la referencia (antes del push).
 Donde: PowerShell, en la carpeta del migrado.
