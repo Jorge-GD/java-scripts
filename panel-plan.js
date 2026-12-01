@@ -727,30 +727,30 @@ window.PLAN = {
     "texto": "Ahora: la foto de las ramas y las PR del migrado y de las dos carpetas del configmap (comando en COMANDOS). Solo lee."
    },
    {
+    "id": "cierre-3",
+    "tipo": "comando",
+    "comando": "cierre",
+    "nota": "En el migrado: junta los tests nuevos de -Cobertura."
+   },
+   {
     "id": "push",
     "tipo": "espera",
-    "texto": "El push del migrado y su PR: se ve en la foto de las PR."
+    "texto": "Migrado: git push a la rama de su PR y el TEXTO DE LA PR (con la nota para el senior)."
    },
    {
     "id": "cm-arreglo",
     "tipo": "espera",
-    "texto": "El arreglo del configmap (Secret del SFTP, base de negocio, rutas del SFTP), en la carpeta de la PR que se quede."
-   },
-   {
-    "id": "cierre-3",
-    "tipo": "comando",
-    "comando": "cierre",
-    "nota": "Cuando acabe -Cobertura. Despues, git push en el migrado."
+    "texto": "Configmap, en el clon bueno y en una ventana nueva: el texto de COMANDOS (Secret del SFTP, base de negocio, rutas del SFTP, CERT con los valores de PRE)."
    },
    {
     "id": "push-configmap",
     "tipo": "espera",
-    "texto": "Con el arreglo del configmap hecho: push a una rama nueva, con su PR contra main; en su descripcion, los <PENDIENTE> del SFTP y de CERT como datos que faltan y quien los da. Si GitHub lo rechaza por .github, no deshagas nada y mandame la foto."
+    "texto": "Configmap: git push en el clon bueno a su rama y cerrar la PR que salio de la copia. Despues, el TEXTO DE LA PR con los <PENDIENTE> y quien los da."
    },
    {
     "id": "sonar",
     "tipo": "espera",
-    "texto": "Con la PR analizada: git pull en la carpeta de la herramienta y rescate.ps1 -Sonar, sin ajustes, con el xlsx del ultimo analisis del codigo migrado (la fecha, y Path con rutas del migrado). Al final, menos de 50 Major (mejor 40). Despues, otro cierre."
+    "texto": "Con la PR del migrado analizada: la cobertura de Sonar (65 %; si no llega, PROMPT 68). git pull y rescate.ps1 -Sonar sin ajustes, con el xlsx del ultimo analisis del migrado. Menos de 50 Major. Despues, prueba completa, cierre y git push."
    }
   ]
  },
