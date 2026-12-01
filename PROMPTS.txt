@@ -391,18 +391,21 @@ Donde: PowerShell, en la carpeta del migrado.
 Si el push lo rechaza (behind o diverged), o el 56 da otra rama base, para y mandame la foto. Si la rama ya tiene PR, gh dira que ya existe: vale, se actualiza sola.
 Al acabar: la foto.
 
-R6. El PROMPT 72 del migrado (texto de su PR; solo lee; despues de R5).
-Donde: Copilot, ventana NUEVA, en la carpeta del migrado.
-Al acabar: pegalo en la descripcion de la PR y anade esta linea: "Sin probar en local, se prueban en pre: los casos que necesitan registros en la base documental, dos ejecuciones seguidas (limite de 50 registros), un servicio REST caido o conexiones activas del pool."
-
-R7. Como se lanza cada job, para la PR (solo lee; despues de R6).
+R6. El texto de la PR del migrado (el del 72 con como se lanza cada job; solo lee; despues de R5).
 Donde: Copilot, ventana NUEVA, en la carpeta del migrado.
 ---
-Solo lee: sin cambios, sin commits y sin push. Escribe en espanol una seccion "Pendiente de plataforma" para la descripcion de la PR, en menos de 12 lineas: como se lanza cada job del migrado (el job y la variable, argumento o propiedad que lo elige, con fichero:linea), si cambia frente al original, y que tiene que crear o configurar la plataforma para lanzarlos. Sin contrasenas, hosts, usuarios ni valores de secretos.
-Comprobacion final: la seccion y, de cada job, el fichero:linea de donde sale.
+Solo lee: sin cambios, sin commits y sin push. Escribe en espanol el texto de la PR de la rama de ahora contra su rama base, para el revisor, en menos de 40 lineas:
+- que hace la migracion (version de Java y de Spring Boot, mismo comportamiento que el original);
+- como se ha probado: los casos iguales por job, de migracion-*\datos\prueba-local.json en esta carpeta, y los que no se pudieron probar en local, agrupados por motivo, que se prueban en pre;
+- lo que hay que confirmar en pre (los avisos del cierre de migracion-*\datos\estado.json);
+- el codigo de salida frente al del original;
+- una seccion "Pendiente de plataforma": como se lanza cada job (el job y la variable, argumento o propiedad que lo elige, con fichero:linea), si cambia frente al original, y que tiene que crear o configurar la plataforma para lanzarlos;
+- lo que queda para despues (cobertura y Sonar).
+Sin contrasenas, hosts, usuarios ni valores de secretos.
+Comprobacion final: el texto y, de cada job de la seccion de plataforma, el fichero:linea de donde sale.
 Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
 ---
-Al acabar: anade la seccion a la descripcion de la PR del migrado.
+Al acabar: pegalo en la descripcion de la PR del migrado y anade al final lo del 56 que te dare.
 
 == CONFIGMAP ==
 C1. El PROMPT 62 (despues de R3: el cierre rehace el configmap).

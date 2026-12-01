@@ -764,7 +764,7 @@ window.PLAN = {
    {
     "id": "push-migrado",
     "tipo": "espera",
-    "texto": "R5 lo lanzas tu (paso.ps1 no hace push): rama nueva, push y PR. R6: el 72 para su texto. R7: como se lanza cada job, pendiente de plataforma."
+    "texto": "R5 lo lanzas tu (paso.ps1 no hace push): rama nueva, push y PR. R6: el texto de la PR (el 72 con como se lanza cada job)."
    },
    {
     "id": "p62",
