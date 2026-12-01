@@ -790,10 +790,14 @@ window.PLAN = {
     "hecho": true
    },
    {
+    "id": "cm-claves-nuevas",
+    "tipo": "espera",
+    "texto": "Despues de rescate-56: las variables nuevas en el configmap y lo que el 56 vio en la copia."
+   },
+   {
     "id": "push-configmap-2",
     "tipo": "espera",
-    "texto": "Ahora: git push del configmap y el TEXTO DE LA PR 1.",
-    "aLaVez": true
+    "texto": "git push del configmap y el TEXTO DE LA PR 1."
    },
    {
     "id": "push-configmap",
@@ -825,19 +829,25 @@ window.PLAN = {
     "id": "p56-4",
     "tipo": "prompt",
     "prompt": "56",
-    "nota": "Ahora, antes del push del cierre 4.",
-    "aLaVez": true
+    "nota": "Hecho el 01-12: migrado limpio salvo el Java de la CI, restos de la referencia y claves fijas que cambian por entorno.",
+    "hecho": true
    },
    {
     "id": "push-4",
     "tipo": "espera",
-    "texto": "Con el 56 limpio: git push del cierre 4, para que Sonar analice la PR 2."
+    "texto": "Hecho el 01-12: push del cierre 4 a la PR 2.",
+    "hecho": true
    },
    {
     "id": "salida-local",
     "tipo": "espera",
-    "texto": "A la vez, en rescate: el valor por defecto de la salida local, de \".\" a una carpeta del contenedor como la referencia.",
-    "aLaVez": true
+    "texto": "Hecho el 01-12: la salida local por defecto, en una carpeta del contenedor (en rescate, mvn test en verde).",
+    "hecho": true
+   },
+   {
+    "id": "rescate-56",
+    "tipo": "espera",
+    "texto": "Ahora, en rescate: el Java de la CI, los restos de la referencia y las claves fijas que cambian por entorno."
    },
    {
     "id": "prueba-4",
