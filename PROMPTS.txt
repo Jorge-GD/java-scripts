@@ -2,7 +2,7 @@ QUE TOCA AHORA (se rehace al publicar; los dos primeros son los activos: los dem
 1. BATCH 1 (ls) [ACTIVO]: mirar en el navegador, en Sonar, que condiciones del quality gate fallan (el enlace va en el chat). Sin paso.
 2. BATCH 5 (le) [ACTIVO]: R32 (el trabajo del batch, version nueva; segundos) y R28 (push y checks de las dos PR; segundos). Despues R31 (datos para plataforma) y, cuando puedas, R30 (Copilot). Las fotos.
 3. BATCH 2 (cl): git pull y R19 (Copilot, unos 30 min); despues, R6. A la vez, R10, R13, C2 y luego C3. R5 va despues del push.
-4. BATCH 3 (ba): R15 (arreglar la prueba; Copilot; 30 a 60 minutos, va sola) y, en otra ventana, R18 (si el padre de la empresa fija la version de la libreria; segundos). Despues R16 (el caso 20 en rojo). El push del migrado NO.
+4. BATCH 3 (ba): R15 (arreglar la prueba; Copilot; 30 a 60 minutos, va sola) y, en otra ventana, R18 (si el padre de la empresa fija la version de la libreria; segundos). Despues R19 (la base de Spring Batch, en rescate) y R16 (el caso 20 en rojo). El push del migrado NO.
 5. BATCH 4 (cs): R2 y, a la vez, R10. Listo para push: mvn test en verde, la prueba completa sin diferencias sin explicar y el configmap sin PENDIENTE en pre y pro.
 
 
@@ -442,7 +442,7 @@ git push
 Si git status no dice ahead, no hay nada que subir. Al acabar: la foto. Su PR se actualiza sola.
 
 BATCH 3 (ba)
-AHORA: R15 (arreglar la prueba; Copilot; 30 a 60 minutos, va sola) y, en otra ventana, R18 (si el padre de la empresa fija la version de la libreria; segundos). Despues R16 (el caso 20 en rojo). El push del migrado NO.
+AHORA: R15 (arreglar la prueba; Copilot; 30 a 60 minutos, va sola) y, en otra ventana, R18 (si el padre de la empresa fija la version de la libreria; segundos). Despues R19 (la base de Spring Batch, en rescate) y R16 (el caso 20 en rojo). El push del migrado NO.
 Hecho: las dos PR, Sonar, el 70 (Spring Boot 4), -Cobertura, la prueba completa, el cierre, el 56, R4, R5 y R7 (el migrado no procesa: sus pasos de proceso y de correo solo escriben un log; lo puso asi el paso de paridad de rescate), R8 (el plan por piezas), R9 y R10 (la libreria: se usa la 2.0.0, la de Spring Boot 4; rescate tiene una sola clase de arranque), R11, R12 y R13 (la prueba completa siembra la base de negocio, pero solo compara el estado, las entradas y las tablas sembradas: no ve lo que el batch escribe ni el correo; y el original no llego a conectar con su segunda base), R14 (pieza 1: la base de negocio con la libreria 2.0.0 y su repositorio; Spring Boot sigue igual; mvn test en verde; commit), R17 (en la organizacion nadie usa aun la 2.x; los micros toman la version del padre de la empresa), R6 (Java 21 y el CI, commit sin push), C1 y C2 (el driver y el STS, con push).
 
 == REPO DEL MIGRADO ==
@@ -501,6 +501,20 @@ Donde: PowerShell, en la carpeta de rescate.
 }
 ---
 Al acabar: la foto entera.
+
+R19. La base de Spring Batch, declarada a proposito: que el JobRepository vaya a su base y el repositorio de negocio a la suya, con un test que lo compruebe con una URL de H2 distinta por base (20 a 40 minutos; despues de R15 y antes de R16).
+Donde: Copilot, ventana NUEVA, en la carpeta de rescate.
+---
+No hagas commits en el repo del original y no deshagas el que hay. En esta carpeta (rescate), un solo commit al final, y solo si mvn test sale en verde.
+Contexto: el ultimo commit de esta carpeta (la pieza 1) anade la base de negocio con la libreria de doble ejecucion 2.0.0. Cuando hay DataSource declarados (por el batch o por la autoconfiguracion de una libreria), Spring Boot deja de crear el de spring.datasource.*, y Spring Batch puede acabar guardando sus tablas en una base de negocio. La prueba local no lo ve, porque alli todas las bases son el mismo H2.
+1. Lee como lo hace <carpeta de la referencia> (la base de Spring Batch declarada con @Primary o con @BatchDataSource, y sus propiedades) y como lo hacia <original> (su base de Batch y su base de negocio). Mira tambien que DataSource declara en esta carpeta la autoconfiguracion de la libreria 2.0.0: sus clases y sus @Bean o, si no puedes leer su jar, el informe de condiciones de un test con debug=true.
+2. Deja la base de Spring Batch declarada a proposito, como la referencia, con las propiedades que esta carpeta ya lee para ella, y la base de negocio solo para el repositorio de negocio. No cambies las consultas ni lo que hacen los jobs.
+3. Un test de contexto (@SpringBootTest) con una URL de H2 en memoria distinta por base: la de Batch y las dos de la libreria, cada una en el modo de H2 de su base real. La libreria, encendida como en el despliegue; la cola de mensajes y el gestor de configuracion, apagados. Comprueba que el DataSource que usa Spring Batch (el del JobRepository) es el de la URL de Batch, y que el NamedParameterJdbcTemplate del repositorio de negocio usa la de negocio. Si con la libreria encendida el contexto no arranca contra H2, PARA: sin commit y sin tocar la libreria ni su configuracion, y dime el error exacto.
+4. mvn test en verde, todo y no solo tu test. Un commit: "fix(datasource): declare the Spring Batch datasource explicitly".
+Comprobacion final: que DataSource declara la libreria y cual tomaba Spring Batch antes de tu cambio; como queda (fichero:linea); el resultado de mvn test (tests y fallos); y el hash del commit.
+Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
+---
+Al acabar: la foto del final. Si se para porque la libreria no arranca, mandamela igual: no la toques.
 
 R16. El caso 20 del job mensual con la prueba arreglada. Tiene que salir DISTINTO: el original envia y el migrado de hoy aun no. Es el rojo antes de portar las piezas 2 y 3 (unos minutos).
 Donde: PowerShell, en la carpeta java-scripts.

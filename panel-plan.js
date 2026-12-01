@@ -718,6 +718,11 @@ window.PLAN = {
     "hecho": true
    },
    {
+    "id": "base-batch",
+    "tipo": "espera",
+    "texto": "Despues de R15, paso R19 (Copilot en rescate): la base de Spring Batch declarada a proposito y un test con una URL de H2 por base; si la libreria no arranca contra H2, parar y avisar al organizador."
+   },
+   {
     "id": "padre-lib",
     "tipo": "espera",
     "texto": "Ahora, paso R18 (PowerShell en rescate; segundos): si el padre de la empresa fija la version de la libreria, y cual."
