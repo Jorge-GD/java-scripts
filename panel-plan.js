@@ -678,9 +678,14 @@ window.PLAN = {
     "texto": "Con el 56 limpio: push del migrado a una rama nueva, con su PR. Cuando te lo diga."
    },
    {
+    "id": "github-configmap",
+    "tipo": "espera",
+    "texto": "Despues del cierre 3, en la carpeta del configmap: la comprobacion de .github del texto comun y, si saca commits, el squash. GitHub rechaza el push si un commit toca .github."
+   },
+   {
     "id": "push-configmap",
     "tipo": "espera",
-    "texto": "Con el 66 hecho: push del configmap a una rama nueva, con su PR. Cuando te lo diga."
+    "texto": "Con el 66 hecho y sin commits en .github: push del configmap a una rama nueva, con su PR. Cuando te lo diga."
    },
    {
     "id": "espera-67",

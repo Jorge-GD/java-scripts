@@ -340,7 +340,7 @@ git -C "<migrado>-rescate" status --short
 ---
    Si saca algo (por ejemplo pom.xml), no lo lances: mandame la foto.
 3. El PROMPT 67 todavia NO: espera mi aviso.
-4. Cuando acaben -Cobertura y el 66 (los dos): otro cierre. Despues, los dos push, cada uno a una rama nueva con su PR.
+4. Cuando acaben -Cobertura y el 66 (los dos): otro cierre. Despues, en la carpeta del configmap, la comprobacion de .github del texto comun (y el squash si saca algo). Despues, los dos push, cada uno a una rama nueva con su PR.
 5. Sonar, despues del push: antes, git pull en la carpeta de java-scripts. Despues, rescate.ps1 -Sonar sin ningun ajuste. El xlsx, del ultimo analisis del codigo migrado: mira la fecha y que Path tenga rutas del migrado (si Sonar no tiene ramas, sale como main y vale).
    Si -Sonar deja ficheros ATASCADO por Javadoc: al acabar, se relanza con -Reintentar (texto comun de COMANDOS).
 6. Solo si copiaste el 66 antes de recargar PROMPTS.txt: cuando acabe, en esa misma ventana:
