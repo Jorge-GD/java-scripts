@@ -386,13 +386,19 @@ window.PLAN = {
    {
     "id": "ve-trabajo-b2",
     "tipo": "espera",
-    "texto": "Despues de la prueba: que vio el trabajo del batch, envios y ficheros por caso (BATCH 2, paso R17; antes del push)."
+    "texto": "Hecho el 01-12: la prueba ve el trabajo (24 casos del original con correo).",
+    "hecho": true
+   },
+   {
+    "id": "em-b2",
+    "tipo": "espera",
+    "texto": "Ahora: R12 dice FALTA en EntityManager; Copilot que solo lee compara los 24 usos del original con el migrado (BATCH 2, paso R18)."
    },
    {
     "id": "cierre-4",
     "tipo": "comando",
     "comando": "cierre",
-    "nota": "Despues de R12 y R17 (BATCH 2, paso R6)."
+    "nota": "Despues de R18 (BATCH 2, paso R6)."
    },
    {
     "id": "p56-2",

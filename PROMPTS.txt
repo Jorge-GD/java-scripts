@@ -1,7 +1,7 @@
 QUE TOCA AHORA (se rehace al publicar; los dos primeros son los activos: los demas, solo cuando los activos esperan algo largo)
 1. BATCH 1 (ls) [ACTIVO]: R14 y C9 a la vez (el texto de cada PR, dos Copilot de solo lectura).
 2. BATCH 5 (le) [ACTIVO]: R26 (limpiar target de rescate; segundos). Despues, R18 (el cierre) otra vez y, si sale bien, R22 (rama nueva del migrado). R24 (configmap) ya se puede lanzar. Despues, las fotos y R19 (los dos push) cuando te lo diga; la PR nueva y R7.
-3. BATCH 2 (cl): R17 y R12 (segundos), y en cuanto acaben, R6. A la vez, R10, R13, C2 y luego C3. R5 va despues del push.
+3. BATCH 2 (cl): git pull y R18 (Copilot, unos 10 min); despues, R6. A la vez, R10, R13, C2 y luego C3. R5 va despues del push.
 4. BATCH 3 (ba): R14 (pieza 1; Copilot; 30 a 60 minutos, va sola) y, en otra ventana, R17 (quien usa ya la libreria en GitHub; un minuto). Despues R15 (arreglar la prueba) y R16 (el caso 20 en rojo). El push del migrado NO.
 5. BATCH 4 (cs): R2 y, a la vez, R10. Listo para push: mvn test en verde, la prueba completa sin diferencias sin explicar y el configmap sin PENDIENTE en pre y pro.
 
@@ -129,8 +129,8 @@ Donde: Copilot, ventana NUEVA, en la carpeta del configmap.
 Al acabar: pegalo en la descripcion de la PR del configmap. Anade, si no sale, un apartado Pendiente de plataforma: los Secret de la base y del SFTP (solo nombres y claves), el host del SFTP y su fichero de claves del servidor si C5 no lo cierra, y el lanzamiento de cada job con su perfil (de PENDIENTE.md). Mandame la foto.
 
 BATCH 2 (cl)
-AHORA: R17 y R12 (segundos), y en cuanto acaben, R6. A la vez, R10, R13, C2 y luego C3. R5 va despues del push.
-Hecho: -Sonar (404 resueltas); la Vulnerability del constructor; los dos Bug de recursos (220 tests en verde); el parent ya es el de la referencia; el 66 (0 PENDIENTE); PasoCarpetas; la prueba completa (25 de 25 iguales).
+AHORA: git pull y R18 (Copilot, unos 10 min); despues, R6. A la vez, R10, R13, C2 y luego C3. R5 va despues del push.
+Hecho: -Sonar (404 resueltas); la Vulnerability del constructor; los dos Bug de recursos (220 tests en verde); el parent ya es el de la referencia; el 66 (0 PENDIENTE); PasoCarpetas; la prueba completa (25 de 25 iguales); R17 (24 casos del original con envios: la prueba ve el trabajo).
 
 == REPO DEL MIGRADO ==
 R4. La prueba completa.
@@ -149,7 +149,7 @@ Donde: PowerShell, en la carpeta java-scripts.
 No uses los git merge que saca al final: eso lo hace el cierre.
 Al acabar: la foto del final.
 
-R6. El cierre (despues de R4, R12 y R17: el cierre repite la prueba y cambia el src del migrado).
+R6. El cierre (despues de R4, R12, R17 y R18: el cierre repite la prueba y cambia el src del migrado).
 Donde: PowerShell, en la carpeta java-scripts.
 ---
 .\migracion.ps1 -Legacy "<original>" -Migrado "<migrado>" -Cierre
@@ -320,6 +320,15 @@ Donde: PowerShell, en la carpeta java-scripts.
 }
 ---
 Al acabar: la foto. En el lado del original, algun caso tiene que tener envios mayor que 0, o mas ficheros que sus entradas. Si ninguno, no hay push: mandame la foto.
+
+R18. R12 dice FALTA en EntityManager: comprobar que el trabajo de esos usos esta en el migrado (solo lee; antes de R6, porque el cierre junta ramas en la carpeta de rescate).
+Donde: Copilot, ventana NUEVA, en la carpeta de rescate.
+---
+Solo lee: sin cambios y sin commits. No hagas commits en el repo del original y no deshagas el que hay. En el original (carpeta <original>), src\main nombra EntityManager (o EntityManagerFactory) 24 veces; en este migrado (esta carpeta de rescate), ninguna. Busca cada uso en src\main del original y, para cada uno, di que trabajo hace (consultar, guardar, borrar, configurar JPA, transacciones) y donde hace el migrado ese mismo trabajo (por ejemplo, un JpaRepository, un JdbcTemplate, un lector o escritor de Spring Batch, o la configuracion automatica de Spring Boot), con fichero:linea en los dos lados. Marca los usos cuyo trabajo no esta en el migrado.
+Comprobacion final: una tabla original fichero:linea | que hace | migrado fichero:linea | esta (si, no, o lo hace Spring Boot solo) | nota. Y una linea final: falta logica (si o no).
+Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
+---
+Al acabar: la foto de la tabla y de la linea final. Si falta logica, no hay cierre ni push hasta arreglarlo.
 
 == CONFIGMAP ==
 C2. Juntar en un solo commit lo del configmap que no esta en origin/main: GitHub rechaza el push si algun commit toca .github, aunque al final quede igual que en el remoto. Tu main local se queda como estaba (de respaldo).
