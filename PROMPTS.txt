@@ -212,10 +212,7 @@ Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un 
 2. Con su foto te digo si hay que arreglar codigo en rescate antes de la prueba completa.
 
 BATCH 5 (le)
-Hecho: el 56 y el 66; -Cobertura (77,1 % de lineas). El migrado ya tiene su PR (la 2, en una rama nueva). El configmap tiene dos PR: la 1 (clon bueno, con 4 commits sin subir) y la 2 (salio de la copia con sufijo).
-Decision: el migrado sigue en su PR 2. El configmap se queda con la PR 1 (la del clon bueno) y la 2 se cierra, borrando su rama del remoto.
-Regla desde ahora: Copilot nunca en la copia del configmap con sufijo, solo en el clon bueno.
-Hecho tambien: el cierre 3 (10 commits juntados en la rama de la PR 2 del migrado, cobertura 77,1 %) y el arreglo del configmap en el clon bueno (un commit; quedan 4 <PENDIENTE> por entorno: el SFTP y java.io.tmpdir).
+Hecho: el 56, el 66, -Cobertura (77,1 %) y el cierre 3; el migrado tiene su PR 2. Configmap: vale la PR 1 (clon bueno, commits sin subir); la 2 se cierra. Copilot nunca en la copia del configmap con sufijo.
 1. Ahora, a la vez:
    a) Migrado, en PowerShell en su carpeta:
 ---
