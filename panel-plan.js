@@ -251,7 +251,13 @@ window.PLAN = {
    {
     "id": "checks",
     "tipo": "espera",
-    "texto": "Ahora (R15 y C10): los checks de cada PR tras el push.",
+    "texto": "Hecho el 02-12: texto de las dos PR puesto (R15 y C10); en el migrado falla solo Quality (Maven y Sonar).",
+    "hecho": true
+   },
+   {
+    "id": "quality",
+    "tipo": "espera",
+    "texto": "Ahora (R16): el log del check Quality que falla en la PR del migrado.",
     "aLaVez": true
    },
    {

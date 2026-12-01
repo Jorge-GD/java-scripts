@@ -1,5 +1,5 @@
 QUE TOCA AHORA (se rehace al publicar; los dos primeros son los activos: los demas, solo cuando los activos esperan algo largo)
-1. BATCH 1 (ls) [ACTIVO]: R15 y C10 (cada uno pone el texto de su PR con lo que faltaba y ensena sus checks; segundos).
+1. BATCH 1 (ls) [ACTIVO]: R16 (el log del check que falla en la PR del migrado; solo lee; segundos).
 2. BATCH 5 (le) [ACTIVO]: R7 (texto de la PR nueva; segundos) y, seguido, R19 (los dos push y la PR nueva contra development; lo haces tu). Despues, la foto.
 3. BATCH 2 (cl): git pull y R12 otra vez (segundos; ya separa EntityManagerFactory); si EntityManager sigue en FALTA, R18; despues, R6. A la vez, R10, R13, C2 y luego C3. R5 va despues del push.
 4. BATCH 3 (ba): R15 (arreglar la prueba; Copilot; 30 a 60 minutos, va sola) y, en otra ventana, R18 (si el padre de la empresa fija la version de la libreria; segundos). Despues R16 (el caso 20 en rojo). El push del migrado NO.
@@ -115,66 +115,52 @@ Si el cierre para por un conflicto: abre una ventana nueva de Copilot en la carp
 TEXTO DE LA PR: ahora es el PROMPT 72 (arriba).
 
 BATCH 1 (ls)
-AHORA: R15 y C10 (cada uno pone el texto de su PR con lo que faltaba y ensena sus checks; segundos).
-Hecho: los textos de las dos PR (R14 y C9); los ID de CI del migrado como la referencia (R12, un commit; el configmap ya los tenia) y su push (R13); el trabajo del batch (R4 y R6: la logica esta); la prueba ve el trabajo (R9: 27 casos del original con envios); la Java del despliegue y .github (R5); el properties.env del migrado como la referencia (R10, un commit); la base de Batch en pre, pro y cert como la referencia (R11); los nombres entre configmap y migrado (R8); el push del configmap (C7); -Sonar, S3749, la prueba completa (0 distintos), el cierre y el 56.
+AHORA: R16 (el log del check que falla en la PR del migrado; solo lee; segundos).
+Hecho: el texto de las dos PR puesto con gh (R15 y C10); los textos de las dos PR (R14 y C9); los ID de CI del migrado como la referencia (R12, un commit; el configmap ya los tenia) y su push (R13); el trabajo del batch (R4 y R6: la logica esta); la prueba ve el trabajo (R9: 27 casos del original con envios); la Java del despliegue y .github (R5); el properties.env del migrado como la referencia (R10, un commit); la base de Batch en pre, pro y cert como la referencia (R11); los nombres entre configmap y migrado (R8); el push del configmap (C7); -Sonar, S3749, la prueba completa (0 distintos), el cierre y el 56.
 
 == REPO DEL MIGRADO ==
-R15. Pone en la PR del migrado el texto de R14 con lo que faltaba (sin el numero de tests si lo trae) y ensena sus checks (un cambio en la PR; segundos). Guarda el texto anterior en resultados.
+R16. El log del check que falla en la PR del migrado (Quality, Maven build and Sonar scan) y como le va a la referencia en ese mismo check (solo lee; segundos). Guarda el log entero en resultados.
 Donde: PowerShell, en la carpeta java-scripts.
 ---
 & {
-$id = 'R14'; $base = 'development'; $repo = '<carpeta del migrado>'
 $res = Join-Path (Get-Location) 'resultados\B1-ls'
-$f = @(Get-ChildItem -LiteralPath $res -File -Filter "$id-*.txt" | Sort-Object LastWriteTime -Descending)
-if ($f.Count -eq 0) { throw "No encuentro el log de $id en resultados\B1-ls: mandame la foto" }
-$lin = [IO.File]::ReadAllLines($f[0].FullName, [Text.Encoding]::UTF8)
-$i = [Array]::LastIndexOf($lin, '--- Salida ---'); $j = [Array]::LastIndexOf($lin, '--- Fin ---')
-if ($i -lt 0 -or $j -le $i + 5) { throw "El log $($f[0].Name) no trae el texto de la PR: mandame la foto" }
-$cuerpo = @(@($lin[($i + 1)..($j - 1)] | Where-Object { $_ -notmatch '^\s*(Base detectada|\*\*T.tulo:\*\*|\*\*Rama/base:\*\*|No hice cambios)' }) -replace 'Maven: \d+ tests, 0 fallos', 'Maven: todos los tests en verde, 0 fallos')
-$extra = @'
-## C{o}mo se lanza cada job
-Una ejecuci{o}n por job con `SPRING_PROFILES_ACTIVE=<entorno>,<perfil>`. El perfil por defecto del migrado es `local` y hay que sobrescribirlo. La lista de perfiles est{a} en el PENDIENTE.md de la PR del configmap.
-
-## Base de Batch
-El migrado guarda el estado de Spring Batch en la base de Batch de la plataforma (`env.spring-batch-datasource.*`, desde el Secret de arquitectura de Batch), como la referencia. El original lo ten{i}a en memoria.
-
-## CI/CD
-Los ID de CI de cert, pre y pro y el properties.env de la CI son los de la referencia, con el nombre de este repo.
-
-## Pendiente de plataforma (detalle en la PR del configmap)
-- El perfil de cada job al lanzarlo.
-- SFTP: el host y el fichero de claves del servidor.
-- Los Secret de la base de Batch, de la base documental y del SFTP.
-
-## Para revisar (senior)
-- El test nuevo del mapper de persistencia fija dos comportamientos que parecen un error: un null sin comprobar y unas fechas que se pierden al pasar a dominio.
-- Uno de los informes a{n}ade dos b{u}squedas en otras colecciones que el lector del original no tiene.
-- Los 13 casos sin probar en local (perfiles, varios pasos y una ejecuci{o}n que no acaba bien) se prueban en PRE.
-'@
-$acentos = @{ '{a}' = 0xE1; '{e}' = 0xE9; '{i}' = 0xED; '{o}' = 0xF3; '{u}' = 0xFA; '{n}' = 0xF1 }
-foreach ($k in $acentos.Keys) { $extra = $extra.Replace($k, [string][char]$acentos[$k]) }
-$extra = $extra -replace "`r", ''
-$ruta = Join-Path $res "$id-cuerpo-pr.md"
-[IO.File]::WriteAllText($ruta, ((@($cuerpo) + @('', $extra.Trim())) -join "`n") + "`n", (New-Object Text.UTF8Encoding $false))
 try { [Console]::OutputEncoding = [Text.Encoding]::UTF8 } catch { }
-Set-Location -LiteralPath $repo
-$raw = gh pr view --json 'number,state,baseRefName,headRefName,body'
-if ($LASTEXITCODE -ne 0) { throw 'gh no encuentra la PR de esta rama: mandame la foto' }
-$pr = ($raw -join "`n") | ConvertFrom-Json
-if ($pr.state -ne 'OPEN' -or $pr.baseRefName -ne $base) { throw "La PR #$($pr.number) esta $($pr.state) contra $($pr.baseRefName) y espero OPEN contra ${base}: mandame la foto" }
-[IO.File]::WriteAllText((Join-Path $res "$id-cuerpo-pr-anterior-$(Get-Date -Format yyyyMMdd-HHmmss).md"), [string]$pr.body, (New-Object Text.UTF8Encoding $false))
-gh pr edit $pr.number --body-file $ruta
-if ($LASTEXITCODE -ne 0) { throw 'gh pr edit fallo: mandame la foto' }
-"Texto puesto en la PR #$($pr.number) ($($pr.headRefName) -> $base): $($cuerpo.Count) lineas de Copilot y lo que faltaba. El anterior queda en resultados\B1-ls."
-gh pr checks $pr.number
-"gh pr checks salio con $LASTEXITCODE (0 todos bien; 8 alguno sigue en marcha; otro, alguno falla)"
-$global:LASTEXITCODE = 0
+$corta = { param($x) if ($x.Length -gt 220) { $x.Substring(0, 220) } else { $x } }
+Set-Location -LiteralPath '<carpeta del migrado>'
+$rama = "$(git branch --show-current)".Trim()
+if ($LASTEXITCODE -ne 0 -or -not $rama) { throw 'git fallo' }
+$sha = "$(git rev-parse HEAD)".Trim()
+if ($LASTEXITCODE -ne 0) { throw 'git fallo' }
+$raw = gh run list --branch $rama --limit 30 --json 'databaseId,workflowName,conclusion,status,headSha'
+if ($LASTEXITCODE -ne 0) { throw 'gh run list fallo: mandame la foto' }
+$runs = @(($raw -join "`n") | ConvertFrom-Json | Where-Object { $_.headSha -eq $sha })
+"== Runs del ultimo commit de $rama"
+$runs | ForEach-Object { '{0,-35} {1,-10} {2}' -f $_.workflowName, $_.status, $_.conclusion }
+$malos = @($runs | Where-Object { $_.conclusion -eq 'failure' })
+if ($malos.Count -eq 0) { 'Ningun run de este commit ha fallado' }
+foreach ($r in $malos) {
+  $log = @(gh run view $r.databaseId --log-failed)
+  if ($LASTEXITCODE -ne 0) { throw 'gh run view fallo: mandame la foto' }
+  $ruta = Join-Path $res ('R16-log-' + ($r.workflowName -replace '\W', '_') + '.txt')
+  [IO.File]::WriteAllLines($ruta, [string[]]$log, (New-Object Text.UTF8Encoding $false))
+  $limpio = @($log | ForEach-Object { (("$_" -split "`t")[-1]) -replace '^\S*\d{4}-\d\d-\d\dT[\d:.]+Z\s?', '' })
+  "== $($r.workflowName): $($log.Count) lineas (entero en resultados\B1-ls\$(Split-Path -Leaf $ruta))"
+  '-- lineas clave:'
+  $limpio | Where-Object { $_ -match '(?i)quality ?gate|\[ERROR\]|BUILD FAILURE|Tests run:.*(Failures|Errors): [1-9]|coverage|cobertura|error:|failed|exit code' } | Select-Object -Unique -First 40 | ForEach-Object { & $corta $_ }
+  '-- final:'
+  $limpio | Select-Object -Last 25 | ForEach-Object { & $corta $_ }
+}
+Set-Location -LiteralPath '<carpeta de la referencia>'
+'== La referencia: sus ultimos runs de Quality'
+$raw = gh run list --limit 40 --json 'workflowName,conclusion,headBranch,createdAt'
+if ($LASTEXITCODE -ne 0) { throw 'gh run list fallo en la referencia: mandame la foto' }
+@(($raw -join "`n") | ConvertFrom-Json | Where-Object { $_.workflowName -match 'Quality' } | Select-Object -First 5) | ForEach-Object { '{0} {1,-10} {2}' -f $_.createdAt, $_.conclusion, $_.headBranch }
 }
 ---
-Al acabar: la foto. Tiene que decir "Texto puesto en la PR" y la lista de checks. Abre la PR en el navegador y mira que el texto se ve bien.
+Al acabar: la foto de todo lo que sale (puede ser mas de una pantalla).
 
 == CONFIGMAP ==
-C10. Pone en la PR del configmap el texto de C9 con lo que faltaba (sin el numero de tests si lo trae) y ensena sus checks (un cambio en la PR; segundos). Guarda el texto anterior en resultados.
+C10. (Hecho: no hace falta repetirlo; su PR no tiene checks, como es normal en el configmap.) Pone en la PR del configmap el texto de C9 con lo que faltaba (sin el numero de tests si lo trae) y ensena sus checks (un cambio en la PR; segundos). Guarda el texto anterior en resultados.
 Donde: PowerShell, en la carpeta java-scripts.
 ---
 & {
