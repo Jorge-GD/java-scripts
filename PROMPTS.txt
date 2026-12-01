@@ -360,7 +360,7 @@ Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un 
 ---
 3. -Cobertura: dejalo acabar y mandame la foto del final.
 4. Cuando acabe -Cobertura: otro cierre y, en la carpeta del migrado, git push.
-5. Cuando acabe el 2: el push del configmap a una rama nueva, con su PR contra main. Te doy los comandos con su foto.
+5. Cuando acabe el 2: el push del configmap a una rama nueva, con su PR contra main. Te doy los comandos con su foto. En la descripcion de esa PR (TEXTO DE LA PR, arriba), los <PENDIENTE> que quedan (SFTP y CERT) como datos que faltan y quien los da.
 6. Sonar, con la PR del migrado analizada: git pull en java-scripts y rescate.ps1 -Sonar sin ajustes. El xlsx, del ultimo analisis del codigo migrado (fecha, y Path con rutas del migrado). Si deja ficheros ATASCADO por Javadoc, al acabar -Reintentar (texto comun).
 
 Para la CI de la PR de cada batch (la misma que la de BATCH 3): antes de -Cobertura, mira el parent del pom en unos segundos (Select-String -Path "<carpeta del migrado>\pom.xml","<carpeta de la referencia>\pom.xml" -Pattern "<parent>" -Context 0,4) o en el 56. Si no es el de la referencia, antes del push: PROMPT 67 en rescate; despues, a la vez, la prueba completa y .\rescate.ps1 -Repo "<carpeta del migrado>" -Cobertura; despues el cierre y el push. Si el parent esta bien pero la cobertura del cierre es menor del 80 %: solo el -Cobertura y otra vez el cierre (sin prueba). Sonar, cuando su PR tenga el analisis: el xlsx y rescate.ps1 -Sonar como en BATCH 3, y despues la prueba completa, el cierre y el push.

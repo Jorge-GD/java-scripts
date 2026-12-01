@@ -699,7 +699,7 @@ window.PLAN = {
    {
     "id": "push-configmap",
     "tipo": "espera",
-    "texto": "Con el arreglo del configmap hecho: push a una rama nueva, con su PR contra main. Si GitHub lo rechaza por .github, no deshagas nada y mandame la foto."
+    "texto": "Con el arreglo del configmap hecho: push a una rama nueva, con su PR contra main; en su descripcion, los <PENDIENTE> del SFTP y de CERT como datos que faltan y quien los da. Si GitHub lo rechaza por .github, no deshagas nada y mandame la foto."
    },
    {
     "id": "sonar",
