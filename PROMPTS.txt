@@ -300,7 +300,9 @@ git switch -c feature/migracion-java21
 git push -u origin feature/migracion-java21
 Si GitHub lo rechaza ("File path is restricted" u otro motivo), no deshagas nada y mandame la foto.
 El push te da un enlace para crear la PR: abrelo y pon como base main. Su texto: el TEXTO DE LA PR en la ventana de Copilot del configmap.
-5. El PROMPT 67, todavia no: la referencia sube de version mayor y se decide con lo que traiga B3. Nunca mientras corre el -Sonar.
+5. Ahora, en unos segundos (solo lee; no molesta al -Sonar): el parent del pom. En PowerShell:
+Select-String -Path "<carpeta del migrado>\pom.xml","<carpeta de la referencia>\pom.xml" -Pattern "<parent>" -Context 0,4
+Mandame la foto. Si el migrado no tiene el mismo parent que la referencia, al acabar el -Sonar va el PROMPT 70 en rescate (te lo dire). El 67, no.
 6. Sin prisa, mientras corre el -Sonar: en Sonar, en la misma pagina de Issues (Major y Code Smell), en Rule, pulsa "@Deprecated code marked for removal" (19) y mandame la foto de la lista: el mensaje y el fichero de cada una.
 
 BATCH 3

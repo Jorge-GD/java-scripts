@@ -341,9 +341,9 @@ window.PLAN = {
     "texto": "Sin prisa: la foto de los 19 @Deprecated marcados para quitar, en Sonar (COMANDOS, BATCH 2, paso 6)."
    },
    {
-    "id": "p67-espera",
+    "id": "parent-b2",
     "tipo": "espera",
-    "texto": "El PROMPT 67, cuando avise el organizador y nunca durante el -Sonar (COMANDOS, BATCH 2, paso 5)."
+    "texto": "Ahora, en unos segundos: el parent del pom con Select-String y la foto. Si no es el de la referencia, el PROMPT 70 al acabar el -Sonar (COMANDOS, BATCH 2, paso 5)."
    }
   ],
   "3": [
