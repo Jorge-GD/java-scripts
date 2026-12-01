@@ -331,23 +331,19 @@ Paso D. Cuando acabe el 70: a la vez, la prueba completa y -Cobertura; el cierre
 Configmap: cuando quieras, en la ventana de Copilot del configmap, el TEXTO DE LA PR (arriba, antes de BATCH 1), y pegalo en la descripcion de su PR.
 
 BATCH 4
-La pasada acabo: 88 casos, 0 iguales, 15 distintos. El migrado no arranca ningun job: su test de la prueba (arnes\migrado) simula HTTP con una clase propia sin setConnectTimeout, y Spring Boot la busca al fijar el tiempo de conexion. Es del test, no del codigo: se arregla a mano en el test (cuatro metodos), sin -RehacerArnes, que lo escribiria entero otra vez con la IA.
-0. Ahora, a la vez, en una PowerShell (segundos; solo lee): el parent del migrado, de rescate y de la referencia. Foto.
-$e = Get-Content -Raw "<migrado>\migracion-*\datos\estado.json" | ConvertFrom-Json; Select-String -Path "<migrado>\pom.xml","<migrado>-rescate\pom.xml","$($e.plantilla)\pom.xml" -Pattern "<parent>" -Context 0,4
-1. Ventana NUEVA de Copilot en la carpeta del migrado (no en rescate):
+Hecho: el test del migrado ya arranca los jobs (3 de 6 casos iguales). El parent ya es el de la referencia (Boot 4): el 70 no hace falta. Quedan un job que no llega a ejecutarse (su test intenta una conexion real) y dos casos distintos por el correo.
+1. En la MISMA ventana de Copilot del arreglo del test (carpeta del migrado):
 ---
-La prueba local del migrado no arranca ningun job: "Request factory ...PruebaLocalTest$PruebaLocalRequestFactory does not have a suitable setConnectTimeout method". El fallo es del test de la prueba, no del codigo del batch.
-No toques src ni pom.xml del migrado y no hagas commits en ningun repo. No hagas commits en el repo del original y no deshagas el que hay. Solo cambias la carpeta migracion-*\prueba-local\arnes\migrado de esta carpeta.
-1. La clase PruebaLocalRequestFactory en migracion-*\prueba-local\arnes\migrado (fichero:linea), donde el codigo del migrado fija el tiempo de conexion y de lectura del cliente HTTP (fichero:linea de src/main) y la version de Spring Boot del pom del migrado.
-2. Anade a PruebaLocalRequestFactory los metodos publicos setConnectTimeout y setReadTimeout, con int y con java.time.Duration, que solo guardan el valor. No cambies nada mas de la simulacion: lo que guarda en envios/ sigue igual. Si el arnes del original (arnes\original) tiene una clase parecida, dime fichero:linea y por que alli no falla.
-3. Comprobacion final, desde la carpeta java-scripts (al lado de los batches), con un caso de cada job que salio distinto en migracion-*\datos\prueba-local.json: un lanzamiento por job. La ruta del original es legacy en migracion-*\datos\estado.json; la del migrado, esta carpeta.
-.\prueba-local.ps1 -Legacy "<original>" -Migrado "<migrado>" -Job <job> -Caso <caso>
-Dame la tabla de cada lanzamiento (Casos, Iguales, Distintos, Sin probar) y, de cada caso que no salga igual, la primera diferencia. Si para con "Con -Caso no llamo a la IA", dimelo y no sigas. Y git status de esta carpeta.
+Sigue en esta misma ventana, con las mismas reglas: solo cambias migracion-*\prueba-local\arnes\migrado; no toques src ni pom.xml del migrado; ningun commit en ningun repo. No hagas commits en el repo del original y no deshagas el que hay.
+1. El job que salio sin probar (su caso vacio intento una conexion real): que conexion es (la linea del registro de Maven de ese caso vacio, en migracion-*\registros, y el fichero:linea de src/main que la abre) y como la simula arnes\original (fichero:linea). Simulala igual en arnes\migrado: sustituye la clase de la libreria que abre la conexion, nunca una clase del batch.
+2. Los dos casos distintos por el correo. Aqui solo lees: no cambies src.
+a) El del fichero de correo binario: el primer byte distinto (posicion, bytes en hexadecimal de los dos lados y el texto de alrededor) y con que juego de caracteres monta el correo cada lado (fichero:linea del original y del migrado).
+b) El del remitente que falta: de donde saca el remitente el original (fichero:linea y propiedad) y por que el migrado no lo pone (fichero:linea, la propiedad y su valor en los application*.yml del migrado y del arnes).
+De cada uno: si es del arnes, arreglalo en arnes\migrado; si es del codigo, no lo toques y dime fichero:linea y el cambio que harias.
+3. Comprobacion final: el mismo -Job y -Caso de antes para esos tres casos. Dame la tabla y, de lo que no salga igual, la primera diferencia. Y git status de esta carpeta.
 Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
 ---
-2. Si el comando 0 da en rescate el parent 1.5.0 (no el de la referencia) y el texto 1 ya ha acabado: el PROMPT 70 en una ventana NUEVA de Copilot en la carpeta de rescate. Nunca a la vez que una prueba de este batch. Foto del final.
-3. Despues, la prueba completa, en PowerShell desde java-scripts (unos 80 min). Foto del final.
-.\prueba-local.ps1 -Legacy "<original>" -Migrado "<migrado>"
+2. Con su foto te digo si hay que arreglar codigo en rescate antes de la prueba completa.
 
 BATCH 5
 Hecho: el 56 (el migrado, limpio; el parent es el de la referencia: no hace falta el 67) y el 66 (un commit en el clon bueno del configmap).

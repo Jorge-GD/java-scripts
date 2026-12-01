@@ -581,25 +581,25 @@ window.PLAN = {
    {
     "id": "parent",
     "tipo": "espera",
-    "texto": "Ahora, en una PowerShell, el comando 0 de COMANDOS, BATCH 4: el parent del migrado y el de la referencia. Foto.",
-    "aLaVez": true
+    "texto": "Hecho el 01-12: el parent ya es el de la referencia (Boot 4). El 70 no hace falta.",
+    "hecho": true
    },
    {
     "id": "arnes-http",
     "tipo": "espera",
-    "texto": "Ventana NUEVA de Copilot en la carpeta del migrado y el texto 1 de COMANDOS, BATCH 4: el test del migrado, con el tiempo de conexion del cliente HTTP."
+    "texto": "Hecho el 01-12: el test del migrado ya arranca los jobs. Un caso por job: 3 iguales, 2 distintos por el correo y 1 sin probar.",
+    "hecho": true
    },
    {
-    "id": "p70",
-    "tipo": "prompt",
-    "prompt": "70",
-    "nota": "Solo si el parent de rescate es el 1.5.0: ventana NUEVA de Copilot en la carpeta de rescate, cuando acabe el texto 1. Foto."
+    "id": "arnes-2",
+    "tipo": "espera",
+    "texto": "En la MISMA ventana de Copilot del arreglo del test, el texto 1 de COMANDOS, BATCH 4: el job sin probar y los dos correos. Foto."
    },
    {
     "id": "prueba-1",
     "tipo": "comando",
     "comando": "prueba",
-    "nota": "Con el test arreglado y, si tocaba, el 70. Unos 80 min. Foto del final."
+    "nota": "Cuando el texto 1 acabe y, si hace falta, el arreglo en rescate. Unos 80 min. Foto del final."
    },
    {
     "id": "cierre-1",
