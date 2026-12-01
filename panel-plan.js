@@ -696,7 +696,19 @@ window.PLAN = {
    {
     "id": "pieza-1",
     "tipo": "espera",
-    "texto": "Ahora, paso R14 (Copilot en rescate; 30 a 60 min): la base de negocio con la libreria 2.0.0 y el repositorio con sus tres consultas, con su test, mvn test en verde y un commit."
+    "texto": "Hecho el 01-12 (R14, 20 min): la base de negocio con la libreria 2.0.0, el puerto y el adaptador con las tres consultas tal cual, y su test sobre H2 con seis casos. Spring Boot sigue en 4.0.8; mvn test: 80 tests, 0 fallos; un commit en rescate. La libreria va apagada en los tests: su arranque de Oracle no casa con H2.",
+    "hecho": true
+   },
+   {
+    "id": "quien-usa-lib",
+    "tipo": "espera",
+    "texto": "Hecho el 01-12 (R17): 16 pom de la organizacion nombran la libreria: 3 batch con la 1.1.8 y 13 micros que toman la version del padre de la empresa. Ninguno con la 2.x.",
+    "hecho": true
+   },
+   {
+    "id": "padre-lib",
+    "tipo": "espera",
+    "texto": "Ahora, paso R18 (PowerShell en rescate; segundos): si el padre de la empresa fija la version de la libreria, y cual."
    },
    {
     "id": "arnes-envios",

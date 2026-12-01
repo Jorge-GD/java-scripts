@@ -1,8 +1,8 @@
 QUE TOCA AHORA (se rehace al publicar; los dos primeros son los activos: los demas, solo cuando los activos esperan algo largo)
-1. BATCH 1 (ls) [ACTIVO]: pegar el texto de cada PR (con lo que falta, que va en el chat); despues R15 y C10 (los checks de cada PR, solo leen).
+1. BATCH 1 (ls) [ACTIVO]: R15 y C10 (cada uno pone el texto de su PR con lo que faltaba y ensena sus checks; segundos).
 2. BATCH 5 (le) [ACTIVO]: R22 (rama nueva del migrado; segundos) y la foto. Despues, R19 (los dos push) cuando te lo diga; la PR nueva y R7.
 3. BATCH 2 (cl): git pull y R12 otra vez (segundos; ya separa EntityManagerFactory); si EntityManager sigue en FALTA, R18; despues, R6. A la vez, R10, R13, C2 y luego C3. R5 va despues del push.
-4. BATCH 3 (ba): R14 (pieza 1; Copilot; 30 a 60 minutos, va sola) y, en otra ventana, R17 (quien usa ya la libreria en GitHub; un minuto). Despues R15 (arreglar la prueba) y R16 (el caso 20 en rojo). El push del migrado NO.
+4. BATCH 3 (ba): R15 (arreglar la prueba; Copilot; 30 a 60 minutos, va sola) y, en otra ventana, R18 (si el padre de la empresa fija la version de la libreria; segundos). Despues R16 (el caso 20 en rojo). El push del migrado NO.
 5. BATCH 4 (cs): R2 y, a la vez, R10. Listo para push: mvn test en verde, la prueba completa sin diferencias sin explicar y el configmap sin PENDIENTE en pre y pro.
 
 
@@ -115,26 +115,104 @@ Si el cierre para por un conflicto: abre una ventana nueva de Copilot en la carp
 TEXTO DE LA PR: ahora es el PROMPT 72 (arriba).
 
 BATCH 1 (ls)
-AHORA: pegar el texto de cada PR (con lo que falta, que va en el chat); despues R15 y C10 (los checks de cada PR, solo leen).
+AHORA: R15 y C10 (cada uno pone el texto de su PR con lo que faltaba y ensena sus checks; segundos).
 Hecho: los textos de las dos PR (R14 y C9); los ID de CI del migrado como la referencia (R12, un commit; el configmap ya los tenia) y su push (R13); el trabajo del batch (R4 y R6: la logica esta); la prueba ve el trabajo (R9: 27 casos del original con envios); la Java del despliegue y .github (R5); el properties.env del migrado como la referencia (R10, un commit); la base de Batch en pre, pro y cert como la referencia (R11); los nombres entre configmap y migrado (R8); el push del configmap (C7); -Sonar, S3749, la prueba completa (0 distintos), el cierre y el 56.
 
 == REPO DEL MIGRADO ==
-R15. Los checks de la PR del migrado (solo lee; segundos; despues de pegar su texto).
-Donde: PowerShell, en la carpeta del migrado.
+R15. Pone en la PR del migrado el texto de R14 con lo que faltaba (sin el numero de tests si lo trae) y ensena sus checks (un cambio en la PR; segundos). Guarda el texto anterior en resultados.
+Donde: PowerShell, en la carpeta java-scripts.
 ---
-gh pr view --json number,state,baseRefName,headRefName
-gh pr checks
+& {
+$id = 'R14'; $base = 'development'; $repo = '<carpeta del migrado>'
+$res = Join-Path (Get-Location) 'resultados\B1-ls'
+$f = @(Get-ChildItem -LiteralPath $res -File -Filter "$id-*.txt" | Sort-Object LastWriteTime -Descending)
+if ($f.Count -eq 0) { throw "No encuentro el log de $id en resultados\B1-ls: mandame la foto" }
+$lin = [IO.File]::ReadAllLines($f[0].FullName, [Text.Encoding]::UTF8)
+$i = [Array]::LastIndexOf($lin, '--- Salida ---'); $j = [Array]::LastIndexOf($lin, '--- Fin ---')
+if ($i -lt 0 -or $j -le $i + 5) { throw "El log $($f[0].Name) no trae el texto de la PR: mandame la foto" }
+$cuerpo = @(@($lin[($i + 1)..($j - 1)] | Where-Object { $_ -notmatch '^\s*(Base detectada|\*\*T.tulo:\*\*|\*\*Rama/base:\*\*|No hice cambios)' }) -replace 'Maven: \d+ tests, 0 fallos', 'Maven: todos los tests en verde, 0 fallos')
+$extra = @'
+## C{o}mo se lanza cada job
+Una ejecuci{o}n por job con `SPRING_PROFILES_ACTIVE=<entorno>,<perfil>`. El perfil por defecto del migrado es `local` y hay que sobrescribirlo. La lista de perfiles est{a} en el PENDIENTE.md de la PR del configmap.
+
+## Base de Batch
+El migrado guarda el estado de Spring Batch en la base de Batch de la plataforma (`env.spring-batch-datasource.*`, desde el Secret de arquitectura de Batch), como la referencia. El original lo ten{i}a en memoria.
+
+## CI/CD
+Los ID de CI de cert, pre y pro y el properties.env de la CI son los de la referencia, con el nombre de este repo.
+
+## Pendiente de plataforma (detalle en la PR del configmap)
+- El perfil de cada job al lanzarlo.
+- SFTP: el host y el fichero de claves del servidor.
+- Los Secret de la base de Batch, de la base documental y del SFTP.
+
+## Para revisar (senior)
+- El test nuevo del mapper de persistencia fija dos comportamientos que parecen un error: un null sin comprobar y unas fechas que se pierden al pasar a dominio.
+- Uno de los informes a{n}ade dos b{u}squedas en otras colecciones que el lector del original no tiene.
+- Los 13 casos sin probar en local (perfiles, varios pasos y una ejecuci{o}n que no acaba bien) se prueban en PRE.
+'@
+$acentos = @{ '{a}' = 0xE1; '{e}' = 0xE9; '{i}' = 0xED; '{o}' = 0xF3; '{u}' = 0xFA; '{n}' = 0xF1 }
+foreach ($k in $acentos.Keys) { $extra = $extra.Replace($k, [string][char]$acentos[$k]) }
+$extra = $extra -replace "`r", ''
+$ruta = Join-Path $res "$id-cuerpo-pr.md"
+[IO.File]::WriteAllText($ruta, ((@($cuerpo) + @('', $extra.Trim())) -join "`n") + "`n", (New-Object Text.UTF8Encoding $false))
+try { [Console]::OutputEncoding = [Text.Encoding]::UTF8 } catch { }
+Set-Location -LiteralPath $repo
+$raw = gh pr view --json number,state,baseRefName,headRefName,body
+if ($LASTEXITCODE -ne 0) { throw 'gh no encuentra la PR de esta rama: mandame la foto' }
+$pr = ($raw -join "`n") | ConvertFrom-Json
+if ($pr.state -ne 'OPEN' -or $pr.baseRefName -ne $base) { throw "La PR #$($pr.number) esta $($pr.state) contra $($pr.baseRefName) y espero OPEN contra ${base}: mandame la foto" }
+[IO.File]::WriteAllText((Join-Path $res "$id-cuerpo-pr-anterior-$(Get-Date -Format yyyyMMdd-HHmmss).md"), [string]$pr.body, (New-Object Text.UTF8Encoding $false))
+gh pr edit $pr.number --body-file $ruta
+if ($LASTEXITCODE -ne 0) { throw 'gh pr edit fallo: mandame la foto' }
+"Texto puesto en la PR #$($pr.number) ($($pr.headRefName) -> $base): $($cuerpo.Count) lineas de Copilot y lo que faltaba. El anterior queda en resultados\B1-ls."
+gh pr checks $pr.number
+"gh pr checks salio con $LASTEXITCODE (0 todos bien; 8 alguno sigue en marcha; otro, alguno falla)"
+$global:LASTEXITCODE = 0
+}
 ---
-Al acabar: la foto. Si algun check falla o sigue en marcha, mandame tambien su nombre y su enlace.
+Al acabar: la foto. Tiene que decir "Texto puesto en la PR" y la lista de checks. Abre la PR en el navegador y mira que el texto se ve bien.
 
 == CONFIGMAP ==
-C10. Los checks de la PR del configmap (solo lee; segundos; despues de pegar su texto).
-Donde: PowerShell, en la carpeta del configmap.
+C10. Pone en la PR del configmap el texto de C9 con lo que faltaba (sin el numero de tests si lo trae) y ensena sus checks (un cambio en la PR; segundos). Guarda el texto anterior en resultados.
+Donde: PowerShell, en la carpeta java-scripts.
 ---
-gh pr view --json number,state,baseRefName,headRefName
-gh pr checks
+& {
+$id = 'C9'; $base = 'main'; $repo = '<carpeta del configmap>'
+$res = Join-Path (Get-Location) 'resultados\B1-ls'
+$f = @(Get-ChildItem -LiteralPath $res -File -Filter "$id-*.txt" | Sort-Object LastWriteTime -Descending)
+if ($f.Count -eq 0) { throw "No encuentro el log de $id en resultados\B1-ls: mandame la foto" }
+$lin = [IO.File]::ReadAllLines($f[0].FullName, [Text.Encoding]::UTF8)
+$i = [Array]::LastIndexOf($lin, '--- Salida ---'); $j = [Array]::LastIndexOf($lin, '--- Fin ---')
+if ($i -lt 0 -or $j -le $i + 5) { throw "El log $($f[0].Name) no trae el texto de la PR: mandame la foto" }
+$cuerpo = @(@($lin[($i + 1)..($j - 1)] | Where-Object { $_ -notmatch '^\s*(Base detectada|\*\*T.tulo:\*\*|\*\*Rama/base:\*\*|No hice cambios)' }) -replace 'Maven: \d+ tests, 0 fallos', 'Maven: todos los tests en verde, 0 fallos')
+$extra = @'
+## Lanzamiento de cada job
+Una ejecuci{o}n por job con `SPRING_PROFILES_ACTIVE=<entorno>,<perfil>`. El perfil por defecto del migrado es `local` y hay que sobrescribirlo. La tabla con el perfil de cada job est{a} en PENDIENTE.md.
+
+El Secret de arquitectura de Batch es el compartido que ya usa la referencia: basta con confirmar que existe en cada entorno.
+'@
+$acentos = @{ '{a}' = 0xE1; '{e}' = 0xE9; '{i}' = 0xED; '{o}' = 0xF3; '{u}' = 0xFA; '{n}' = 0xF1 }
+foreach ($k in $acentos.Keys) { $extra = $extra.Replace($k, [string][char]$acentos[$k]) }
+$extra = $extra -replace "`r", ''
+$ruta = Join-Path $res "$id-cuerpo-pr.md"
+[IO.File]::WriteAllText($ruta, ((@($cuerpo) + @('', $extra.Trim())) -join "`n") + "`n", (New-Object Text.UTF8Encoding $false))
+try { [Console]::OutputEncoding = [Text.Encoding]::UTF8 } catch { }
+Set-Location -LiteralPath $repo
+$raw = gh pr view --json number,state,baseRefName,headRefName,body
+if ($LASTEXITCODE -ne 0) { throw 'gh no encuentra la PR de esta rama: mandame la foto' }
+$pr = ($raw -join "`n") | ConvertFrom-Json
+if ($pr.state -ne 'OPEN' -or $pr.baseRefName -ne $base) { throw "La PR #$($pr.number) esta $($pr.state) contra $($pr.baseRefName) y espero OPEN contra ${base}: mandame la foto" }
+[IO.File]::WriteAllText((Join-Path $res "$id-cuerpo-pr-anterior-$(Get-Date -Format yyyyMMdd-HHmmss).md"), [string]$pr.body, (New-Object Text.UTF8Encoding $false))
+gh pr edit $pr.number --body-file $ruta
+if ($LASTEXITCODE -ne 0) { throw 'gh pr edit fallo: mandame la foto' }
+"Texto puesto en la PR #$($pr.number) ($($pr.headRefName) -> $base): $($cuerpo.Count) lineas de Copilot y lo que faltaba. El anterior queda en resultados\B1-ls."
+gh pr checks $pr.number
+"gh pr checks salio con $LASTEXITCODE (0 todos bien; 8 alguno sigue en marcha; otro, alguno falla)"
+$global:LASTEXITCODE = 0
+}
 ---
-Al acabar: la foto. Si algun check falla o sigue en marcha, mandame tambien su nombre y su enlace.
+Al acabar: la foto. Tiene que decir "Texto puesto en la PR" y la lista de checks. Abre la PR en el navegador y mira que el texto se ve bien.
 
 BATCH 2 (cl)
 AHORA: git pull y R12 otra vez (segundos; ya separa EntityManagerFactory); si EntityManager sigue en FALTA, R18; despues, R6. A la vez, R10, R13, C2 y luego C3. R5 va despues del push.
@@ -382,81 +460,10 @@ git push
 Si git status no dice ahead, no hay nada que subir. Al acabar: la foto. Su PR se actualiza sola.
 
 BATCH 3 (ba)
-AHORA: R14 (pieza 1; Copilot; 30 a 60 minutos, va sola) y, en otra ventana, R17 (quien usa ya la libreria en GitHub; un minuto). Despues R15 (arreglar la prueba) y R16 (el caso 20 en rojo). El push del migrado NO.
-Hecho: las dos PR, Sonar, el 70 (Spring Boot 4), -Cobertura, la prueba completa, el cierre, el 56, R4, R5 y R7 (el migrado no procesa: sus pasos de proceso y de correo solo escriben un log; lo puso asi el paso de paridad de rescate), R8 (el plan por piezas), R9 y R10 (la libreria: se usa la 2.0.0, la de Spring Boot 4; rescate tiene una sola clase de arranque), R11, R12 y R13 (la prueba completa siembra la base de negocio, pero solo compara el estado, las entradas y las tablas sembradas: no ve lo que el batch escribe ni el correo; y el original no llego a conectar con su segunda base), R6 (Java 21 y el CI, commit sin push), C1 y C2 (el driver y el STS, con push).
+AHORA: R15 (arreglar la prueba; Copilot; 30 a 60 minutos, va sola) y, en otra ventana, R18 (si el padre de la empresa fija la version de la libreria; segundos). Despues R16 (el caso 20 en rojo). El push del migrado NO.
+Hecho: las dos PR, Sonar, el 70 (Spring Boot 4), -Cobertura, la prueba completa, el cierre, el 56, R4, R5 y R7 (el migrado no procesa: sus pasos de proceso y de correo solo escriben un log; lo puso asi el paso de paridad de rescate), R8 (el plan por piezas), R9 y R10 (la libreria: se usa la 2.0.0, la de Spring Boot 4; rescate tiene una sola clase de arranque), R11, R12 y R13 (la prueba completa siembra la base de negocio, pero solo compara el estado, las entradas y las tablas sembradas: no ve lo que el batch escribe ni el correo; y el original no llego a conectar con su segunda base), R14 (pieza 1: la base de negocio con la libreria 2.0.0 y su repositorio; Spring Boot sigue igual; mvn test en verde; commit), R17 (en la organizacion nadie usa aun la 2.x; los micros toman la version del padre de la empresa), R6 (Java 21 y el CI, commit sin push), C1 y C2 (el driver y el STS, con push).
 
 == REPO DEL MIGRADO ==
-R14. Pieza 1 de 3: la base de negocio con la libreria de doble ejecucion 2.0.0 y el repositorio con sus tres consultas, con su test y un commit (30 a 60 minutos; va sola mientras haces otra cosa).
-Donde: Copilot, ventana NUEVA, en la carpeta de rescate.
----
-No hagas commits en el repo del original y no deshagas el que hay. En esta carpeta (rescate), un solo commit al final, y solo si mvn test sale en verde.
-Esta carpeta no hace el trabajo del batch: sus dos tasklets solo escriben un log en el paso de proceso y en el de correo. Esta es la pieza 1 de 3: la base de negocio y su repositorio. La pieza 2 (servicio, lector, procesador y escritor) y la 3 (correo) van despues: no las hagas ahora.
-1. Lee en <original> la clase de configuracion de la base de negocio (crea el DataSource de doble ejecucion con su libreria y el NamedParameterJdbcTemplate con nombre que inyecta el repositorio), el repositorio de esa base con sus tres consultas y lo que devuelven. Lee como lo hace <carpeta de la referencia>: puertos en application/ports/output, adaptadores en infrastructure/adapters/output y la configuracion.
-2. Anade al pom de esta carpeta la libreria de doble ejecucion del original, pero en la version 2.0.0 (la hecha para Spring Boot 4; esta en la .m2), y el driver de esa base si hace falta. Mira con mvn dependency:tree la version de Spring Boot antes y despues: si la libreria la cambia, deja la del padre de esta carpeta (con una exclusion o una propiedad) y dilo. Para ver las clases de la libreria usa jar tf y javap -cp con su jar de la .m2; si te niegan el acceso, dilo y sigue con lo que diga el compilador.
-3. Porta la configuracion y el repositorio tal cual: las mismas tres consultas, con el mismo texto SQL, los mismos parametros y los mismos tipos devueltos, sin reescribirlas. Con la forma de la referencia: un puerto de salida y su adaptador, en el paquete de la unica clase con @SpringBootApplication. Las propiedades, con los mismos nombres que lee el original, sin valores reales: con ${...} como las demas de esta carpeta.
-4. Test del adaptador contra un H2 en memoria (en el modo de compatibilidad de la base del original), con una DDL minima: solo las tablas y columnas que leen las tres consultas, con los tipos sacados del uso en el codigo. Pocas filas, una por rama: encuentra, no encuentra, y producto especial si y no. Copia o adapta los casos de los tests del original que fijan esas consultas (fichero:linea). En src/test, apaga con propiedades la autoconfiguracion de la libreria que conecta fuera al arrancar (la cola de mensajes, el gestor de configuracion y sus loggers), sin tocar src/main.
-5. mvn test en verde, todo y no solo tu test. Si la libreria 2.0.0 no compila o no deja arrancar el contexto con este Spring Boot, PARA: sin commit, sin buscar otra version, y dime el error exacto.
-6. Un commit: "feat(business-db): port business database and repository (piece 1)".
-Comprobacion final: la version de Spring Boot antes y despues; una tabla fichero del original (fichero:linea) | fichero nuevo o cambiado aqui | que hace; las propiedades nuevas que lee el batch, con su prefijo (para el configmap); las que la libreria pide al arrancar en el despliegue sin valor por defecto; el resultado de mvn test (tests y fallos); y el hash del commit.
-Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
----
-Al acabar: la foto del final. Si sale en verde, la libreria vale y seguimos con las piezas 2 y 3.
-
-R17. Buscar en el GitHub de la organizacion del original que repos (batch o micros) usan ya la libreria de doble ejecucion, en que version y con que padre (solo lee; sin IA; un minuto; puede ir en otra ventana mientras Copilot sigue con R14).
-Donde: PowerShell, en la carpeta del original.
----
-& {
-  $ErrorActionPreference = 'Continue'
-  if (-not (Get-Command gh -ErrorAction SilentlyContinue)) { throw 'No esta gh (GitHub CLI) en este equipo.' }
-  $pom = [xml](Get-Content -Raw -LiteralPath (Join-Path (Get-Location).Path 'pom.xml'))
-  $props = @{}
-  foreach ($p in @($pom.SelectNodes("/*[local-name()='project']/*[local-name()='properties']/*"))) { $props[$p.LocalName] = $p.InnerText.Trim() }
-  $aid = ''
-  foreach ($d in @($pom.SelectNodes("//*[local-name()='dependency']"))) {
-    $v = [string]$d.SelectSingleNode("*[local-name()='version']").InnerText
-    if ($v -match '^\$\{(.+)\}$' -and $props.ContainsKey($Matches[1])) { $v = $props[$Matches[1]] }
-    if ($v.Trim() -eq '1.1.8') { $aid = $d.SelectSingleNode("*[local-name()='artifactId']").InnerText.Trim(); break }
-  }
-  if (-not $aid) { throw 'No encuentro en el pom del original la dependencia en la version 1.1.8.' }
-  $url = [string](git remote get-url origin)
-  if ($LASTEXITCODE -ne 0) { throw 'git fallo' }
-  $m = [regex]::Match($url, '^(?:https?://(?:[^@/]+@)?|ssh://git@|git@)([^/:]+)[/:]([^/]+)/')
-  if (-not $m.Success) { throw ('No entiendo la url del remoto: ' + $url) }
-  $gh = $m.Groups[1].Value; $org = $m.Groups[2].Value
-  if ($gh -ne 'github.com') { $env:GH_HOST = $gh }
-  $null = gh auth status 2>&1
-  if ($LASTEXITCODE -ne 0) { throw ('gh no tiene sesion en ' + $gh + '. Haz: gh auth login --hostname ' + $gh) }
-  '== Busco la libreria en los pom.xml de la organizacion del original (' + $gh + ')'
-  $json = gh search code $aid --owner $org --filename pom.xml --limit 100 --json 'repository,path'
-  if ($LASTEXITCODE -ne 0) { throw 'La busqueda de gh fallo: mandame la foto.' }
-  $hits = @(($json -join "`n") | ConvertFrom-Json | ForEach-Object { $_ })
-  '== Ficheros pom.xml que la nombran: ' + $hits.Count
-  $filas = foreach ($h in $hits) {
-    $nwo = $h.repository.nameWithOwner
-    $ruta = (@($h.path -split '/' | ForEach-Object { [uri]::EscapeDataString($_) }) -join '/')
-    $fila = [pscustomobject]@{ Repo = $nwo; Fichero = $h.path; Version = '?'; Padre = '?' }
-    $c = (gh api ('repos/' + $nwo + '/contents/' + $ruta)) -join "`n"
-    if ($LASTEXITCODE -ne 0) { $fila; continue }
-    try {
-      $x = [xml]([Text.Encoding]::UTF8.GetString([Convert]::FromBase64String((($c | ConvertFrom-Json).content -replace '\s', ''))).TrimStart([char]0xFEFF))
-    } catch { $fila; continue }
-    $pr = @{}
-    foreach ($p in @($x.SelectNodes("/*[local-name()='project']/*[local-name()='properties']/*"))) { $pr[$p.LocalName] = $p.InnerText.Trim() }
-    $d = $x.SelectSingleNode("//*[local-name()='dependency'][*[local-name()='artifactId']='" + $aid + "']")
-    $v = '(no la declara)'
-    if ($d) { $v = [string]$d.SelectSingleNode("*[local-name()='version']").InnerText; if (-not $v) { $v = '(la del padre)' } }
-    if ($v -match '^\$\{(.+)\}$' -and $pr.ContainsKey($Matches[1])) { $v = $pr[$Matches[1]] }
-    $fila.Version = $v.Trim()
-    $pa = $x.SelectSingleNode("/*[local-name()='project']/*[local-name()='parent']")
-    if ($pa) { $fila.Padre = $pa.SelectSingleNode("*[local-name()='artifactId']").InnerText.Trim() + ':' + $pa.SelectSingleNode("*[local-name()='version']").InnerText.Trim() }
-    $fila
-  }
-  $filas | Sort-Object { try { [version]$_.Version } catch { [version]'0.0' } } -Descending | Format-Table -AutoSize | Out-String -Width 250
-  '== Con la 2.x (la de Spring Boot 4): ' + @($filas | Where-Object { $_.Version -like '2.*' }).Count
-}
----
-Al acabar: la foto entera.
-
 R15. Arreglar la prueba para que vea el trabajo del batch: en los dos lados, lo que el batch envia (SFTP y correo) a envios/; la segunda base del original en el H2; y las semillas del caso 20 del job mensual, que casen con sus ficheros de entrada (30 a 60 minutos; no toca rescate).
 Donde: Copilot, ventana NUEVA, en la carpeta que tiene los repos.
 ---
@@ -465,13 +472,53 @@ Contexto: la prueba local de la herramienta (prueba-local.ps1, en la carpeta que
 Donde esta cada cosa: en la migracion-* mas reciente de <carpeta del migrado> que tenga prueba-local\arnes. Dentro, prueba-local\arnes\original y prueba-local\arnes\migrado (los ficheros del arnes de cada lado, con la misma ruta relativa que en su copia) y prueba-local\casos\<job>\<caso>\ (las entradas de cada caso: ficheros\, datos.sql y parametros.properties). En cada lanzamiento, la prueba copia el arnes y las entradas a las dos copias, <original>-prueba-local y <migrado>-prueba-local: lo que vale es lo de arnes\ y casos\, y ahi es donde cambias.
 1. Lee la especificacion del arnes, tareas\arnes-local.md de la herramienta, sobre todo "Lo de fuera, simulado" y "Formato de la salida" (envios/<n>-<tipo>.txt). Lee el arnes de los dos lados y el ultimo log del original en el caso 20 del job mensual (prueba-local\registros\mvn-*-original-*-caso-20.log).
 2. Arnes del original. (a) Que sus bases lleguen al mismo H2 donde se carga datos.sql, sin el error del esquema: busca la causa en su application-prueba-local.yml y en la configuracion de bases del original (esquema, url, init) y arreglala solo en el arnes. (b) Por cada cosa que el original envia fuera con su configuracion por defecto (el fichero por SFTP, el correo...), sustituye la clase de la libreria que abre la conexion (no una clase del batch) por una que guarde cada envio en target/prueba-local/<job>/<caso>/envios/<n>-<tipo>.txt, con el formato de la especificacion. El sustituto del correo que ya hay captura pero no guarda: que guarde.
-3. Arnes del migrado: lo mismo, traducido, para el codigo del ultimo commit de <carpeta de rescate>, sin cambiarlo (ya trae, o traera en unos minutos, la base de negocio con la libreria 2.0.0: su arnes tiene que llevar esa base al mismo H2 y apagar lo que esa libreria conecta fuera al arrancar). Hoy el migrado aun no envia nada: pon los sustitutos de las mismas clases si su libreria ya esta en el classpath del migrado; si no esta, dilo y no inventes clases. Los mismos nombres de fichero y el mismo formato que en el original.
+3. Arnes del migrado: lo mismo, traducido, para el codigo del ultimo commit de <carpeta de rescate>, sin cambiarlo. Ese commit trae la base de negocio con la libreria de doble ejecucion 2.0.0. Sus tests de src/test la apagan, porque su bloque de arranque de Oracle no casa con H2 en el modo de la base de negocio. En la prueba, el arnes del migrado trata esa libreria como el arnes del original trata la suya: si el del original la arranca contra el H2, el del migrado tambien (en el mismo modo de H2 que el original); si no se puede, dilo con el error exacto. Las dos bases del migrado van al mismo H2 donde se carga datos.sql, y se apaga lo que la libreria conecta fuera al arrancar (la cola de mensajes y el gestor de configuracion). Hoy el migrado aun no envia nada: pon los sustitutos de las mismas clases si su libreria ya esta en el classpath del migrado; si no esta, dilo y no inventes clases. Los mismos nombres de fichero y el mismo formato que en el original.
 4. Semillas del caso 20 del job mensual (prueba-local\casos\<job>\caso-20\datos.sql): que casen con sus ficheros de entrada, para que el original encuentre lo que busca y haga su trabajo. Las claves de los ficheros tienen que estar en las tablas que leen sus tres consultas. Una fila por rama: encuentra, no encuentra y producto especial. No cambies los ficheros de entrada ni los parametros. Valores inventados, como los que ya hay.
 5. Comprueba: copia tu arnes y el caso 20 a las dos copias y ejecuta mvn -q -o test-compile en cada una. En la copia del original, ejecuta mvn -o test -Dtest=PruebaLocalTest -Dsurefire.timeout=300 y mira que en target/prueba-local/<job>/caso-20/ haya envios/ y lo que el batch escribe. Si no los hay, corrige las semillas o el arnes y repite (tres veces como mucho).
 Comprobacion final: una tabla fichero cambiado | lado | que hace; la causa del error del esquema y como queda; que clase sustituyes en cada lado; y, en la copia del original, la lista de envios/ y de ficheros que deja el caso 20, con su estado.txt.
 Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
 ---
 Al acabar: la foto del final.
+
+R18. Si el padre de la empresa que usa rescate ya fija la version de la libreria de doble ejecucion, y cual (los micros la toman del padre; solo lee; sin IA; segundos; puede ir en otra ventana mientras Copilot sigue con R15).
+Donde: PowerShell, en la carpeta de rescate.
+---
+& {
+  $ErrorActionPreference = 'Continue'
+  $orig = [xml](Get-Content -Raw -LiteralPath '<original>\pom.xml')
+  $props = @{}
+  foreach ($p in @($orig.SelectNodes("/*[local-name()='project']/*[local-name()='properties']/*"))) { $props[$p.LocalName] = $p.InnerText.Trim() }
+  $aid = ''
+  foreach ($d in @($orig.SelectNodes("//*[local-name()='dependency']"))) {
+    $v = [string]$d.SelectSingleNode("*[local-name()='version']").InnerText
+    if ($v -match '^\$\{(.+)\}$' -and $props.ContainsKey($Matches[1])) { $v = $props[$Matches[1]] }
+    if ($v.Trim() -eq '1.1.8') { $aid = $d.SelectSingleNode("*[local-name()='artifactId']").InnerText.Trim(); break }
+  }
+  if (-not $aid) { throw 'No encuentro en el pom del original la dependencia en la version 1.1.8.' }
+  $sal = Join-Path (Get-Location).Path 'target\effective-pom.xml'
+  New-Item -ItemType Directory -Force -Path (Split-Path $sal) | Out-Null
+  mvn -q -o help:effective-pom ('-Doutput=' + $sal)
+  if ($LASTEXITCODE -ne 0) {
+    '== Sin red no ha podido; lo intento con red. Si tarda mas de 2 minutos: Ctrl+C y mandame la foto.'
+    mvn -q help:effective-pom ('-Doutput=' + $sal)
+    if ($LASTEXITCODE -ne 0) { throw 'mvn help:effective-pom fallo: mandame la foto.' }
+  }
+  $x = [xml](Get-Content -Raw -LiteralPath $sal)
+  $q = "*[local-name()='artifactId']='" + $aid + "'"
+  $gest = @($x.SelectNodes("/*[local-name()='project']/*[local-name()='dependencyManagement']/*[local-name()='dependencies']/*[local-name()='dependency'][" + $q + "]"))
+  $usa = @($x.SelectNodes("/*[local-name()='project']/*[local-name()='dependencies']/*[local-name()='dependency'][" + $q + "]"))
+  $pa = $x.SelectSingleNode("/*[local-name()='project']/*[local-name()='parent']")
+  if ($pa) { '== Padre de rescate: ' + $pa.SelectSingleNode("*[local-name()='artifactId']").InnerText + ':' + $pa.SelectSingleNode("*[local-name()='version']").InnerText }
+  $sb = $x.SelectSingleNode("/*[local-name()='project']/*[local-name()='dependencyManagement']/*[local-name()='dependencies']/*[local-name()='dependency'][*[local-name()='artifactId']='spring-boot']/*[local-name()='version']")
+  if ($sb) { '== Spring Boot que fija el padre: ' + $sb.InnerText }
+  if ($gest.Count -eq 0) { '== El padre NO fija la version de la libreria.' }
+  foreach ($d in $gest) { '== El padre fija la libreria en: ' + $d.SelectSingleNode("*[local-name()='version']").InnerText }
+  foreach ($d in $usa) { '== Rescate usa: ' + $d.SelectSingleNode("*[local-name()='version']").InnerText }
+  $todas = @($x.SelectNodes("//*[local-name()='dependency'][*[local-name()='artifactId']='" + $aid + "']"))
+  '== Veces que sale en el pom efectivo: ' + $todas.Count
+}
+---
+Al acabar: la foto entera.
 
 R16. El caso 20 del job mensual con la prueba arreglada. Tiene que salir DISTINTO: el original envia y el migrado de hoy aun no. Es el rojo antes de portar las piezas 2 y 3 (unos minutos).
 Donde: PowerShell, en la carpeta java-scripts.
