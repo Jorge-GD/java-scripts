@@ -223,43 +223,36 @@ Solo lee: sin cambios, sin commits y sin push. Escribe en espanol el texto de la
 ---
 
 BATCH 1
-Hecho: el PROMPT 56 (limpio en el migrado) y el 66 (la base de Spring Batch desde el Secret, los correos del original y la descripcion de la CI). Quedan 6 <PENDIENTE> en pre y pro y 8 en cert: el SFTP y la carpeta de log, que tiene que dar el equipo.
-1. El push del migrado, si no lo has hecho. En PowerShell, en la carpeta del migrado:
----
-git status -sb
----
-Si dice behind o diverged, para y mandame la foto. Si solo dice ahead:
----
-git push -u origin HEAD
-gh pr create --base development --fill
----
-Si gh dice que ya hay una PR, vale. Despues, en una ventana nueva de Copilot en la carpeta del migrado, el TEXTO DE LA PR (arriba, antes de BATCH 1), y pegalo en la descripcion de la PR.
-2. A la vez, la cobertura. La carpeta de rescate es la del migrado con -rescate al final. En PowerShell, en la carpeta java-scripts:
----
-git -C "<migrado>-rescate" status --short
----
-Si no saca nada:
----
-.\rescate.ps1 -Repo "<migrado>" -Cobertura
----
-Si saca algo, no lo lances: mandame la foto. Mientras corre, nada de Copilot en la carpeta de rescate.
-3. A la vez, en la ventana de Copilot del 66 (la del configmap), este texto:
----
-Dos cosas mas en este repo, en un commit sin PENDIENTE.md. Sin push. No escribas valores de secretos.
-1. env.sts-endpoint de cert sigue con <PENDIENTE>. Es un valor de la plataforma: ponlo como en el configmap de referencia en cert (cita fichero:linea), como ya hiciste con el otro endpoint de seguridad. Si la referencia no lo tiene en cert, quita esa linea y dimelo.
-2. .gitignore lleva un patron con el nombre del batch de referencia. Mira quien lo trajo: git log --oneline --follow -- .gitignore y git diff <rama del remoto> HEAD -- .gitignore. Si lo trajo esta migracion, ponlo con el nombre de este batch, o quitalo si no casa con ningun fichero de aqui. Si lo trajo el remoto, no lo toques.
-Comprobacion final: cuantos <PENDIENTE> quedan en cada entorno (todos, sin contar PENDIENTE.md) y en el README, git status limpio y git log --oneline -4.
-Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
----
-4. Cuando acabe el 3, el push del configmap a una rama nueva. En PowerShell, en la carpeta de su repo de configmap:
+Hecho: -Cobertura (78,8 % -> 84,3 %, un commit de tests en rescate) y el seguimiento del 66 (configmap listo: quedan 6 <PENDIENTE> en pre y pro y 7 en cert, del SFTP y del log, para el equipo).
+No uses los git merge que saca rescate.ps1 al final: eso lo hace el cierre.
+1. Ahora, el push del configmap a una rama nueva. En PowerShell, en la carpeta de su repo de configmap:
 ---
 git status -sb
 git switch -c feature/migracion-java21
 git push -u origin feature/migracion-java21
 gh pr create --base main --fill
 ---
-Si gh falla porque no hay main, mandame la foto. Despues, el TEXTO DE LA PR en la ventana de Copilot del configmap, y pegalo en la descripcion de la PR.
-5. Mandame las fotos: el push del migrado, el final de -Cobertura, el del texto 3 y el push del configmap. Cuando acabe -Cobertura: otro cierre (sin prueba) y git push del migrado.
+Si gh falla porque no hay main, mandame la foto. Despues, en la ventana de Copilot del configmap, el TEXTO DE LA PR (arriba, antes de BATCH 1), y pegalo en la descripcion de la PR.
+2. Despues del push del configmap, el cierre (sin prueba: solo cambian tests). En PowerShell, en la carpeta java-scripts, el mismo comando de antes:
+---
+.\migracion.ps1 -Legacy "<original>" -Migrado "<migrado>" -Cierre
+---
+Mientras corre, nada de Copilot en el configmap ni en rescate.
+3. Cuando acabe el cierre, el push del migrado. En PowerShell, en la carpeta del migrado:
+---
+git status -sb
+---
+Si dice behind o diverged, para y mandame la foto. Si ya hiciste antes el push y la PR:
+---
+git push
+---
+Si no:
+---
+git push -u origin HEAD
+gh pr create --base development --fill
+---
+Despues, en una ventana nueva de Copilot en la carpeta del migrado, el TEXTO DE LA PR, y pegalo en la descripcion de la PR.
+4. Mandame las fotos del push del configmap, del final del cierre y del push del migrado.
 
 BATCH 2
 Hecho: el cierre, el PROMPT 56 y los dos textos (el fichero de salida fuera de git en el migrado; en el configmap, la base de Spring Batch desde el Secret, las claves y la descripcion).

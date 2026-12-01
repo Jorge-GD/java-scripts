@@ -192,37 +192,37 @@ window.PLAN = {
     "nota": "Hecho el 01-12: limpio en el migrado; parent y Java como la referencia."
    },
    {
-    "id": "push",
-    "tipo": "espera",
-    "texto": "Ahora: push del migrado (git push -u origin HEAD) y su PR contra development. Despues, el texto de la PR."
-   },
-   {
     "id": "cobertura",
     "tipo": "espera",
-    "texto": "A la vez: git status en la carpeta de rescate y rescate.ps1 -Cobertura (78,8 %, falta el 80 %).",
-    "aLaVez": true
+    "texto": "Hecho el 01-12: 78,8 % -> 84,3 %, un commit de tests en rescate.",
+    "hecho": true
    },
    {
     "id": "seguimiento-66",
     "tipo": "espera",
-    "texto": "A la vez, en la ventana del 66: el endpoint de cert y el patron de .gitignore (texto 3 de COMANDOS).",
-    "aLaVez": true
+    "texto": "Hecho el 01-12: el endpoint de cert y el patron de .gitignore; quedan 6, 6 y 7 PENDIENTE del equipo.",
+    "hecho": true
    },
    {
     "id": "push-configmap",
     "tipo": "espera",
-    "texto": "Despues del texto 3: push del configmap a una rama nueva, con su PR contra main."
+    "texto": "Ahora: push del configmap a una rama nueva, con su PR contra main."
    },
    {
     "id": "cierre-4",
     "tipo": "comando",
     "comando": "cierre",
-    "nota": "Cuando acabe -Cobertura: otro cierre, sin prueba. Despues, git push del migrado."
+    "nota": "Despues del push del configmap: otro cierre, sin prueba (solo cambian tests)."
+   },
+   {
+    "id": "push",
+    "tipo": "espera",
+    "texto": "Cuando acabe el cierre: push del migrado y su PR contra development. Despues, el texto de la PR."
    },
    {
     "id": "sonar",
     "tipo": "espera",
-    "texto": "Cuando la PR tenga el analisis: git pull en la carpeta java-scripts (no mientras corre -Cobertura), el xlsx y rescate.ps1 -Sonar, sin ajustes."
+    "texto": "Cuando la PR tenga el analisis: git pull en la carpeta java-scripts, el xlsx y rescate.ps1 -Sonar, sin ajustes."
    }
   ],
   "2": [
