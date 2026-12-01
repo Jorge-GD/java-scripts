@@ -871,8 +871,8 @@ window.PLAN = {
    {
     "id": "limpiar-carpetas",
     "tipo": "espera",
-    "texto": "Ahora (decision del usuario): comprobar que no queda nada sin subir, borrar las carpetas que sobran, quitar el sufijo y git worktree repair.",
-    "aLaVez": false
+    "texto": "Hecho el 01-12 (decision del usuario): una sola carpeta del migrado, sin sufijo, y rescate sin sufijo; respaldo, stash y git worktree repair. Despues, paso.ps1 -Configurar.",
+    "hecho": true
    },
    {
     "id": "base-documental",
