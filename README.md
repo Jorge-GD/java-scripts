@@ -321,3 +321,22 @@ Lo de la IA queda en `migracion-<batch>\prueba-local\`: `arnes\`, `casos\`, `tar
 
 Banco de pruebas: `tests\probar-local.ps1`, con un Copilot y un Maven de mentira. Solo necesita `git`.
 
+## Lanzar un paso de PROMPTS.txt (paso.ps1)
+
+`paso.ps1` lanza **un** paso de un bloque `BATCH <n>` de `PROMPTS.txt` (el que está junto a él) en su carpeta, guarda el resultado en un fichero y saca un resumen de 13 líneas para una sola foto. Un paso de PowerShell se corre con el mismo PowerShell que lanza el script y su salida se ve mientras corre. Uno de Copilot (en ventana nueva) se lanza con `CopilotExe` y `CopilotArgs` de `ajustes.json`, con `--add-dir` de cada carpeta del batch que exista y, si su texto dice «solo lee», sin escribir ni hacer commits.
+
+```powershell
+.\paso.ps1 5 -Configurar    # una vez por batch: pide la carpeta del migrado y la del configmap (deben existir; el migrado, con migracion-*\datos\estado.json)
+.\paso.ps1 5                # el paso de AHORA; si AHORA nombra varios, da la orden de cada uno (cada uno en su ventana) y no lanza ninguno
+.\paso.ps1 5 R1             # ese paso
+.\paso.ps1 5 R1 -Ver        # dice lo que lanzaría (tipo, carpeta, texto con las carpetas puestas, argumentos de Copilot) y no lanza nada
+.\paso.ps1 5 R1 -Seguido    # tras un paso de PowerShell que acaba bien, sigue con el siguiente de su parte mientras sea de PowerShell, se lance solo, no sea un push y su título no nombre un paso de la otra parte
+```
+
+- **Qué carpeta.** La palabra de su línea `Donde:`: `carpeta java-scripts`, `carpeta del migrado`, `carpeta de rescate`, `carpeta del configmap` (o `repo de configmap`) o `carpeta del original`. Si no reconoce ninguna, para con código 2. El original y la referencia salen de `estado.json`; la carpeta de rescate es la del migrado más `-rescate`.
+- **Qué cambia en el texto.** `<original>`, `<migrado>`, `<carpeta del migrado>`, `<carpeta de rescate>`, `<carpeta del configmap>` y `<carpeta de la referencia>`. En un paso de PowerShell, cualquier otro `<...>` se pide antes de lanzarlo; en uno de Copilot se deja como está.
+- **Lo que no lanza.** Un seguimiento en la misma ventana, un paso sin texto o con varios, y todo texto con `git push` o `gh pr create`: enseña el paso tal cual y dice que lo haces tú.
+- **Dónde queda.** `resultados\B<n>-<xx>\<id>-<título>.txt` (fecha, paso, tipo, carpeta, texto lanzado, salida entera, código y duración) y una copia del último en `ultimo-repo.txt` (pasos R) o `ultimo-cm.txt` (pasos C). Llevan datos reales: git los ignora. La configuración está en `paso.json`, junto a `ajustes.json`, fuera del repo.
+- **Salida.** 0 bien; 1 el paso falló; 2 uso o configuración (batch que no está o sin configurar, id que no existe, carpeta desconocida); 3 paso manual; 4 paso de push.
+
+Banco de pruebas: `tests\probar-paso.ps1`, con un Copilot de mentira. No necesita git, Maven ni Copilot.

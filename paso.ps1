@@ -1,0 +1,464 @@
+<#
+paso.ps1 - Lanza UN paso de un bloque BATCH de PROMPTS.txt en su carpeta, guarda el resultado en un fichero y saca un resumen corto, para
+hacer una sola foto. Compatible con Windows PowerShell 5.1 y PowerShell 7. Solo ASCII a proposito.
+Necesita comun.ps1 y PROMPTS.txt (el que genera carriles/montar.py) junto a este script.
+
+QUE HACE
+  PROMPTS.txt trae, por batch, sus pasos: R1, R2... (el repo del migrado) y C1, C2... (el configmap). Cada paso dice en su linea 'Donde:'
+  si es de PowerShell o de Copilot y en que carpeta, y lleva su texto entre dos lineas '---' (o el de un 'PROMPT <n>' numerado).
+  Se lanza solo un paso de PowerShell o de Copilot en ventana nueva con un unico texto. Los demas (un seguimiento en la misma ventana, sin
+  texto o con varios) los haces tu: los ensena tal cual y sale con 3. Un texto con git push o gh pr create nunca se lanza: sale con 4.
+  PowerShell: en la carpeta del paso, con el mismo PowerShell que corre este script; la salida se ve mientras corre. Copilot: con CopilotExe
+  y los CopilotArgs de ajustes.json, con --add-dir de cada carpeta del batch que exista y, si el texto dice 'solo lee', sin escribir ni
+  hacer commits.
+  En el texto cambia <original>, <migrado>, <carpeta del migrado>, <carpeta de rescate>, <carpeta del configmap> y <carpeta de la
+  referencia> por sus carpetas. En un paso de PowerShell, cualquier otro <...> que quede se pide antes de lanzarlo.
+  Deja el resultado en resultados\B<n>-<xx>\<id>-<titulo>.txt (con ultimo-repo.txt o ultimo-cm.txt, la copia del ultimo) y saca 13 lineas.
+
+USO
+  .\paso.ps1 5 -Configurar    # una vez por batch: pide la carpeta del migrado y la del configmap y las guarda en <carpeta de ajustes.json>\paso.json
+  .\paso.ps1 5                # el paso de AHORA; si AHORA nombra varios, da la orden de cada uno y no lanza ninguno
+  .\paso.ps1 5 R1             # ese paso
+  .\paso.ps1 5 R1 -Ver        # dice lo que lanzaria y no lanza nada (no pide los <...> que queden)
+  .\paso.ps1 5 R1 -Seguido    # tras un paso de PowerShell que acaba bien, sigue con el siguiente de su parte mientras sea de PowerShell,
+                              # se lance solo, no sea un push y su titulo no nombre un paso de la otra parte
+  Salida: 0 bien; 1 el paso fallo; 2 uso o configuracion; 3 paso manual; 4 paso de push.
+  Antes de darlo por bueno, pasa tests\probar-paso.ps1.
+#>
+param(
+  [Parameter(Position = 0)][string]$Batch = '',
+  [Parameter(Position = 1)][string]$Paso = '',
+  [switch]$Configurar,
+  [switch]$Ver,
+  [switch]$Seguido
+)
+$ErrorActionPreference = 'Stop'
+. (Join-Path $PSScriptRoot 'comun.ps1')
+
+# Las tres letras con tilde que dice el script (el codigo es ASCII).
+$e_ = [string][char]0xE9
+$u_ = [string][char]0xFA
+
+# La palabra del Donde -> la carpeta del paso (la que sale antes en la linea).
+$PalabrasCarpeta = [ordered]@{
+  'java-scripts' = '(?i)carpeta java-scripts'
+  'migrado'      = '(?i)carpeta del migrado'
+  'rescate'      = '(?i)carpeta de rescate'
+  'configmap'    = '(?i)carpeta del configmap|repo de configmap'
+  'original'     = '(?i)carpeta del original'
+}
+
+# El marcador del texto -> la carpeta que lo sustituye.
+$Marcadores = [ordered]@{
+  '<original>'                   = 'original'
+  '<migrado>'                    = 'migrado'
+  '<carpeta del migrado>'        = 'migrado'
+  '<carpeta de rescate>'         = 'rescate'
+  '<carpeta del configmap>'      = 'configmap'
+  '<carpeta de la referencia>'   = 'referencia'
+}
+
+function Termina([int]$Codigo, [string]$Mensaje = '') {
+  if ($Mensaje -and $Codigo -eq 0) { Info $Mensaje }
+  elseif ($Mensaje) { Fallo $Mensaje }
+  exit $Codigo
+}
+
+function Show-Uso {
+  Fallo 'Uso: .\paso.ps1 <n> [<id>] [-Ver] [-Seguido]   o   .\paso.ps1 <n> -Configurar'
+  Info '  <n>        el batch (BATCH <n> de PROMPTS.txt)'
+  Info '  <id>       el paso (R1, C1...); sin id, el de AHORA'
+  Info '  -Ver       dice lo que lanzaria y no lanza nada'
+  Info '  -Seguido   tras un paso de PowerShell que acaba bien, sigue con el siguiente de su parte'
+  Info '  -Configurar  pide y guarda la carpeta del migrado y la del configmap del batch'
+}
+
+# ============================== CONFIGURACION ==============================
+# paso.json, junto a ajustes.json (fuera del repo): { "<n>": { "migrado": "...", "configmap": "..." } }.
+function Get-RutaPaso { return (Join-Path (Split-Path -Parent (Get-RutaAjustes)) 'paso.json') }
+
+# Lo guardado en paso.json: el batch -> su objeto (migrado, configmap). Vacio si no hay fichero.
+function Read-ConfigPaso {
+  $todo = [ordered]@{}
+  $ruta = Get-RutaPaso
+  if (-not (Test-Path -LiteralPath $ruta)) { return $todo }
+  try { $o = [System.IO.File]::ReadAllText($ruta) | ConvertFrom-Json }
+  catch { Termina 2 ("No puedo leer ${ruta}: " + $_.Exception.Message) }
+  foreach ($p in $o.PSObject.Properties) { $todo[$p.Name] = $p.Value }
+  return $todo
+}
+
+# El estado.json mas reciente de <Migrado>\migracion-*\datos, ya leido, o $null si no hay.
+function Get-EstadoMigrado([string]$Migrado) {
+  $estados = @(Get-ChildItem -LiteralPath $Migrado -Directory -Filter 'migracion-*' -ErrorAction SilentlyContinue |
+    ForEach-Object { Get-Item -LiteralPath (Join-Path (Join-Path $_.FullName 'datos') 'estado.json') -ErrorAction SilentlyContinue } |
+    Sort-Object LastWriteTime -Descending)
+  if ($estados.Count -eq 0) { return $null }
+  return ([System.IO.File]::ReadAllText($estados[0].FullName) | ConvertFrom-Json)
+}
+
+function Read-Carpeta([string]$Pregunta) {
+  $v = ([string](Read-Host $Pregunta)).Trim().Trim('"')
+  if (-not $v -or -not (Test-Path -LiteralPath $v -PathType Container)) { Termina 2 "No existe la carpeta: $v. No guardo nada." }
+  return (Resolve-Dir $v)
+}
+
+function Save-ConfigPaso([string]$N) {
+  $migrado = Read-Carpeta "Carpeta del migrado del batch $N"
+  if ($null -eq (Get-EstadoMigrado $migrado)) { Termina 2 "No encuentro migracion-*\datos\estado.json en $migrado. No guardo nada." }
+  $configmap = Read-Carpeta "Carpeta del configmap del batch $N"
+  $todo = Read-ConfigPaso
+  $todo[$N] = [ordered]@{ migrado = $migrado; configmap = $configmap }
+  $ruta = Get-RutaPaso
+  [void](New-Item -ItemType Directory -Path (Split-Path -Parent $ruta) -Force)
+  [System.IO.File]::WriteAllText($ruta, (ConvertTo-Json -InputObject $todo -Depth 4), $Utf8)
+  Bien "Guardado en ${ruta}: batch $N."
+}
+
+function Get-ConfigBatch([string]$N) {
+  $c = (Read-ConfigPaso)[$N]
+  if (-not $c -or -not $c.migrado -or -not $c.configmap) { Termina 2 "El batch $N no esta configurado: .\paso.ps1 $N -Configurar" }
+  return $c
+}
+
+# Las carpetas del batch por su palabra: las dos guardadas, rescate, java-scripts y, de estado.json, el original y la referencia.
+function Get-Carpetas($Config) {
+  $c = [ordered]@{ 'java-scripts' = $PSScriptRoot; migrado = $Config.migrado; rescate = ($Config.migrado + '-rescate'); configmap = $Config.configmap; original = ''; referencia = '' }
+  $estado = Get-EstadoMigrado $Config.migrado
+  if ($estado) { $c.original = [string]$estado.legacy; $c.referencia = [string]$estado.plantilla }
+  return $c
+}
+
+# ============================== PROMPTS.txt ==============================
+# El bloque del BATCH <N>: su sufijo (xx) y sus lineas, hasta el siguiente BATCH o la linea 'Para la CI de la PR de cada batch'. $null si no esta.
+function Get-BloqueBatch([string[]]$Lineas, [int]$N) {
+  $ini = -1
+  $xx = ''
+  for ($i = 0; $i -lt $Lineas.Count; $i++) {
+    if ($ini -lt 0) {
+      if ($Lineas[$i] -match '^BATCH (\d+) \(([^)]*)\)' -and [int]$Matches[1] -eq $N) { $ini = $i; $xx = $Matches[2] }
+    }
+    elseif ($Lineas[$i] -match '^BATCH ' -or $Lineas[$i].StartsWith('Para la CI de la PR de cada batch')) {
+      return [pscustomobject]@{ Xx = $xx; Lineas = @($Lineas[$ini..($i - 1)]) }
+    }
+  }
+  if ($ini -lt 0) { return $null }
+  return [pscustomobject]@{ Xx = $xx; Lineas = @($Lineas[$ini..($Lineas.Count - 1)]) }
+}
+
+# Los PROMPT numerados: numero -> texto (tras una linea en blanco, hasta dos lineas en blanco seguidas).
+function Get-TextosPrompt([string[]]$Lineas) {
+  $r = @{}
+  for ($i = 0; $i -lt $Lineas.Count; $i++) {
+    if ($Lineas[$i] -match '^PROMPT (\d+) \(') {
+      $num = $Matches[1]
+      $texto = New-Object System.Collections.Generic.List[string]
+      for ($j = $i + 2; $j -lt $Lineas.Count; $j++) {
+        if (-not $Lineas[$j].Trim() -and ($j + 1 -ge $Lineas.Count -or -not $Lineas[$j + 1].Trim())) { break }
+        $texto.Add($Lineas[$j])
+      }
+      $r[$num] = $texto -join "`n"
+    }
+  }
+  return $r
+}
+
+# Los pasos de un bloque. Un paso es una linea 'R1. titulo' (o C1) fuera de los textos entre '---'; su cuerpo llega hasta el siguiente
+# paso, la siguiente parte ('== ... ==') o el final. Cada uno: Id, Titulo, Parte (R o C), Donde (su primera linea 'Donde:'), Cuerpo (todas
+# sus lineas) y Textos (lo que va entre cada par de '---').
+function Get-Pasos([string[]]$Lineas) {
+  $pasos = New-Object System.Collections.Generic.List[object]
+  $actual = $null
+  $dentro = $false
+  $texto = $null
+  foreach ($l in $Lineas) {
+    if ($l -ceq '---') {
+      if ($actual) {
+        $actual.Cuerpo.Add($l)
+        if ($dentro) { $actual.Textos.Add($texto -join "`n") } else { $texto = New-Object System.Collections.Generic.List[string] }
+      }
+      $dentro = -not $dentro
+      continue
+    }
+    if ($dentro) {
+      if ($actual) { $actual.Cuerpo.Add($l) }
+      $texto.Add($l)
+      continue
+    }
+    if ($l -match '^([RC]\d+)\. (.+)$') {
+      $actual = [pscustomobject]@{ Id = $Matches[1]; Titulo = $Matches[2]; Parte = $Matches[1].Substring(0, 1); Donde = ''
+        Cuerpo = (New-Object System.Collections.Generic.List[string]); Textos = (New-Object System.Collections.Generic.List[string]) }
+      $pasos.Add($actual)
+    }
+    elseif ($l -match '^== .* ==$') { $actual = $null }
+    elseif ($actual) {
+      $actual.Cuerpo.Add($l)
+      if (-not $actual.Donde -and $l -match '^Donde:') { $actual.Donde = $l }
+    }
+  }
+  foreach ($p in $pasos) { while ($p.Cuerpo.Count -gt 0 -and -not $p.Cuerpo[$p.Cuerpo.Count - 1].Trim()) { $p.Cuerpo.RemoveAt($p.Cuerpo.Count - 1) } }
+  return $pasos.ToArray()
+}
+
+# Los pasos que nombra la linea AHORA del bloque, sin repetir y en su orden.
+function Get-IdsAhora($Bloque) {
+  $ahora = $Bloque.Lineas | Where-Object { $_ -match '^AHORA:' } | Select-Object -First 1
+  return @([regex]::Matches([string]$ahora, '\b[RC]\d+\b') | ForEach-Object { $_.Value } | Select-Object -Unique)
+}
+
+# ============================== QUE HACER CON UN PASO ==============================
+function Get-TipoPaso([string]$Donde) {
+  $m = [regex]::Match($Donde, '(?i)PowerShell|Copilot')
+  if (-not $m.Success) { return '' }
+  if ($m.Value -like 'p*') { return 'PowerShell' }
+  return 'Copilot'
+}
+
+# El texto del primer PROMPT numerado que nombra el titulo o el cuerpo del paso (y esta en PROMPTS.txt); '' si ninguno.
+function Get-TextoPrompt($Paso) {
+  foreach ($m in [regex]::Matches($Paso.Titulo + "`n" + ($Paso.Cuerpo -join "`n"), 'PROMPT (\d+)')) {
+    if ($Ctx.Prompts.ContainsKey($m.Groups[1].Value)) { return $Ctx.Prompts[$m.Groups[1].Value] }
+  }
+  return ''
+}
+
+# Que se hace con el paso: Clase 'lanzar' (con su Texto), 'push' o 'manual' (con su Motivo). Tipo es PowerShell, Copilot o ''.
+function Get-PlanPaso($Paso) {
+  $textos = @($Paso.Textos | Where-Object { $_.Trim() })
+  if ($textos.Count -eq 0) {
+    $propio = Get-TextoPrompt $Paso
+    if ($propio.Trim()) { $textos = @($propio) }
+  }
+  $plan = [pscustomobject]@{ Clase = 'manual'; Motivo = ''; Tipo = (Get-TipoPaso $Paso.Donde); Texto = ''; Carpeta = '' }
+  if (-not $plan.Tipo) { $plan.Motivo = 'su linea Donde no dice si es de PowerShell o de Copilot' }
+  elseif ($plan.Tipo -eq 'Copilot' -and $Paso.Donde -match '(?i)misma ventana') { $plan.Motivo = 'es un seguimiento en la misma ventana de Copilot' }
+  elseif ($textos.Count -eq 0) { $plan.Motivo = 'no tiene ningun texto entre --- ni un PROMPT numerado' }
+  elseif ($textos.Count -gt 1) { $plan.Motivo = 'tiene mas de un texto entre ---' }
+  else {
+    $plan.Texto = $textos[0]
+    $plan.Clase = 'lanzar'
+    if ($plan.Texto -match '(?i)\bgit\s+push\b|\bgh\s+pr\s+create\b') { $plan.Clase = 'push' }
+  }
+  return $plan
+}
+
+# La palabra de la carpeta de un paso (la primera que nombra su linea Donde); '' si no reconoce ninguna.
+function Get-CarpetaPaso([string]$Donde) {
+  $mejor = ''
+  $pos = [int]::MaxValue
+  foreach ($palabra in $PalabrasCarpeta.Keys) {
+    $m = [regex]::Match($Donde, $PalabrasCarpeta[$palabra])
+    if ($m.Success -and $m.Index -lt $pos) { $mejor = $palabra; $pos = $m.Index }
+  }
+  return $mejor
+}
+
+function Convert-Marcadores([string]$Texto) {
+  foreach ($m in $Marcadores.Keys) {
+    $ruta = $Ctx.Carpetas[$Marcadores[$m]]
+    if ($ruta) { $Texto = $Texto.Replace($m, $ruta) }
+  }
+  return $Texto
+}
+
+# Los <...> que quedan en un texto de PowerShell, sin repetir.
+function Get-Pendientes([string]$Texto) {
+  return @([regex]::Matches($Texto, '<[A-Za-z][^<>\r\n]*>') | ForEach-Object { $_.Value } | Select-Object -Unique)
+}
+
+function Read-Pendientes([string]$Texto) {
+  foreach ($m in (Get-Pendientes $Texto)) {
+    $v = ([string](Read-Host "Valor para $m")).Trim()
+    if (-not $v) { Termina 2 "Sin valor para ${m}: no lanzo el paso." }
+    $Texto = $Texto.Replace($m, $v)
+  }
+  return $Texto
+}
+
+# Los argumentos de Copilot: los de Get-ArgsCopilot (con --add-dir de las carpetas del batch que existen) y, si el texto dice 'solo lee',
+# sin escribir ni hacer commits.
+function Get-ArgsPasoCopilot([string]$Texto) {
+  $c = $Ctx.Carpetas
+  $a = Get-ArgsCopilot $Texto '' '' @($c.original, $c.referencia, $c.migrado, $c.rescate, $c.configmap) $false
+  if ($Texto -match '(?i)solo lee') { $a += @('--deny-tool=write', '--deny-tool=shell(git commit)') }
+  return $a
+}
+
+# ============================== LANZAR ==============================
+# Un paso de PowerShell en $Dir. El texto va codificado (-EncodedCommand): asi las comillas llegan intactas en Windows PowerShell 5.1.
+# La salida se ve mientras corre. Devuelve Codigo, Salida (lineas) y Segundos.
+function Invoke-PasoPowerShell([string]$Texto, [string]$Dir) {
+  $salida = New-Object System.Collections.Generic.List[string]
+  $reloj = [System.Diagnostics.Stopwatch]::StartNew()
+  $codificado = [Convert]::ToBase64String([System.Text.Encoding]::Unicode.GetBytes($Texto))
+  $ErrorActionPreference = 'Continue'
+  Push-Location -LiteralPath $Dir
+  try {
+    & (Get-PowerShellExe) -NoProfile -OutputFormat Text -EncodedCommand $codificado 2>&1 | ForEach-Object { $linea = "$_"; Write-Host $linea; $salida.Add($linea) }
+    $codigo = $LASTEXITCODE
+  }
+  finally { Pop-Location }
+  return [pscustomobject]@{ Codigo = $codigo; Salida = $salida.ToArray(); Segundos = $reloj.Elapsed.TotalSeconds }
+}
+
+# Un paso de Copilot en $Dir, sin tope de tiempo y con el latido de siempre. Devuelve lo mismo que Invoke-PasoPowerShell.
+function Invoke-PasoCopilot([string[]]$A, [string]$Dir) {
+  $latido = Start-Latido 'Copilot' $Cfg.SegundosLatido
+  try { $r = Invoke-Proceso $Cfg.CopilotExe $A $Dir ([int]::MaxValue) }
+  catch { Termina 2 $_.Exception.Message }
+  finally { Stop-Latido $latido }
+  return [pscustomobject]@{ Codigo = $r.Codigo; Salida = @($r.Texto -split "\r?\n"); Segundos = $r.Segundos }
+}
+
+# <titulo corto>: el titulo en minusculas, solo letras y numeros ASCII unidos con '-', como mucho 40 caracteres.
+function Get-TituloCorto([string]$Titulo) {
+  $t = $Titulo.Normalize([System.Text.NormalizationForm]::FormD) -replace '\p{Mn}', ''
+  $t = ($t.ToLowerInvariant() -replace '[^a-z0-9]+', '-').Trim('-')
+  if ($t.Length -gt 40) { $t = $t.Substring(0, 40).Trim('-') }
+  return $t
+}
+
+# Guarda el resultado en resultados\B<n>-<xx>\<id>-<titulo>.txt y su copia en ultimo-repo.txt o ultimo-cm.txt. Devuelve el nombre del fichero.
+function Save-Resultado($Paso, $Plan, [string]$Texto, $R, [string]$Min) {
+  $carpeta = Join-Path (Join-Path $PSScriptRoot 'resultados') ("B$($Ctx.N)-$($Ctx.Xx)")
+  [void](New-Item -ItemType Directory -Path $carpeta -Force)
+  $nombre = $Paso.Id + '-' + (Get-TituloCorto $Paso.Titulo) + '.txt'
+  $ruta = Join-Path $carpeta $nombre
+  $lineas = @(('Fecha: ' + (Get-Date -Format 'yyyy-MM-dd HH:mm:ss')), "Batch: $($Ctx.N) ($($Ctx.Xx))", "Paso: $($Paso.Id)", "Titulo: $($Paso.Titulo)",
+    "Tipo: $($Plan.Tipo)", "Carpeta: $($Plan.Carpeta)", '--- Texto lanzado ---', $Texto, '--- Salida ---') + $R.Salida + @('--- Fin ---', "Codigo: $($R.Codigo)", "Duracion: $Min min")
+  [System.IO.File]::WriteAllLines($ruta, [string[]]$lineas, $Utf8)
+  $ultimo = 'ultimo-repo.txt'
+  if ($Paso.Parte -ceq 'C') { $ultimo = 'ultimo-cm.txt' }
+  Copy-Item -LiteralPath $ruta -Destination (Join-Path $PSScriptRoot $ultimo) -Force
+  return $nombre
+}
+
+# El paso que sigue al dado en su parte (R con R, C con C), o $null.
+function Get-SiguientePaso($Paso) {
+  $i = [array]::IndexOf($Ctx.Pasos, $Paso)
+  return ($Ctx.Pasos | Select-Object -Skip ($i + 1) | Where-Object { $_.Parte -ceq $Paso.Parte } | Select-Object -First 1)
+}
+
+function Get-LineaSiguiente($Paso) {
+  $sig = Get-SiguientePaso $Paso
+  if (-not $sig) { return 'Siguiente: nada en esta parte' }
+  $l = "Siguiente: $($sig.Id) $($sig.Titulo)"
+  if ((Get-PlanPaso $sig).Clase -ne 'lanzar') { $l += ' - lo haces tu' }
+  return $l
+}
+
+function Get-Cabecera($Paso) { return "== BATCH $($Ctx.N) ($($Ctx.Xx)) - $($Paso.Id) - $($Paso.Titulo) ==" }
+
+function Write-Resumen($Paso, $Plan, [string]$Nombre, $R, [string]$Min) {
+  $estado = 'acabado'
+  if ($R.Codigo -ne 0) { $estado = "fallo, codigo $($R.Codigo)" }
+  Info (Get-Cabecera $Paso)
+  if ($R.Codigo -eq 0) { Bien "$($Plan.Tipo) en $($Plan.Carpeta) - $Min min - $estado" } else { Fallo "$($Plan.Tipo) en $($Plan.Carpeta) - $Min min - $estado" }
+  Info ("Log: resultados\B$($Ctx.N)-$($Ctx.Xx)\$Nombre")
+  Info '--- Final ---'
+  foreach ($l in @($R.Salida | Where-Object { $_.Trim() } | Select-Object -Last 8)) { Info $l }
+  Info (Get-LineaSiguiente $Paso)
+}
+
+# Un paso que no se lanza: el cuerpo tal cual y por que lo haces tu. Devuelve 3 (manual) o 4 (push).
+function Show-ATu($Paso, $Plan) {
+  Info (Get-Cabecera $Paso)
+  foreach ($l in $Paso.Cuerpo) { Info $l }
+  if ($Plan.Clase -eq 'push') {
+    Aviso ("Este paso lo haces t${u_}: lleva git push o gh pr create, y el push lo lanzas t$u_ (paso.ps1 nunca lo lanza).")
+    return 4
+  }
+  Aviso ("Este paso lo haces t${u_}: " + $Plan.Motivo + '.')
+  return 3
+}
+
+# Lo que lanzaria el paso, sin lanzarlo.
+function Show-Ver($Paso, $Plan, [string]$Dir, [string]$Texto, [string[]]$ArgsCopilot) {
+  Info (Get-Cabecera $Paso)
+  Info "Lanzaria: $($Plan.Tipo) en $($Plan.Carpeta) ($Dir)"
+  if ($ArgsCopilot.Count -gt 0) {
+    $mostrar = @($ArgsCopilot)
+    $mostrar[1] = '<texto>'
+    Info ("Copilot: $($Cfg.CopilotExe) " + ($mostrar -join ' '))
+  }
+  Info '--- Texto ---'
+  Info $Texto
+  Info '---'
+  if ($Plan.Tipo -eq 'PowerShell' -and (Get-Pendientes $Texto).Count -gt 0) { Info 'Los <...> que quedan se piden al lanzarlo.' }
+}
+
+# Hace lo que toca con un paso. Devuelve su codigo de salida: 0, 1 (el paso fallo), 3 (manual) o 4 (push); un error de uso sale con 2.
+function Invoke-Paso($Paso) {
+  $plan = Get-PlanPaso $Paso
+  if ($plan.Clase -ne 'lanzar') { return (Show-ATu $Paso $plan) }
+  $plan.Carpeta = Get-CarpetaPaso $Paso.Donde
+  if (-not $plan.Carpeta) { Termina 2 ("No s$e_ qu$e_ carpeta es: " + $Paso.Donde) }
+  $dir = $Ctx.Carpetas[$plan.Carpeta]
+  if (-not $dir -or -not (Test-Path -LiteralPath $dir -PathType Container)) { Termina 2 "La carpeta $($plan.Carpeta) no existe: $dir" }
+  $texto = Convert-Marcadores $plan.Texto
+  $argsCopilot = @()
+  if ($plan.Tipo -eq 'Copilot') { $argsCopilot = Get-ArgsPasoCopilot $texto }
+  if ($Ver) { Show-Ver $Paso $plan $dir $texto $argsCopilot; return 0 }
+  if ($plan.Tipo -eq 'Copilot') { $r = Invoke-PasoCopilot $argsCopilot $dir }
+  else {
+    $texto = Read-Pendientes $texto
+    $r = Invoke-PasoPowerShell $texto $dir
+  }
+  $min = ([Math]::Round($r.Segundos / 60, 1)).ToString('0.0', [System.Globalization.CultureInfo]::InvariantCulture)
+  Write-Resumen $Paso $plan (Save-Resultado $Paso $plan $texto $r $min) $r $min
+  if ($r.Codigo -eq 0) { return 0 }
+  return 1
+}
+
+# Por que -Seguido no sigue con $Siguiente; '' si puede seguir.
+function Get-MotivoSeguido($Siguiente) {
+  if (-not $Siguiente) { return 'no hay mas pasos en esta parte' }
+  $plan = Get-PlanPaso $Siguiente
+  if ($plan.Clase -eq 'push') { return 'lleva un push: lo lanzas tu' }
+  if ($plan.Clase -eq 'manual') { return 'lo haces tu (' + $plan.Motivo + ')' }
+  if ($plan.Tipo -ne 'PowerShell') { return 'es de Copilot: lanzalo a parte' }
+  $otra = 'C'
+  if ($Siguiente.Parte -ceq 'C') { $otra = 'R' }
+  $nombrado = [regex]::Match($Siguiente.Titulo, "\b${otra}\d+\b")
+  if ($nombrado.Success) { return "su titulo nombra un paso de la otra parte ($($nombrado.Value))" }
+  return ''
+}
+
+# ================================ PRINCIPAL ================================
+[void](Read-CfgFile (Get-RutaAjustes) @() $false)   # ajustes.json: CopilotExe y CopilotArgs; lleva claves de otros scripts, ninguna avisa
+if ($Batch -notmatch '^\d+$') { Show-Uso; exit 2 }
+$Batch = [string][int]$Batch
+if ($Configurar) { Save-ConfigPaso $Batch; exit 0 }
+
+$rutaPrompts = Join-Path $PSScriptRoot 'PROMPTS.txt'
+if (-not (Test-Path -LiteralPath $rutaPrompts)) { Termina 2 "No encuentro PROMPTS.txt junto a paso.ps1: $rutaPrompts" }
+$lineasPrompts = [System.IO.File]::ReadAllLines($rutaPrompts)
+$bloque = Get-BloqueBatch $lineasPrompts ([int]$Batch)
+if (-not $bloque) { Termina 2 "No esta 'BATCH $Batch' en PROMPTS.txt." }
+$Ctx = [pscustomobject]@{ N = $Batch; Xx = $bloque.Xx; Pasos = @(Get-Pasos $bloque.Lineas); Prompts = (Get-TextosPrompt $lineasPrompts); Carpetas = (Get-Carpetas (Get-ConfigBatch $Batch)) }
+
+if (-not $Paso) {
+  $ids = @(Get-IdsAhora $bloque)
+  if ($ids.Count -eq 0) { Termina 0 "AHORA no nombra ningun paso del batch ${Batch}: no hay nada que lanzar ahora." }
+  if ($ids.Count -gt 1) {
+    Info 'AHORA nombra varios pasos: no lanzo ninguno. Cada uno en su ventana:'
+    foreach ($id in $ids) { Info ".\paso.ps1 $Batch $id" }
+    exit 0
+  }
+  $Paso = $ids[0]
+}
+$actual = $Ctx.Pasos | Where-Object { $_.Id -ceq $Paso.ToUpperInvariant() } | Select-Object -First 1
+if (-not $actual) { Termina 2 ("No hay un paso '$Paso' en el batch $Batch.`nHay: " + (($Ctx.Pasos | ForEach-Object { $_.Id }) -join ', ')) }
+
+while ($true) {
+  $codigo = Invoke-Paso $actual
+  if ($codigo -ne 0 -or -not $Seguido -or $Ver -or (Get-PlanPaso $actual).Tipo -ne 'PowerShell') { break }
+  $siguiente = Get-SiguientePaso $actual
+  $motivo = Get-MotivoSeguido $siguiente
+  if ($motivo) {
+    if ($siguiente) { Info "-Seguido: paro antes de $($siguiente.Id): $motivo." } else { Info "-Seguido: paro: $motivo." }
+    break
+  }
+  $actual = $siguiente
+}
+exit $codigo
