@@ -1,5 +1,5 @@
 QUE TOCA AHORA (se rehace al publicar; los dos primeros son los activos: los demas, solo cuando los activos esperan algo largo)
-1. BATCH 1 (ls) [ACTIVO]: R6 (Copilot, solo lee), C7 (push del configmap) y R7 (solo lee, segundos), a la vez.
+1. BATCH 1 (ls) [ACTIVO]: R6 (Copilot, solo lee), C7 (push del configmap), R7 y R8 (solo leen, segundos), a la vez.
 2. BATCH 5 (le) [ACTIVO]: R20 (solo lee; la PR 2 ya esta fusionada) y, si sale bien, R17 (prueba) sin esperarme. Despues: R18 (cierre), una rama nueva desde development con el esqueleto y los arreglos del Copilot, R19 (push), PR nueva y R7.
 3. BATCH 2 (cl): R4, R5, R10, R12 y R13 a la vez (cada uno en su ventana); a la vez, C2 y luego C3.
 4. BATCH 3 (ba): R11 (como trato la prueba completa la base de negocio; solo lee; sin IA). El push del migrado NO.
@@ -115,7 +115,7 @@ Si el cierre para por un conflicto: abre una ventana nueva de Copilot en la carp
 TEXTO DE LA PR: ahora es el PROMPT 72 (arriba).
 
 BATCH 1 (ls)
-AHORA: R6 (Copilot, solo lee), C7 (push del configmap) y R7 (solo lee, segundos), a la vez.
+AHORA: R6 (Copilot, solo lee), C7 (push del configmap), R7 y R8 (solo leen, segundos), a la vez.
 Hecho: -Sonar y S3749; la prueba completa (42 iguales, 0 distintos, 13 sin probar); el cierre; el 56; la Java del despliegue (21 como la referencia); nada de .github en los commits nuevos; en el configmap, la base, el correo y el host del SFTP desde su Secret, sin PENDIENTE en pre y pro.
 
 == REPO DEL MIGRADO ==
@@ -130,9 +130,9 @@ Solo lee: no cambies ningun fichero y no hagas commits, stash ni push. No hagas 
 Comprobacion final: una tabla original fichero:linea | que hace | migrado fichero:linea | esta (si / no / no hace falta, y por que); la lista del punto 4; y git status -sb en <migrado> y en <original>, para ver que no has cambiado nada.
 Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
 ---
-Al acabar: la foto del final. Si todo esta (o no hace falta, con su motivo) y el punto 4 sale vacio, R8. Si sale algun FALTA, para: no hay push y se porta en rescate.
+Al acabar: la foto del final. Si todo esta (o no hace falta, con su motivo) y el punto 4 sale vacio, R9. Si sale algun FALTA, para: no hay push y se porta en rescate.
 
-R7. Los marcadores del ID de CI de la plantilla, las lineas de los CD con el ID de CI y los clusters, y el properties.env de la CI: en el migrado, en el configmap y en la referencia (solo lee; segundos; cuando quieras, antes de R8).
+R7. Los marcadores del ID de CI de la plantilla, las lineas de los CD con el ID de CI y los clusters, y el properties.env de la CI: en el migrado, en el configmap y en la referencia (solo lee; segundos; cuando quieras, antes de R9).
 Donde: PowerShell, en la carpeta java-scripts.
 ---
 & {
@@ -145,9 +145,36 @@ foreach ($d in @('<carpeta del migrado>', '<carpeta del configmap>', '<carpeta d
 }
 }
 ---
-Al acabar: la foto (si no cabe, la del log). Ten a mano los ID de CI reales del batch en Release Management, por entorno (cert, pre y pro) y por repo: R8 los pide fichero a fichero. Si la referencia tiene en un entorno una estructura que el migrado o el configmap no tienen (por ejemplo, dos clusters en pro frente a uno), cambiar el marcador no basta: mandame la foto y el arreglo va aparte.
+Al acabar: la foto (si no cabe, la del log). Ten a mano los ID de CI reales del batch en Release Management, por entorno (cert, pre y pro) y por repo: R9 los pide fichero a fichero. Si la referencia tiene en un entorno una estructura que el migrado o el configmap no tienen (por ejemplo, dos clusters en pro frente a uno), cambiar el marcador no basta: mandame la foto y el arreglo va aparte.
 
-R8. Los ID de CI reales en lugar del marcador de la plantilla, fichero a fichero (se ve el entorno en la ruta), con un commit en cada repo (despues de R6 y de R7, sin ningun Copilot trabajando en el migrado ni en el configmap; antes de R9 y de C8). Los ID los escribes tu cuando los pide: no van a ningun fichero de java-scripts. Si dos ficheros son del mismo entorno, repite el valor.
+R8. Como se nombran el migrado y el configmap en su CI y su CD (solo lee; segundos; a la vez que R7). Con la referencia los nombres quedaron mal: aqui tienen que ser los reales de los dos repos.
+Donde: PowerShell, en la carpeta java-scripts.
+---
+& {
+  $repos = [ordered]@{ 'migrado' = '<carpeta del migrado>'; 'configmap' = '<carpeta del configmap>'; 'referencia' = '<carpeta de la referencia>'; 'configmap de referencia' = '<carpeta del configmap de referencia>' }
+  $nombres = [ordered]@{}
+  foreach ($k in $repos.Keys) {
+    if (-not (Test-Path -LiteralPath $repos[$k] -PathType Container)) { throw "No existe la carpeta de ${k}: $($repos[$k])" }
+    $u = "$(git -C $repos[$k] remote get-url origin)"
+    if ($LASTEXITCODE -ne 0) { throw "git fallo en $k" }
+    $nombres[$k] = ($u -split '[/\\:]')[-1] -replace '\.git$', ''
+    '{0,-24} repo {1}' -f $k, $nombres[$k]
+  }
+  $cortos = @($nombres.Values | ForEach-Object { (($_ -split '-')[-1]) -replace '^(cm)?batch', '' } | Where-Object { $_.Length -ge 4 } | Sort-Object -Unique)
+  $pat = '(?i)(cm-?batch|config-?map|' + (@($cortos | ForEach-Object { [regex]::Escape($_) }) -join '|') + ')'
+  foreach ($k in $repos.Keys) {
+    "== $k ($($nombres[$k])): lineas de la CI y del CD que nombran un repo, un batch o un configmap"
+    $fs = @(git -C $repos[$k] ls-files | Where-Object { $_ -match '^\.[^/]+/' -and $_ -notmatch '^\.github/' })
+    if ($LASTEXITCODE -ne 0) { throw "git fallo en $k" }
+    foreach ($f in $fs) {
+      Select-String -LiteralPath (Join-Path $repos[$k] $f) -Pattern $pat | Where-Object { $_.Line -notmatch '^\s*#' } | ForEach-Object { '{0}:{1}: {2}' -f $f, $_.LineNumber, $_.Line.Trim() }
+    }
+  }
+}
+---
+Al acabar: la foto (si no cabe, la del log). Si el migrado o el configmap nombran a la referencia, o el nombre del otro repo no es el real, para: te doy el arreglo antes del push.
+
+R9. Los ID de CI reales en lugar del marcador de la plantilla, fichero a fichero (se ve el entorno en la ruta), con un commit en cada repo (despues de R6, R7 y R8, sin ningun Copilot trabajando en el migrado ni en el configmap; antes de R10 y de C8). Son los mismos que los de la referencia en cada entorno: copialos de lo que sale de la referencia en R7. Los ID los escribes tu cuando los pide: no van a ningun fichero de java-scripts. Si dos ficheros son del mismo entorno, repite el valor.
 Donde: PowerShell, en la carpeta java-scripts.
 ---
 & {
@@ -185,14 +212,14 @@ foreach ($d in @('<carpeta del migrado>', '<carpeta del configmap>')) {
 ---
 Al acabar: la foto. Si en R15 el properties.env no tenia Java 21 como la referencia, o la tarea, la descripcion o la imagen no llevaban el nombre real del repo, dimelo con la foto de R15 y te doy el arreglo.
 
-R9. El push del migrado (despues de R8; un solo push; su PR ya existe y se actualiza sola).
+R10. El push del migrado (despues de R9; un solo push; su PR ya existe y se actualiza sola).
 Donde: PowerShell, en la carpeta del migrado.
 ---
 git push
 ---
-Al acabar: la foto. Despues, R10.
+Al acabar: la foto. Despues, R11.
 
-R10. El PROMPT 72 (texto de la PR; solo lee), despues de R9.
+R11. El PROMPT 72 (texto de la PR; solo lee), despues de R10.
 Donde: Copilot, ventana NUEVA, en la carpeta del migrado.
 Al acabar: pegalo en la descripcion de la PR y anade, si no sale, que el test nuevo del mapper de persistencia fija dos comportamientos que parecen un error (un null sin comprobar y unas fechas que se pierden al pasar a dominio) y que los revise el senior; y tambien, si no sale, que 13 casos quedan sin probar en local (perfiles, varios pasos y una ejecucion que no acaba bien) y se prueban en pre; y como se lanza cada job: una ejecucion por job con SPRING_PROFILES_ACTIVE=<entorno>,<perfil del job> (la lista, en la PR del configmap); y un apartado Pendiente de plataforma: el perfil de cada job al lanzarlo, el SFTP (host y fichero de claves del servidor) y los Secret, todo en la PR del configmap. Mandame la foto.
 
@@ -202,9 +229,9 @@ Donde: PowerShell, en la carpeta del configmap.
 ---
 git push
 ---
-Al acabar: la foto (su PR se actualiza sola). Despues, R7 y R8 (los ID de CI van en los dos repos) y C8.
+Al acabar: la foto (su PR se actualiza sola). Despues, R7, R8 y R9 (los ID de CI van en los dos repos) y C8.
 
-C8. El push del configmap otra vez (despues de R8, que tambien hace su commit; sin commits que toquen .github).
+C8. El push del configmap otra vez (despues de R9, que tambien hace su commit; sin commits que toquen .github).
 Donde: PowerShell, en la carpeta del configmap.
 ---
 git status -sb
