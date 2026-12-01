@@ -1,7 +1,7 @@
 QUE TOCA AHORA (se rehace al publicar; los dos primeros son los activos: los demas, solo cuando los activos esperan algo largo)
 1. BATCH 3 (ba) [ACTIVO]: git pull; despues, a la vez, R3 (el PROMPT 56) y C1 (todas las propiedades para pre; solo lee).
 2. BATCH 1 (ls) [ACTIVO]: C3; despues, R2.
-3. BATCH 5 (le): git pull y R4 (cierre 5); a la vez, la foto del informe de C1. Despues, R5.
+3. BATCH 5 (le): R4 (cierre 5) en marcha. Despues, C2 (push del configmap) y R5.
 4. BATCH 2 (cl): R1 (segundos); a la vez, C1 a mano.
 5. BATCH 4 (cs): R2 (con -Seguido sigue solo con R3 y R4).
 
@@ -354,8 +354,8 @@ Al acabar: la foto del final.
 Nada pendiente.
 
 BATCH 5 (le)
-AHORA: git pull y R4 (cierre 5); a la vez, la foto del informe de C1. Despues, R5.
-Hecho: R3 (9 de 9 iguales); C1 (un commit en el configmap, sin subir); R2 (en rescate, la URI de la base documental por entorno, sin valor por defecto; lleva credenciales; 88 tests en verde); la limpieza de las carpetas (el migrado y rescate, sin sufijo; respaldo en respaldo-limpieza-*); el 66, -Cobertura, -Sonar, la prueba completa (9 de 9), el cierre 4 (78,4 %) con su 56 y su push a la PR 2; en rescate, la salida local por defecto en una carpeta del contenedor (el codigo la crea) y la descripcion de la CI de este batch (el Java de la CI ya era el de la referencia). Configmap: rutas del SFTP del inventario con una sola /, la base de negocio con su propio Secret y la salida local fuera. Copilot nunca en la copia del configmap con sufijo.
+AHORA: R4 (cierre 5) en marcha. Despues, C2 (push del configmap) y R5.
+Hecho: R3 (9 de 9 iguales); C1 (un commit en el configmap, sin subir, revisado: la URI documental sale del Secret de la base de negocio del batch, con una clave nueva); R2 (en rescate, la URI de la base documental por entorno, sin valor por defecto; lleva credenciales; 88 tests en verde); la limpieza de las carpetas (el migrado y rescate, sin sufijo; respaldo en respaldo-limpieza-*); el 66, -Cobertura, -Sonar, la prueba completa (9 de 9), el cierre 4 (78,4 %) con su 56 y su push a la PR 2; en rescate, la salida local por defecto en una carpeta del contenedor (el codigo la crea) y la descripcion de la CI de este batch (el Java de la CI ya era el de la referencia). Configmap: rutas del SFTP del inventario con una sola /, la base de negocio con su propio Secret y la salida local fuera. Copilot nunca en la copia del configmap con sufijo.
 
 == REPO DEL MIGRADO ==
 R2. La URI de la base documental, por entorno (hoy lleva fija la de pre) (despues de R1).
@@ -419,7 +419,7 @@ Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un 
 ---
 Al acabar: la foto del final.
 
-C2. El push del configmap (despues de C1).
+C2. El push del configmap (despues de ver las comprobaciones del configmap en la foto de R4).
 Donde: PowerShell, en la carpeta del configmap (el clon bueno, sin sufijo).
 ---
 git push
@@ -428,7 +428,7 @@ Al acabar: la foto. La PR 1 se actualiza sola.
 
 C3. El PROMPT 72 (texto de la PR; solo lee) para la PR 1 (despues de C2).
 Donde: Copilot, ventana NUEVA, en la carpeta del configmap.
-Al acabar: pegalo en la descripcion de la PR 1 (si ya la pegaste, cambiala) y anade a mano: los Secret nuevos que tiene que crear plataforma (solo su nombre y sus claves); que CERT usa los valores de PRE; que el staging y el puerto del SFTP no se ponen porque el original no los tenia (el migrado usa el temporal y el 22); y que la ruta de salida local no se pone, como en la referencia.
+Al acabar: pegalo en la descripcion de la PR 1 (si ya la pegaste, cambiala) y anade a mano: lo que tiene que crear plataforma (solo nombres y claves): el Secret de la base de negocio del batch, ahora con una clave mas, la URI entera de la base documental (PRE y PRO, cada uno con su valor del inventario); que CERT usa los valores de PRE; que el staging y el puerto del SFTP no se ponen porque el original no los tenia (el migrado usa el temporal y el 22); y que la ruta de salida local no se pone, como en la referencia.
 
 Para la CI de la PR de cada batch (la misma en todos): el parent del pom tiene que ser el de la referencia (Spring Boot 4). Miralo en unos segundos (Select-String -Path "<carpeta del migrado>\pom.xml","<carpeta de la referencia>\pom.xml" -Pattern "<parent>" -Context 0,4) o en el 56. Si no es el mismo: PROMPT 70 en rescate, antes de la siguiente prueba completa. Si despues la prueba completa para porque el test guardado del migrado (migracion-*\prueba-local\arnes\migrado) no compila: no uses -RehacerArnes, que pierde los arreglos a mano; en una ventana NUEVA de Copilot en la carpeta del migrado, cambia solo los imports de ese arnes como los de los tests de rescate, sin tocar lo que comprueba, y relanza la prueba. Si la cobertura del cierre es menor del 80 %: .\rescate.ps1 -Repo "<carpeta del migrado>" -Cobertura (a la vez que la prueba completa, si toca) y otra vez el cierre. Sonar, cuando su PR tenga el analisis: rescate.ps1 -Sonar con el xlsx, y despues la prueba completa, el cierre y el push.
 

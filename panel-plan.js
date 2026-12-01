@@ -848,7 +848,8 @@ window.PLAN = {
    {
     "id": "cm-claves-nuevas",
     "tipo": "espera",
-    "texto": "Hecho el 01-12 (un commit en el configmap bueno; la URI documental sale de un Secret). Falta revisar su informe: el endpoint documental de pre no esta en el inventario."
+    "texto": "Hecho el 01-12 (un commit en el configmap bueno; la URI documental sale de un Secret). Revisado: el endpoint documental solo esta en la referencia; este configmap no lo lleva.",
+    "hecho": true
    },
    {
     "id": "push-configmap-2",
