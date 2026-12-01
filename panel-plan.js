@@ -245,7 +245,13 @@ window.PLAN = {
    {
     "id": "textos-pr",
     "tipo": "espera",
-    "texto": "Ahora (R14 y C9): el texto de cada PR, con el apartado Pendiente de plataforma.",
+    "texto": "Hecho el 02-12: el texto de cada PR (R14 y C9); lo que faltaba, en el chat.",
+    "hecho": true
+   },
+   {
+    "id": "checks",
+    "tipo": "espera",
+    "texto": "Ahora (R15 y C10): los checks de cada PR tras el push.",
     "aLaVez": true
    },
    {

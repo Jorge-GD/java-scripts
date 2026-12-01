@@ -1,5 +1,5 @@
 QUE TOCA AHORA (se rehace al publicar; los dos primeros son los activos: los demas, solo cuando los activos esperan algo largo)
-1. BATCH 1 (ls) [ACTIVO]: R14 y C9 a la vez (el texto de cada PR, dos Copilot de solo lectura).
+1. BATCH 1 (ls) [ACTIVO]: pegar el texto de cada PR (con lo que falta, que va en el chat); despues R15 y C10 (los checks de cada PR, solo leen).
 2. BATCH 5 (le) [ACTIVO]: R27 (solo lee el log del cierre que paro; segundos). Despues, sin esperarme, R18 (el cierre) otra vez y, si sale bien, R22 (rama nueva del migrado). R24 (configmap) ya se puede lanzar. Fotos; R19 (los dos push) cuando te lo diga.
 3. BATCH 2 (cl): git pull y R12 otra vez (segundos; ya separa EntityManagerFactory); si EntityManager sigue en FALTA, R18; despues, R6. A la vez, R10, R13, C2 y luego C3. R5 va despues del push.
 4. BATCH 3 (ba): R14 (pieza 1; Copilot; 30 a 60 minutos, va sola) y, en otra ventana, R17 (quien usa ya la libreria en GitHub; un minuto). Despues R15 (arreglar la prueba) y R16 (el caso 20 en rojo). El push del migrado NO.
@@ -115,18 +115,26 @@ Si el cierre para por un conflicto: abre una ventana nueva de Copilot en la carp
 TEXTO DE LA PR: ahora es el PROMPT 72 (arriba).
 
 BATCH 1 (ls)
-AHORA: R14 y C9 a la vez (el texto de cada PR, dos Copilot de solo lectura).
-Hecho: los ID de CI del migrado como la referencia (R12, un commit; el configmap ya los tenia) y su push (R13); el trabajo del batch (R4 y R6: la logica esta); la prueba ve el trabajo (R9: 27 casos del original con envios); la Java del despliegue y .github (R5); el properties.env del migrado como la referencia (R10, un commit); la base de Batch en pre, pro y cert como la referencia (R11); los nombres entre configmap y migrado (R8); el push del configmap (C7); -Sonar, S3749, la prueba completa (0 distintos), el cierre y el 56.
+AHORA: pegar el texto de cada PR (con lo que falta, que va en el chat); despues R15 y C10 (los checks de cada PR, solo leen).
+Hecho: los textos de las dos PR (R14 y C9); los ID de CI del migrado como la referencia (R12, un commit; el configmap ya los tenia) y su push (R13); el trabajo del batch (R4 y R6: la logica esta); la prueba ve el trabajo (R9: 27 casos del original con envios); la Java del despliegue y .github (R5); el properties.env del migrado como la referencia (R10, un commit); la base de Batch en pre, pro y cert como la referencia (R11); los nombres entre configmap y migrado (R8); el push del configmap (C7); -Sonar, S3749, la prueba completa (0 distintos), el cierre y el 56.
 
 == REPO DEL MIGRADO ==
-R14. El PROMPT 72 (texto de la PR; solo lee; ya puedes: R13 subido; a la vez que C9).
-Donde: Copilot, ventana NUEVA, en la carpeta del migrado.
-Al acabar: pegalo en la descripcion de la PR y anade, si no sale, que el test nuevo del mapper de persistencia fija dos comportamientos que parecen un error (un null sin comprobar y unas fechas que se pierden al pasar a dominio) y que los revise el senior; y tambien, si no sale, que 13 casos quedan sin probar en local (perfiles, varios pasos y una ejecucion que no acaba bien) y se prueban en pre; y como se lanza cada job: una ejecucion por job con SPRING_PROFILES_ACTIVE=<entorno>,<perfil del job> (la lista, en la PR del configmap); y un apartado Pendiente de plataforma: el perfil de cada job al lanzarlo, el SFTP (host y fichero de claves del servidor) y los Secret, todo en la PR del configmap. Anade tambien, si no sale: que el migrado guarda el estado de Batch en la base de Batch de la plataforma (Secret de arquitectura de Batch, como la referencia), y el original lo tenia en memoria; que los ID de CI y el properties.env de la CI son los de la referencia con el nombre de este repo; y, para el senior, que uno de los informes anade dos busquedas en otras colecciones que el lector del original no tiene. Mandame la foto.
+R15. Los checks de la PR del migrado (solo lee; segundos; despues de pegar su texto).
+Donde: PowerShell, en la carpeta del migrado.
+---
+gh pr view --json number,state,baseRefName,headRefName
+gh pr checks
+---
+Al acabar: la foto. Si algun check falla o sigue en marcha, mandame tambien su nombre y su enlace.
 
 == CONFIGMAP ==
-C9. El PROMPT 72 (texto de la PR; solo lee; ya puedes: C7 subido y R12 no lo toco; a la vez que R14).
-Donde: Copilot, ventana NUEVA, en la carpeta del configmap.
-Al acabar: pegalo en la descripcion de la PR del configmap. Anade, si no sale, un apartado Pendiente de plataforma: los Secret de la base y del SFTP (solo nombres y claves), el host del SFTP y su fichero de claves del servidor si C5 no lo cierra, y el lanzamiento de cada job con su perfil (de PENDIENTE.md). Mandame la foto.
+C10. Los checks de la PR del configmap (solo lee; segundos; despues de pegar su texto).
+Donde: PowerShell, en la carpeta del configmap.
+---
+gh pr view --json number,state,baseRefName,headRefName
+gh pr checks
+---
+Al acabar: la foto. Si algun check falla o sigue en marcha, mandame tambien su nombre y su enlace.
 
 BATCH 2 (cl)
 AHORA: git pull y R12 otra vez (segundos; ya separa EntityManagerFactory); si EntityManager sigue en FALTA, R18; despues, R6. A la vez, R10, R13, C2 y luego C3. R5 va despues del push.
