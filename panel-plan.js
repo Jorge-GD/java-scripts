@@ -83,9 +83,9 @@ window.PLAN = {
   },
   {
    "n": "67",
-   "titulo": "El parent como la referencia (CVE) y los bugs de Sonar",
+   "titulo": "El parent como la referencia, por las CVE",
    "donde": "rescate",
-   "texto": "PROMPT 67 (el parent del pom como la referencia, por las CVE que paran la CI de la PR, y los bugs de Sonar; abre Copilot en la carpeta de rescate del batch: la del migrado acabada en -rescate)\n\nLa CI de la PR del migrado falla, o fallara, por dependencias con CVE (el analisis SCA y el de la imagen): el parent del pom.xml es mas viejo que el de la referencia y fija versiones antiguas. Arreglalo aqui, en la rama de rescate, no en la carpeta del migrado. Sin push. No hagas commits en el repo del original ni en el de referencia, y no deshagas los commits que hay. El repo de aplicacion de referencia es plantilla en <migrado>\\migracion-<batch>\\datos\\estado.json; su CI pasa con su parent.\n1. Antes de tocar nada: mvn -q dependency:list -DoutputFile=.rescate\\deps-antes.txt. Compara el pom.xml de aqui con el de la referencia: el parent, la version de Spring Boot y las versiones de las dependencias que tienen los dos.\n2. Pon el parent exactamente como en la referencia, ni mas viejo ni mas nuevo, y quita las versiones fijadas a mano que el parent nuevo ya gestiona. No anadas ni quites dependencias. Despues: mvn -q dependency:list -DoutputFile=.rescate\\deps-despues.txt y una tabla con las dependencias que cambian de version (antes | despues). Si cambia la version mayor de Spring Boot, de Spring Batch o de Spring Framework, para aqui sin commit y dimelo.\n3. mvn test en verde. Si algo falla por el parent nuevo, arreglalo sin cambiar lo que hace el batch; si no puedes, vuelve al parent de antes, dime por que y sigue con el 4.\n4. Las CVE criticas y altas que queden, si la PR ya tiene un run de la CI: estan en su log (en la carpeta del migrado: gh run list --limit 3 y gh run view <id> --log-failed). Sube cada dependencia a la version mas baja que la arregla, sin cambiar de version mayor. Si no se puede, no la toques y apuntala.\n5. Sonar, si pego debajo de este texto sus listas: arregla todos los Bug y Vulnerability, de cualquier severidad, y todos los Critical; de los Major, solo los que se arreglan en pocas lineas sin cambiar lo que hace el batch (Javadoc que falta, numeros magicos a constantes, codigo sin usar). No toques los que piden partir metodos o clases. Con un solo Bug abierto el Quality Gate no pasa: si arreglar uno cambiaria lo que hace el batch, no lo toques y dimelo con fichero:linea. Si no pego nada, salta este punto.\n6. Un commit por punto que cambie algo, en la rama de rescate.\nComprobacion final: git log --oneline -5, el resumen de mvn test, el parent y la version de Spring Boot antes y despues, la tabla del punto 2 y otra: CVE o incidencia de Sonar | dependencia o fichero:linea | que has hecho.\nAl final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte."
+   "texto": "PROMPT 67 (el parent del pom como la referencia, por las CVE que paran la CI de la PR; abre Copilot en la carpeta de rescate del batch: la del migrado acabada en -rescate)\n\nLa CI de la PR del migrado falla, o fallara, por dependencias con CVE (el analisis SCA y el de la imagen): el parent del pom.xml es mas viejo que el de la referencia y fija versiones antiguas. Arreglalo aqui, en la rama de rescate, no en la carpeta del migrado. Solo el parent y las dependencias: lo de Sonar va aparte. Sin push. No hagas commits en el repo del original ni en el de referencia, y no deshagas los commits que hay. El repo de aplicacion de referencia es plantilla en <migrado>\\migracion-<batch>\\datos\\estado.json; su CI pasa con su parent.\n1. Antes de tocar nada: mvn -q dependency:list -DoutputFile=.rescate\\deps-antes.txt. Compara el pom.xml de aqui con el de la referencia: el parent, la version de Spring Boot y las versiones de las dependencias que tienen los dos.\n2. Pon el parent exactamente como en la referencia, ni mas viejo ni mas nuevo, y quita las versiones fijadas a mano que el parent nuevo ya gestiona. No anadas ni quites dependencias. Despues: mvn -q dependency:list -DoutputFile=.rescate\\deps-despues.txt y una tabla con las dependencias que cambian de version (antes | despues). Si cambia la version mayor de Spring Boot, de Spring Batch o de Spring Framework, para aqui sin commit y dimelo.\n3. mvn test en verde. Si algo falla por el parent nuevo, arreglalo sin cambiar lo que hace el batch; si no puedes, vuelve al parent de antes, dime por que y sigue con el 4.\n4. Las CVE criticas y altas que queden, si la PR ya tiene un run de la CI: estan en su log (en la carpeta del migrado: gh run list --limit 3 y gh run view <id> --log-failed). Sube cada dependencia a la version mas baja que la arregla, sin cambiar de version mayor. Si no se puede, no la toques y apuntala.\n5. Un commit por punto que cambie algo, en la rama de rescate.\nComprobacion final: git log --oneline -4, el resumen de mvn test, el parent y la version de Spring Boot antes y despues, la tabla del punto 2 y otra: CVE | dependencia | que has hecho.\nAl final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte."
   },
   {
    "n": "68",
@@ -367,13 +367,24 @@ window.PLAN = {
     "id": "p67",
     "tipo": "prompt",
     "prompt": "67",
-    "nota": "En la carpeta de rescate, con las dos listas de Sonar pegadas debajo."
+    "nota": "En la carpeta de rescate, sin pegar nada debajo: solo el parent y las CVE."
+   },
+   {
+    "id": "sonar-xlsx",
+    "tipo": "espera",
+    "texto": "Mientras tanto, el informe de Sonar en .xlsx de la rama de la PR: PROMPTS.txt, COMANDOS, BATCH 3, paso 3.",
+    "aLaVez": true
+   },
+   {
+    "id": "sonar",
+    "tipo": "espera",
+    "texto": "Cuando acabe el 67: rescate.ps1 -Sonar con el xlsx (COMANDOS, BATCH 3, paso 4). Mandame la foto del final."
    },
    {
     "id": "prueba-4",
     "tipo": "comando",
     "comando": "prueba",
-    "nota": "Cuando acabe el 67: cambia el pom y el codigo."
+    "nota": "Cuando acabe Sonar: el 67 y Sonar cambian el codigo."
    },
    {
     "id": "cobertura",
