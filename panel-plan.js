@@ -261,19 +261,19 @@ window.PLAN = {
    {
     "id": "sonar-b2",
     "tipo": "espera",
-    "texto": "Corriendo desde las 4:13 en la carpeta de rescate: rescate.ps1 -Sonar con el filtro por defecto.",
+    "texto": "Lanzado a las 4:13 en la carpeta de rescate: rescate.ps1 -Sonar con el filtro por defecto.",
     "aLaVez": true
    },
    {
     "id": "ritmo-b2",
     "tipo": "espera",
-    "texto": "Ahora: la foto del ritmo del -Sonar y la del parent (BATCH 2, paso R1).",
+    "texto": "Ahora: como va el -Sonar y el parent del pom (BATCH 2, pasos R1 y R2).",
     "aLaVez": true
    },
    {
     "id": "push-app",
     "tipo": "espera",
-    "texto": "A la vez, el push del migrado a tu rama (su PR se actualiza): BATCH 2, paso R2.",
+    "texto": "A la vez, el push del migrado a tu rama (su PR se actualiza): BATCH 2, paso R3.",
     "aLaVez": true
    },
    {
@@ -291,31 +291,31 @@ window.PLAN = {
    {
     "id": "reintentar-b2",
     "tipo": "espera",
-    "texto": "Cuando acabe el -Sonar: la foto del final, git pull y -Sonar con -Reintentar (BATCH 2, paso R3)."
+    "texto": "Cuando acabe el -Sonar: git pull y -Sonar con -Reintentar (BATCH 2, paso R4)."
    },
    {
     "id": "p70",
     "tipo": "prompt",
     "prompt": "70",
-    "nota": "Si el parent no es el de la referencia: en rescate, despues de R3 (BATCH 2, paso R4)."
+    "nota": "Si el parent no es el de la referencia: en rescate, despues de R4 (BATCH 2, paso R5)."
    },
    {
     "id": "prueba-4",
     "tipo": "comando",
     "comando": "prueba",
-    "nota": "La prueba completa y -Cobertura a la vez (BATCH 2, paso R5)."
+    "nota": "La prueba completa y, a la vez, -Cobertura (BATCH 2, pasos R6 y R7)."
    },
    {
     "id": "cierre-4",
     "tipo": "comando",
     "comando": "cierre",
-    "nota": "Despues de R5 y de C1 (BATCH 2, paso R6)."
+    "nota": "Despues de R6, R7 y C1 (BATCH 2, paso R8)."
    },
    {
     "id": "p56-2",
     "tipo": "prompt",
     "prompt": "56",
-    "nota": "Y, si sale limpio, el push del migrado (BATCH 2, paso R7)."
+    "nota": "Despues del cierre (BATCH 2, paso R9); si sale limpio, el push (R10)."
    },
    {
     "id": "push-cm-2",
@@ -325,7 +325,7 @@ window.PLAN = {
    {
     "id": "deprecated-b2",
     "tipo": "espera",
-    "texto": "Sin prisa: la foto de los 19 @Deprecated marcados para quitar, en Sonar (BATCH 2, paso R8)."
+    "texto": "Sin prisa: la foto de los 19 @Deprecated marcados para quitar, en Sonar (BATCH 2, paso R11)."
    }
   ],
   "3": [
