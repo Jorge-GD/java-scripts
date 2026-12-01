@@ -297,7 +297,8 @@ Compara tambien con el configmap de referencia (su carpeta esta en la clave "ref
 Mira tambien lo que dejo el cierre:
 4. Sus avisos sin IA, en <carpeta del migrado>\migracion-<batch>\datos\comprobaciones-configmap.json (o en PENDIENTE.md de este repo): cuantos hay de cada tipo. Las claves del inventario que no llegan a ningun sitio, agrupalas por prefijo y di si el codigo del original las lee (fichero:linea). Si el original no las lee, no son riesgo.
 5. En PENDIENTE.md de este repo: los secretos por pedir (solo su nombre y su clave) y los hallazgos de la revision que afecten a pre.
-Comprobacion final: la tabla entera; despues, cuantas claves hay, cuantas con riesgo de cada tipo (1, 2 y 3) y la lista de las de riesgo con lo que harias en cada una (sin hacerlo); los avisos del cierre por tipo; lo que ve tu tabla y no los avisos, y al reves, con su tipo; y la lista de lo que hay que pedir o arreglar antes de pre.
+6. Como se elige el job que corre en cada ejecucion: en el original (un perfil de Spring que exporta un script por job, spring.batch.job.name, un argumento...), en el migrado y en la referencia (y que le pasa su configmap o su CD), con fichero:linea.
+Comprobacion final: la tabla entera; despues, cuantas claves hay, cuantas con riesgo de cada tipo (1, 2 y 3) y la lista de las de riesgo con lo que harias en cada una (sin hacerlo); los avisos del cierre por tipo; lo que ve tu tabla y no los avisos, y al reves, con su tipo; la lista de lo que hay que pedir o arreglar antes de pre; y tres lineas: como elige el job el original, el migrado y la referencia.
 Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
 ---
 Al acabar: la foto del resumen.
