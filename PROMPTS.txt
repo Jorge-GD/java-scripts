@@ -387,17 +387,30 @@ AHORA: R1 (limpiar las carpetas). Despues, R2.
 Hecho: el 66, -Cobertura, -Sonar, la prueba completa (9 de 9), el cierre 4 (78,4 %) con su 56 y su push a la PR 2; en rescate, la salida local por defecto en una carpeta del contenedor (el codigo la crea) y la descripcion de la CI de este batch (el Java de la CI ya era el de la referencia). Configmap: rutas del SFTP del inventario con una sola /, la base de negocio con su propio Secret y la salida local fuera. Copilot nunca en la copia del configmap con sufijo.
 
 == REPO DEL MIGRADO ==
-R1. Limpiar las carpetas del sufijo, primera parte: solo mira (decision del usuario).
-Donde: PowerShell, en la carpeta que tiene los repos. Antes, cierra VS Code, Copilot, los PowerShell abiertos dentro de las carpetas del batch y cualquier java o mvn colgado.
+R1. Limpiar las carpetas, segunda parte: respaldo, quitar las copias y dejar el migrado sin sufijo. La carpeta sin sufijo es la que guarda el .git de todas: no se borra, pasa a ser el migrado.
+Donde: PowerShell, en la carpeta que tiene los repos. Con todo cerrado, como en la primera parte.
 ---
+$ErrorActionPreference = "Stop"
 $b = Read-Host "Nombre corto del batch"; $s = Read-Host "Sufijo de las carpetas"
-Get-ChildItem -Directory "*$b*" | Select-Object Name
-foreach ($x in (Get-Item "*-batch$b", "*-batch$b-pr", "*-cm*$b-$s").Name) { "== $x (se borra)"; git -C $x status -sb; git -C $x log --branches --not --remotes --oneline; git -C $x stash list; git -C $x worktree list }
-$m = (Get-Item "*-batch$b-$s").Name
-"== $m (se renombra)"; git -C $m status -sb; git -C $m worktree list
-"== configmap bueno"; git -C (Get-Item "*-cm*$b").Name status -sb
+function G { git @args; if ($LASTEXITCODE) { throw "Fallo: git $args. Para y manda la foto." } }
+$main = (Get-Item "*-batch$b").Name; $m = "$main-$s"; $r = "$m-rescate"; $cm = (Get-Item "*-cm*$b-$s").Name
+if (-not (Test-Path "$main\.git" -PathType Container)) { throw "El .git no esta en $main. Para." }
+foreach ($w in $m, $r, "$main-pr", "rescue") { if ((Test-Path $w) -and (git -C $w status --porcelain)) { throw "$w tiene cambios. Para." } }
+$rama = git -C $m branch --show-current; if (-not $rama) { throw "Sin rama en $m. Para." }
+if (Test-Path rescue) { G -C rescue branch -f respaldo-rescue HEAD }
+G -C $main bundle create "$PWD\respaldo-$b.bundle" --all
+G -C $cm bundle create "$PWD\respaldo-cm-$b.bundle" --all
+G -C $main stash push -u -m "limpieza: lo que tenia la carpeta vieja"
+foreach ($e in Get-ChildItem -Directory "$m\migracion-*") { if (Test-Path "$main\$($e.Name)") { Rename-Item "$main\$($e.Name)" "$($e.Name)-viejo" }; Move-Item $e.FullName $main }
+foreach ($w in "$m-prueba-local", "$main-pr", "rescue", $m) { if (Test-Path $w) { G -C $main worktree remove --force "$PWD\$w" } }
+G -C $main checkout $rama
+Rename-Item $r "$main-rescate"
+G -C $main worktree repair "$PWD\$main-rescate"
+G -C $main worktree prune
+Remove-Item -Recurse -Force $cm
+G -C $main worktree list; G -C $main status -sb; G -C "$main-rescate" status -sb; Get-ChildItem -Directory "*$b*" | Select-Object Name
 ---
-Al acabar: la foto. Con el visto bueno, la segunda parte (borrar, renombrar y git worktree repair) y, despues, .\paso.ps1 5 -Configurar otra vez, con las carpetas nuevas.
+Si sale un "Fallo" o "Para", no repitas: la foto. Al acabar: la foto del final. Despues, .\paso.ps1 5 -Configurar otra vez: el migrado es la carpeta sin sufijo; el configmap, el clon sin sufijo.
 
 R2. La URI de la base documental, por entorno (hoy lleva fija la de pre) (despues de R1).
 Donde: Copilot, ventana NUEVA, en la carpeta de rescate.
