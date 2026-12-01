@@ -405,12 +405,12 @@ Donde: PowerShell, en la carpeta java-scripts.
 Mientras corre: nada de Copilot ni de git en la carpeta de rescate.
 Al acabar: la foto del final.
 
-R4. El cierre 5 (despues de R3 en verde).
+R4. El cierre 5 (despues de R3 en verde y de C1). Antes, git pull en java-scripts, con R3 y C1 ya acabados: trae las comprobaciones del configmap.
 Donde: PowerShell, en la carpeta java-scripts.
 ---
 .\migracion.ps1 -Legacy "<original>" -Migrado "<migrado>" -Cierre
 ---
-Al acabar: la foto del final. Su parte del configmap saldra en rojo ("Ya existe... No he tocado nada"): es lo esperado tras el renombrado, no toca el configmap.
+Al acabar: la foto del final. Su parte del configmap saldra en rojo ("Ya existe... No he tocado nada"): es lo esperado tras el renombrado, no toca el configmap. Aun asi, salen las comprobaciones del configmap (solo leen): que se vean en la foto.
 
 R5. El PROMPT 56 (arriba; solo lee) (despues de R4).
 Donde: Copilot, ventana NUEVA, en la carpeta del migrado.
