@@ -408,23 +408,30 @@ foreach ($d in @('<carpeta del migrado>', '<carpeta del configmap>')) {
 ---
 Al acabar: la foto. Si en R15 el properties.env no tenia Java 21 como la referencia, o la tarea, la descripcion o la imagen no llevaban el nombre real del repo, dimelo con la foto de R15 y te doy el arreglo.
 
-R17. Que la prueba completa vio el trabajo del batch: envios y ficheros por caso (solo lee; segundos; despues de R4 y antes de R8). Cuando pida la carpeta prueba-local, pon la de R4: la carpeta del migrado con -prueba-local al final.
+R17. Que la prueba completa vio el trabajo del batch: envios y ficheros por caso (solo lee; segundos; despues de R4 y antes de R8).
 Donde: PowerShell, en la carpeta java-scripts.
 ---
 & {
   # Solo lee. Cuenta, por lado, job y caso de la ultima prueba completa, los envios simulados (correo, SFTP, HTTP) y los ficheros que quedaron.
   # Si en el lado del original ningun caso tiene envios ni mas ficheros que sus entradas, la prueba no ve el trabajo del batch: "iguales" no prueba nada (B3, 01-12).
-  $salidas = '<carpeta prueba-local>\salidas'
+  # La carpeta de salidas es la de la ultima migracion-* del migrado (la que usa prueba-local.ps1). Marcador de paso.ps1: <carpeta del migrado> (B5, 01-12).
+  $mig = @(Get-ChildItem -LiteralPath '<carpeta del migrado>' -Directory -Filter 'migracion-*' | Where-Object { Test-Path -LiteralPath (Join-Path $_.FullName 'prueba-local\salidas') } | Sort-Object LastWriteTimeUtc -Descending)
+  if ($mig.Count -eq 0) { throw 'No encuentro <carpeta del migrado>\migracion-*\prueba-local\salidas: mandame la foto' }
+  $salidas = Join-Path $mig[0].FullName 'prueba-local\salidas'
+  "salidas: $salidas"
+  $conEnvios = 0
   foreach ($lado in @(Get-ChildItem -LiteralPath $salidas -Directory | Where-Object { $_.Name -notlike 'vacio*' })) {
     foreach ($job in @(Get-ChildItem -LiteralPath $lado.FullName -Directory)) {
       foreach ($caso in @(Get-ChildItem -LiteralPath $job.FullName -Directory)) {
         $env = @(Get-ChildItem -LiteralPath (Join-Path $caso.FullName 'envios') -File -ErrorAction SilentlyContinue)
         $fic = @(Get-ChildItem -LiteralPath (Join-Path $caso.FullName 'ficheros') -File -Recurse -ErrorAction SilentlyContinue)
         $tipos = (@($env | ForEach-Object { ($_.BaseName -split '-', 2)[-1] }) | Group-Object | ForEach-Object { "$($_.Name)=$($_.Count)" }) -join ' '
+        if ($lado.Name -eq 'original' -and $env.Count -gt 0) { $conEnvios++ }
         '{0,-9} {1,-30} {2,-30} envios={3,-3} ficheros={4,-3} {5}' -f $lado.Name, $job.Name, $caso.Name, $env.Count, $fic.Count, $tipos
       }
     }
   }
+  "Casos del original con envios: $conEnvios (si es 0 y ningun caso deja mas ficheros que sus entradas, la prueba no ve el trabajo)"
 }
 ---
 Al acabar: la foto. En el lado del original, algun caso tiene que tener envios mayor que 0, o mas ficheros que sus entradas. Si ninguno, no hay push: mandame la foto.
