@@ -1,6 +1,6 @@
 QUE TOCA AHORA (se rehace al publicar; los dos primeros son los activos: los demas, solo cuando los activos esperan algo largo)
 1. BATCH 3 (ba) [ACTIVO]: git pull; despues, a la vez, R3 (el PROMPT 56) y C1 (todas las propiedades para pre; solo lee).
-2. BATCH 1 (ls) [ACTIVO]: C3; despues, R2.
+2. BATCH 1 (ls) [ACTIVO]: R2; despues, C4.
 3. BATCH 5 (le): R4 (cierre 5) en marcha. Despues, C2 (push del configmap) y R5.
 4. BATCH 2 (cl): R1 (segundos); a la vez, C1 a mano.
 5. BATCH 4 (cs): R2 (con -Seguido sigue solo con R3 y R4).
@@ -115,11 +115,11 @@ Si el cierre para por un conflicto: abre una ventana nueva de Copilot en la carp
 TEXTO DE LA PR: ahora es el PROMPT 72 (arriba).
 
 BATCH 1 (ls)
-AHORA: C3; despues, R2.
-Hecho: -Sonar y S3749 (2 commits en rescate); la prueba completa (42 iguales, 0 distintos, 13 sin probar); en el configmap, 2 commits revisados (rutas; la base con su propio Secret), sin push.
+AHORA: R2; despues, C4.
+Hecho: -Sonar y S3749 (2 commits en rescate); la prueba completa (42 iguales, 0 distintos, 13 sin probar); el configmap, revisado y subido (su PR se actualiza sola).
 
 == REPO DEL MIGRADO ==
-R2. El cierre (despues de C3).
+R2. El cierre.
 Donde: PowerShell, en la carpeta java-scripts.
 ---
 .\migracion.ps1 -Legacy "<original>" -Migrado "<migrado>" -Cierre
@@ -150,13 +150,6 @@ Donde: Copilot, ventana NUEVA, en la carpeta del migrado.
 Al acabar: pegalo en la descripcion de la PR y anade, si no sale, que el test nuevo del mapper de persistencia fija dos comportamientos que parecen un error (un null sin comprobar y unas fechas que se pierden al pasar a dominio) y que los revise el senior; y tambien, si no sale, que 13 casos quedan sin probar en local (perfiles, varios pasos y una ejecucion que no acaba bien) y se prueban en pre; y como se lanza cada job: una ejecucion por job con SPRING_PROFILES_ACTIVE=<entorno>,<perfil del job> (la lista, en la PR del configmap). Mandame la foto.
 
 == CONFIGMAP ==
-C3. El push del configmap (ya revisado).
-Donde: PowerShell, en la carpeta del configmap.
----
-git push
----
-Al acabar: la foto (su PR se actualiza sola). La rama local acabada en -source no es nuestra: no la toques. Despues, R2.
-
 C4. Como se lanza cada job, en PENDIENTE.md (despues de R2: el cierre toca el configmap).
 Donde: Copilot, ventana NUEVA, en la carpeta del configmap.
 ---
