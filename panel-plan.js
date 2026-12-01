@@ -140,7 +140,7 @@ window.PLAN = {
    {
     "id": "push-configmap",
     "tipo": "espera",
-    "texto": "Rechazado: el remoto aun no tiene main y la regla de .github es de la organizacion. Espera la respuesta del usuario: quien lanza el workflow de inicio (paso 2 de COMANDOS).",
+    "texto": "Rechazado: el remoto aun no tiene main y la regla de .github es de la organizacion. Ahora: el usuario lanza el workflow de inicio (paso 2 de COMANDOS); con main, rehacer la rama sin tocar .github.",
     "aLaVez": true
    },
    {
