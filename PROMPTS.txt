@@ -2,7 +2,7 @@ QUE TOCA AHORA (se rehace al publicar; los dos primeros son los activos: los dem
 1. BATCH 3 (ba) [ACTIVO]: git pull; despues, a la vez, R3 (el PROMPT 56) y C1 (todas las propiedades para pre; solo lee).
 2. BATCH 1 (ls) [ACTIVO]: R2; despues, C4.
 3. BATCH 5 (le): C2 (push del configmap) y, a la vez, R5 (el 56). Despues, R6.
-4. BATCH 2 (cl): R1 (segundos); a la vez, C1 a mano.
+4. BATCH 2 (cl): git pull y R1 (segundos); despues, R2 (una vez) y C1.
 5. BATCH 4 (cs): R2 (con -Seguido sigue solo con R3 y R4).
 
 
@@ -169,31 +169,50 @@ Donde: Copilot, ventana NUEVA, en la carpeta del configmap.
 Al acabar: pegalo en la descripcion de la PR del configmap y mandame la foto.
 
 BATCH 2 (cl)
-AHORA: R1 (segundos); a la vez, C1 a mano.
-Hecho: -Sonar (404 resueltas); el parent (R1) y la Vulnerability del constructor (R2, commit en rescate; mvn test lo corren R3 y R4). El 66 con paso.ps1 no pudo: le faltaron permisos.
+AHORA: git pull y R1 (segundos); despues, R2 (una vez) y C1.
+Hecho: -Sonar (404 resueltas); la Vulnerability del constructor (commit en rescate; mvn test lo corren R4 y R5). paso.ps1 ya deja a Copilot leer el inventario; para Maven falta R2.
 
 == REPO DEL MIGRADO ==
-R1. Lo que no cupo en las fotos de R1 y R2: el parent del migrado y la tabla de R2 (solo lee).
+R1. Lo que no cupo en las fotos de antes: el parent del migrado y la tabla del arreglo de la Vulnerability (solo lee).
+Donde: PowerShell, en la carpeta java-scripts. Antes, git pull en esa carpeta (cuando no corra nada lanzado desde ella).
+---
+Select-String -Path "resultados\B2-cl\R1-el-parent*.txt" -Pattern "version>"
+Select-String -Path "resultados\B2-cl\R2-los-bug*.txt" -Pattern "^\|"
+---
+Al acabar: la foto. Si el parent del migrado no es el de la referencia, toca R3.
+
+R2. Una vez para todos los batch: que Copilot pueda lanzar el script de Maven del equipo cuando lo lanza paso.ps1 (pone su carpeta en PasoCarpetas de ajustes.json y guarda una copia .bak).
 Donde: PowerShell, en la carpeta java-scripts.
 ---
-Select-String -Path "resultados\B2-cl\R1-*.txt" -Pattern "version>"
-Select-String -Path "resultados\B2-cl\R2-*.txt" -Pattern "^\|"
+& {
+$f = Join-Path $env:USERPROFILE '.rescate\ajustes.json'
+if (-not (Test-Path $f)) { throw "no esta $f" }
+$d = Read-Host 'Carpeta del script de Maven del equipo'
+if (-not (Test-Path -PathType Container $d)) { throw "no es una carpeta: $d" }
+Copy-Item $f "$f.bak" -ErrorAction Stop
+$j = Get-Content -Raw $f | ConvertFrom-Json
+[string[]]$l = @(@($j.PasoCarpetas) | Where-Object { $_ })
+if ($l -notcontains $d) { $l += $d }
+$j | Add-Member -NotePropertyName PasoCarpetas -NotePropertyValue ([string[]]$l) -Force
+[IO.File]::WriteAllText($f, ($j | ConvertTo-Json -Depth 10), (New-Object Text.UTF8Encoding $false))
+"PasoCarpetas: " + ((Get-Content -Raw $f | ConvertFrom-Json).PasoCarpetas -join ' | ')
+}
 ---
-Al acabar: la foto. Si el parent del migrado no es el de la referencia, toca R2.
+Al acabar: la foto (tiene que salir PasoCarpetas con esa carpeta).
 
-R2. El PROMPT 70 (arriba), solo si en R1 el parent del migrado no es el de la referencia. A mano: abre Copilot tu y pegalo (con paso.ps1, Copilot no puede lanzar mvn).
+R3. El PROMPT 70 (arriba), solo si en R1 el parent del migrado no es el de la referencia (despues de R2).
 Donde: Copilot, ventana NUEVA, en la carpeta de rescate.
 Al acabar: la foto del final.
 
-R3. La prueba completa (despues de R2; a la vez que R4).
+R4. La prueba completa (despues de R3; a la vez que R5).
 Donde: PowerShell, en la carpeta java-scripts.
 ---
 .\prueba-local.ps1 -Legacy "<original>" -Migrado "<migrado>"
 ---
-Si hubo R2 y la prueba no compila su test guardado, mandame la foto.
+Si hubo R3 y la prueba no compila su test guardado, mandame la foto.
 Al acabar: la foto del final.
 
-R4. La cobertura (a la vez que R3).
+R5. La cobertura (a la vez que R4).
 Donde: PowerShell, en la carpeta java-scripts.
 ---
 .\rescate.ps1 -Repo "<migrado>" -Cobertura
@@ -201,18 +220,18 @@ Donde: PowerShell, en la carpeta java-scripts.
 No uses los git merge que saca al final: eso lo hace el cierre.
 Al acabar: la foto del final.
 
-R5. El cierre (despues de R3, de R4 y de C1: el cierre toca el configmap).
+R6. El cierre (despues de R4, de R5 y de C1: el cierre toca el configmap).
 Donde: PowerShell, en la carpeta java-scripts.
 ---
 .\migracion.ps1 -Legacy "<original>" -Migrado "<migrado>" -Cierre
 ---
 Al acabar: la foto del final.
 
-R6. El PROMPT 56 (arriba; solo lee) (despues de R5). A mano, como el 70, mientras paso.ps1 no deje a Copilot usar git.
+R7. El PROMPT 56 (arriba; solo lee) (despues de R6).
 Donde: Copilot, ventana NUEVA, en la carpeta del migrado.
-Al acabar: la foto. Si sale limpio, R7.
+Al acabar: la foto. Si sale limpio, R8.
 
-R7. El push del migrado (despues de R6, con el 56 limpio).
+R8. El push del migrado (despues de R7, con el 56 limpio).
 Donde: PowerShell, en la carpeta del migrado.
 ---
 git status -sb
@@ -221,7 +240,7 @@ git push
 Si git status dice behind o diverged, el push no sube nada: mandame la foto.
 Al acabar: la foto. Su PR se actualiza sola. Despues, el PROMPT 72 (texto de la PR, arriba) en Copilot de la carpeta del migrado, y pegalo en la descripcion de la PR.
 
-R8. Sonar otra vez, con el analisis nuevo (cuando la CI de la PR haya pasado por Sonar, despues de R7).
+R9. Sonar otra vez, con el analisis nuevo (cuando la CI de la PR haya pasado por Sonar, despues de R8).
 Donde: PowerShell, en la carpeta java-scripts. Antes, baja el xlsx nuevo (mira la fecha del analisis y que Path tenga rutas del migrado).
 ---
 git pull
@@ -231,7 +250,7 @@ Mientras corre: nada de Copilot ni de git en la carpeta de rescate.
 Al acabar: la foto del final y, en Sonar, la de Issues con Major y Code Smell (cuantos quedan).
 
 == CONFIGMAP ==
-C1. El PROMPT 66 (arriba). A mano: abre Copilot tu y pegalo; cuando pida permiso para leer el inventario o para git, dile que si (con paso.ps1 no pudo).
+C1. El PROMPT 66 (arriba), despues del git pull de R1 (ya llega al inventario). Si ya lo lanzaste a mano, deja que acabe.
 Donde: Copilot, ventana NUEVA, en la carpeta del configmap.
 Al acabar: la foto del final. Tiene que quedar 0 <PENDIENTE> en todos los entornos (su tabla del punto 2). Si cambia el driver de la base por el de la referencia sin que lo diga el inventario, mandame la foto antes del push.
 
@@ -245,7 +264,7 @@ gh pr create --base main --fill
 Si GitHub rechaza el push, no deshagas nada y mandame la foto.
 Al acabar: el PROMPT 72 (texto de la PR, arriba) en Copilot de la carpeta del configmap, y pegalo en la descripcion de la PR.
 
-C3. Otra vez el push del configmap (despues de R5: el cierre lo rehace).
+C3. Otra vez el push del configmap (despues de R6: el cierre lo rehace).
 Donde: PowerShell, en la carpeta del configmap.
 ---
 git status -sb

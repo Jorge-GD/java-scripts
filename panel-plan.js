@@ -297,14 +297,19 @@ window.PLAN = {
    {
     "id": "parent-b2",
     "tipo": "espera",
-    "texto": "Ahora: lo que no cupo en las fotos (el parent del migrado y la tabla de R2), en segundos (BATCH 2, paso R1)."
+    "texto": "Ahora: git pull y lo que no cupo en las fotos (el parent del migrado y la tabla del arreglo), en segundos (BATCH 2, paso R1)."
+   },
+   {
+    "id": "pasocarpetas",
+    "tipo": "espera",
+    "texto": "Una vez para todos los batch: la carpeta del script de Maven del equipo en PasoCarpetas (BATCH 2, paso R2)."
    },
    {
     "id": "p66",
     "tipo": "prompt",
     "prompt": "66",
     "aLaVez": true,
-    "nota": "A la vez y a mano: tu Copilot en la carpeta del configmap; con paso.ps1 no pudo leer el inventario ni usar git (BATCH 2, paso C1)."
+    "nota": "Despues del git pull, con paso.ps1 (ya llega al inventario); si lo lanzaste a mano, deja que acabe (BATCH 2, paso C1)."
    },
    {
     "id": "push",
@@ -315,25 +320,25 @@ window.PLAN = {
     "id": "p70",
     "tipo": "prompt",
     "prompt": "70",
-    "nota": "Si el parent del migrado no es el de la referencia: a mano en rescate (BATCH 2, paso R2)."
+    "nota": "Si el parent del migrado no es el de la referencia, despues de R2 (BATCH 2, paso R3)."
    },
    {
     "id": "prueba-4",
     "tipo": "comando",
     "comando": "prueba",
-    "nota": "La prueba completa y, a la vez, -Cobertura (BATCH 2, pasos R3 y R4)."
+    "nota": "La prueba completa y, a la vez, -Cobertura (BATCH 2, pasos R4 y R5)."
    },
    {
     "id": "cierre-4",
     "tipo": "comando",
     "comando": "cierre",
-    "nota": "Despues de R3, R4 y C1 (BATCH 2, paso R5)."
+    "nota": "Despues de R4, R5 y C1 (BATCH 2, paso R6)."
    },
    {
     "id": "p56-2",
     "tipo": "prompt",
     "prompt": "56",
-    "nota": "Despues del cierre, a mano (BATCH 2, paso R6); si sale limpio, el push (R7)."
+    "nota": "Despues del cierre (BATCH 2, paso R7); si sale limpio, el push (R8)."
    },
    {
     "id": "push-cm-2",
@@ -343,7 +348,7 @@ window.PLAN = {
    {
     "id": "sonar-b2-2",
     "tipo": "espera",
-    "texto": "Con el analisis nuevo de la PR: el xlsx nuevo y -Sonar otra vez (BATCH 2, paso R8)."
+    "texto": "Con el analisis nuevo de la PR: el xlsx nuevo y -Sonar otra vez (BATCH 2, paso R9)."
    }
   ],
   "3": [
