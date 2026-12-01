@@ -888,8 +888,8 @@ window.PLAN = {
    {
     "id": "base-documental",
     "tipo": "espera",
-    "texto": "Despues de limpiar las carpetas, en rescate: la URI de la base documental como variable por entorno (hoy lleva la de pre).",
-    "aLaVez": true
+    "texto": "Hecho el 01-12: en rescate, la URI de la base documental como variable por entorno, sin valor por defecto; el valor de test solo en src/test (88 tests en verde). Lleva credenciales: va a un Secret.",
+    "hecho": true
    },
    {
     "id": "prueba-4",
