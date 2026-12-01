@@ -2,7 +2,7 @@ QUE TOCA AHORA (se rehace al publicar; los dos primeros son los activos: los dem
 1. BATCH 1 (ls) [ACTIVO]: R12 (los ID de CI del migrado) y despues R13 (push).
 2. BATCH 5 (le) [ACTIVO]: R26 (limpiar target de rescate; segundos). Despues, R18 (el cierre) otra vez y, si sale bien, R22 (rama nueva del migrado). R24 (configmap) ya se puede lanzar. Despues, las fotos y R19 (los dos push) cuando te lo diga; la PR nueva y R7.
 3. BATCH 2 (cl): R4, R5, R10, R12 y R13 a la vez (cada uno en su ventana); a la vez, C2 y luego C3.
-4. BATCH 3 (ba): R14 (pieza 1: la base de negocio y su repositorio; Copilot; 30 a 60 minutos, va sola). Despues R15 (arreglar la prueba) y R16 (el caso 20 en rojo). El push del migrado NO.
+4. BATCH 3 (ba): R14 (pieza 1; Copilot; 30 a 60 minutos, va sola) y, en otra ventana, R17 (quien usa ya la libreria en GitHub; un minuto). Despues R15 (arreglar la prueba) y R16 (el caso 20 en rojo). El push del migrado NO.
 5. BATCH 4 (cs): R2 y, a la vez, R10. Listo para push: mvn test en verde, la prueba completa sin diferencias sin explicar y el configmap sin PENDIENTE en pre y pro.
 
 
@@ -425,7 +425,7 @@ git push
 Si git status no dice ahead, no hay nada que subir. Al acabar: la foto. Su PR se actualiza sola.
 
 BATCH 3 (ba)
-AHORA: R14 (pieza 1: la base de negocio y su repositorio; Copilot; 30 a 60 minutos, va sola). Despues R15 (arreglar la prueba) y R16 (el caso 20 en rojo). El push del migrado NO.
+AHORA: R14 (pieza 1; Copilot; 30 a 60 minutos, va sola) y, en otra ventana, R17 (quien usa ya la libreria en GitHub; un minuto). Despues R15 (arreglar la prueba) y R16 (el caso 20 en rojo). El push del migrado NO.
 Hecho: las dos PR, Sonar, el 70 (Spring Boot 4), -Cobertura, la prueba completa, el cierre, el 56, R4, R5 y R7 (el migrado no procesa: sus pasos de proceso y de correo solo escriben un log; lo puso asi el paso de paridad de rescate), R8 (el plan por piezas), R9 y R10 (la libreria: se usa la 2.0.0, la de Spring Boot 4; rescate tiene una sola clase de arranque), R11, R12 y R13 (la prueba completa siembra la base de negocio, pero solo compara el estado, las entradas y las tablas sembradas: no ve lo que el batch escribe ni el correo; y el original no llego a conectar con su segunda base), R6 (Java 21 y el CI, commit sin push), C1 y C2 (el driver y el STS, con push).
 
 == REPO DEL MIGRADO ==
@@ -444,6 +444,61 @@ Comprobacion final: la version de Spring Boot antes y despues; una tabla fichero
 Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
 ---
 Al acabar: la foto del final. Si sale en verde, la libreria vale y seguimos con las piezas 2 y 3.
+
+R17. Buscar en el GitHub de la organizacion del original que repos (batch o micros) usan ya la libreria de doble ejecucion, en que version y con que padre (solo lee; sin IA; un minuto; puede ir en otra ventana mientras Copilot sigue con R14).
+Donde: PowerShell, en la carpeta del original.
+---
+& {
+  $ErrorActionPreference = 'Continue'
+  if (-not (Get-Command gh -ErrorAction SilentlyContinue)) { throw 'No esta gh (GitHub CLI) en este equipo.' }
+  $pom = [xml](Get-Content -Raw -LiteralPath (Join-Path (Get-Location).Path 'pom.xml'))
+  $props = @{}
+  foreach ($p in @($pom.SelectNodes("/*[local-name()='project']/*[local-name()='properties']/*"))) { $props[$p.LocalName] = $p.InnerText.Trim() }
+  $aid = ''
+  foreach ($d in @($pom.SelectNodes("//*[local-name()='dependency']"))) {
+    $v = [string]$d.SelectSingleNode("*[local-name()='version']").InnerText
+    if ($v -match '^\$\{(.+)\}$' -and $props.ContainsKey($Matches[1])) { $v = $props[$Matches[1]] }
+    if ($v.Trim() -eq '1.1.8') { $aid = $d.SelectSingleNode("*[local-name()='artifactId']").InnerText.Trim(); break }
+  }
+  if (-not $aid) { throw 'No encuentro en el pom del original la dependencia en la version 1.1.8.' }
+  $url = [string](git remote get-url origin)
+  if ($LASTEXITCODE -ne 0) { throw 'git fallo' }
+  $m = [regex]::Match($url, '^(?:https?://(?:[^@/]+@)?|ssh://git@|git@)([^/:]+)[/:]([^/]+)/')
+  if (-not $m.Success) { throw ('No entiendo la url del remoto: ' + $url) }
+  $gh = $m.Groups[1].Value; $org = $m.Groups[2].Value
+  if ($gh -ne 'github.com') { $env:GH_HOST = $gh }
+  $null = gh auth status 2>&1
+  if ($LASTEXITCODE -ne 0) { throw ('gh no tiene sesion en ' + $gh + '. Haz: gh auth login --hostname ' + $gh) }
+  '== Busco la libreria en los pom.xml de la organizacion del original (' + $gh + ')'
+  $json = gh search code $aid --owner $org --filename pom.xml --limit 100 --json 'repository,path'
+  if ($LASTEXITCODE -ne 0) { throw 'La busqueda de gh fallo: mandame la foto.' }
+  $hits = @(($json -join "`n") | ConvertFrom-Json | ForEach-Object { $_ })
+  '== Ficheros pom.xml que la nombran: ' + $hits.Count
+  $filas = foreach ($h in $hits) {
+    $nwo = $h.repository.nameWithOwner
+    $ruta = (@($h.path -split '/' | ForEach-Object { [uri]::EscapeDataString($_) }) -join '/')
+    $fila = [pscustomobject]@{ Repo = $nwo; Fichero = $h.path; Version = '?'; Padre = '?' }
+    $c = (gh api ('repos/' + $nwo + '/contents/' + $ruta)) -join "`n"
+    if ($LASTEXITCODE -ne 0) { $fila; continue }
+    try {
+      $x = [xml]([Text.Encoding]::UTF8.GetString([Convert]::FromBase64String((($c | ConvertFrom-Json).content -replace '\s', ''))).TrimStart([char]0xFEFF))
+    } catch { $fila; continue }
+    $pr = @{}
+    foreach ($p in @($x.SelectNodes("/*[local-name()='project']/*[local-name()='properties']/*"))) { $pr[$p.LocalName] = $p.InnerText.Trim() }
+    $d = $x.SelectSingleNode("//*[local-name()='dependency'][*[local-name()='artifactId']='" + $aid + "']")
+    $v = '(no la declara)'
+    if ($d) { $v = [string]$d.SelectSingleNode("*[local-name()='version']").InnerText; if (-not $v) { $v = '(la del padre)' } }
+    if ($v -match '^\$\{(.+)\}$' -and $pr.ContainsKey($Matches[1])) { $v = $pr[$Matches[1]] }
+    $fila.Version = $v.Trim()
+    $pa = $x.SelectSingleNode("/*[local-name()='project']/*[local-name()='parent']")
+    if ($pa) { $fila.Padre = $pa.SelectSingleNode("*[local-name()='artifactId']").InnerText.Trim() + ':' + $pa.SelectSingleNode("*[local-name()='version']").InnerText.Trim() }
+    $fila
+  }
+  $filas | Sort-Object { try { [version]$_.Version } catch { [version]'0.0' } } -Descending | Format-Table -AutoSize | Out-String -Width 250
+  '== Con la 2.x (la de Spring Boot 4): ' + @($filas | Where-Object { $_.Version -like '2.*' }).Count
+}
+---
+Al acabar: la foto entera.
 
 R15. Arreglar la prueba para que vea el trabajo del batch: en los dos lados, lo que el batch envia (SFTP y correo) a envios/; la segunda base del original en el H2; y las semillas del caso 20 del job mensual, que casen con sus ficheros de entrada (30 a 60 minutos; no toca rescate).
 Donde: Copilot, ventana NUEVA, en la carpeta que tiene los repos.
