@@ -74,6 +74,12 @@ window.PLAN = {
    "titulo": "Avisos del cierre que no cambian lo que hace el batch",
    "donde": "rescate",
    "texto": "PROMPT 65 (avisos del cierre que no cambian lo que hace el batch; abre Copilot en la carpeta de rescate del batch: la del migrado acabada en -rescate)\n\nEl cierre ya esta hecho y dejo avisos que no lo paran. Estan en la carpeta del migrado (sin -rescate): migracion-<batch>\\datos\\estado.json, en cierre.avisos. Arreglalos aqui sin cambiar lo que hace el batch. No hagas commits en el repo del original y no deshagas el que hay. Cita fichero:linea de todo.\n1. javadoc-tipo y javadoc-metodo: pon el Javadoc que falta, en el idioma del resto del batch, sin tocar el codigo.\n2. estilo-logger: pasa esa clase a @Slf4j de Lombok, como el resto del batch (el campo se llama log), y quita el campo del logger. Nada mas en esa clase. Si el logger tiene un nombre propio (getLogger con un texto) o es de otra clase, no lo cambies y dime si ese nombre sale en la configuracion de logs: puede escribir en otro fichero.\n3. limpieza (puede ser codigo muerto): para cada clase, busca quien la usa en src/main, en la configuracion (yml, properties, xml) y por su nombre en texto (reflexion, nombres de bean). Busca tambien su equivalente en el original (legacy en estado.json): si el original lo usa en algun job, no la borres y dime donde lo usa (job y step) y que hace el migrado en ese mismo step (fichero:linea), o di claro que le falta. Borrala, con sus tests, solo si nadie la usa y el original no usa su equivalente. Si dudas, no la borres y dime por que.\n4. Cualquier otro aviso: dime que es y no lo cambies.\n5. mvn test en verde y un commit.\n6. Comprobacion final: una fila por aviso: aviso | fichero:linea | que has hecho (o por que nada). Despues, git status limpio y git log --oneline -2.\nAl final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte."
+  },
+  {
+   "n": "66",
+   "titulo": "Lo que falta en el configmap antes del push",
+   "donde": "configmap",
+   "texto": "PROMPT 66 (lo que falta en el repo de configmap antes del push; abre Copilot en la carpeta del repo de configmap nuevo del batch)\n\nAntes del push de este repo de configmap, arregla esto. No escribas contrasenas ni valores de secretos. No hagas commits en los repos de referencia ni en el del original, y no deshagas los commits que hay. Sin push. Los datos estan en la carpeta del migrado: <migrado>\\migracion-<batch>\\datos\\configmap.json (referencia es la carpeta del repo de configmap de referencia) y <migrado>\\migracion-<batch>\\datos\\estado.json (legacy es el original y plantilla el repo de aplicacion de referencia). Cita fichero:linea de todo.\n1. Las variables que el configmap de referencia saca de un Secret (por ejemplo la URL, el usuario y la contrasena de la base de Spring Batch): si el migrado las lee, aqui tienen que salir del mismo Secret y con la misma clave, no del fichero de variables. Si el migrado no las lee, no las pongas. El driver de esa base, como en la referencia.\n2. Las claves que lee el migrado (@Value, @ConfigurationProperties o ${...} de su application.yml) y este repo no pone en pre o en pro: una fila por clave y entorno con el valor por defecto del migrado (si tiene), el del original en ese entorno y el del configmap de referencia. Un valor de negocio del original (puertos, dias, limites) va en el entorno donde lo tiene el original; uno de la plataforma (rutas del contenedor), como la referencia; si el valor por defecto ya vale, no pongas nada. Si no sabes el valor, <PENDIENTE: el motivo> y apuntalo en PENDIENTE.md. Nunca copies rutas del SFTP de la referencia ni cambies claves que no esten en la tabla.\n3. Los ficheros que este repo tiene y el de referencia no: de donde salen (git log --diff-filter=A) y si el despliegue los usa. Si los anadio esta migracion y no los usa nadie, sacalos de git.\n4. La descripcion de la tarea en la CI (properties.env de la carpeta de CI): si es generica o es la de la referencia, pon una de este batch en una linea, con el mismo formato que la referencia.\n5. Un commit, sin PENDIENTE.md.\n6. Comprobacion final: la tabla del 2 con lo que has puesto (o por que nada), de donde sale cada variable del 1 en cada entorno, git status limpio y git log --oneline -3.\nAl final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte."
   }
  ],
  "pasos": {
@@ -116,19 +122,15 @@ window.PLAN = {
    {
     "id": "dudas-65",
     "tipo": "espera",
-    "texto": "En la misma ventana del 65 (solo lee): el texto del chat. Foto."
+    "texto": "Hecho el 30-11: no hay que arreglar nada.",
+    "hecho": true
    },
    {
     "id": "prueba-3",
     "tipo": "comando",
     "comando": "prueba",
-    "nota": "Si las dudas no piden arreglo: el 65 cambia src/main."
-   },
-   {
-    "id": "cierre-3",
-    "tipo": "comando",
-    "comando": "cierre",
-    "nota": "No mientras Copilot trabaja en la carpeta de configmap."
+    "hecho": true,
+    "nota": "Hecha el 01-12: los 5 distintos eran por la hora; repetidos despues de la 01:00, iguales."
    },
    {
     "id": "p58",
@@ -138,18 +140,24 @@ window.PLAN = {
     "nota": "En su carpeta de configmap, que todavia no es git."
    },
    {
+    "id": "cierre-3",
+    "tipo": "comando",
+    "comando": "cierre",
+    "nota": "Cuando acabe el 58: no mientras Copilot trabaja en la carpeta de configmap."
+   },
+   {
     "id": "p62",
     "tipo": "prompt",
     "prompt": "62",
     "aLaVez": true,
-    "nota": "Despues del 58, en la misma carpeta y en una ventana nueva."
+    "nota": "Despues del cierre, en su carpeta de configmap y en una ventana nueva."
    },
    {
-    "id": "p64",
+    "id": "p66",
     "tipo": "prompt",
-    "prompt": "64",
+    "prompt": "66",
     "aLaVez": true,
-    "nota": "Despues del 62: 29 claves con valor por defecto."
+    "nota": "Despues del 62, en una ventana nueva."
    },
    {
     "id": "p56",
@@ -303,7 +311,20 @@ window.PLAN = {
     "id": "p56-2",
     "tipo": "prompt",
     "prompt": "56",
-    "nota": "Otra vez, despues del cierre. Solo lee: mandame la foto."
+    "hecho": true,
+    "nota": "Hecho el 01-12: Java 17 en la CI y la base de Spring Batch en el configmap."
+   },
+   {
+    "id": "java-ci",
+    "tipo": "espera",
+    "texto": "En una ventana nueva en la carpeta del migrado: el texto de PROMPTS.txt (COMANDOS, BATCH 3): Java 21 en la CI."
+   },
+   {
+    "id": "p66",
+    "tipo": "prompt",
+    "prompt": "66",
+    "aLaVez": true,
+    "nota": "A la vez, en su repo de configmap."
    },
    {
     "id": "push",

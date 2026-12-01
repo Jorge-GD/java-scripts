@@ -147,6 +147,18 @@ El cierre ya esta hecho y dejo avisos que no lo paran. Estan en la carpeta del m
 Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
 
 
+PROMPT 66 (lo que falta en el repo de configmap antes del push; abre Copilot en la carpeta del repo de configmap nuevo del batch)
+
+Antes del push de este repo de configmap, arregla esto. No escribas contrasenas ni valores de secretos. No hagas commits en los repos de referencia ni en el del original, y no deshagas los commits que hay. Sin push. Los datos estan en la carpeta del migrado: <migrado>\migracion-<batch>\datos\configmap.json (referencia es la carpeta del repo de configmap de referencia) y <migrado>\migracion-<batch>\datos\estado.json (legacy es el original y plantilla el repo de aplicacion de referencia). Cita fichero:linea de todo.
+1. Las variables que el configmap de referencia saca de un Secret (por ejemplo la URL, el usuario y la contrasena de la base de Spring Batch): si el migrado las lee, aqui tienen que salir del mismo Secret y con la misma clave, no del fichero de variables. Si el migrado no las lee, no las pongas. El driver de esa base, como en la referencia.
+2. Las claves que lee el migrado (@Value, @ConfigurationProperties o ${...} de su application.yml) y este repo no pone en pre o en pro: una fila por clave y entorno con el valor por defecto del migrado (si tiene), el del original en ese entorno y el del configmap de referencia. Un valor de negocio del original (puertos, dias, limites) va en el entorno donde lo tiene el original; uno de la plataforma (rutas del contenedor), como la referencia; si el valor por defecto ya vale, no pongas nada. Si no sabes el valor, <PENDIENTE: el motivo> y apuntalo en PENDIENTE.md. Nunca copies rutas del SFTP de la referencia ni cambies claves que no esten en la tabla.
+3. Los ficheros que este repo tiene y el de referencia no: de donde salen (git log --diff-filter=A) y si el despliegue los usa. Si los anadio esta migracion y no los usa nadie, sacalos de git.
+4. La descripcion de la tarea en la CI (properties.env de la carpeta de CI): si es generica o es la de la referencia, pon una de este batch en una linea, con el mismo formato que la referencia.
+5. Un commit, sin PENDIENTE.md.
+6. Comprobacion final: la tabla del 2 con lo que has puesto (o por que nada), de donde sale cada variable del 1 en cada entorno, git status limpio y git log --oneline -3.
+Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
+
+
 COMANDOS (en PowerShell, desde la carpeta java-scripts; cambia lo que va entre < > por las rutas de cada batch; -Legacy y -Migrado siempre del MISMO batch. En cada batch, los pasos en orden: no empieces uno hasta que acabe el anterior. El configmap va en otra carpeta y puede ir a la vez. Mandame la foto de cada uno.)
 
 Primero, una vez: git pull en la carpeta java-scripts.
@@ -157,9 +169,10 @@ La prueba completa y el cierre, cuando un paso lo pida:
 Si el cierre para por un conflicto: abre una ventana nueva de Copilot en la carpeta de rescate del batch, pega el texto que da el cierre despues de "Para pegar en Copilot:" y anade esto: "Antes del commit, mvn test en verde. Dime que has dejado de cada lado en cada conflicto (fichero:linea). No hagas commits en el repo del original y no deshagas el que hay. Comprobacion final: git status limpio y git log --oneline -3." Despues, el cierre otra vez: repite el solo la prueba completa.
 
 BATCH 1
-El 65 ya esta (un commit en rescate). Antes de la prueba, dos dudas: en la misma ventana del 65, el texto del chat (solo lee).
-1. Si no hay que arreglar nada: la prueba completa y despues el cierre. No lances el cierre mientras Copilot este trabajando en su carpeta de configmap.
-2. A la vez, configmap: PROMPT 58 (todavia no es git), despues 62 y despues 64, cada uno en una ventana nueva.
+Hecho: el 65 y la prueba completa. Los 5 distintos de un job salian por la hora (entre las 00:00 y la 01:00); repetido despues de la 01:00, salen iguales.
+1. El cierre, cuando el PROMPT 58 haya acabado en su carpeta de configmap. No lo lances mientras Copilot este trabajando alli.
+2. Despues, en el configmap: PROMPT 62 y despues PROMPT 66, cada uno en una ventana nueva.
+3. PROMPT 56 en una ventana nueva, en la carpeta del migrado.
 
 BATCH 2
 Hecho: el cierre (25 de 25 iguales) y el PROMPT 56. Faltan dos textos, a la vez y cada uno en una ventana NUEVA de Copilot:
@@ -182,18 +195,14 @@ Comprobacion final: la tabla del 2 con lo que has puesto, de donde sale cada var
 3. Cuando acaben los dos: mandame las fotos y te doy los comandos del push.
 
 BATCH 3
-1. Hecho: la prueba, el cierre y el PROMPT 64.
-2. Ahora, en la MISMA ventana del 64 (en su repo de configmap), pega este texto:
+Hecho: el 56. Faltan dos cosas, a la vez y cada una en una ventana NUEVA de Copilot:
+1. En la carpeta del migrado, este texto:
 ---
-Esa ultima parte no se pedia y hay que deshacerla: la ruta de entrada del SFTP de la referencia es la de su batch, no la de este. No reescribas ni deshagas commits; todo en un commit nuevo.
-1. git show del commit que acabas de hacer: lista lo que cambia aparte de los dias de copia.
-2. Las rutas de entrada, salida y copia del SFTP: dime si las lee el migrado (fichero:linea) y que valor tenian en este repo antes de ese commit en cada entorno, y de donde salia.
-3. Deja esas tres rutas como estaban antes de ese commit. Si antes no tenian un valor de este batch, pon <PENDIENTE: ruta del SFTP de este batch> y apuntalo en PENDIENTE.md. No copies ninguna ruta de la referencia.
-4. Las otras dos claves del SFTP que copiaste (la que lo activa y la que no comprueba la clave del servidor): dejalas como la referencia y dime si el migrado las lee (fichero:linea).
-5. Un commit nuevo, sin PENDIENTE.md.
-Comprobacion final: git show --stat HEAD, las tres rutas del SFTP de cada entorno con fichero:linea, y git status limpio.
+La version de Java de la CI del migrado (properties.env de su carpeta de CI) dice 17, y el pom y la referencia dicen 21: ponla igual que en la referencia, en un commit en la rama de ahora. No toques src ni pom.xml. No hagas push. No hagas commits en el repo del original ni en los de referencia. Cita fichero:linea de los dos.
+Comprobacion final: git show --stat HEAD y git status limpio.
 ---
-3. Despues: PROMPT 56 en una ventana nueva, en la carpeta del migrado (ya lleva el punto 5f).
+2. En la carpeta de su repo de configmap: PROMPT 66.
+3. Cuando acaben los dos: mandame las fotos y te doy los comandos del push.
 
 BATCH 4
 El 61 ya esta: un commit en rescate (el codigo de salida). No encontro estado.json porque el prompt iba sin rellenar: en este batch cambia <migrado> y <batch> a mano hasta que el panel lo vea.
