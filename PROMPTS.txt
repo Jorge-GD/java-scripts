@@ -1,5 +1,5 @@
 QUE TOCA AHORA (se rehace al publicar; los dos primeros son los activos: los demas, solo cuando los activos esperan algo largo)
-1. BATCH 3 (ba) [ACTIVO]: git pull; despues, a la vez, R3 (el PROMPT 56) y C1 (todas las propiedades para pre; solo lee).
+1. BATCH 3 (ba) [ACTIVO]: R4 (la lista de arreglos; solo lee). No hagas ningun push todavia.
 2. BATCH 1 (ls) [ACTIVO]: C4 y, a la vez, R3.
 3. BATCH 5 (le): R5 (el 56) y, a la vez, C3 (texto de la PR 1). Despues, R6 y R7.
 4. BATCH 2 (cl): git pull y R1 (segundos); despues, R2 (una vez) y C1.
@@ -274,15 +274,30 @@ git push
 Al acabar: la foto. Su PR se actualiza sola.
 
 BATCH 3 (ba)
-AHORA: git pull; despues, a la vez, R3 (el PROMPT 56) y C1 (todas las propiedades para pre; solo lee).
-Hecho: las dos PR, Sonar (46 de 47), el 70 (Spring Boot 4), -Cobertura (86,1 %), la prueba completa (0 distintos), las rutas locales quitadas del configmap, el cierre (110 avisos del configmap) y R1 (con SFTP el job no escribe en el disco del contenedor: "." se queda).
+AHORA: R4 (la lista de arreglos; solo lee). No hagas ningun push todavia.
+Hecho: las dos PR, Sonar (46 de 47), el 70 (Spring Boot 4), -Cobertura (86,1 %), la prueba completa (0 distintos), el cierre, el 56 (no sale limpio: pide arreglos) y la tabla de propiedades del configmap (pide arreglos para pre).
 
 == REPO DEL MIGRADO ==
-R3. El PROMPT 56 (arriba; solo lee; a la vez que C1). Antes, una vez: git pull en la carpeta java-scripts, sin ningun .ps1 corriendo.
-Donde: Copilot, ventana NUEVA, en la carpeta del migrado.
-Al acabar: la foto. Si sale limpio, R4.
+R4. Lo que falta antes del push y de pre: la lista de arreglos (solo lee).
+Donde: Copilot, ventana NUEVA, en la carpeta java-scripts.
+---
+Solo lees: no cambies nada en ningun repo.
+En resultados\B3-ba estan el resultado del PROMPT 56 (el fichero que empieza por R3-) y el de la tabla de propiedades del configmap (el que empieza por C1-). Los dos piden arreglos antes del push y de pre. Comprueba cada uno en los repos, con fichero:linea, y di si es real o una falsa alarma, con su prueba:
+1. La version de Java del despliegue (la imagen del Dockerfile y el cd.yml del CD de cada entorno) frente a la del migrado (Java 21) y la de <carpeta de la referencia>.
+2. Los valores de la referencia que quedan en el CI (su properties.env y parecidos): cada uno, y el valor de este batch que va en su lugar (de donde lo sacas: fichero:linea del original o del pom).
+3. La clave del driver de la base de Spring Batch: como la lee el migrado (application*.yml de <carpeta de rescate>, fichero:linea), como se llama y que valor tiene en pre, pro y cert del configmap, y como lo pone el configmap de referencia.
+4. Si el migrado tiene una base de datos de negocio (un DataSource que no sea el de Spring Batch, fichero:linea). Si no la tiene, el aviso de separar sus credenciales es una falsa alarma.
+5. El perfil de Spring que queda fijado (spring.profiles.active o parecido) en el migrado, en sus ficheros de CD o en el configmap, fichero:linea; y si en pre arrancaria con el perfil local.
+6. env.sts-endpoint: si el migrado o sus dependencias lo leen, y si la referencia lo pone en pre.
+7. La otra ruta de salida del configmap (la que no empieza por file. ni por sftp.): si el job que se lanza en pre escribe en ella o solo la valida al arrancar (fichero:linea).
+8. El Secret del SFTP: si su nombre y sus claves coinciden con lo que lee el migrado (fichero:linea). Las rutas del SFTP ya se compararon con el inventario: no las mires.
+9. Como se elige el job que corre en cada ejecucion: en el original (un perfil que exporta un script por job, spring.batch.job.name, un argumento...), en el migrado y en la referencia, con fichero:linea.
+Comprobacion final: una tabla n | real o falsa alarma | prueba (fichero:linea) | arreglo (repo: el de rescate, el del migrado o el del configmap; fichero; valor de ahora -> valor nuevo; nunca el valor de un secreto) | hace falta para el push, para pre o para nada. Despues, tres lineas: como elige el job el original, el migrado y la referencia.
+Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
+---
+Al acabar: la foto del final. Con ella te doy los arreglos.
 
-R4. El push del migrado (despues de R3; su PR ya existe y se actualiza sola).
+R5. El push del migrado (despues de los arreglos y de otro 56 limpio; su PR ya existe y se actualiza sola).
 Donde: PowerShell, en la carpeta del migrado.
 ---
 git status -sb
@@ -291,32 +306,12 @@ git push
 Si el push lo rechaza (behind o diverged), para y mandame la foto.
 Al acabar: la foto.
 
-R5. El PROMPT 72 del migrado (texto de su PR; solo lee; despues de R4).
+R6. El PROMPT 72 del migrado (texto de su PR; solo lee; despues de R5).
 Donde: Copilot, ventana NUEVA, en la carpeta del migrado.
 Al acabar: copia su resultado en la descripcion de la PR del migrado.
 
 == CONFIGMAP ==
-C1. Que el configmap da todas las propiedades que lee el migrado, para pre (solo lee; a la vez que R3; antes, el git pull de R3).
-Donde: Copilot, ventana NUEVA, en la carpeta del configmap.
----
-Solo lees: no cambies nada en ningun repo (no hagas commits en el repo del original y no deshagas el que hay).
-Quiero estar seguro de que, al desplegar en pre, el migrado tiene todas sus propiedades con un valor que vale alli. Las claves que lee el migrado estan en el codigo mas nuevo, el de <carpeta de rescate>: cada @Value, cada @ConfigurationProperties con su prefijo y sus campos, y cada ${...} de src/main/resources/config/application*.yml. De cada clave, mira en este repo de configmap de donde sale su valor en pre, en pro y en cert (su fichero de variables o un Secret).
-Dame una tabla: clave | valor por defecto en el migrado (fichero:linea) | pre | pro | cert | riesgo. De un Secret, solo su nombre y su clave; nunca el valor de un secreto.
-Marca como riesgo:
-1. una clave sin valor por defecto que algun entorno no pone: el batch no arrancaria o la leeria vacia;
-2. un valor por defecto que solo vale en local: ".", una carpeta relativa, localhost, una ruta de Windows o un valor de prueba;
-3. una clave que este repo pone y el migrado ya no lee (por ejemplo, porque se renombro).
-Compara tambien con el configmap de referencia (su carpeta esta en la clave "referencia" de <carpeta del migrado>\migracion-<batch>\datos\configmap.json): las claves de la plataforma que pone la referencia en cada entorno y aqui faltan.
-Mira tambien lo que dejo el cierre:
-4. Sus avisos sin IA, en <carpeta del migrado>\migracion-<batch>\datos\comprobaciones-configmap.json (o en PENDIENTE.md de este repo): cuantos hay de cada tipo. Las claves del inventario que no llegan a ningun sitio, agrupalas por prefijo y di si el codigo del original las lee (fichero:linea). Si el original no las lee, no son riesgo.
-5. En PENDIENTE.md de este repo: los secretos por pedir (solo su nombre y su clave) y los hallazgos de la revision que afecten a pre.
-6. Como se elige el job que corre en cada ejecucion: en el original (un perfil de Spring que exporta un script por job, spring.batch.job.name, un argumento...), en el migrado y en la referencia (y que le pasa su configmap o su CD), con fichero:linea.
-Comprobacion final: la tabla entera; despues, cuantas claves hay, cuantas con riesgo de cada tipo (1, 2 y 3) y la lista de las de riesgo con lo que harias en cada una (sin hacerlo); los avisos del cierre por tipo; lo que ve tu tabla y no los avisos, y al reves, con su tipo; la lista de lo que hay que pedir o arreglar antes de pre; y tres lineas: como elige el job el original, el migrado y la referencia.
-Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
----
-Al acabar: la foto del resumen.
-
-C2. El push del configmap, solo si el 56 (R3) dice que tiene commits sin subir.
+C2. El push del configmap (despues de sus arreglos).
 Donde: PowerShell, en la carpeta del configmap.
 ---
 git status -sb

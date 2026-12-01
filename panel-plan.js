@@ -562,24 +562,29 @@ window.PLAN = {
     "id": "p56-3",
     "tipo": "prompt",
     "prompt": "56",
-    "nota": "Ahora, paso R3 (antes, git pull en java-scripts), a la vez que C1: en una ventana NUEVA en la carpeta del migrado. Solo lee.",
-    "aLaVez": true
+    "nota": "Hecho el 01-12 (26,6 min): no sale limpio. Pide la version de Java del despliegue, valores de la referencia en el CI, la clave del driver en pre y pro, separar credenciales (por ver), el Secret del SFTP y las claves del inventario sin destino.",
+    "hecho": true
+   },
+   {
+    "id": "arreglos-lista",
+    "tipo": "espera",
+    "texto": "Ahora, paso R4 (solo lee, en la carpeta java-scripts): de cada aviso del 56 y de la tabla, si es real, su prueba y su arreglo. Sin push todavia."
    },
    {
     "id": "push-app-2",
     "tipo": "espera",
-    "texto": "Paso R4: con el 56 limpio, git push en la carpeta del migrado: la PR se actualiza sola."
+    "texto": "Paso R5: despues de los arreglos y de otro 56 limpio, git push en la carpeta del migrado: la PR se actualiza sola."
    },
    {
     "id": "p72-app",
     "tipo": "prompt",
     "prompt": "72",
-    "nota": "Paso R5, despues del push: en una ventana NUEVA en la carpeta del migrado; copia su resultado en la descripcion de su PR."
+    "nota": "Paso R6, despues del push: en una ventana NUEVA en la carpeta del migrado; copia su resultado en la descripcion de su PR."
    },
    {
     "id": "push-cm-2",
     "tipo": "espera",
-    "texto": "Paso C2: solo si el 56 dice que el configmap tiene commits sin subir, git push en su carpeta. Si GitHub lo rechaza, mandame la foto."
+    "texto": "Paso C2: despues de los arreglos del configmap, git push en su carpeta. Si GitHub lo rechaza, mandame la foto."
    },
    {
     "id": "cm-rutas",
@@ -626,8 +631,8 @@ window.PLAN = {
    {
     "id": "cm-props",
     "tipo": "espera",
-    "texto": "Ahora, paso C1 (antes, git pull), a la vez que el 56: que el configmap da todas las propiedades para pre, con los avisos del cierre, los secretos por pedir y los hallazgos. Solo lee.",
-    "aLaVez": true
+    "texto": "Hecho el 01-12 (13,4 min): 4 secretos por pedir; las claves sin destino no las lee el original; para pre: el driver, el perfil, el Secret del SFTP y otra clave de la plataforma (por ver en R4).",
+    "hecho": true
    },
    {
     "id": "p72-cm",
