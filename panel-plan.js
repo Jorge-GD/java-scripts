@@ -659,51 +659,47 @@ window.PLAN = {
     "nota": "Hecho el 01-12: 5 commits juntados, cobertura 68 % (327 de 481 lineas), 8 avisos de buenas practicas."
    },
    {
-    "id": "parent",
-    "tipo": "espera",
-    "texto": "Ahora: Select-String del parent y git status de rescate (comandos en COMANDOS). Tarda segundos.",
-    "aLaVez": true
-   },
-   {
     "id": "p56",
     "tipo": "prompt",
     "prompt": "56",
-    "aLaVez": true,
-    "nota": "Ahora, en la carpeta del migrado y en una ventana nueva. Solo lee."
+    "hecho": true,
+    "nota": "Hecho el 01-12: el migrado, limpio; el parent es el de la referencia (no hace falta el 67). Su punto 5 miro la copia del configmap, no el clon bueno."
    },
    {
     "id": "p66",
     "tipo": "prompt",
     "prompt": "66",
-    "aLaVez": true,
-    "nota": "Ahora, en la carpeta del configmap que dice el cierre y en otra ventana nueva. Cubre CERT y saca PENDIENTE.md de git."
+    "hecho": true,
+    "nota": "Hecho el 01-12: un commit en el clon bueno. Quedan el Secret del SFTP con el nombre de la referencia y las rutas del SFTP."
+   },
+   {
+    "id": "push",
+    "tipo": "espera",
+    "texto": "Ahora: push del migrado a su rama, con su PR contra development.",
+    "aLaVez": true
+   },
+   {
+    "id": "cm-arreglo",
+    "tipo": "espera",
+    "texto": "A la vez, en una ventana nueva en el clon bueno del configmap: el texto de COMANDOS (Secret del SFTP, base de negocio, rutas del SFTP y la comprobacion del 56).",
+    "aLaVez": true
    },
    {
     "id": "cobertura",
     "tipo": "espera",
-    "texto": "A la vez, con rescate sin cambios sin commit: rescate.ps1 -Cobertura (68 % de lineas, hace falta 80 %). Solo tests: no hace falta otra prueba.",
+    "texto": "A la vez: rescate.ps1 -Cobertura (68 % de lineas, hace falta 80 %). Solo tests: no hace falta otra prueba.",
     "aLaVez": true
    },
    {
     "id": "cierre-3",
     "tipo": "comando",
     "comando": "cierre",
-    "nota": "Cuando acaben -Cobertura y el 66: el cierre rehace el configmap."
-   },
-   {
-    "id": "push",
-    "tipo": "espera",
-    "texto": "Con el 56 limpio: push del migrado a una rama nueva, con su PR. Cuando te lo diga."
+    "nota": "Cuando acabe -Cobertura. Despues, git push en el migrado."
    },
    {
     "id": "push-configmap",
     "tipo": "espera",
-    "texto": "Con el 66 hecho: push del configmap a una rama nueva, con su PR. Si GitHub lo rechaza por .github, no deshagas nada y mandame la foto."
-   },
-   {
-    "id": "espera-67",
-    "tipo": "espera",
-    "texto": "El 67 espera el aviso del organizador (la decision de B3 sobre el parent). Despues: el 67 en rescate, la prueba completa y otro cierre, a la misma rama de la PR."
+    "texto": "Con el arreglo del configmap hecho: push a una rama nueva, con su PR contra main. Si GitHub lo rechaza por .github, no deshagas nada y mandame la foto."
    },
    {
     "id": "sonar",
