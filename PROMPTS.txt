@@ -126,7 +126,7 @@ Donde: PowerShell, en la carpeta del migrado.
   # Solo lee. Cuenta, en src\main del original y del migrado, lo que hace trabajo de verdad (acceso a datos, lectores, escritores).
   # Si el migrado tiene mucho menos que el original, puede faltar logica: no se hace push hasta mirarlo (B3, 01-12).
   $lados = [ordered]@{ original = '<original>'; migrado = '<migrado>' }
-  $pat = 'JdbcTemplate|NamedParameterJdbcTemplate|@Repository|JpaRepository|CrudRepository|EntityManager|@Query|DataSource|ItemReader|ItemProcessor|ItemWriter|\bSELECT\b|\bINSERT\b|\bUPDATE\b|\bDELETE\b|MERGE INTO|JavaMailSender|MimeMessage|ChannelSftp|RestTemplate|WebClient|RestClient'
+  $pat = '@SpringBootApplication|JdbcTemplate|NamedParameterJdbcTemplate|@Repository|JpaRepository|CrudRepository|EntityManager|@Query|DataSource|ItemReader|ItemProcessor|ItemWriter|\bSELECT\b|\bINSERT\b|\bUPDATE\b|\bDELETE\b|MERGE INTO|JavaMailSender|MimeMessage|ChannelSftp|RestTemplate|WebClient|RestClient'
   $tabla = @{}
   foreach ($l in $lados.Keys) {
     $raiz = Join-Path $lados[$l] 'src\main'
@@ -140,7 +140,7 @@ Donde: PowerShell, en la carpeta del migrado.
   '{0,-28} {1,9} {2,9}' -f 'que', 'original', 'migrado'
   foreach ($n in $nombres) {
     $o = [int]$tabla["$n|original"]; $g = [int]$tabla["$n|migrado"]
-    $marca = ''; if ($o -gt 0 -and $g -eq 0) { $marca = '  <- FALTA en el migrado' } elseif ($o -ge 4 -and $g * 2 -lt $o) { $marca = '  <- menos de la mitad' }
+    $marca = ''; if ($n -eq '@SpringBootApplication' -and $g -gt 1) { $marca = '  <- MAS DE UNA: mira cual arranca en el jar (B5, 01-12)' } elseif ($o -gt 0 -and $g -eq 0) { $marca = '  <- FALTA en el migrado' } elseif ($o -ge 4 -and $g * 2 -lt $o) { $marca = '  <- menos de la mitad' }
     '{0,-28} {1,9} {2,9}{3}' -f $n, $o, $g, $marca
   }
 }
@@ -150,7 +150,7 @@ Donde: PowerShell, en la carpeta del migrado.
   if ($LASTEXITCODE -ne 0) { throw 'git fallo' }
 }
 ---
-Al acabar: la foto. Si no sale FALTA ni menos de la mitad, y no sale ningun commit de paridad, R5. Si sale algo de eso, para y mandame la foto: no hay push hasta mirarlo.
+Al acabar: la foto. Si no sale FALTA, ni menos de la mitad, ni MAS DE UNA, y no sale ningun commit de paridad, R5. Si sale algo de eso, para y mandame la foto: no hay push hasta mirarlo.
 
 R5. La Java del despliegue, igual que la referencia (antes del push).
 Donde: PowerShell, en la carpeta del migrado.
@@ -473,7 +473,7 @@ Donde: PowerShell, en la carpeta java-scripts.
   # Solo lee. Cuenta, en src\main del original y del migrado, lo que hace trabajo de verdad (acceso a datos, lectores, escritores).
   # Si el migrado tiene mucho menos que el original, puede faltar logica: no se hace push hasta mirarlo (B3, 01-12).
   $lados = [ordered]@{ original = '<original>'; migrado = '<migrado>' }
-  $pat = 'JdbcTemplate|NamedParameterJdbcTemplate|@Repository|JpaRepository|CrudRepository|EntityManager|@Query|DataSource|ItemReader|ItemProcessor|ItemWriter|\bSELECT\b|\bINSERT\b|\bUPDATE\b|\bDELETE\b|MERGE INTO|JavaMailSender|MimeMessage|ChannelSftp|RestTemplate|WebClient|RestClient'
+  $pat = '@SpringBootApplication|JdbcTemplate|NamedParameterJdbcTemplate|@Repository|JpaRepository|CrudRepository|EntityManager|@Query|DataSource|ItemReader|ItemProcessor|ItemWriter|\bSELECT\b|\bINSERT\b|\bUPDATE\b|\bDELETE\b|MERGE INTO|JavaMailSender|MimeMessage|ChannelSftp|RestTemplate|WebClient|RestClient'
   $tabla = @{}
   foreach ($l in $lados.Keys) {
     $raiz = Join-Path $lados[$l] 'src\main'
@@ -487,7 +487,7 @@ Donde: PowerShell, en la carpeta java-scripts.
   '{0,-28} {1,9} {2,9}' -f 'que', 'original', 'migrado'
   foreach ($n in $nombres) {
     $o = [int]$tabla["$n|original"]; $g = [int]$tabla["$n|migrado"]
-    $marca = ''; if ($o -gt 0 -and $g -eq 0) { $marca = '  <- FALTA en el migrado' } elseif ($o -ge 4 -and $g * 2 -lt $o) { $marca = '  <- menos de la mitad' }
+    $marca = ''; if ($n -eq '@SpringBootApplication' -and $g -gt 1) { $marca = '  <- MAS DE UNA: mira cual arranca en el jar (B5, 01-12)' } elseif ($o -gt 0 -and $g -eq 0) { $marca = '  <- FALTA en el migrado' } elseif ($o -ge 4 -and $g * 2 -lt $o) { $marca = '  <- menos de la mitad' }
     '{0,-28} {1,9} {2,9}{3}' -f $n, $o, $g, $marca
   }
   'Commits de paridad (jobs que creo rescate.ps1) en el migrado:'
