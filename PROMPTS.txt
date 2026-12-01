@@ -387,37 +387,12 @@ AHORA: R1 (limpiar las carpetas). Despues, R2.
 Hecho: el 66, -Cobertura, -Sonar, la prueba completa (9 de 9), el cierre 4 (78,4 %) con su 56 y su push a la PR 2; en rescate, la salida local por defecto en una carpeta del contenedor (el codigo la crea) y la descripcion de la CI de este batch (el Java de la CI ya era el de la referencia). Configmap: rutas del SFTP del inventario con una sola /, la base de negocio con su propio Secret y la salida local fuera. Copilot nunca en la copia del configmap con sufijo.
 
 == REPO DEL MIGRADO ==
-R1. Limpiar las carpetas, segunda parte: respaldo, quitar las copias y dejar el migrado sin sufijo. La carpeta sin sufijo es la que guarda el .git de todas: no se borra, pasa a ser el migrado.
-Donde: PowerShell, en la carpeta que tiene los repos. Con todo cerrado, como en la primera parte.
+R1. Limpiar las carpetas: comprobar donde ha quedado el estado de la herramienta. El bloque anterior, pegado entero, se lio: Read-Host se comio lineas pegadas y cada linea siguio sola despues de un "Para". Ningun git llego a hacer nada; solo pudo moverse el estado.
+Donde: PowerShell NUEVO (cierra el de antes), en la carpeta que tiene los repos.
 ---
-$ErrorActionPreference = "Stop"
-$b = Read-Host "Nombre corto del batch"; $s = Read-Host "Sufijo de las carpetas"
-function G { git @args; if ($LASTEXITCODE) { throw "Fallo: git $args. Para y manda la foto." } }
-function Limpio($w, $permitido) { $x = @(git -C $w status --porcelain --ignored | Where-Object { $_ -notmatch "^!! target/$" -and $_ -notmatch $permitido }); if ($x.Count) { $x; throw "$w tiene algo que se perderia (arriba). Para." } }
-$main = (Get-Item "*-batch$b").Name; $m = "$main-$s"; $r = "$m-rescate"; $cm = (Get-Item "*-cm*$b-$s").Name
-if (-not (Test-Path "$main\.git" -PathType Container)) { throw "El .git no esta en $main. Para." }
-if ((Test-Path "$m\.rescate") -and (Test-Path "$main\.rescate")) { throw "$main ya tiene .rescate. Para." }
-foreach ($w in $m, $r, "$main-pr", "rescue") { if ((Test-Path $w) -and (git -C $w status --porcelain)) { throw "$w tiene cambios. Para." } }
-foreach ($w in "$m-prueba-local", "$main-pr", "rescue") { if (Test-Path $w) { Limpio $w "^$" } }
-Limpio $m "^!! (migracion-[^/]+|\.rescate)/$"
-$rama = git -C $m branch --show-current; if (-not $rama) { throw "Sin rama en $m. Para." }
-$p = $null; foreach ($l in (git -C $main worktree list --porcelain)) { if ($l -like "worktree *") { $p = $l.Substring(9) } elseif ($l -like "HEAD *") { $h = $l.Substring(5) } elseif ($l -eq "detached") { G -C $main branch -f ("respaldo-" + (Split-Path $p -Leaf)) $h } }
-G -C $main bundle create "$PWD\respaldo-$b.bundle" --all; G -C $main bundle verify "$PWD\respaldo-$b.bundle"
-G -C $cm bundle create "$PWD\respaldo-cm-$b.bundle" --all; G -C $cm bundle verify "$PWD\respaldo-cm-$b.bundle"
-G -C $main stash push -u -m "limpieza: lo que tenia la carpeta vieja"
-$mov = @(); foreach ($e in (Get-ChildItem -Directory -Force $m | Where-Object { $_.Name -like "migracion-*" -or $_.Name -eq ".rescate" })) { if (Test-Path "$main\$($e.Name)") { Rename-Item "$main\$($e.Name)" "$($e.Name)-viejo" }; Move-Item $e.FullName $main; $mov += $e.Name }
-foreach ($w in "$m-prueba-local", "$main-pr", "rescue", $m) { if (Test-Path $w) { G -C $main worktree remove --force "$PWD\$w" } }
-G -C $main checkout $rama
-Rename-Item $r "$main-rescate"
-G -C $main worktree repair "$PWD\$main-rescate"; G -C $main worktree prune
-Remove-Item -Recurse -Force $cm
-try { $est = Get-Content (Join-Path $main (@($mov | Where-Object { $_ -like "migracion-*" })[0] + "\datos\estado.json")) -Raw | ConvertFrom-Json; "rama del principal: " + (git -C $main branch --show-current) + " | ramaOrigen: " + $est.ramaOrigen } catch { "No pude leer estado.json: dimelo" }
-G -C $main worktree list; if ((git -C $main worktree list) -match [regex]::Escape("-$s")) { "MAL: quedan rutas con el sufijo" }
-G -C "$main-rescate" status -sb; G -C "$main-rescate" log --oneline -3
-G -C $main stash list | Select-Object -First 2
-Get-ChildItem -Directory "*$b*" | Select-Object Name
+Get-ChildItem -Directory -Force -Depth 1 | Where-Object { $_.Name -like "migracion-*" -or $_.Name -eq ".rescate" } | Select-Object FullName
 ---
-Si sale un "Fallo" o "Para", no repitas: la foto. Al acabar: la foto del final. Despues, .\paso.ps1 5 -Configurar otra vez: el migrado es la carpeta sin sufijo; el configmap, el clon sin sufijo.
+Al acabar: la foto. Con ella, el carril publica la limpieza otra vez, dentro de un solo bloque & { } que para entero si algo falla.
 
 R2. La URI de la base documental, por entorno (hoy lleva fija la de pre) (despues de R1).
 Donde: Copilot, ventana NUEVA, en la carpeta de rescate.
