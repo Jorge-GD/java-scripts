@@ -203,7 +203,7 @@ Hecho: el PROMPT 62 (un commit en el configmap, sin push; CODEOWNERS y el workfl
 
 BATCH 2
 Hecho: el cierre, el PROMPT 56 y los dos textos (el fichero de salida fuera de git en el migrado; en el configmap, la base de Spring Batch desde el Secret, las claves y la descripcion).
-Sonar (foto de las 03:44): es la rama main, no la de la PR. De los 447 Major, 438 son Code Smell (Javadoc y refactors): no paran el Quality Gate. Lo paran los Bug, las Vulnerability y la cobertura. Sonar no frena el push (decision del 30-11): primero los pasos 1 a 4; despues, el 5.
+Sonar (foto de las 03:44): es la rama main, no la de la PR. De los 447 Major, 438 son Code Smell (Javadoc y refactors): esta noche no se tocan. Sonar esta noche: solo Bug, Vulnerability, Blocker y Critical (texto comun del final). Sonar no frena el push: primero los pasos 1 a 4; despues, el 5.
 1. En la ventana de Copilot del configmap (la del texto 2), este texto:
 ---
 La lista de claves del servidor SFTP ha quedado con <PENDIENTE> en los tres entornos: asi el despliegue le daria ese texto como valor. Mira en el codigo del migrado que hace con ese valor vacio (su valor por defecto) y cita fichero:linea. Si con el vacio no comprueba la clave del servidor, como el original, que no tenia esa clave: quita esas tres lineas para que use el vacio por defecto, en un commit sin PENDIENTE.md, y apuntalo en PENDIENTE.md para la PR. Si con el vacio falla, no cambies nada y dimelo. No hagas push.
@@ -214,15 +214,16 @@ git status -sb
 Si dice behind o diverged, para y mandame la foto. Si solo dice ahead:
 git push
 La PR que ya tienes se actualiza sola. Despues, el TEXTO DE LA PR (arriba, antes de BATCH 1) en la ventana de Copilot del migrado, y pegalo en la descripcion de la PR.
-3. A la vez, en una ventana NUEVA de Copilot en la carpeta de rescate (la del migrado acabada en -rescate): el PROMPT 67. Si el parent ya es el de la referencia, no cambia nada y no hace commit.
+3. A la vez, el parent del pom, en unos segundos. En PowerShell:
+Select-String -Path "<carpeta del migrado>\pom.xml","<carpeta de la referencia>\pom.xml" -Pattern "<parent>" -Context 0,4
+Mandame la foto. Si los dos parent no son iguales, el PROMPT 67 en una ventana NUEVA de Copilot en la carpeta de rescate.
 4. Cuando acabe el 1 y con 0 <PENDIENTE> en todos los entornos, el push del configmap a una rama nueva (nunca a main). En PowerShell, en la carpeta de su repo de configmap:
 git status -sb
 git switch -c feature/migracion-java21
 git push -u origin feature/migracion-java21
 El push te da un enlace para crear la PR: abrelo y pon como base main. Su texto: el TEXTO DE LA PR en la ventana de Copilot del configmap.
-5. Cuando acaben el 2 y el 3 y la CI de la PR del migrado haya pasado por Sonar: en Sonar, cambia main por la rama de la PR (el selector de al lado) y mandame la foto de Overview, con el Quality Gate y sus condiciones. Baja el xlsx de esa rama, el de siempre con la hoja Issues Breakdown, y guardalo fuera de las carpetas de los repos. En PowerShell, en la carpeta java-scripts:
+5. Cuando acaben el 2 y el 3 y la CI de la PR del migrado haya pasado por Sonar: en Sonar, cambia main por la rama de la PR (el selector de al lado) y mandame la foto de Overview, con el Quality Gate y sus condiciones. Baja el xlsx de esa rama, nunca el de main (es el codigo viejo): el de siempre, con la hoja Issues Breakdown. Guardalo fuera de las carpetas de los repos y mira su columna Path: tienen que salir ficheros del migrado. En PowerShell, en la carpeta java-scripts, una vez: el comando del texto comun del final (Sonar esta noche), con tu carpeta de rescate. Tiene que salir SonarSeveridades con BLOCKER y CRITICAL. Despues:
 .\rescate.ps1 -Repo "<carpeta del migrado>" -Sonar "<ruta del .xlsx>"
-Va a ser larga: con el filtro por defecto entran unas 500 incidencias.
 
 BATCH 3
 Hecho: el push del migrado y su PR. En la CI, Java 21 ya se instala, pero fallan las CVE de las dependencias (SCA y la imagen) y el Quality Gate de Sonar (bugs y cobertura).

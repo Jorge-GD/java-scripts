@@ -257,11 +257,10 @@ window.PLAN = {
     "aLaVez": true
    },
    {
-    "id": "p67",
-    "tipo": "prompt",
-    "prompt": "67",
-    "aLaVez": true,
-    "nota": "A la vez, en una ventana nueva en la carpeta de rescate: el parent como la referencia (COMANDOS, BATCH 2, paso 3)."
+    "id": "parent-b2",
+    "tipo": "espera",
+    "texto": "A la vez, el parent del pom con Select-String; si no es el de la referencia, el PROMPT 67 en rescate (COMANDOS, BATCH 2, paso 3).",
+    "aLaVez": true
    },
    {
     "id": "push",
@@ -271,7 +270,7 @@ window.PLAN = {
    {
     "id": "sonar-b2",
     "tipo": "espera",
-    "texto": "Despues de la CI de la PR: la foto de Overview de Sonar en la rama de la PR, su xlsx y rescate.ps1 -Sonar (COMANDOS, BATCH 2, paso 5)."
+    "texto": "Despues de la CI de la PR: la foto de Overview de Sonar en la rama de la PR, su xlsx, el ajuste de SonarSeveridades y rescate.ps1 -Sonar (COMANDOS, BATCH 2, paso 5)."
    }
   ],
   "3": [
