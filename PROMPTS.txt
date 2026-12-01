@@ -152,7 +152,7 @@ gh pr create --base development --fill
 ---
 Al acabar: la foto. Si gh dice que ya hay una PR, vale. Despues, R6.
 
-R6. El TEXTO DE LA PR (arriba; solo lee), despues de R5.
+R6. El PROMPT 72 (texto de la PR; solo lee), despues de R5.
 Donde: Copilot, ventana NUEVA, en la carpeta del migrado.
 Al acabar: pegalo en la descripcion de la PR y anade, si no sale, que el test nuevo del mapper de persistencia fija dos comportamientos que parecen un error (un null sin comprobar y unas fechas que se pierden al pasar a dominio) y que los revise el senior. Mandame la foto.
 
