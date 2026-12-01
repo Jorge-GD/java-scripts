@@ -377,23 +377,22 @@ Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un 
 ---
 Al acabar: la foto de la tabla. Si algun paso solo registra un log o no hace el trabajo, no hay push hasta arreglarlo.
 
-R15. Los marcadores del ID de CI de la plantilla y el properties.env de la CI, en el migrado y en el configmap, frente a la referencia (solo lee; segundos; cuando quieras, antes de R16).
+R15. Los marcadores del ID de CI de la plantilla, las lineas de los CD con el ID de CI y los clusters, y el properties.env de la CI: en el migrado, en el configmap y en la referencia (solo lee; segundos; cuando quieras, antes de R16).
 Donde: PowerShell, en la carpeta java-scripts.
 ---
 & {
-foreach ($d in @('<carpeta del migrado>', '<carpeta del configmap>')) {
+foreach ($d in @('<carpeta del migrado>', '<carpeta del configmap>', '<carpeta de la referencia>')) {
   "== $(Split-Path -Leaf $d)"
-  $fs = @(Get-ChildItem -LiteralPath $d -Recurse -Force -File | Where-Object { $_.FullName -notmatch '\\(\.git|target)\\' })
-  $fs | Select-String -Pattern '[A-Z]+-CI-ID' -CaseSensitive | ForEach-Object { '{0}:{1}: {2}' -f $_.Path.Substring($d.Length), $_.LineNumber, $_.Line.Trim() }
+  $fs = @(Get-ChildItem -LiteralPath $d -Recurse -Force -File | Where-Object { $_.FullName -notmatch '\\(\.git|target|src)\\' })
+  $fs | Select-String -Pattern '[A-Z]+-CI-ID' -CaseSensitive | ForEach-Object { 'MARCADOR {0}:{1}: {2}' -f $_.Path.Substring($d.Length), $_.LineNumber, $_.Line.Trim() }
+  $fs | Where-Object { $_.Extension -in '.yml', '.yaml' } | Select-String -Pattern '(?i)ci[-_]?id|cluster' -Context 0,2 | Where-Object { $_.Line -cnotmatch '[A-Z]+-CI-ID' } | ForEach-Object { '{0}:{1}: {2}' -f $_.Path.Substring($d.Length), $_.LineNumber, $_.Line.Trim(); $_.Context.PostContext | ForEach-Object { '      ' + $_.Trim() } }
   $fs | Where-Object Name -eq 'properties.env' | ForEach-Object { "-- $($_.FullName.Substring($d.Length))"; Get-Content -LiteralPath $_.FullName }
 }
-"== referencia"
-Get-ChildItem -LiteralPath '<carpeta de la referencia>' -Recurse -Force -Filter properties.env | Where-Object { $_.FullName -notmatch '\\(\.git|target)\\' } | ForEach-Object { "-- $($_.Name)"; Get-Content -LiteralPath $_.FullName }
 }
 ---
-Al acabar: la foto. Ten a mano los ID de CI reales del batch en Release Management (el del migrado y el del configmap): los pide R16.
+Al acabar: la foto (si no cabe, la del log). Ten a mano los ID de CI reales del batch en Release Management, por entorno (cert, pre y pro) y por repo: R16 los pide fichero a fichero. Si la referencia tiene en un entorno una estructura que el migrado o el configmap no tienen (por ejemplo, dos clusters en pro frente a uno), cambiar el marcador no basta: mandame la foto y el arreglo va aparte.
 
-R16. Los ID de CI reales en lugar del marcador de la plantilla, un commit en cada repo (despues de R7; antes de R8 y de C4). Los ID los escribes tu cuando los pide: no van a ningun fichero de java-scripts.
+R16. Los ID de CI reales en lugar del marcador de la plantilla, fichero a fichero (se ve el entorno en la ruta), con un commit en cada repo (despues de R7; antes de R8 y de C4). Los ID los escribes tu cuando los pide: no van a ningun fichero de java-scripts. Si dos ficheros son del mismo entorno, repite el valor.
 Donde: PowerShell, en la carpeta java-scripts.
 ---
 & {
@@ -402,22 +401,25 @@ foreach ($d in @('<carpeta del migrado>', '<carpeta del configmap>')) {
   $hits = @(Get-ChildItem -LiteralPath $d -Recurse -Force -File | Where-Object { $_.FullName -notmatch '\\(\.git|target)\\' } | Select-String -Pattern '[A-Z]+-CI-ID' -CaseSensitive -AllMatches)
   if ($hits.Count -eq 0) { "${n}: sin marcadores, nada que cambiar"; continue }
   if (git -C $d status --porcelain) { throw "${n} tiene cambios sin commit: mandame la foto" }
-  $marcas = @($hits | ForEach-Object { $_.Matches } | ForEach-Object { $_.Value } | Sort-Object -Unique | Sort-Object Length -Descending)
-  $valor = @{}
-  foreach ($m in $marcas) {
-    $v = "$(Read-Host "ID de CI real de Release Management para $m en $n")".Trim()
-    if (-not $v -or $v -match 'CI-ID') { throw "sin valor para $m" }
-    $valor[$m] = $v
+  $plan = @()
+  foreach ($f in @($hits | ForEach-Object { $_.Path } | Sort-Object -Unique)) {
+    $marcas = @($hits | Where-Object Path -eq $f | ForEach-Object { $_.Matches } | ForEach-Object { $_.Value } | Sort-Object -Unique | Sort-Object Length -Descending)
+    $valor = [ordered]@{}
+    foreach ($m in $marcas) {
+      $v = "$(Read-Host "ID de CI real para $m en $n$($f.Substring($d.Length))")".Trim()
+      if (-not $v -or $v -match 'CI-ID') { throw "sin valor para $m en $f" }
+      $valor[$m] = $v
+    }
+    $plan += [pscustomobject]@{ Fichero = $f; Valor = $valor }
   }
-  $fs = @($hits | ForEach-Object { $_.Path } | Sort-Object -Unique)
-  foreach ($f in $fs) {
-    $b = [IO.File]::ReadAllBytes($f)
+  foreach ($p in $plan) {
+    $b = [IO.File]::ReadAllBytes($p.Fichero)
     $bom = $b.Length -ge 3 -and $b[0] -eq 0xEF -and $b[1] -eq 0xBB -and $b[2] -eq 0xBF
-    $t = [IO.File]::ReadAllText($f)
-    foreach ($m in $marcas) { $t = $t.Replace($m, $valor[$m]) }
-    [IO.File]::WriteAllText($f, $t, (New-Object Text.UTF8Encoding $bom))
+    $t = [IO.File]::ReadAllText($p.Fichero)
+    foreach ($m in $p.Valor.Keys) { $t = $t.Replace($m, $p.Valor[$m]) }
+    [IO.File]::WriteAllText($p.Fichero, $t, (New-Object Text.UTF8Encoding $bom))
   }
-  git -C $d add -- $fs
+  git -C $d add -- @($plan | ForEach-Object { $_.Fichero })
   if ($LASTEXITCODE -ne 0) { throw 'git fallo' }
   git -C $d commit -m "fix(cd): CI ids de Release Management"
   if ($LASTEXITCODE -ne 0) { throw 'git fallo' }
