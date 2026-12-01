@@ -1,5 +1,5 @@
 QUE TOCA AHORA (se rehace al publicar; los dos primeros son los activos: los demas, solo cuando los activos esperan algo largo)
-1. BATCH 1 (ls) [ACTIVO]: R4 y, a la vez, C5.
+1. BATCH 1 (ls) [ACTIVO]: R4 y R5 y, a la vez, C5.
 2. BATCH 5 (le) [ACTIVO]: R5 (el 56) y, a la vez, C3 (texto de la PR 1). Despues, R6 y R7.
 3. BATCH 2 (cl): R4 y R5 a la vez (cada uno en su ventana); a la vez, C2.
 4. BATCH 3 (ba): git pull; despues, a la vez, R5 (la base de negocio del original; solo lee), R6 (Java 21 y el CI del migrado) y C1 (la variable del driver). Ningun push todavia.
@@ -115,7 +115,7 @@ Si el cierre para por un conflicto: abre una ventana nueva de Copilot en la carp
 TEXTO DE LA PR: ahora es el PROMPT 72 (arriba).
 
 BATCH 1 (ls)
-AHORA: R4 y, a la vez, C5.
+AHORA: R4 y R5 y, a la vez, C5.
 Hecho: -Sonar y S3749; la prueba completa (42 iguales, 0 distintos, 13 sin probar); el cierre; el 56 (codigo bien; pendiente de plataforma: perfiles y SFTP); en el configmap, la URI de la base y el correo (C4).
 
 == REPO DEL MIGRADO ==
@@ -128,14 +128,28 @@ Get-ChildItem .\migracion-* -Recurse -Include prueba-local.log | Select-String -
 ---
 Al acabar: la foto. Si dice behind o diverged, para. Si no, R5.
 
-R5. El push del migrado (su PR ya existe y se actualiza sola).
+R5. La Java del despliegue, igual que la referencia (antes del push).
+Donde: PowerShell, en la carpeta del migrado.
+---
+& {
+foreach ($d in @('.', '<carpeta de la referencia>')) {
+  if (-not (Test-Path -Path $d -PathType Container)) { throw "No existe la carpeta: $d" }
+  $raiz = (Resolve-Path -Path $d).Path
+  "== $raiz"
+  Get-ChildItem -Path $d -Recurse -Force -File -Include Dockerfile*, values*.yaml | Where-Object { $_.FullName -notmatch '\\(\.git|src|target)\\' } | Select-String -Pattern 'FROM |technologyVersion|jdk|java.?version' | ForEach-Object { '{0}:{1}: {2}' -f $_.Path.Replace($raiz, ''), $_.LineNumber, $_.Line.Trim() }
+}
+}
+---
+Al acabar: la foto. Si el migrado y la referencia dicen la misma Java (21) en el Dockerfile y en el CD, R6. Si no, para.
+
+R6. El push del migrado (su PR ya existe y se actualiza sola).
 Donde: PowerShell, en la carpeta del migrado.
 ---
 git push
 ---
-Al acabar: la foto. Despues, R6.
+Al acabar: la foto. Despues, R7.
 
-R6. El PROMPT 72 (texto de la PR; solo lee), despues de R5.
+R7. El PROMPT 72 (texto de la PR; solo lee), despues de R6.
 Donde: Copilot, ventana NUEVA, en la carpeta del migrado.
 Al acabar: pegalo en la descripcion de la PR y anade, si no sale, que el test nuevo del mapper de persistencia fija dos comportamientos que parecen un error (un null sin comprobar y unas fechas que se pierden al pasar a dominio) y que los revise el senior; y tambien, si no sale, que 13 casos quedan sin probar en local (perfiles, varios pasos y una ejecucion que no acaba bien) y se prueban en pre; y como se lanza cada job: una ejecucion por job con SPRING_PROFILES_ACTIVE=<entorno>,<perfil del job> (la lista, en la PR del configmap); y un apartado Pendiente de plataforma: el perfil de cada job al lanzarlo, el SFTP (host y fichero de claves del servidor) y los Secret, todo en la PR del configmap. Mandame la foto.
 
