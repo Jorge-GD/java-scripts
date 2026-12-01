@@ -596,19 +596,30 @@ window.PLAN = {
    {
     "id": "base-negocio",
     "tipo": "espera",
-    "texto": "Ahora, paso R5 (solo lee, en rescate), a la vez que R6 y C1: si los jobs del original usan su base de negocio y si el migrado lo hace igual.",
+    "texto": "Hecho el 01-12 (21 min): el migrado NO hace el trabajo del batch. Sus pasos de proceso y de correo solo escriben un log; faltan la base de negocio, el repositorio, el servicio, el lector, el procesador y el escritor, y la lectura del correo. La prueba no lo vio: simula la base vacia.",
+    "hecho": true
+   },
+   {
+    "id": "ver-proceso",
+    "tipo": "espera",
+    "texto": "Ahora, paso R7 (10 s, solo lee, en rescate): ver el codigo de esos pasos y desde que commit faltan los repositorios.",
     "aLaVez": true
+   },
+   {
+    "id": "portar-negocio",
+    "tipo": "espera",
+    "texto": "Despues de R7: portar a rescate lo que falta del original, con tests; prueba completa con datos en la base, cierre y 56. Lo decidimos con el organizador."
    },
    {
     "id": "java21-ci",
     "tipo": "espera",
-    "texto": "Ahora, paso R6 (en la carpeta del migrado, sin tocar el codigo), a la vez que R5 y C1: Java 21 en el Dockerfile y el CD, y los marcadores del CI. Commit sin push.",
-    "aLaVez": true
+    "texto": "Hecho el 01-12: Dockerfile y CD en Java 21, copiados de la referencia, y el CI relleno (commit sin push, sin tocar src ni pom).",
+    "hecho": true
    },
    {
     "id": "push-app-2",
     "tipo": "espera",
-    "texto": "Paso R7: despues de R5 y R6 (si R5 pide arreglo de codigo: arreglo, otro cierre y otro 56), git push en la carpeta del migrado: la PR se actualiza sola."
+    "texto": "Push del migrado: NO todavia. Antes hay que portar el trabajo del batch."
    },
    {
     "id": "p72-app",
@@ -619,7 +630,8 @@ window.PLAN = {
    {
     "id": "push-cm-2",
     "tipo": "espera",
-    "texto": "Paso C2: despues de C1, git push en la carpeta del configmap. Si GitHub lo rechaza, mandame la foto."
+    "texto": "Ahora, paso C2, a la vez que R7: push del configmap (lleva el driver y el STS). Si GitHub lo rechaza, mandame la foto.",
+    "aLaVez": true
    },
    {
     "id": "cm-rutas",
@@ -672,14 +684,14 @@ window.PLAN = {
    {
     "id": "cm-driver",
     "tipo": "espera",
-    "texto": "Ahora, paso C1, a la vez que R5 y R6: renombrar la variable del driver a la que lee el migrado, y la del STS en pre y pro si es de la plataforma. Commit sin push.",
-    "aLaVez": true
+    "texto": "Hecho el 01-12: la variable del driver con el nombre que lee el migrado en los tres entornos, y el STS en pre y pro con el valor de la referencia (commit sin push).",
+    "hecho": true
    },
    {
     "id": "p72-cm",
     "tipo": "prompt",
     "prompt": "72",
-    "nota": "Paso C3, cuando quieras: en una ventana NUEVA en la carpeta del configmap; copia su resultado en la descripcion de su PR."
+    "nota": "Al final, cuando el configmap ya no cambie (el trabajo del batch pedira las claves de su base de negocio)."
    }
   ],
   "4": [

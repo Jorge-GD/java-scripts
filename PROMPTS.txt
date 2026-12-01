@@ -2,7 +2,7 @@ QUE TOCA AHORA (se rehace al publicar; los dos primeros son los activos: los dem
 1. BATCH 1 (ls) [ACTIVO]: R5 y C6 (git pull antes) y la foto del log de C5.
 2. BATCH 5 (le) [ACTIVO]: R10 (comprobar antes del push, 2.a parte; solo lee). Despues, R6 y R7.
 3. BATCH 2 (cl): R4, R5 y R10 a la vez (cada uno en su ventana); a la vez, C2 y luego C3.
-4. BATCH 3 (ba): git pull; despues, a la vez, R5 (la base de negocio del original; solo lee), R6 (Java 21 y el CI del migrado) y C1 (la variable del driver). Ningun push todavia.
+4. BATCH 3 (ba): R7 (mirar el codigo, 10 s) y C2 (push del configmap). El push del migrado NO: le falta el trabajo principal del batch.
 5. BATCH 4 (cs): R2. Listo para push: mvn test en verde, la prueba completa sin diferencias sin explicar y el configmap sin PENDIENTE en pre y pro.
 
 
@@ -303,70 +303,23 @@ git push
 Si git status no dice ahead, no hay nada que subir. Al acabar: la foto. Su PR se actualiza sola.
 
 BATCH 3 (ba)
-AHORA: git pull; despues, a la vez, R5 (la base de negocio del original; solo lee), R6 (Java 21 y el CI del migrado) y C1 (la variable del driver). Ningun push todavia.
-Hecho: las dos PR, Sonar, el 70 (Spring Boot 4), -Cobertura (86,1 %), la prueba completa (0 distintos), el cierre, el 56, la tabla de propiedades y R4 (la lista de arreglos).
+AHORA: R7 (mirar el codigo, 10 s) y C2 (push del configmap). El push del migrado NO: le falta el trabajo principal del batch.
+Hecho: las dos PR, Sonar, el 70 (Spring Boot 4), -Cobertura, la prueba completa, el cierre, el 56, R4, R5 (el migrado no procesa: sus pasos de proceso y de correo solo escriben un log), R6 (Java 21 y el CI, commit sin push) y C1 (el driver y el STS, commit sin push).
 
 == REPO DEL MIGRADO ==
-R5. La base de datos de negocio del original: si sus dos jobs la usan y si el migrado lo hace igual (solo lee; a la vez que R6 y C1).
-Donde: Copilot, ventana NUEVA, en la carpeta de rescate.
----
-Solo lees: no cambies nada en ningun repo (no hagas commits en el repo del original y no deshagas el que hay).
-El original configura una base de datos de negocio (una clase de configuracion de su DataSource y un repositorio), pero el migrado solo tiene el DataSource de Spring Batch. Quiero saber si el migrado ha perdido algo.
-1. En <original>: desde cada uno de sus dos jobs (los que elige el argumento del tipo de job: el diario y el mensual), la cadena de llamadas hasta esa base (su configuracion, el repositorio y sus consultas), con fichero:linea de cada salto. Di si se llama de verdad en la ejecucion normal o si es codigo muerto (nadie lo inyecta o nadie lo llama).
-2. Si se llama: que hace (lee o escribe, que consultas o tablas, y para que sirve en el resultado), con fichero:linea.
-3. En <carpeta de rescate>: donde hace lo mismo el migrado (fichero:linea), o si falta.
-4. La prueba completa (<carpeta del migrado>\migracion-<batch>\datos\prueba-local.json y como simula el arnes la base de datos): si algun caso cubria esa parte, y si, con la base simulada vacia, el original y el migrado pueden salir iguales aunque el migrado no la use.
-5. Las claves del inventario de esa base (spring.datasource, spring.jpa y el prefijo de doble ejecucion): si las lee el original o una dependencia suya (fichero:linea, tambien del pom).
-Comprobacion final: la cadena de llamadas de cada job y una de estas frases: "el original no usa la base de negocio en sus jobs" o "el original la usa para <que> y el migrado <lo hace en fichero:linea | no lo hace>".
-Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
----
-Al acabar: la foto del final. Si el migrado ha perdido algo, el arreglo va en rescate.
-
-R6. Java 21 en el despliegue y los valores del CI (no toca el codigo; a la vez que R5 y C1).
-Donde: Copilot, ventana NUEVA, en la carpeta del migrado.
----
-Arregla solo ficheros de despliegue y de CI del repo del migrado: no toques src ni pom.xml.
-1. El Dockerfile usa una imagen de Java 17 (lineas 1 y 8) y el values.yaml del CD pone technologyVersion 17 (linea 346), pero el proyecto es Java 21 (pom.xml:22). Ponlos igual que en <carpeta de la referencia> (su Dockerfile y el values.yaml de su CD): copia exactamente su imagen y su technologyVersion, sin inventar nada.
-2. El properties.env del CI (lineas 10 a 12) tiene marcadores sin rellenar: el nombre de la tarea, su descripcion y el nombre de la imagen. Rellenalos para este batch. Mira como se relacionan esos valores en <carpeta de la referencia> y en el properties.env del CI del configmap de referencia (su carpeta esta en la clave "referencia" de <carpeta del migrado>\migracion-<batch>\datos\configmap.json), y haz lo mismo con el properties.env del CI de <carpeta del configmap>. El nombre de la tarea es el del repo del migrado. Rellena solo los que tienen valor en la referencia o en estos repos; si alguno pide un dato que no esta en ningun sitio, dejalo como esta y dimelo.
-3. Un commit, sin push (el push va en otro paso).
-Comprobacion final: una tabla fichero:linea | antes | despues | de donde sale; que no has tocado src ni pom.xml (git diff HEAD~1 --stat); git status limpio y git log --oneline -3.
-Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
----
-Al acabar: la foto del final.
-
-R7. El push del migrado (despues de R5 y R6; si R5 pide un arreglo de codigo, antes van ese arreglo, otro cierre y otro 56; su PR ya existe y se actualiza sola).
-Donde: PowerShell, en la carpeta del migrado.
+R7. Ver con tus ojos que los pasos de proceso y de correo del migrado solo escriben un log (10 segundos; solo lee).
+Donde: PowerShell, en la carpeta de rescate.
 ---
 & {
-  git status -sb
-  if ($LASTEXITCODE -ne 0) { throw 'git fallo' }
-  $g = git log --oneline '@{u}..HEAD' -- .github
-  if ($LASTEXITCODE -ne 0) { throw 'git fallo' }
-  if ($g) { $g; throw 'Hay commits que tocan .github: no hay push. Mandame la foto.' }
-  git push
+  Get-ChildItem -Recurse -Path src\main\java -Filter *Tasklet.java | Select-String -Pattern '(case|if).*(PROCESS_|SEND_EMAIL)' -Context 0,4
+  git log --oneline -S 'Repository' -- src/main/java
   if ($LASTEXITCODE -ne 0) { throw 'git fallo' }
 }
 ---
-Antes mira que ningun commit nuevo toque .github: GitHub rechaza el push entero (GH013). Si el push lo rechaza (behind o diverged), para y mandame la foto.
-Al acabar: la foto.
-
-R8. El PROMPT 72 del migrado (texto de su PR; solo lee; despues de R7).
-Donde: Copilot, ventana NUEVA, en la carpeta del migrado.
-Al acabar: copia su resultado en la descripcion de la PR del migrado.
+Al acabar: la foto. Con ella el organizador y yo decidimos como se porta lo que falta.
 
 == CONFIGMAP ==
-C1. La variable del driver con el nombre que lee el migrado, y la del STS si hace falta (a la vez que R5 y R6).
-Donde: Copilot, ventana NUEVA, en la carpeta del configmap.
----
-1. El migrado lee env.spring-batch-datasource.driver-class (application.yml:45 de <carpeta de rescate>), igual que el configmap de referencia, pero este configmap pone env.spring-batch-datasource.driver-class-name en pre (linea 21), pro (linea 21) y cert (linea 15) de su fichero de variables. Cambia el nombre a env.spring-batch-datasource.driver-class en los tres entornos y deja su valor como esta.
-2. env.sts-endpoint: este configmap solo lo pone en cert; el configmap de referencia lo pone en pre (su carpeta esta en la clave "referencia" de <carpeta del migrado>\migracion-<batch>\datos\configmap.json). Mira si la dependencia de autenticacion del pom.xml del migrado (linea 68) esta tambien en el pom de <carpeta de la referencia>, y si el valor de cert de aqui es igual que el de cert de la referencia. Si las dos cosas son si, es un valor de la plataforma: ponlo en pre y en pro con el valor de la referencia en ese entorno. Si alguna es no, no lo pongas y dimelo.
-3. No toques nada mas. Un commit, sin push (el push va en otro paso).
-Comprobacion final: una tabla clave | entorno | antes | despues | de donde sale (fichero:linea); git status limpio y git log --oneline -3.
-Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
----
-Al acabar: la foto del final.
-
-C2. El push del configmap (despues de C1).
+C2. El push del configmap (ya; lleva el driver y el STS).
 Donde: PowerShell, en la carpeta del configmap.
 ---
 & {
@@ -381,10 +334,6 @@ Donde: PowerShell, en la carpeta del configmap.
 ---
 Antes mira que ningun commit nuevo toque .github: GitHub rechaza el push entero (GH013). Si GitHub lo rechaza, para y mandame la foto. Su PR se actualiza sola.
 Al acabar: la foto.
-
-C3. El PROMPT 72 (texto de la PR del configmap; solo lee; cuando quieras).
-Donde: Copilot, ventana NUEVA, en la carpeta del configmap.
-Al acabar: copia su resultado en la descripcion de la PR del configmap.
 
 BATCH 4 (cs)
 AHORA: R2. Listo para push: mvn test en verde, la prueba completa sin diferencias sin explicar y el configmap sin PENDIENTE en pre y pro.
