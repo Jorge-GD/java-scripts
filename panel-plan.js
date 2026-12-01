@@ -695,7 +695,13 @@ window.PLAN = {
    {
     "id": "cm-negocio",
     "tipo": "espera",
-    "texto": "A la vez, en la ventana del arreglo del configmap: el seguimiento (base de negocio, solo lee; las rutas del SFTP desde el inventario del original; fuera java.io.tmpdir).",
+    "texto": "Hecho el 01-12: rutas del SFTP desde el inventario del original (con la triple barra, como los otros batch); fuera java.io.tmpdir, el staging y el puerto; 0 <PENDIENTE>.",
+    "hecho": true
+   },
+   {
+    "id": "cm-secret-negocio",
+    "tipo": "espera",
+    "texto": "A la vez, en la ventana del configmap: el usuario y la contrasena de la base de negocio, de un Secret de este batch y no del de Spring Batch.",
     "aLaVez": true
    },
    {

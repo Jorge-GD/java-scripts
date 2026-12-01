@@ -183,14 +183,12 @@ git push
    b) Configmap, en la MISMA ventana de Copilot del arreglo (clon bueno), este seguimiento:
 ---
 Seguimiento. No escribas contrasenas ni valores de secretos. Sin push. Cita fichero:linea de todo.
-1. Solo lees, sin cambiar nada de esto: la base de negocio. Una fila por cada clave que lee el migrado para su URL, su usuario y su contrasena, y por entorno: clave | entorno | Secret y clave de ahora | de donde sale en el configmap de referencia | de donde la sacaba el original | es la misma base que la de Spring Batch? Si alguna sale del Secret de la base de Spring Batch, di por que.
-2. Las rutas del SFTP salen del inventario del original: el SFTP es nuevo, pero las carpetas son las que ya usaba el original. Para cada clave de ruta que lee el migrado (env.sftp.output-path, env.sftp.staging-directory y las demas de entrada, salida o copia): busca en el codigo y la configuracion del original que clave del inventario usaba para esa misma funcion (donde escribia el fichero de salida, su carpeta de trabajo) y cita fichero:linea. Pon su valor exacto del inventario en pre y en pro. Si los repos de configmap de otros batch ya en el remoto adaptan esas rutas a la forma del SFTP, haz lo mismo y cita el patron. En cert, el valor de pre. Nunca copies rutas del SFTP de la referencia. Si el original no tiene nada para esa funcion: quita la linea si vale el valor por defecto del migrado, o deja <PENDIENTE: el motivo>.
-3. java.io.tmpdir no esta en el inventario: quitala de los tres entornos. env.sftp.port: como lo pongan los otros batch o la referencia en ese entorno; si nadie lo pone, quita la linea (el migrado usa el 22) y dilo para la PR.
-4. Un commit, sin PENDIENTE.md y sin tocar .github.
-5. Comprobacion final: la tabla del 1; una fila por clave de ruta: clave | entorno | valor | clave del inventario | fichero:linea del original que la usa; cuantos <PENDIENTE> quedan por entorno; git status -sb y git log --oneline -3.
+1. La base de negocio no es la de Spring Batch: el original sacaba su usuario y su contrasena de sus propias variables cifradas. Todas las claves del usuario y la contrasena de la base de negocio que lee el migrado, en los tres entornos, salen de un Secret de este batch y no del de Spring Batch: nombre con el patron del Secret del SFTP de este batch (o el de otro batch del remoto que ya tenga Secret de base de negocio; cita cual) y claves username y password. La URL de la base de negocio se queda como esta. El Secret de Spring Batch, solo para las claves de Spring Batch.
+2. Un commit, sin PENDIENTE.md y sin tocar .github.
+3. Comprobacion final: una fila por clave de las dos bases: clave | entorno | Secret y clave (o el valor del inventario, para la URL); los Secret que hay que pedir, con sus claves y de que variables del original salen sus valores (fichero:linea, sin el valor); git status -sb y git log --oneline -3.
 Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
 ---
-2. Con la foto del 1b, si la base de negocio esta bien, en la carpeta del clon bueno:
+2. Con la foto del 1b, en la carpeta del clon bueno:
 ---
 git push
 gh pr close 2 --comment "Sustituida por la 1, que sale del clon del remoto."
