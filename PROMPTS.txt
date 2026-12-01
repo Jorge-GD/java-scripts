@@ -1,5 +1,5 @@
 QUE TOCA AHORA (se rehace al publicar; los dos primeros son los activos: los demas, solo cuando los activos esperan algo largo)
-1. BATCH 1 (ls) [ACTIVO]: R4 (nuevo), R5 y C6 (git pull antes) y la foto del log de C5.
+1. BATCH 1 (ls) [ACTIVO]: git pull; despues R4, R5 y C6, a la vez.
 2. BATCH 5 (le) [ACTIVO]: R14 (que clase arranca el jar; segundos, solo lee). R7 (texto de la PR 2) espera a R14.
 3. BATCH 2 (cl): R4, R5, R10, R12 y R13 a la vez (cada uno en su ventana); a la vez, C2 y luego C3.
 4. BATCH 3 (ba): espera a que acabe R9 (foto del final) y despues R10 (la version 2.0.0 de la libreria; solo lee; sin IA). El push del migrado NO.
@@ -115,8 +115,8 @@ Si el cierre para por un conflicto: abre una ventana nueva de Copilot en la carp
 TEXTO DE LA PR: ahora es el PROMPT 72 (arriba).
 
 BATCH 1 (ls)
-AHORA: R4 (nuevo), R5 y C6 (git pull antes) y la foto del log de C5.
-Hecho: -Sonar y S3749; la prueba completa (42 iguales, 0 distintos, 13 sin probar); el cierre; el 56 (codigo bien; pendiente de plataforma: perfiles y SFTP); R4 (ahead 19; el log de la prueba con 5 diferencias es del 30-11, el resultado bueno es el de hoy); en el configmap, la URI de la base y el correo (C4) y el SFTP y el lanzamiento (C5, falta ver su log).
+AHORA: git pull; despues R4, R5 y C6, a la vez.
+Hecho: -Sonar y S3749; la prueba completa (42 iguales, 0 distintos, 13 sin probar); el cierre; el 56 (codigo bien; pendiente de plataforma: perfiles y SFTP); R4 (ahead 19; el log de la prueba con 5 diferencias es del 30-11, el resultado bueno es el de hoy); en el configmap, la URI de la base y el correo (C4) y el SFTP y el lanzamiento (C5); la Java del despliegue, 21 como la referencia.
 
 == REPO DEL MIGRADO ==
 R4. El trabajo del batch: el migrado hace lo que hace el original (solo lee; paso nuevo, el R4 de antes ya esta hecho).
@@ -152,24 +152,19 @@ Donde: PowerShell, en la carpeta del migrado.
 ---
 Al acabar: la foto. Si no sale FALTA, ni menos de la mitad, ni MAS DE UNA, y no sale ningun commit de paridad, R5. Si sale algo de eso, para y mandame la foto: no hay push hasta mirarlo.
 
-R5. La Java del despliegue, igual que la referencia (antes del push).
+R5. Nada de .github en los commits que vas a subir (la Java ya esta bien: 21, como la referencia).
 Donde: PowerShell, en la carpeta del migrado.
 ---
 & {
-foreach ($d in @('.', '<carpeta de la referencia>')) {
-  if (-not (Test-Path -Path $d -PathType Container)) { throw "No existe la carpeta: $d" }
-  $raiz = (Resolve-Path -Path $d).Path
-  "== $raiz"
-  Get-ChildItem -Path $d -Recurse -Force -File -Include Dockerfile*, values*.yaml | Where-Object { $_.FullName -notmatch '\\(\.git|src|target)\\' } | Select-String -Pattern 'FROM |technologyVersion|jdk|java.?version' | ForEach-Object { '{0}:{1}: {2}' -f $_.Path.Replace($raiz, ''), $_.LineNumber, $_.Line.Trim() }
-}
 '== Commits que tocan .github (las dos listas tienen que salir vacias)'
 git log --oneline '@{u}..HEAD' -- .github
 if ($LASTEXITCODE -ne 0) { throw 'git fallo' }
 git log --oneline origin/development..HEAD -- .github
 if ($LASTEXITCODE -ne 0) { throw 'git fallo' }
+'== fin'
 }
 ---
-Al acabar: la foto. Si el migrado y la referencia dicen la misma Java (21) en el Dockerfile y en el CD, y no sale ningun commit debajo de .github, R6. Si no, para y mandame la foto.
+Al acabar: la foto. Si entre las dos lineas == no sale ningun commit, y R4 salio bien, R6. Si no, para y mandame la foto.
 
 R6. El push del migrado (su PR ya existe y se actualiza sola).
 Donde: PowerShell, en la carpeta del migrado.
@@ -183,20 +178,6 @@ Donde: Copilot, ventana NUEVA, en la carpeta del migrado.
 Al acabar: pegalo en la descripcion de la PR y anade, si no sale, que el test nuevo del mapper de persistencia fija dos comportamientos que parecen un error (un null sin comprobar y unas fechas que se pierden al pasar a dominio) y que los revise el senior; y tambien, si no sale, que 13 casos quedan sin probar en local (perfiles, varios pasos y una ejecucion que no acaba bien) y se prueban en pre; y como se lanza cada job: una ejecucion por job con SPRING_PROFILES_ACTIVE=<entorno>,<perfil del job> (la lista, en la PR del configmap); y un apartado Pendiente de plataforma: el perfil de cada job al lanzarlo, el SFTP (host y fichero de claves del servidor) y los Secret, todo en la PR del configmap. Mandame la foto.
 
 == CONFIGMAP ==
-C5. Seguimiento del configmap: el SFTP como la referencia, el asunto de pro y los ficheros de CI de la plataforma.
-Donde: Copilot, ventana NUEVA, en la carpeta del configmap.
----
-Estas en el repo de configmap del batch, en la rama de su PR. Sin push. Antes de nada: git status -sb limpio y git log --oneline origin/main..HEAD -- .github vacio; si no, para y dimelo. No toques nada de .github. No hagas commits en el repo del original y no deshagas el que hay. El inventario del original esta en la clave inventario del fichero datos\configmap.json que esta en la carpeta migracion-* dentro de <carpeta del migrado>, y sus valores por entorno, en entornos[].variables. La referencia esta en <carpeta de la referencia>.
-1. SFTP: el migrado no arranca sin el host del SFTP y sin un fichero legible con las claves del servidor (cita fichero:linea en <carpeta del migrado>). La referencia saca el host del SFTP de un Secret (cita fichero:linea). Haz lo mismo aqui en pre, pro y cert: el host, desde el Secret propio del SFTP de este batch, con la clave que use la referencia; y el fichero de claves del servidor, como lo haga la referencia (Secret, volumen o variable, fichero:linea). Si la referencia no lo resuelve, no inventes nada: dimelo.
-2. El asunto del correo que falta en pro: si el inventario lo tiene en pro, ponlo con su valor exacto; si no, deja el valor por defecto y dimelo.
-3. Los ficheros de las carpetas de punto de este repo (menos .git y .github) que no estan en el configmap de referencia: para cada uno, dime si viene de origin/main (git log --oneline origin/main -- <fichero>) o de nuestros commits. Si viene de main, no lo toques. Si es nuestro y la referencia no lo tiene, quitalo.
-4. PENDIENTE.md (fuera de git): pon al dia lo del SFTP (que clave del Secret tiene que traer el host y como va el fichero de claves del servidor) y quita los hallazgos que ya no son verdad con los ficheros de ahora. Deja la seccion Lanzamiento como esta.
-Un commit con 1, 2 y 3; PENDIENTE.md no va en el commit. Sin push.
-Comprobacion final: una tabla punto | que has hecho | fichero:linea; PENDIENTE.md entero; git log --oneline origin/main..HEAD -- .github vacio, git status limpio y git log --oneline -3.
-Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
----
-Al acabar: la foto del final. Despues, en la carpeta java-scripts, Get-Content .\resultados\B1-ls\C5-*.txt -Tail 90 y la foto (o dos). Despues, C6.
-
 C6. Mirar el configmap antes del push: nada de .github en sus commits.
 Donde: PowerShell, en la carpeta del configmap.
 ---
@@ -208,10 +189,16 @@ git log --oneline '@{u}..HEAD' -- .github
 if ($LASTEXITCODE -ne 0) { throw 'git fallo' }
 git log --oneline origin/main..HEAD -- .github
 if ($LASTEXITCODE -ne 0) { throw 'git fallo' }
+'== PENDIENTE en pre y pro (tiene que salir vacio)'
+Get-ChildItem -Recurse -File | Where-Object { $_.FullName -notmatch '\\\.git\\' -and $_.FullName -match '\\(pre|pro)\\' } | Select-String -Pattern 'PENDIENTE' | ForEach-Object { '{0}:{1}' -f $_.Filename, $_.LineNumber }
+'== Lo que cambio el ultimo commit'
+git show --stat --oneline HEAD
+if ($LASTEXITCODE -ne 0) { throw 'git fallo' }
 git log --oneline -4
+'== fin'
 }
 ---
-Al acabar: la foto. Si dice behind o diverged, o sale algun commit debajo de .github, para y mandame la foto. Si no, C7.
+Al acabar: la foto. Si dice behind o diverged, o sale algun commit debajo de .github, o algun PENDIENTE, para y mandame la foto. Si no, C7.
 
 C7. El push del configmap (despues de C6).
 Donde: PowerShell, en la carpeta del configmap.
