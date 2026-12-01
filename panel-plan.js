@@ -384,6 +384,11 @@ window.PLAN = {
     "nota": "Despues del cierre (BATCH 2, paso R7); si sale limpio, el push (R8)."
    },
    {
+    "id": "ci-id-b2",
+    "tipo": "espera",
+    "texto": "Antes de los push: los ID de CI reales en lugar del marcador de la plantilla, en el migrado y en el configmap (BATCH 2, pasos R15 y R16)."
+   },
+   {
     "id": "push-cm-2",
     "tipo": "espera",
     "texto": "Otra vez el push del configmap, por si el cierre cambio algo (BATCH 2, paso C4)."

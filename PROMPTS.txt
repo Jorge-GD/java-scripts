@@ -188,7 +188,7 @@ R7. El PROMPT 56 (arriba; solo lee) (despues de R6 y, si toca, de R11).
 Donde: Copilot, ventana NUEVA, en la carpeta del migrado.
 Al acabar: la foto. Un solo 56: lo que diga y no sea codigo del migrado va al texto de la PR como pendiente de plataforma y no frena el push.
 
-R8. El push del migrado (despues de R7, R12 y R13, y de R14 si toca: mvn test en verde, la prueba sin diferencias sin explicar y el configmap sin PENDIENTE en pre y pro).
+R8. El push del migrado (despues de R7, R12, R13 y R16, y de R14 si toca: mvn test en verde, la prueba sin diferencias sin explicar y el configmap sin PENDIENTE en pre y pro).
 Donde: PowerShell, en la carpeta del migrado.
 ---
 git status -sb
@@ -267,6 +267,57 @@ Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un 
 ---
 Al acabar: la foto de la tabla. Si algun paso solo registra un log o no hace el trabajo, no hay push hasta arreglarlo.
 
+R15. Los marcadores del ID de CI de la plantilla y el properties.env de la CI, en el migrado y en el configmap, frente a la referencia (solo lee; segundos; cuando quieras, antes de R16).
+Donde: PowerShell, en la carpeta java-scripts.
+---
+& {
+foreach ($d in @('<carpeta del migrado>', '<carpeta del configmap>')) {
+  "== $(Split-Path -Leaf $d)"
+  $fs = @(Get-ChildItem -LiteralPath $d -Recurse -Force -File | Where-Object { $_.FullName -notmatch '\\(\.git|target)\\' })
+  $fs | Select-String -Pattern '[A-Z]+-CI-ID' -CaseSensitive | ForEach-Object { '{0}:{1}: {2}' -f $_.Path.Substring($d.Length), $_.LineNumber, $_.Line.Trim() }
+  $fs | Where-Object Name -eq 'properties.env' | ForEach-Object { "-- $($_.FullName.Substring($d.Length))"; Get-Content -LiteralPath $_.FullName }
+}
+"== referencia"
+Get-ChildItem -LiteralPath '<carpeta de la referencia>' -Recurse -Force -Filter properties.env | Where-Object { $_.FullName -notmatch '\\(\.git|target)\\' } | ForEach-Object { "-- $($_.Name)"; Get-Content -LiteralPath $_.FullName }
+}
+---
+Al acabar: la foto. Ten a mano los ID de CI reales del batch en Release Management (el del migrado y el del configmap): los pide R16.
+
+R16. Los ID de CI reales en lugar del marcador de la plantilla, un commit en cada repo (despues de R7; antes de R8 y de C4). Los ID los escribes tu cuando los pide: no van a ningun fichero de java-scripts.
+Donde: PowerShell, en la carpeta java-scripts.
+---
+& {
+foreach ($d in @('<carpeta del migrado>', '<carpeta del configmap>')) {
+  $n = Split-Path -Leaf $d
+  $hits = @(Get-ChildItem -LiteralPath $d -Recurse -Force -File | Where-Object { $_.FullName -notmatch '\\(\.git|target)\\' } | Select-String -Pattern '[A-Z]+-CI-ID' -CaseSensitive -AllMatches)
+  if ($hits.Count -eq 0) { "${n}: sin marcadores, nada que cambiar"; continue }
+  if (git -C $d status --porcelain) { throw "${n} tiene cambios sin commit: mandame la foto" }
+  $marcas = @($hits | ForEach-Object { $_.Matches } | ForEach-Object { $_.Value } | Sort-Object -Unique | Sort-Object Length -Descending)
+  $valor = @{}
+  foreach ($m in $marcas) {
+    $v = "$(Read-Host "ID de CI real de Release Management para $m en $n")".Trim()
+    if (-not $v -or $v -match 'CI-ID') { throw "sin valor para $m" }
+    $valor[$m] = $v
+  }
+  $fs = @($hits | ForEach-Object { $_.Path } | Sort-Object -Unique)
+  foreach ($f in $fs) {
+    $b = [IO.File]::ReadAllBytes($f)
+    $bom = $b.Length -ge 3 -and $b[0] -eq 0xEF -and $b[1] -eq 0xBB -and $b[2] -eq 0xBF
+    $t = [IO.File]::ReadAllText($f)
+    foreach ($m in $marcas) { $t = $t.Replace($m, $valor[$m]) }
+    [IO.File]::WriteAllText($f, $t, (New-Object Text.UTF8Encoding $bom))
+  }
+  git -C $d add -- $fs
+  if ($LASTEXITCODE -ne 0) { throw 'git fallo' }
+  git -C $d commit -m "fix(cd): CI ids de Release Management"
+  if ($LASTEXITCODE -ne 0) { throw 'git fallo' }
+  git -C $d log --oneline -1
+  git -C $d diff --stat HEAD~1 HEAD
+}
+}
+---
+Al acabar: la foto. Si en R15 el properties.env no tenia Java 21 como la referencia, o la tarea, la descripcion o la imagen no llevaban el nombre real del repo, dimelo con la foto de R15 y te doy el arreglo.
+
 == CONFIGMAP ==
 C2. Juntar en un solo commit lo del configmap que no esta en origin/main: GitHub rechaza el push si algun commit toca .github, aunque al final quede igual que en el remoto. Tu main local se queda como estaba (de respaldo).
 Donde: PowerShell, en la carpeta del configmap.
@@ -302,7 +353,7 @@ gh pr create --base main --fill
 Si GitHub rechaza el push, no deshagas nada y mandame la foto.
 Al acabar: el PROMPT 72 (texto de la PR, arriba) en Copilot de la carpeta del configmap, y pegalo en la descripcion de la PR. Tiene que decir que la plataforma debe crear el Secret nuevo de la base de negocio en pre, cert y pro: si no lo dice, anadelo.
 
-C4. Otra vez el push del configmap, por si el cierre (R6) cambio algo (sin commits que toquen .github).
+C4. Otra vez el push del configmap, despues del cierre (R6) y de los ID de CI (R16) (sin commits que toquen .github).
 Donde: PowerShell, en la carpeta del configmap.
 ---
 git status -sb
