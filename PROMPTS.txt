@@ -299,7 +299,7 @@ Donde: PowerShell, en la carpeta java-scripts.
   # Solo lee. Cuenta, en src\main del original y del migrado, lo que hace trabajo de verdad (acceso a datos, lectores, escritores).
   # Si el migrado tiene mucho menos que el original, puede faltar logica: no se hace push hasta mirarlo (B3, 01-12).
   $lados = [ordered]@{ original = '<original>'; migrado = '<migrado>' }
-  $pat = 'JdbcTemplate|NamedParameterJdbcTemplate|@Repository|JpaRepository|CrudRepository|EntityManager|@Query|DataSource|ItemReader|ItemProcessor|ItemWriter|\bSELECT\b|\bINSERT\b|\bUPDATE\b|\bDELETE\b|MERGE INTO|JavaMailSender|MimeMessage|ChannelSftp|RestTemplate|WebClient|RestClient'
+  $pat = '@SpringBootApplication|JdbcTemplate|NamedParameterJdbcTemplate|@Repository|JpaRepository|CrudRepository|EntityManager|@Query|DataSource|ItemReader|ItemProcessor|ItemWriter|\bSELECT\b|\bINSERT\b|\bUPDATE\b|\bDELETE\b|MERGE INTO|JavaMailSender|MimeMessage|ChannelSftp|RestTemplate|WebClient|RestClient'
   $tabla = @{}
   foreach ($l in $lados.Keys) {
     $raiz = Join-Path $lados[$l] 'src\main'
@@ -313,12 +313,12 @@ Donde: PowerShell, en la carpeta java-scripts.
   '{0,-28} {1,9} {2,9}' -f 'que', 'original', 'migrado'
   foreach ($n in $nombres) {
     $o = [int]$tabla["$n|original"]; $g = [int]$tabla["$n|migrado"]
-    $marca = ''; if ($o -gt 0 -and $g -eq 0) { $marca = '  <- FALTA en el migrado' } elseif ($o -ge 4 -and $g * 2 -lt $o) { $marca = '  <- menos de la mitad' }
+    $marca = ''; if ($n -eq '@SpringBootApplication' -and $g -gt 1) { $marca = '  <- MAS DE UNA: mira cual arranca en el jar (B5, 01-12)' } elseif ($o -gt 0 -and $g -eq 0) { $marca = '  <- FALTA en el migrado' } elseif ($o -ge 4 -and $g * 2 -lt $o) { $marca = '  <- menos de la mitad' }
     '{0,-28} {1,9} {2,9}{3}' -f $n, $o, $g, $marca
   }
 }
 ---
-Al acabar: la foto. Si sale FALTA o menos de la mitad en algo que hace trabajo, no hay push (R8) hasta que un Copilot que solo lee diga si la logica esta, con fichero:linea en los dos lados.
+Al acabar: la foto. Si sale FALTA o menos de la mitad en algo que hace trabajo, no hay push (R8) hasta que un Copilot que solo lee diga si la logica esta, con fichero:linea en los dos lados. Si sale MAS DE UNA, no hay push hasta saber que clase arranca en el jar (start-class o mainClass del pom, y el ENTRYPOINT del Dockerfile).
 
 R13. Si la herramienta creo jobs o pasos que faltaban (paso paridad de rescate.ps1): sus commits (solo lee; segundos; antes de R8).
 Donde: PowerShell, en la carpeta del migrado.
@@ -497,7 +497,7 @@ Donde: PowerShell, en la carpeta java-scripts.
   if ($par.Count -eq 0) { 'ninguno' } else { $par }
 }
 ---
-Al acabar: la foto de la tabla y de los commits de paridad. Una fila con FALTA o menos de la mitad en algo que hace trabajo, o algun commit de paridad, se mira antes del push: te doy un paso que lo compare con el original.
+Al acabar: la foto de la tabla y de los commits de paridad. Una fila con FALTA, menos de la mitad o MAS DE UNA, o algun commit de paridad, se mira antes del push: te doy un paso que lo compare con el original.
 
 R7. El PROMPT 56 (arriba; solo lee; despues de R5). Uno solo: se repite solo si arreglamos un fallo real del codigo.
 Donde: Copilot, ventana NUEVA, en la carpeta del migrado.
