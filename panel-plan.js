@@ -257,7 +257,7 @@ window.PLAN = {
    {
     "id": "quality",
     "tipo": "espera",
-    "texto": "Ahora: falla el quality gate de Sonar en la PR del migrado (sin excepcion); el usuario mira en Sonar que condiciones.",
+    "texto": "Ahora: R18 (unidades JPA) y las condiciones del quality gate; en Sonar: 12 Bug, 3 Critical, 20 Major.",
     "aLaVez": true
    },
    {

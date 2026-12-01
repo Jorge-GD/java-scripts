@@ -1,5 +1,5 @@
 QUE TOCA AHORA (se rehace al publicar; los dos primeros son los activos: los demas, solo cuando los activos esperan algo largo)
-1. BATCH 1 (ls) [ACTIVO]: mirar en el navegador, en Sonar, que condiciones del quality gate fallan (el enlace va en el chat). Sin paso.
+1. BATCH 1 (ls) [ACTIVO]: R18 (el trabajo del batch con la fila nueva de unidades JPA; solo lee; segundos) y, en el navegador, las condiciones del quality gate en la portada de Sonar.
 2. BATCH 5 (le) [ACTIVO]: R32 (el trabajo del batch, version nueva; segundos) y R28 (push y checks de las dos PR; segundos). Despues R31 (datos para plataforma) y, cuando puedas, R30 (Copilot). Las fotos.
 3. BATCH 2 (cl): git pull y R19 (Copilot, unos 30 min; si ya lo lanzaste antes, deja que acabe y despues R20); despues, R6. A la vez, R10, R13, C2 y luego C3. R5 va despues del push.
 4. BATCH 3 (ba): R15 (arreglar la prueba; Copilot; 30 a 60 minutos, va sola) y, en otra ventana, R18 (si el padre de la empresa fija la version de la libreria; segundos). Despues R19 (la base de Spring Batch, en rescate) y R16 (el caso 20 en rojo). El push del migrado NO.
@@ -115,31 +115,37 @@ Si el cierre para por un conflicto: abre una ventana nueva de Copilot en la carp
 TEXTO DE LA PR: ahora es el PROMPT 72 (arriba).
 
 BATCH 1 (ls)
-AHORA: mirar en el navegador, en Sonar, que condiciones del quality gate fallan (el enlace va en el chat). Sin paso.
-Hecho: R17 (Quality falla por el quality gate de Sonar del push de las 23:42, sin excepcion; build y 185 tests bien); R16 (el log de Quality guardado; la referencia pasa Quality en development); el texto de las dos PR puesto con gh (R15 y C10); los textos de las dos PR (R14 y C9); los ID de CI del migrado como la referencia (R12, un commit; el configmap ya los tenia) y su push (R13); el trabajo del batch (R4 y R6: la logica esta); la prueba ve el trabajo (R9: 27 casos del original con envios); la Java del despliegue y .github (R5); el properties.env del migrado como la referencia (R10, un commit); la base de Batch en pre, pro y cert como la referencia (R11); los nombres entre configmap y migrado (R8); el push del configmap (C7); -Sonar, S3749, la prueba completa (0 distintos), el cierre y el 56.
+AHORA: R18 (el trabajo del batch con la fila nueva de unidades JPA; solo lee; segundos) y, en el navegador, las condiciones del quality gate en la portada de Sonar.
+Hecho: en Sonar, el analisis del push: 12 Bug Major (campos que solo se usan como locales y un indice fijo), 3 Critical de complejidad, 20 Major, 0 Vulnerability; R17 (Quality falla por el quality gate de Sonar del push de las 23:42, sin excepcion; build y 185 tests bien); R16 (el log de Quality guardado; la referencia pasa Quality en development); el texto de las dos PR puesto con gh (R15 y C10); los textos de las dos PR (R14 y C9); los ID de CI del migrado como la referencia (R12, un commit; el configmap ya los tenia) y su push (R13); el trabajo del batch (R4 y R6: la logica esta); la prueba ve el trabajo (R9: 27 casos del original con envios); la Java del despliegue y .github (R5); el properties.env del migrado como la referencia (R10, un commit); la base de Batch en pre, pro y cert como la referencia (R11); los nombres entre configmap y migrado (R8); el push del configmap (C7); -Sonar, S3749, la prueba completa (0 distintos), el cierre y el 56.
 
 == REPO DEL MIGRADO ==
-R17. Por que falla el check Quality del migrado: los pasos del job y las lineas que cuentan, del log que guardo R16 (solo lee; segundos; no llama a GitHub).
+R18. El trabajo del batch otra vez, con la fila nueva de unidades JPA (comandos/trabajo-del-batch.ps1.txt del scratch tal cual; solo lee; segundos).
 Donde: PowerShell, en la carpeta java-scripts.
 ---
 & {
-$f = Join-Path (Get-Location) 'resultados\B1-ls\R16-log-Quality.txt'
-if (-not (Test-Path -LiteralPath $f)) { throw 'No esta el log que guardo R16: mandame la foto' }
-$log = [IO.File]::ReadAllLines($f, [Text.Encoding]::UTF8)
-$corta = { param($x) if ($x.Length -gt 200) { $x.Substring(0, 200) } else { $x } }
-'== Pasos del job (lineas de cada uno)'
-$log | ForEach-Object { $p = "$_" -split "`t"; if ($p.Count -ge 3) { $p[1] } else { '(sin paso)' } } | Group-Object | ForEach-Object { '{0,6}  {1}' -f $_.Count, $_.Name }
-$limpio = @($log | ForEach-Object { (("$_" -split "`t")[-1]) -replace '^\S*\d{4}-\d\d-\d\dT[\d:.]+Z\s?', '' })
-'== Lineas que cuentan (numero de linea: texto)'
-$n = 0
-for ($k = 0; $k -lt $limpio.Count -and $n -lt 60; $k++) {
-  $x = $limpio[$k]
-  if ($x -match '##\[error\]|(?i)quality.?gate|sonar-status|waiver|ANALYSIS SUCCESSFUL|dashboard\?id=|BUILD (SUCCESS|FAILURE)|Tests run: \d+, Failures: \d+, Errors: \d+, Skipped: \d+\s*$' -and $x -notmatch 'echo "::|MergedAnnotation') { '{0,5}: {1}' -f ($k + 1), (& $corta $x); $n++ }
-}
-"== $n lineas (como mucho 60)"
+  # Solo lee. Cuenta, en src\main del original y del migrado, lo que hace trabajo de verdad (acceso a datos, lectores, escritores).
+  # Si el migrado tiene mucho menos que el original, puede faltar logica: no se hace push hasta mirarlo (B3, 01-12).
+  $lados = [ordered]@{ original = '<original>'; migrado = '<migrado>' }
+  $pat = '@SpringBootApplication|@EnableJpaRepositories|JdbcTemplate|NamedParameterJdbcTemplate|@Repository|JpaRepository|CrudRepository|EntityManagerFactory|\bEntityManager\b|@Query|DataSource|ItemReader|ItemProcessor|ItemWriter|\bSELECT\b|\bINSERT\b|\bUPDATE\b|\bDELETE\b|MERGE INTO|JavaMailSender|MimeMessage|ChannelSftp|RestTemplate|WebClient|RestClient'
+  $tabla = @{}
+  foreach ($l in $lados.Keys) {
+    $raiz = Join-Path $lados[$l] 'src\main'
+    if (-not (Test-Path -LiteralPath $raiz)) { throw "No existe $raiz" }
+    $fs = @(Get-ChildItem -LiteralPath $raiz -Recurse -File | Where-Object { $_.Extension -in '.java', '.xml', '.sql' })
+    $lineas = 0; foreach ($f in $fs) { if ($f.Extension -eq '.java') { $lineas += @(Get-Content -LiteralPath $f.FullName).Count } }
+    $tabla["(lineas .java)|$l"] = $lineas
+    foreach ($m in @($fs | Select-String -Pattern $pat -AllMatches -CaseSensitive | ForEach-Object { $_.Matches })) { $k = "$($m.Value)|$l"; $tabla[$k] = 1 + [int]$tabla[$k] }
+  }
+  $nombres = @($tabla.Keys | ForEach-Object { $_.Split('|')[0] } | Sort-Object -Unique)
+  '{0,-28} {1,9} {2,9}' -f 'que', 'original', 'migrado'
+  foreach ($n in $nombres) {
+    $o = [int]$tabla["$n|original"]; $g = [int]$tabla["$n|migrado"]
+    $marca = ''; if ($n -eq '@SpringBootApplication' -and $g -gt 1) { $marca = '  <- MAS DE UNA: mira cual arranca en el jar (B5, 01-12)' } elseif ($n -eq '@EnableJpaRepositories' -and $o -gt 1 -and $g -lt $o) { $marca = '  <- MENOS UNIDADES JPA: mira a que base va cada repositorio; la prueba local no lo ve (B2, 02-12)' } elseif ($o -gt 0 -and $g -eq 0) { $marca = '  <- FALTA en el migrado' } elseif ($o -ge 4 -and $g * 2 -lt $o) { $marca = '  <- menos de la mitad' }
+    '{0,-28} {1,9} {2,9}{3}' -f $n, $o, $g, $marca
+  }
 }
 ---
-Al acabar: la foto de todo lo que sale.
+Al acabar: la foto. Si la fila @EnableJpaRepositories sale con MENOS UNIDADES JPA, para y dimelo; si sale sin marca, seguimos con Sonar.
 
 == CONFIGMAP ==
 C10. (Hecho: no hace falta repetirlo; su PR no tiene checks, como es normal en el configmap.) Pone en la PR del configmap el texto de C9 con lo que faltaba (sin el numero de tests si lo trae) y ensena sus checks (un cambio en la PR; segundos). Guarda el texto anterior en resultados.
