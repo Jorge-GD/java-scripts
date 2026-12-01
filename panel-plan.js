@@ -206,7 +206,7 @@ window.PLAN = {
    {
     "id": "push-configmap",
     "tipo": "espera",
-    "texto": "Rechazado por la regla de .github. Ahora, solo leer: las reglas de este repo y las del configmap de B3 (paso 1 de COMANDOS). No se deshace nada.",
+    "texto": "Rechazado: el remoto aun no tiene main y la regla de .github es de la organizacion. Ahora, solo leer: el workflow de inicio y el configmap de B3 (paso 2 de COMANDOS).",
     "aLaVez": true
    },
    {
@@ -230,7 +230,7 @@ window.PLAN = {
    {
     "id": "sonar",
     "tipo": "espera",
-    "texto": "Ahora: el xlsx del ultimo analisis, git pull en java-scripts, git status en rescate y rescate.ps1 -Sonar, sin ajustes (96 Major; al final, menos de 50).",
+    "texto": "Corriendo desde las 06:00: rescate.ps1 -Sonar, sin ajustes (96 Major; al final, menos de 50). Dejalo acabar.",
     "aLaVez": true
    },
    {
