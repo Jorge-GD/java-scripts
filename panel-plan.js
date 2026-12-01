@@ -143,14 +143,15 @@ window.PLAN = {
     "id": "cierre-3",
     "tipo": "comando",
     "comando": "cierre",
-    "nota": "Ahora. No mientras Copilot trabaja en la carpeta de configmap."
+    "hecho": true,
+    "nota": "Hecho el 01-12: cobertura 78,8 %, 4 avisos de posible codigo muerto."
    },
    {
     "id": "p62",
     "tipo": "prompt",
     "prompt": "62",
     "aLaVez": true,
-    "nota": "Despues del cierre, en su carpeta de configmap y en una ventana nueva."
+    "nota": "Ahora, en su repo de configmap y en una ventana nueva."
    },
    {
     "id": "p66",
@@ -217,18 +218,30 @@ window.PLAN = {
    {
     "id": "arreglo-56",
     "tipo": "espera",
-    "texto": "En una ventana nueva en la carpeta del migrado: el texto 1 de PROMPTS.txt (COMANDOS, BATCH 2)."
+    "texto": "Hecho el 01-12: el fichero de salida fuera de git (commit en tu rama).",
+    "hecho": true
    },
    {
     "id": "cm-56",
     "tipo": "espera",
-    "texto": "A la vez, en una ventana nueva en su repo de configmap: el texto 2 (la base de Spring Batch, las claves sin valor y la descripcion).",
+    "texto": "Hecho el 01-12: la base de Spring Batch desde el Secret, las claves y la descripcion (commit en el configmap).",
+    "hecho": true
+   },
+   {
+    "id": "claves-sftp",
+    "tipo": "espera",
+    "texto": "En la ventana del configmap: el texto 1 de PROMPTS.txt (COMANDOS, BATCH 2): quitar los <PENDIENTE> de las claves del servidor SFTP."
+   },
+   {
+    "id": "push-app",
+    "tipo": "espera",
+    "texto": "A la vez, el push del migrado a tu rama (su PR se actualiza): COMANDOS, BATCH 2, paso 2.",
     "aLaVez": true
    },
    {
     "id": "push",
     "tipo": "espera",
-    "texto": "Push: cuando te lo diga."
+    "texto": "Push del configmap a una rama nueva y su PR contra main: COMANDOS, BATCH 2, paso 3."
    }
   ],
   "3": [
@@ -422,12 +435,14 @@ window.PLAN = {
     "id": "prueba-2",
     "tipo": "comando",
     "comando": "prueba",
-    "nota": "Ahora."
+    "hecho": true,
+    "nota": "Hecha el 01-12: 9 de 9 iguales."
    },
    {
     "id": "cierre-2",
     "tipo": "comando",
-    "comando": "cierre"
+    "comando": "cierre",
+    "nota": "Ahora."
    },
    {
     "id": "p62",
