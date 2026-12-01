@@ -140,7 +140,7 @@ window.PLAN = {
    {
     "id": "push-configmap",
     "tipo": "espera",
-    "texto": "Rechazado: el remoto aun no tiene main y la regla de .github es de la organizacion. Ahora, solo leer: el workflow de inicio y el configmap de B3 (paso 2 de COMANDOS).",
+    "texto": "Rechazado: el remoto aun no tiene main y la regla de .github es de la organizacion. Espera la respuesta del usuario: quien lanza el workflow de inicio (paso 2 de COMANDOS).",
     "aLaVez": true
    },
    {
@@ -159,7 +159,7 @@ window.PLAN = {
    {
     "id": "rutas-66",
     "tipo": "espera",
-    "texto": "Cuando quieras: las rutas, del inventario del original (texto 5 de COMANDOS); sin push hasta decidir lo de .github."
+    "texto": "Cuando quieras: rutas, SFTP y base de negocio, del inventario del original (texto 3 de COMANDOS); sin push hasta que haya main."
    },
    {
     "id": "sonar",
