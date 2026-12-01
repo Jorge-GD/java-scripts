@@ -188,7 +188,7 @@ Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un 
 2. Con su foto te digo si hay que arreglar codigo en rescate antes de la prueba completa.
 
 BATCH 5 (le)
-Hecho: el 56, el 66, -Cobertura (77,1 %) y el cierre 3; el migrado tiene su PR 2. Configmap: vale la PR 1 (clon bueno, commits sin subir); la 2 se cierra. Copilot nunca en la copia del configmap con sufijo.
+Hecho: el 56, el 66, -Cobertura (77,1 %) y el cierre 3; en el configmap, las rutas del SFTP desde el inventario y con una sola /; el migrado tiene su PR 2. Configmap: vale la PR 1 (clon bueno, commits sin subir); la 2 se cierra. Copilot nunca en la copia del configmap con sufijo.
 1. Ahora, a la vez:
    a) Migrado, en PowerShell en su carpeta:
 ---
@@ -203,13 +203,7 @@ Seguimiento. No escribas contrasenas ni valores de secretos. Sin push. Cita fich
 3. Comprobacion final: una fila por clave de las dos bases: clave | entorno | Secret y clave (o el valor del inventario, para la URL); los Secret que hay que pedir, con sus claves y de que variables del original salen sus valores (fichero:linea, sin el valor); git status -sb y git log --oneline -3.
 Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
 ---
-   c) Cuando acabe el 1b, en la misma ventana:
----
-Seguimiento. Sin push. Los valores de este repo que son rutas y empiezan por /// (rutas de fichero y del SFTP, en pre, pro y cert) van con una sola / al principio: es la misma carpeta. Un commit, sin PENDIENTE.md y sin tocar .github.
-Comprobacion final: una fila por ruta cambiada: clave | entorno | antes | ahora; ningun valor que empiece por // (con grep); git status -sb y git log --oneline -3.
-Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
----
-2. Con la foto del 1c, en la carpeta del clon bueno:
+2. Con la foto del 1b, en la carpeta del clon bueno:
 ---
 git push
 gh pr close 2 --comment "Sustituida por la 1, que sale del clon del remoto."

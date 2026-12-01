@@ -712,7 +712,8 @@ window.PLAN = {
    {
     "id": "cm-barras",
     "tipo": "espera",
-    "texto": "Despues, en la misma ventana: las rutas que empiezan por /// con una sola / (pre, pro y cert)."
+    "texto": "Hecho el 01-12: las rutas con una sola / en pre, pro y cert; ningun valor empieza por //.",
+    "hecho": true
    },
    {
     "id": "push-configmap",
