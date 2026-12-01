@@ -15,7 +15,7 @@ Dame la tabla que saca cada lanzamiento (Casos, Iguales, Distintos, Sin probar) 
 PROMPT 56 (antes del push; abre Copilot en la carpeta del migrado; solo lee)
 
 El cierre ya ha juntado la carpeta de rescate en la rama del migrado. Antes del push, comprueba esto. Solo lees: no hagas commits, push, stash ni cambios en ningun repo. No escribas contrasenas ni valores de secretos: de un secreto, solo su nombre y fichero:linea. Los datos del batch estan en migracion-<batch>\datos.
-1. La rama: git status -sb; que es la rama de la pasada (ramaOrigen en estado.json); los commits que subiria el push (git log --oneline @{u}..HEAD, o -15 si no tiene upstream); los commits posteriores al cierre (git log --oneline <cierre.sha de estado.json>..HEAD), que no deberian tocar codigo; y los ficheros que subiria fuera de src y pom.xml (git diff --stat @{u}..HEAD -- . ':!src' ':!pom.xml'). Y que la version de Java de los values del despliegue es la del pom y la de la referencia (fichero:linea).
+1. La rama: git status -sb; que es la rama de la pasada (ramaOrigen en estado.json); los commits que subiria el push (git log --oneline @{u}..HEAD, o -15 si no tiene upstream); los commits posteriores al cierre (git log --oneline <cierre.sha de estado.json>..HEAD), que no deberian tocar codigo; y los ficheros que subiria fuera de src y pom.xml (git diff --stat @{u}..HEAD -- . ':!src' ':!pom.xml'). Y que la version de Java del despliegue y de la CI del migrado (values y properties.env) es la del pom y la de la referencia (fichero:linea).
 2. Los commits que el cierre marco como de configuracion (cierre.revisar en estado.json): de cada uno, que claves cambia y de donde sale su valor (fichero:linea del original si viene de el).
 3. Los avisos del cierre (cierre.avisos en estado.json) que pueden cambiar lo que pasa en el servidor, con cita.
 4. La prueba en local (prueba-local.json): por job, cuantos casos iguales acabaron COMPLETED en los dos lados. Si un job no tiene ninguno, o todos sus iguales son el mismo fallo en los dos lados, dimelo: ese job no se ha probado de verdad.
@@ -162,8 +162,24 @@ El 65 ya esta (un commit en rescate). Antes de la prueba, dos dudas: en la misma
 2. A la vez, configmap: PROMPT 58 (todavia no es git), despues 62 y despues 64, cada uno en una ventana nueva.
 
 BATCH 2
-1. El conflicto ya esta juntado (los dos lados, mvn test en verde). El cierre otra vez: repite el solo la prueba completa.
-2. Si el cierre deja avisos: PROMPT 65 y, si hace un commit, la prueba completa y el cierre.
+Hecho: el cierre (25 de 25 iguales) y el PROMPT 56. Faltan dos textos, a la vez y cada uno en una ventana NUEVA de Copilot:
+1. En la carpeta del migrado (no en la de rescate), este texto:
+---
+El cierre ya esta hecho. Faltan dos cosas que no son codigo: hazlas aqui, en la rama de ahora, en un commit. No hagas push. No toques src ni pom.xml. No hagas commits en el repo del original ni en los de referencia. Los datos estan en migracion-<batch>\datos\estado.json (legacy es el original y plantilla el repo de aplicacion de referencia).
+1. El fichero .csv de la carpeta output que el push subiria (git diff --stat @{u}..HEAD). Si el original lo tiene en git, dejalo igual que alli. Si no, sacalo de git con git rm --cached (sin borrarlo del disco) y, si el .gitignore del original ignora esa carpeta, ignorala aqui igual.
+2. La version de Java de la CI del migrado (properties.env de su carpeta de CI) no es la de la referencia: ponla igual que en la referencia. Cita fichero:linea de los dos.
+Comprobacion final: git show --stat HEAD, git status limpio y git diff --stat @{u}..HEAD -- . ':!src' ':!pom.xml'.
+---
+2. En la carpeta de su repo de configmap, este texto:
+---
+Antes del push de este repo de configmap faltan tres cosas. No escribas contrasenas ni valores de secretos. No hagas commits en los repos de referencia ni en el del original. Los datos estan en la carpeta del migrado: migracion-<batch>\datos\configmap.json (referencia es el repo de configmap de referencia) y estado.json (legacy es el original). Cita fichero:linea de todo.
+1. La URL de la base de Spring Batch (spring-batch-datasource.jdbc-url): en la referencia sale del Secret de la plataforma, en el fichero de secretos de cada entorno, igual que su usuario y su contrasena. Aqui sale del fichero de variables. En cert, pre y pro: quitala del fichero de variables y ponla en el de secretos como la referencia (mismo Secret y misma clave). El driver, como en la referencia.
+2. Las claves que lee el migrado y este repo no pone en pre o en pro: las cuatro que encontro la revision (la ruta local de ficheros, la lista de claves del servidor SFTP, el puerto del SFTP y el puerto del correo) y las que el migrado lee con un valor por defecto (${CLAVE:valor} en su application.yml). Una fila por clave y entorno: valor por defecto del migrado, valor del original en ese entorno y valor del configmap de referencia. Un valor de negocio del original (puertos, dias, limites) va en el entorno donde lo tiene el original; uno de la plataforma (rutas del contenedor), como la referencia. Si la referencia saca la lista de claves del servidor SFTP de un Secret, aqui igual; si no, <PENDIENTE: claves del servidor SFTP> y apuntalo en PENDIENTE.md. Nunca copies rutas del SFTP de la referencia ni cambies claves que no esten en la tabla.
+3. La descripcion de la tarea en la CI (properties.env de la carpeta de CI) sigue siendo generica: pon una de este batch en una linea, con el mismo formato que la referencia.
+4. Un commit, sin PENDIENTE.md.
+Comprobacion final: la tabla del 2 con lo que has puesto, de donde sale cada variable de la base de Spring Batch por entorno, git status limpio y git log --oneline -3.
+---
+3. Cuando acaben los dos: mandame las fotos y te doy los comandos del push.
 
 BATCH 3
 1. Hecho: la prueba, el cierre y el PROMPT 64.
@@ -186,24 +202,9 @@ El 61 ya esta: un commit en rescate (el codigo de salida). No encontro estado.js
 .\migracion.ps1 -Legacy "<original>" -Migrado "<migrado>"
 
 BATCH 5
-Hecho: el 57, el incrementer, la pregunta de la base de Spring Batch y el PROMPT 61.
-1. En la MISMA ventana del 61 (carpeta de rescate), pega este texto:
----
-Lo del punto 2 hay que deshacerlo. El original guardaba el estado de Spring Batch en memoria: cada lanzamiento empezaba de cero y con los mismos argumentos funcionaba siempre. El migrado lo guarda en una base (las tablas BATCH_ del datasource de Spring Batch): sin incrementer, el segundo lanzamiento con los mismos argumentos falla porque esa ejecucion ya existe y acabo bien. El incrementer es lo que hace que el migrado relance como el original. No reescribas commits.
-1. git revert --no-edit del commit que acabas de hacer, y que el test que lanza el job dos veces quede en verde.
-2. La version de Java del despliegue: los values del migrado dicen 17 y el pom compila con 21; un jar de 21 no arranca en una JVM de 17. Ponla como en la referencia (fichero:linea de los dos), en un commit.
-3. Fin del proceso: que clase arranca de verdad el jar (fichero:linea del pom o de la unica @SpringBootApplication) y si spring-boot-starter-web o un tomcat embebido llegan al jar (mvn dependency:tree). Si llegan, pon spring.main.web-application-type: none en el application.yml del migrado, en un commit. La otra clase Application: dime si algo la usa, y no la borres.
-4. mvn test en verde.
-Comprobacion final: git status limpio, git log --oneline -4 y fichero:linea de lo que ha quedado en los puntos 2 y 3.
----
-2. A la vez, Copilot en una ventana NUEVA abierta en el repo de configmap bueno de este batch (el clon del remoto, sin sufijo), con este texto:
----
-En la referencia, la URL de la base de Spring Batch (spring-batch-datasource.jdbc-url) sale del Secret de la plataforma, en el fichero de secretos de cada entorno, igual que su usuario y su contrasena. Aqui sale del fichero de variables con la URL de la base de negocio del original: es un error de la herramienta. No escribas contrasenas ni valores de secretos. No hagas commits en los repos de referencia. Cita fichero:linea.
-1. En cada entorno (cert, pre, pro): quita esa clave del fichero de variables y ponla en el de secretos como la pone la referencia (mismo Secret y misma clave). El driver de esa base, como en la referencia.
-2. Si alguna otra variable que la referencia saca de un Secret sale aqui del fichero de variables, dimela y corrigela igual.
-3. Un commit, sin PENDIENTE.md.
-Comprobacion final: por entorno, de donde sale cada variable de la base de Spring Batch (fichero:linea), git status limpio y git log --oneline -2.
----
-3. Cuando acaben los dos: la prueba completa y despues el cierre (los commits cambian src/main).
+Hecho: el incrementer otra vez, la version de Java del despliegue (commit en rescate) y la base de Spring Batch desde el Secret (commit en el configmap bueno).
+1. La prueba completa y despues el cierre.
+2. En el configmap bueno: PENDIENTE.md fuera de git, si todavia esta.
+3. PROMPT 56 en una ventana nueva, en la carpeta del migrado.
 
 Antes del push de cada batch: PROMPT 56, en la carpeta del migrado. El push de ninguno, todavia.

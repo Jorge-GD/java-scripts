@@ -13,7 +13,7 @@ window.PLAN = {
    "n": "56",
    "titulo": "Antes del push (solo lee)",
    "donde": "migrado",
-   "texto": "PROMPT 56 (antes del push; abre Copilot en la carpeta del migrado; solo lee)\n\nEl cierre ya ha juntado la carpeta de rescate en la rama del migrado. Antes del push, comprueba esto. Solo lees: no hagas commits, push, stash ni cambios en ningun repo. No escribas contrasenas ni valores de secretos: de un secreto, solo su nombre y fichero:linea. Los datos del batch estan en migracion-<batch>\\datos.\n1. La rama: git status -sb; que es la rama de la pasada (ramaOrigen en estado.json); los commits que subiria el push (git log --oneline @{u}..HEAD, o -15 si no tiene upstream); los commits posteriores al cierre (git log --oneline <cierre.sha de estado.json>..HEAD), que no deberian tocar codigo; y los ficheros que subiria fuera de src y pom.xml (git diff --stat @{u}..HEAD -- . ':!src' ':!pom.xml'). Y que la version de Java de los values del despliegue es la del pom y la de la referencia (fichero:linea).\n2. Los commits que el cierre marco como de configuracion (cierre.revisar en estado.json): de cada uno, que claves cambia y de donde sale su valor (fichero:linea del original si viene de el).\n3. Los avisos del cierre (cierre.avisos en estado.json) que pueden cambiar lo que pasa en el servidor, con cita.\n4. La prueba en local (prueba-local.json): por job, cuantos casos iguales acabaron COMPLETED en los dos lados. Si un job no tiene ninguno, o todos sus iguales son el mismo fallo en los dos lados, dimelo: ese job no se ha probado de verdad.\n5. El repo de configmap (su carpeta es destino en configmap.json):\n   a) si es un repo git; git status; commits sin subir; que PENDIENTE.md no se vaya a subir; que no lleve carpetas ni ficheros de herramientas que no tenga el repo de configmap de referencia; que ningun fichero tenga una contrasena o un token escritos (solo fichero:linea); cuantos <PENDIENTE> quedan en los ficheros por entorno; y que ningun valor lleva el nombre del batch de referencia (nombres de Secret, de configmap, de imagen, de proyecto), y que ninguna ruta del SFTP es la de la referencia. Y de los hallazgos de la revision que lista PENDIENTE.md, cuales siguen en los ficheros (fichero:linea).\n   b) las claves del inventario del original (inventario en configmap.json) que en algun entorno no acaban en ninguna variable del configmap, y si el migrado tiene esa clave con un valor fijo en su application*.yml: entonces el valor de ese entorno se pierde.\n   c) las claves que lee el codigo del migrado (@Value, @ConfigurationProperties, System.getenv, o ${...} que solo definen los perfiles local, dev o test) y no tienen valor en el configmap de pre o de pro.\n   d) si algun entorno tomo los valores de otro (secciones \"Puesto de ...\" de PENDIENTE.md) y cual: pro nunca debe llevar valores de pre.\n   e) los secretos que hay que pedir (solo nombres).\n   f) los hallazgos de la revision de PENDIENTE.md: de cada uno, si es real (con cita del fichero del configmap) o no, y por que.\n   g) las variables que el configmap de referencia saca de un Secret: aqui tienen que salir del mismo Secret y con la misma clave, no del fichero de variables con un valor del original.\n6. Acaba con la lista de lo que falta antes del push y los comandos de push que lanzaria yo, sin lanzarlos: la rama del migrado y el configmap a una rama nueva (nunca directo a main ni a development), cada uno con su PR.\nAl final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte."
+   "texto": "PROMPT 56 (antes del push; abre Copilot en la carpeta del migrado; solo lee)\n\nEl cierre ya ha juntado la carpeta de rescate en la rama del migrado. Antes del push, comprueba esto. Solo lees: no hagas commits, push, stash ni cambios en ningun repo. No escribas contrasenas ni valores de secretos: de un secreto, solo su nombre y fichero:linea. Los datos del batch estan en migracion-<batch>\\datos.\n1. La rama: git status -sb; que es la rama de la pasada (ramaOrigen en estado.json); los commits que subiria el push (git log --oneline @{u}..HEAD, o -15 si no tiene upstream); los commits posteriores al cierre (git log --oneline <cierre.sha de estado.json>..HEAD), que no deberian tocar codigo; y los ficheros que subiria fuera de src y pom.xml (git diff --stat @{u}..HEAD -- . ':!src' ':!pom.xml'). Y que la version de Java del despliegue y de la CI del migrado (values y properties.env) es la del pom y la de la referencia (fichero:linea).\n2. Los commits que el cierre marco como de configuracion (cierre.revisar en estado.json): de cada uno, que claves cambia y de donde sale su valor (fichero:linea del original si viene de el).\n3. Los avisos del cierre (cierre.avisos en estado.json) que pueden cambiar lo que pasa en el servidor, con cita.\n4. La prueba en local (prueba-local.json): por job, cuantos casos iguales acabaron COMPLETED en los dos lados. Si un job no tiene ninguno, o todos sus iguales son el mismo fallo en los dos lados, dimelo: ese job no se ha probado de verdad.\n5. El repo de configmap (su carpeta es destino en configmap.json):\n   a) si es un repo git; git status; commits sin subir; que PENDIENTE.md no se vaya a subir; que no lleve carpetas ni ficheros de herramientas que no tenga el repo de configmap de referencia; que ningun fichero tenga una contrasena o un token escritos (solo fichero:linea); cuantos <PENDIENTE> quedan en los ficheros por entorno; y que ningun valor lleva el nombre del batch de referencia (nombres de Secret, de configmap, de imagen, de proyecto), y que ninguna ruta del SFTP es la de la referencia. Y de los hallazgos de la revision que lista PENDIENTE.md, cuales siguen en los ficheros (fichero:linea).\n   b) las claves del inventario del original (inventario en configmap.json) que en algun entorno no acaban en ninguna variable del configmap, y si el migrado tiene esa clave con un valor fijo en su application*.yml: entonces el valor de ese entorno se pierde.\n   c) las claves que lee el codigo del migrado (@Value, @ConfigurationProperties, System.getenv, o ${...} que solo definen los perfiles local, dev o test) y no tienen valor en el configmap de pre o de pro.\n   d) si algun entorno tomo los valores de otro (secciones \"Puesto de ...\" de PENDIENTE.md) y cual: pro nunca debe llevar valores de pre.\n   e) los secretos que hay que pedir (solo nombres).\n   f) los hallazgos de la revision de PENDIENTE.md: de cada uno, si es real (con cita del fichero del configmap) o no, y por que.\n   g) las variables que el configmap de referencia saca de un Secret: aqui tienen que salir del mismo Secret y con la misma clave, no del fichero de variables con un valor del original.\n6. Acaba con la lista de lo que falta antes del push y los comandos de push que lanzaria yo, sin lanzarlos: la rama del migrado y el configmap a una rama nueva (nunca directo a main ni a development), cada uno con su PR.\nAl final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte."
   },
   {
    "n": "55",
@@ -188,14 +188,8 @@ window.PLAN = {
     "id": "cierre-3",
     "tipo": "comando",
     "comando": "cierre",
-    "nota": "Ahora: repite el solo la prueba completa."
-   },
-   {
-    "id": "p65",
-    "tipo": "prompt",
-    "prompt": "65",
-    "opcional": true,
-    "nota": "Solo si el cierre deja avisos. Si hace un commit: la prueba completa y el cierre."
+    "hecho": true,
+    "nota": "Hecho el 30-11: 25 de 25 iguales."
    },
    {
     "id": "p62",
@@ -206,10 +200,22 @@ window.PLAN = {
     "nota": "Hecho el 30-11: nada que cambiar."
    },
    {
-    "id": "p56",
+    "id": "p56-1",
     "tipo": "prompt",
     "prompt": "56",
-    "nota": "En la carpeta del migrado. Solo lee: mandame la foto."
+    "hecho": true,
+    "nota": "Hecho el 01-12: un fichero de salida, la version de Java de la CI y tres cosas del configmap."
+   },
+   {
+    "id": "arreglo-56",
+    "tipo": "espera",
+    "texto": "En una ventana nueva en la carpeta del migrado: el texto 1 de PROMPTS.txt (COMANDOS, BATCH 2)."
+   },
+   {
+    "id": "cm-56",
+    "tipo": "espera",
+    "texto": "A la vez, en una ventana nueva en su repo de configmap: el texto 2 (la base de Spring Batch, las claves sin valor y la descripcion).",
+    "aLaVez": true
    },
    {
     "id": "push",
@@ -375,19 +381,20 @@ window.PLAN = {
    {
     "id": "deshacer-61",
     "tipo": "espera",
-    "texto": "En la misma ventana del 61, el texto de PROMPTS.txt (COMANDOS, BATCH 5, paso 1): vuelve el incrementer, la version de Java del despliegue y el fin del proceso."
+    "texto": "Hecho el 01-12: el incrementer otra vez y Java 21 en el despliegue (commits en rescate).",
+    "hecho": true
    },
    {
     "id": "cm-secret",
     "tipo": "espera",
-    "texto": "A la vez, en una ventana nueva en el clon bueno del configmap, el texto del paso 2: la URL de la base de Spring Batch, del Secret como la referencia.",
-    "aLaVez": true
+    "texto": "Hecho el 01-12: la base de Spring Batch desde el Secret (commit en el configmap bueno).",
+    "hecho": true
    },
    {
     "id": "prueba-2",
     "tipo": "comando",
     "comando": "prueba",
-    "nota": "Cuando acaben los dos."
+    "nota": "Ahora."
    },
    {
     "id": "cierre-2",
