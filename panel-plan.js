@@ -505,8 +505,13 @@ window.PLAN = {
    {
     "id": "push",
     "tipo": "espera",
-    "texto": "Ahora, paso CM2: push del configmap a una rama nueva y su PR contra main (COMANDOS, BATCH 3). Despues, el TEXTO DE LA PR.",
-    "aLaVez": true
+    "texto": "Hecho el 01-12: push del configmap a una rama nueva y su PR contra main.",
+    "hecho": true
+   },
+   {
+    "id": "texto-pr-cm",
+    "tipo": "espera",
+    "texto": "Cuando quieras: el TEXTO DE LA PR en la ventana de Copilot del configmap, y pegalo en la descripcion de su PR."
    }
   ],
   "4": [
