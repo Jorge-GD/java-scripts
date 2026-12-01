@@ -1,5 +1,5 @@
 QUE TOCA AHORA (se rehace al publicar; los dos primeros son los activos: los demas, solo cuando los activos esperan algo largo)
-1. BATCH 1 (ls) [ACTIVO]: R5 (git pull antes) y la foto del log de C5.
+1. BATCH 1 (ls) [ACTIVO]: R5 y C6 (git pull antes) y la foto del log de C5.
 2. BATCH 5 (le) [ACTIVO]: R9 (comprobar antes del push; solo lee). Despues, R6 y R7.
 3. BATCH 2 (cl): R4, R5 y R10 a la vez (cada uno en su ventana); a la vez, C2 y luego C3.
 4. BATCH 3 (ba): git pull; despues, a la vez, R5 (la base de negocio del original; solo lee), R6 (Java 21 y el CI del migrado) y C1 (la variable del driver). Ningun push todavia.
@@ -115,7 +115,7 @@ Si el cierre para por un conflicto: abre una ventana nueva de Copilot en la carp
 TEXTO DE LA PR: ahora es el PROMPT 72 (arriba).
 
 BATCH 1 (ls)
-AHORA: R5 (git pull antes) y la foto del log de C5.
+AHORA: R5 y C6 (git pull antes) y la foto del log de C5.
 Hecho: -Sonar y S3749; la prueba completa (42 iguales, 0 distintos, 13 sin probar); el cierre; el 56 (codigo bien; pendiente de plataforma: perfiles y SFTP); R4 (ahead 19; el log de la prueba con 5 diferencias es del 30-11, el resultado bueno es el de hoy); en el configmap, la URI de la base y el correo (C4) y el SFTP y el lanzamiento (C5, falta ver su log).
 
 == REPO DEL MIGRADO ==
@@ -129,9 +129,14 @@ foreach ($d in @('.', '<carpeta de la referencia>')) {
   "== $raiz"
   Get-ChildItem -Path $d -Recurse -Force -File -Include Dockerfile*, values*.yaml | Where-Object { $_.FullName -notmatch '\\(\.git|src|target)\\' } | Select-String -Pattern 'FROM |technologyVersion|jdk|java.?version' | ForEach-Object { '{0}:{1}: {2}' -f $_.Path.Replace($raiz, ''), $_.LineNumber, $_.Line.Trim() }
 }
+'== Commits que tocan .github (las dos listas tienen que salir vacias)'
+git log --oneline '@{u}..HEAD' -- .github
+if ($LASTEXITCODE -ne 0) { throw 'git fallo' }
+git log --oneline origin/development..HEAD -- .github
+if ($LASTEXITCODE -ne 0) { throw 'git fallo' }
 }
 ---
-Al acabar: la foto. Si el migrado y la referencia dicen la misma Java (21) en el Dockerfile y en el CD, R6. Si no, para.
+Al acabar: la foto. Si el migrado y la referencia dicen la misma Java (21) en el Dockerfile y en el CD, y no sale ningun commit debajo de .github, R6. Si no, para y mandame la foto.
 
 R6. El push del migrado (su PR ya existe y se actualiza sola).
 Donde: PowerShell, en la carpeta del migrado.
@@ -159,14 +164,30 @@ Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un 
 ---
 Al acabar: la foto del final. Despues, en la carpeta java-scripts, Get-Content .\resultados\B1-ls\C5-*.txt -Tail 90 y la foto (o dos). Despues, C6.
 
-C6. El push del configmap (despues de C5).
+C6. Mirar el configmap antes del push: nada de .github en sus commits.
+Donde: PowerShell, en la carpeta del configmap.
+---
+& {
+git status -sb
+if ($LASTEXITCODE -ne 0) { throw 'git fallo' }
+'== Commits que tocan .github (las dos listas tienen que salir vacias)'
+git log --oneline '@{u}..HEAD' -- .github
+if ($LASTEXITCODE -ne 0) { throw 'git fallo' }
+git log --oneline origin/main..HEAD -- .github
+if ($LASTEXITCODE -ne 0) { throw 'git fallo' }
+git log --oneline -4
+}
+---
+Al acabar: la foto. Si dice behind o diverged, o sale algun commit debajo de .github, para y mandame la foto. Si no, C7.
+
+C7. El push del configmap (despues de C6).
 Donde: PowerShell, en la carpeta del configmap.
 ---
 git push
 ---
-Al acabar: la foto (su PR se actualiza sola). Despues, C7.
+Al acabar: la foto (su PR se actualiza sola). Despues, C8.
 
-C7. El PROMPT 72 (texto de la PR; solo lee), despues de C6.
+C8. El PROMPT 72 (texto de la PR; solo lee), despues de C7.
 Donde: Copilot, ventana NUEVA, en la carpeta del configmap.
 Al acabar: pegalo en la descripcion de la PR del configmap. Anade, si no sale, un apartado Pendiente de plataforma: los Secret de la base y del SFTP (solo nombres y claves), el host del SFTP y su fichero de claves del servidor si C5 no lo cierra, y el lanzamiento de cada job con su perfil (de PENDIENTE.md). Mandame la foto.
 
