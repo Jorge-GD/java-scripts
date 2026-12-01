@@ -1,6 +1,6 @@
 QUE TOCA AHORA (se rehace al publicar; los dos primeros son los activos: los demas, solo cuando los activos esperan algo largo)
 1. BATCH 1 (ls) [ACTIVO]: R6 (Copilot, solo lee) y, a la vez, C7 (push del configmap).
-2. BATCH 5 (le) [ACTIVO]: R16 (quitar el esqueleto en rescate; sin IA). Despues, R17 (prueba), R18 (cierre), R19 (push) y R7.
+2. BATCH 5 (le) [ACTIVO]: R16 (2.a version: estado de los repos y quitar el esqueleto en rescate; sin IA). Despues, segun la foto: R17 (prueba), R18 (cierre), R19 (push) y R7.
 3. BATCH 2 (cl): R4, R5, R10, R12 y R13 a la vez (cada uno en su ventana); a la vez, C2 y luego C3.
 4. BATCH 3 (ba): R10 (la version 2.0.0 de la libreria y las clases de arranque; solo lee; sin IA). El paso anterior se paro con Ctrl+C: su ultima parte (Maven) no hace falta. El push del migrado NO.
 5. BATCH 4 (cs): R2. Listo para push: mvn test en verde, la prueba completa sin diferencias sin explicar y el configmap sin PENDIENTE en pre y pro.
@@ -532,7 +532,7 @@ Donde: Copilot, ventana NUEVA, en la carpeta del configmap.
 Al acabar: pegalo en la descripcion de la PR del configmap.
 
 BATCH 5 (le)
-AHORA: R16 (quitar el esqueleto en rescate; sin IA). Despues, R17 (prueba), R18 (cierre), R19 (push) y R7.
+AHORA: R16 (2.a version: estado de los repos y quitar el esqueleto en rescate; sin IA). Despues, segun la foto: R17 (prueba), R18 (cierre), R19 (push) y R7.
 Hecho: decidido por el usuario: el esqueleto de la plantilla se quita en esta PR (R15 ya no hace falta); R14 (el jar arranca la clase del paquete del original: mainClass del pom y JarLauncher; el otro paquete es el esqueleto, con un job de ejemplo; ninguno importa del otro); los checks de la PR 2 en verde (Sonar, Fortify y trivy; lo dice el usuario); R13 (sin commits de la paridad; pero dos @SpringBootApplication, una por paquete raiz); R6 (push del migrado: 0a21dfb..1801557 a la rama de la PR 2; sin rechazo; checks en marcha: 12 bien, 2 saltados, 4 en curso); R12 (hexagonal: ningun hallazgo de capas, estructura ni ficheros antes ni en el cierre 5; las mismas capas y subcarpetas que la referencia, pero en dos paquetes raiz); R11 (trabajo del batch: ninguna fila con FALTA ni menos de la mitad; lineas .java 1219 frente a 2482); R10 (ningun commit sin subir toca .github; la clave sasl-jaas de CERT es Kerberos con fichero de claves, sin password, y el migrado no la lee; la URI documental sale de un Secret en CERT, PRE y PRO); R9 (Dockerfile y technologyVersion en 21, como la referencia; mismo parent, que es Boot 4, y el migrado lee la clave nueva de la URI documental; sasl-jaas sin la palabra password); R5 (el 56: ningun fallo de codigo; lo de plataforma va a la PR); C3 (texto de la PR 1, sin PENDIENTE); C2 (push del configmap); R4 (cierre 5: 3 commits juntados, cobertura 78,4 %; el unico aviso de las comprobaciones del configmap es falso); R3 (9 de 9 iguales); C1 (un commit en el configmap, sin subir, revisado: la URI documental sale del Secret de la base de negocio del batch, con una clave nueva); R2 (en rescate, la URI de la base documental por entorno, sin valor por defecto; lleva credenciales; 88 tests en verde); la limpieza de las carpetas (el migrado y rescate, sin sufijo; respaldo en respaldo-limpieza-*); el 66, -Cobertura, -Sonar, la prueba completa (9 de 9), el cierre 4 (78,4 %) con su 56 y su push a la PR 2; en rescate, la salida local por defecto en una carpeta del contenedor (el codigo la crea) y la descripcion de la CI de este batch (el Java de la CI ya era el de la referencia). Configmap: rutas del SFTP del inventario con una sola /, la base de negocio con su propio Secret y la salida local fuera. Copilot nunca en la copia del configmap con sufijo.
 
 == REPO DEL MIGRADO ==
@@ -568,13 +568,23 @@ R5. El PROMPT 56 (arriba; solo lee) (despues de R4).
 Donde: Copilot, ventana NUEVA, en la carpeta del migrado.
 Al acabar: la foto. Su parte del configmap mira la copia con sufijo, no el clon bueno: esa parte no cuenta.
 
-R16. Quitar el esqueleto de la plantilla, en rescate (sin IA; con Copilot cerrado en esa carpeta). Deja la clase de arranque del pom y quita el otro paquete raiz (main y test) y su linea en los .imports, si la tiene. Hace un commit. Antes comprueba: rescate sin cambios y en una rama, dos @SpringBootApplication, la del pom es una de ellas y nada fuera del esqueleto lo nombra (en todo el repo, tambien la carpeta del CD y la CI; con puntos o como ruta). Si algo falla, para sin tocar nada.
+R16. Quitar el esqueleto de la plantilla, en rescate (sin IA; con Copilot cerrado en esa carpeta). 2.a version: la 1.a paro sin tocar nada por dos claves de log del esqueleto (README y application.yml). Primero ensena, solo leyendo, en que rama esta cada repo y si la rama de la PR 2 ya esta en development o main. Despues deja la clase de arranque del pom, quita el otro paquete raiz (main y test) y su linea de los .imports, y pasa sus claves de log (README y application*.yml) al paquete del batch. Un commit. Para sin tocar nada si rescate tiene cambios, si la clave nueva ya existe o si el esqueleto sale en otro sitio. Al final dice si el configmap nombra el esqueleto (solo lee).
 Donde: PowerShell, en la carpeta java-scripts.
 ---
 & {
-$r = '<carpeta de rescate>'
+$r = '<carpeta de rescate>'; $m = '<carpeta del migrado>'; $cm = '<carpeta del configmap>'
 function G { $o = @(& git -C $r @args 2>&1); if ($LASTEXITCODE -ne 0) { throw ('git ' + ($args -join ' ') + ': ' + ($o -join ' ')) }; $o }
 function N([string]$p) { $p.Replace('\', '/').TrimEnd('/') }
+"== Estado de los repos (solo lee; hace git fetch)"
+$est = @(Get-ChildItem -LiteralPath $m -Directory -Filter 'migracion-*')
+$ramaO = ''; if ($est.Count -eq 1) { $ramaO = [string](Get-Content -LiteralPath (Join-Path $est[0].FullName 'datos\estado.json') -Raw | ConvertFrom-Json).ramaOrigen }
+foreach ($par in @(@('migrado', $m), @('configmap', $cm))) {
+  git -C $par[1] fetch -q 2>&1 | Out-Null
+  '  ' + $par[0] + ': ' + ((@(git -C $par[1] status -sb) | Select-Object -First 1) -join '')
+  @(git -C $par[1] for-each-ref --format='%(refname:short) %(objectname:short) %(upstream:short) %(upstream:track)' refs/heads) | ForEach-Object { '    ' + $_ }
+}
+if ($ramaO) { '  ramas remotas que ya tienen origin/' + $ramaO + ': ' + ((@(git -C $m branch -r --contains ('origin/' + $ramaO)) | ForEach-Object { $_.Trim() }) -join ', ') }
+"== Quitar el esqueleto en rescate"
 if (-not (Test-Path -LiteralPath (Join-Path $r '.git'))) { throw "No es un repo git: $r" }
 if (((G rev-parse --abbrev-ref HEAD) -join '') -eq 'HEAD') { throw 'La carpeta de rescate no esta en una rama' }
 if ((G status --porcelain).Count -gt 0) { throw 'La carpeta de rescate tiene cambios sin commit (o Copilot esta trabajando): no toco nada' }
@@ -586,25 +596,44 @@ $buena = @($apps | Where-Object { $_.Fqn -eq $mc }); $mala = @($apps | Where-Obj
 if ($buena.Count -ne 1 -or $mala.Count -ne 1) { throw "La clase de arranque del pom ($mc) no es una de las dos: no toco nada" }
 $k = $mala[0].Pkg; $b = $buena[0].Pkg
 if ($b.StartsWith($k + '.') -or $k.StartsWith($b + '.')) { throw "Un paquete esta dentro del otro ($b y $k): no toco nada" }
-'Se queda (clase de arranque del pom): ' + $mc
-'Se quita (esqueleto que no se carga): ' + $k
+'  Se queda (clase de arranque del pom): ' + $mc
+'  Se quita (esqueleto que no se carga): ' + $k
 $dirs = @(@('src/main/java/', 'src/test/java/') | ForEach-Object { $_ + $k.Replace('.', '/') } | Where-Object { Test-Path -LiteralPath (Join-Path $r $_) })
 $dentro = @($dirs | ForEach-Object { N (Join-Path $r $_) })
 $fs = @(Get-ChildItem -LiteralPath $r -Recurse -File -Force | Where-Object { $n = N $_.FullName; ($n -notmatch '/(\.git|target|node_modules|\.rescate|migracion-[^/]+)/') -and (@($dentro | Where-Object { $n.StartsWith($_ + '/') }).Count -eq 0) -and ($_.Extension -notin '.jar', '.class', '.zip', '.gz', '.tgz', '.png', '.jpg', '.jpeg', '.gif', '.ico', '.pdf', '.xlsx', '.xls', '.docx', '.doc', '.exe', '.dll', '.so', '.keystore', '.jks', '.p12') })
-$refs = @(if ($fs.Count) { Select-String -LiteralPath $fs.FullName -Pattern @($k, $k.Replace('.', '/'), $k.Replace('.', '\')) -SimpleMatch })
+$patK = [regex]::Escape($k) + '(?![\w])'
+$refs = @(if ($fs.Count) { Select-String -LiteralPath $fs.FullName -Pattern @($patK, ([regex]::Escape($k.Replace('.', '/')) + '(?![\w])'), ([regex]::Escape($k.Replace('.', '\')) + '(?![\w])')) })
+function Rel([string]$p) { (N $p).Substring((N $r).Length + 1) }
 $imp = @($refs | Where-Object { $_.Path -like '*.imports' })
-$otras = @($refs | Where-Object { $_.Path -notlike '*.imports' })
-if ($otras.Count) { 'Referencias al esqueleto fuera de su paquete:'; $otras | ForEach-Object { '  ' + (N $_.Path).Substring((N $r).Length + 1) + ':' + $_.LineNumber + ': ' + $_.Line.Trim() }; throw 'Hay referencias al esqueleto fuera de su paquete: no toco nada. Mandame la foto.' }
+$cambiar = @($refs | Where-Object { $rl = Rel $_.Path; ($rl -match '(^|/)README[^/]*\.md$') -or ($rl -match '^src/main/resources/(.*/)?application[^/]*\.(yml|yaml|properties)$') })
+$otras = @($refs | Where-Object { $_.Path -notlike '*.imports' -and $cambiar -notcontains $_ })
+if ($otras.Count) { '  Referencias al esqueleto que no se como cambiar:'; $otras | ForEach-Object { '    ' + (Rel $_.Path) + ':' + $_.LineNumber + ': ' + $_.Line.Trim() }; throw 'Hay referencias al esqueleto que no se como cambiar: no toco nada. Mandame la foto.' }
+foreach ($x in @($cambiar | Where-Object { $_.Path -notmatch '\.md$' })) {
+  $nueva = [regex]::Replace($x.Line, $patK, $b)
+  $clave = ($nueva.Trim() -split '[:=]', 2)[0].Trim()
+  if ((Get-Content -LiteralPath $x.Path -Raw) -match ('(?m)^\s*' + [regex]::Escape($clave) + '\s*[:=]')) { throw ('En ' + (Rel $x.Path) + ' ya existe la clave ' + $clave + ': no toco nada') }
+}
 foreach ($p in @($imp | ForEach-Object { $_.Path } | Sort-Object -Unique)) {
-  $rel = (N $p).Substring((N $r).Length + 1)
-  $quedan = @(Get-Content -LiteralPath $p | Where-Object { -not $_.Contains($k) })
-  if (@($quedan | Where-Object { $_.Trim() -and -not $_.Trim().StartsWith('#') }).Count -eq 0) { G rm -q -- $rel | Out-Null; '  quito ' + $rel }
-  else { [System.IO.File]::WriteAllLines($p, [string[]]$quedan, (New-Object System.Text.UTF8Encoding($false))); G add -- $rel | Out-Null; '  quito la linea del esqueleto de ' + $rel }
+  $quedan = @(Get-Content -LiteralPath $p | Where-Object { $_ -notmatch $patK })
+  if (@($quedan | Where-Object { $_.Trim() -and -not $_.Trim().StartsWith('#') }).Count -eq 0) { G rm -q -- (Rel $p) | Out-Null; '  quito ' + (Rel $p) }
+  else { [System.IO.File]::WriteAllLines($p, [string[]]$quedan, (New-Object System.Text.UTF8Encoding($false))); G add -- (Rel $p) | Out-Null; '  quito la linea del esqueleto de ' + (Rel $p) }
+}
+foreach ($p in @($cambiar | ForEach-Object { $_.Path } | Sort-Object -Unique)) {
+  $by = [System.IO.File]::ReadAllBytes($p); $bom = ($by.Length -ge 3 -and $by[0] -eq 0xEF -and $by[1] -eq 0xBB -and $by[2] -eq 0xBF)
+  $ini = 0; if ($bom) { $ini = 3 }
+  $t = [System.Text.Encoding]::UTF8.GetString($by, $ini, $by.Length - $ini)
+  $n = [regex]::Matches($t, $patK).Count
+  [System.IO.File]::WriteAllText($p, [regex]::Replace($t, $patK, $b), (New-Object System.Text.UTF8Encoding($bom)))
+  G add -- (Rel $p) | Out-Null; '  cambio ' + $n + ' veces el paquete del esqueleto por el del batch en ' + (Rel $p)
 }
 foreach ($d in $dirs) { $n = @(Get-ChildItem -LiteralPath (Join-Path $r $d) -Recurse -File).Count; G rm -r -q -- $d | Out-Null; '  quito ' + $d + ' (' + $n + ' ficheros)' }
-G commit -q -m 'refactor: remove unused template skeleton package' -m ("The jar starts " + $mc + " (pom mainClass). " + $k + " had its own @SpringBootApplication and a sample job, and was never loaded.") | Out-Null
-'Commit: ' + ((G log -1 --format='%h %s') -join '')
-'@SpringBootApplication que quedan: ' + @(Get-ChildItem -LiteralPath (Join-Path $r 'src\main\java') -Recurse -File -Filter '*.java' | Where-Object { (Get-Content -LiteralPath $_.FullName -Raw) -match '@SpringBootApplication' }).Count + ' (tiene que ser 1)'
+G commit -q -m 'refactor: remove unused template skeleton package' -m ('The jar starts ' + $mc + ' (pom mainClass). ' + $k + ' had its own @SpringBootApplication and a sample job, and was never loaded. Its logging keys now point to ' + $b + '.') | Out-Null
+'  Commit: ' + ((G log -1 --format='%h %s') -join '')
+'  @SpringBootApplication que quedan: ' + @(Get-ChildItem -LiteralPath (Join-Path $r 'src\main\java') -Recurse -File -Filter '*.java' | Where-Object { (Get-Content -LiteralPath $_.FullName -Raw) -match '@SpringBootApplication' }).Count + ' (tiene que ser 1)'
+"== El configmap nombra el esqueleto? (solo lee)"
+$cfs = @(Get-ChildItem -LiteralPath $cm -Recurse -File -Force | Where-Object { (N $_.FullName) -notmatch '/\.git/' })
+$cr = @(if ($cfs.Count) { Select-String -LiteralPath $cfs.FullName -Pattern $patK })
+if ($cr.Count -eq 0) { '  no' } else { $cr | ForEach-Object { '  ' + (N $_.Path).Substring((N $cm).Length + 1) + ':' + $_.LineNumber + ': ' + $_.Line.Trim() } }
 }
 ---
 Al acabar: la foto. Tiene que quedar 1 @SpringBootApplication.
