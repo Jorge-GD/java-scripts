@@ -365,14 +365,6 @@ Si -Sonar deja un fichero ATASCADO por avisos de Javadoc (Document this public..
 .\rescate.ps1 -Repo "<carpeta del migrado>" -Sonar "<ruta del xlsx>" -Reintentar
 ---
 
-Antes del push del configmap, en todos los batch: GitHub rechaza el push si algun commit toca la carpeta .github (una regla del repo, "File path is restricted"), y la herramienta copia la .github de la referencia. En la carpeta del configmap:
----
-git fetch origin; git log --oneline origin/<rama base del remoto>..HEAD -- .github
----
-Si no sale nada, el push. Si sale algun commit, junta todo en uno solo encima de la rama base, con .github como en el remoto (la primera orden guarda una rama de respaldo):
----
-git branch respaldo-github; git reset --soft origin/<rama base del remoto>; git restore --source=origin/<rama base del remoto> --staged --worktree -- .github; git commit -m "<mensaje del configmap>"; git log --oneline origin/<rama base del remoto>..HEAD -- .github
----
-La ultima orden no tiene que sacar nada; despues, el push a la rama nueva. Despues de cada cierre, otra vez la primera comprobacion: el cierre puede volver a escribir .github.
+Si GitHub rechaza el push del configmap con "File path is restricted" en .github: no deshagas nada todavia y pasale la foto a la sesion del batch. Se esta mirando si es una regla solo de ese repo y si los workflows que la herramienta copia de la referencia (.github) hacen falta para desplegar.
 
 Antes del push de cada batch: PROMPT 56, en la carpeta del migrado. El push, solo cuando el paso de su batch lo diga: el migrado a su rama o a una rama nueva, y el configmap a una rama nueva, cada uno con su PR. Nunca a main ni a development.
