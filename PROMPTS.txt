@@ -2,7 +2,7 @@ QUE TOCA AHORA (se rehace al publicar; los dos primeros son los activos: los dem
 1. BATCH 1 (ls) [ACTIVO]: R6 (Copilot, solo lee), C7 (push del configmap) y R7 (solo lee, segundos), a la vez.
 2. BATCH 5 (le) [ACTIVO]: R20 (solo lee; la PR 2 ya esta fusionada) y, si sale bien, R17 (prueba) sin esperarme. Despues: R18 (cierre), una rama nueva desde development con el esqueleto y los arreglos del Copilot, R19 (push), PR nueva y R7.
 3. BATCH 2 (cl): R4, R5, R10, R12 y R13 a la vez (cada uno en su ventana); a la vez, C2 y luego C3.
-4. BATCH 3 (ba): R10 (la version 2.0.0 de la libreria y las clases de arranque; solo lee; sin IA). El paso anterior se paro con Ctrl+C: su ultima parte (Maven) no hace falta. El push del migrado NO.
+4. BATCH 3 (ba): R11 (como trato la prueba completa la base de negocio; solo lee; sin IA). El push del migrado NO.
 5. BATCH 4 (cs): R2 y, a la vez, R10. Listo para push: mvn test en verde, la prueba completa sin diferencias sin explicar y el configmap sin PENDIENTE en pre y pro.
 
 
@@ -425,63 +425,59 @@ git push
 Si git status no dice ahead, no hay nada que subir. Al acabar: la foto. Su PR se actualiza sola.
 
 BATCH 3 (ba)
-AHORA: R10 (la version 2.0.0 de la libreria y las clases de arranque; solo lee; sin IA). El paso anterior se paro con Ctrl+C: su ultima parte (Maven) no hace falta. El push del migrado NO.
-Hecho: las dos PR, Sonar, el 70 (Spring Boot 4), -Cobertura, la prueba completa, el cierre, el 56, R4, R5 y R7 (el migrado no procesa: sus pasos de proceso y de correo solo escriben un log; lo puso asi el paso de paridad de rescate), R8 (el plan por piezas), R9 (las versiones de la libreria), R6 (Java 21 y el CI, commit sin push), C1 y C2 (el driver y el STS, con push).
+AHORA: R11 (como trato la prueba completa la base de negocio; solo lee; sin IA). El push del migrado NO.
+Hecho: las dos PR, Sonar, el 70 (Spring Boot 4), -Cobertura, la prueba completa, el cierre, el 56, R4, R5 y R7 (el migrado no procesa: sus pasos de proceso y de correo solo escriben un log; lo puso asi el paso de paridad de rescate), R8 (el plan por piezas), R9 y R10 (la libreria: se usa la 2.0.0, la de Spring Boot 4; rescate tiene una sola clase de arranque), R6 (Java 21 y el CI, commit sin push), C1 y C2 (el driver y el STS, con push).
 
 == REPO DEL MIGRADO ==
-R10. La version 2.0.0 de la libreria (la de Spring Boot 4): que proyectos de tu equipo la usan, que Spring Boot lleva rescate, que cambia entre la 1.1.8 y la 2.0.0, y las clases de arranque de rescate (solo lee; sin IA; 1 minuto).
+R11. Como trato la prueba completa la base de negocio en los dos lados, y el Spring Boot real de rescate (solo lee; sin IA; unos segundos).
 Donde: PowerShell, en la carpeta del original.
 ---
 & {
   [xml]$p = Get-Content pom.xml -Raw
   $d = @($p.project.dependencies.dependency | Where-Object { $_.version -eq '1.1.8' })
   if ($d.Count -ne 1) { throw 'No hay una sola dependencia 1.1.8 en el pom del original. Mandame la foto.' }
-  $g = $d[0].groupId; $a = $d[0].artifactId
-  [xml]$r = Get-Content '<carpeta de rescate>\pom.xml' -Raw
-  '== Rescate: padre ' + $r.project.parent.groupId + ':' + $r.project.parent.artifactId + ':' + $r.project.parent.version
-  $r.project.properties.ChildNodes | Where-Object { $_.LocalName -match 'java|boot' } | ForEach-Object { '  ' + $_.LocalName + ' = ' + $_.InnerText }
-  '== Proyectos que usan la libreria (pom -> version):'
+  $a = $d[0].artifactId
+  '== Spring Boot de rescate y de los proyectos con la 1.3.10 de la libreria:'
   $raiz = Split-Path (Split-Path (Get-Location) -Parent) -Parent
-  Get-ChildItem -Path $raiz -Filter pom.xml -Recurse -Depth 4 -ErrorAction SilentlyContinue | Where-Object { $_.FullName -notmatch '\\target\\' } | ForEach-Object {
-    $t = Get-Content $_.FullName -Raw
-    $i = $t.IndexOf('<artifactId>' + $a + '</artifactId>')
-    if ($i -ge 0) {
-      $v = '(sin version)'
-      if ($t.Substring($i) -match '<version>([^<]+)</version>') { $v = $Matches[1] }
-      '  ' + $_.FullName + ' -> ' + $v
+  $poms = @('<carpeta de rescate>\pom.xml') + @(Get-ChildItem -Path $raiz -Filter pom.xml -Recurse -Depth 4 -ErrorAction SilentlyContinue | Where-Object { $_.FullName -notmatch '\\target\\' -and (Get-Content $_.FullName -Raw) -match ('<artifactId>' + [regex]::Escape($a) + '</artifactId>\s*<version>1\.3\.10<') } | ForEach-Object { $_.FullName })
+  foreach ($pp in $poms) {
+    [xml]$x = Get-Content $pp -Raw
+    $pa = $x.project.parent
+    $l = '  ' + $pp + ': padre ' + $pa.artifactId + ' ' + $pa.version
+    $f = Join-Path $env:USERPROFILE ('.m2\repository\' + ($pa.groupId -replace '\.', '\') + '\' + $pa.artifactId + '\' + $pa.version + '\' + $pa.artifactId + '-' + $pa.version + '.pom')
+    if (Test-Path $f) {
+      [xml]$y = Get-Content $f -Raw
+      if ($y.project.parent) { $l += ' -> ' + $y.project.parent.artifactId + ' ' + $y.project.parent.version }
+      $y.project.properties.ChildNodes | Where-Object { $_.LocalName -match 'boot' } | ForEach-Object { $l += '; ' + $_.LocalName + ' = ' + $_.InnerText }
+    }
+    $l
+  }
+  foreach ($c in @(((Get-Location).Path + '-prueba-local'), ('<carpeta del migrado>' + '-prueba-local'))) {
+    '== Copia de la prueba: ' + $c
+    if (-not (Test-Path $c)) { '  no esta'; continue }
+    '  -- su arnes (beans de prueba, bases y repositorios):'
+    Get-ChildItem -Recurse -Path (Join-Path $c 'src\test\java') -Filter *.java -ErrorAction SilentlyContinue | Select-String -Pattern 'MockBean|MockitoBean|@Primary|DataSource|JdbcTemplate|jdbc:|Repository|EmbeddedDatabase|@Sql' | ForEach-Object { '  ' + $_.Filename + ':' + $_.LineNumber + ': ' + $_.Line.Trim() }
+    '  -- sus propiedades de test:'
+    Get-ChildItem -Recurse -Path (Join-Path $c 'src\test\resources') -Include *.properties, *.yml, *.yaml -ErrorAction SilentlyContinue | Where-Object { $_.FullName -notmatch '\\prueba-local\\' } | Select-String -Pattern 'datasource|dual|url|driver|mail' | ForEach-Object { '  ' + $_.Filename + ':' + $_.LineNumber + ': ' + $_.Line.Trim() }
+    '  -- casos con datos.sql:'
+    Get-ChildItem -Recurse -Path (Join-Path $c 'src\test\resources\prueba-local') -Filter datos.sql -ErrorAction SilentlyContinue | ForEach-Object { '  ' + $_.Directory.Parent.Name + '\' + $_.Directory.Name + ' (' + $_.Length + ' bytes)' }
+  }
+  '== Lo que dejo el original en cada caso:'
+  $s = @('<carpeta del migrado>', '<carpeta de rescate>' | ForEach-Object { Get-ChildItem -Path $_ -Directory -Filter 'migracion-*' } | ForEach-Object { Join-Path $_.FullName 'prueba-local\salidas\original' } | Where-Object { Test-Path $_ })
+  if ($s.Count -eq 0) { '  no encuentro las salidas del original' }
+  foreach ($job in @($s | Select-Object -First 1 | ForEach-Object { Get-ChildItem $_ -Directory })) {
+    foreach ($caso in Get-ChildItem $job.FullName -Directory) {
+      $e = ''; $f = Join-Path $caso.FullName 'estado.txt'; if (Test-Path $f) { $e = (Get-Content $f -Raw).Trim() }
+      $n = @(Get-ChildItem $caso.FullName -Recurse -File | Where-Object { $_.Name -notmatch '^(estado|error)\.txt$|\.log$' })
+      $l = '  ' + $job.Name + '\' + $caso.Name + ': ' + $e + ', ' + $n.Count + ' ficheros, ' + [int](($n | Measure-Object Length -Sum).Sum) + ' bytes'
+      $f = Join-Path $caso.FullName 'error.txt'
+      if (Test-Path $f) { $t = (Get-Content $f -Raw).Trim(); if ($t.Length -gt 120) { $t = $t.Substring(0, 120) }; $l += '; error: ' + $t }
+      $l
     }
   }
-  Add-Type -AssemblyName System.IO.Compression.FileSystem
-  $dir = Join-Path $env:USERPROFILE ('.m2\repository\' + ($g -replace '\.', '\') + '\' + $a)
-  $props = @{}
-  foreach ($ver in '1.1.8', '2.0.0') {
-    $jf = Join-Path $dir ($ver + '\' + $a + '-' + $ver + '.jar')
-    if (-not (Test-Path $jf)) { throw ('Falta ' + $jf) }
-    $pr = @(); $beans = @(); $auto = @()
-    $z = [System.IO.Compression.ZipFile]::OpenRead($jf)
-    try {
-      foreach ($e in @($z.Entries | Where-Object { $_.FullName -match '\.class$|spring-configuration-metadata\.json$|AutoConfiguration\.imports$|spring\.factories$' })) {
-        $rd = New-Object System.IO.StreamReader($e.Open(), [System.Text.Encoding]::GetEncoding(28591))
-        $t = $rd.ReadToEnd(); $rd.Close()
-        if ($e.FullName -like '*.json') { $pr += @([regex]::Matches($t, '"name"\s*:\s*"([^"]+)"') | ForEach-Object { $_.Groups[1].Value }) }
-        elseif ($e.FullName -like '*.class') { $beans += @([regex]::Matches($t, '(?<![/A-Za-z0-9$])([a-z][A-Za-z0-9]*(JdbcTemplate|DataSource)|dataSource|jdbcTemplate)(?![A-Za-z0-9;/])') | ForEach-Object { $_.Value }) }
-        else { $auto += @($t -split "`r?`n" | Where-Object { $_ -match '\w' -and $_ -notmatch '^#' }) }
-      }
-    } finally { $z.Dispose() }
-    $props[$ver] = @($pr | Sort-Object -Unique)
-    '== ' + $ver + ': ' + $props[$ver].Count + ' propiedades'
-    '  nombres de DataSource y JdbcTemplate: ' + ((@($beans | Sort-Object -Unique)) -join ', ')
-    '  autoconfiguracion: ' + ((@($auto | ForEach-Object { ($_ -replace '^[^=]*=', '').Trim(' ', '\', ',') } | Where-Object { $_ } | Sort-Object -Unique)) -join ', ')
-  }
-  '== Propiedades solo en la 1.1.8: ' + ((@($props['1.1.8'] | Where-Object { $props['2.0.0'] -notcontains $_ })) -join ', ')
-  '== Propiedades solo en la 2.0.0: ' + ((@($props['2.0.0'] | Where-Object { $props['1.1.8'] -notcontains $_ })) -join ', ')
-  '== Clases de arranque en rescate:'
-  Get-ChildItem -Recurse -Path '<carpeta de rescate>\src\main\java' -Filter *.java | Select-String -SimpleMatch -Pattern '@SpringBootApplication' | ForEach-Object { '  ' + $_.Path + ':' + $_.LineNumber }
-  $m = Select-String -Path '<carpeta de rescate>\pom.xml' -Pattern 'start-class|mainClass'
-  if ($m) { $m } else { '  el pom de rescate no dice start-class ni mainClass' }
 }
 ---
-Al acabar: la foto entera (si no cabe, dos). Con ella te digo si la 2.0.0 vale y empezamos la pieza 1.
+Al acabar: la foto entera (si no cabe, dos o tres). Con ella preparo la pieza 1.
 
 == CONFIGMAP ==
 Nada ahora. El configmap ya tiene el push. Cambiara cuando se porte la base de negocio (sus claves y su Secret).

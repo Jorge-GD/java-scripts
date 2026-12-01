@@ -643,12 +643,18 @@ window.PLAN = {
    {
     "id": "lib-2",
     "tipo": "espera",
-    "texto": "Ahora, paso R10 (PowerShell en la carpeta del original; solo lee; sin IA): que proyectos usan la 2.0.0, que Spring Boot lleva rescate y que cambia entre la 1.1.8 y la 2.0.0, y las clases de arranque de rescate."
+    "texto": "Hecho el 01-12 (R10): ningun proyecto usa aun la 2.0.0; otro batch migrado usa la 1.3.10. Se usa la 2.0.0, la de Spring Boot 4. Rescate tiene una sola clase de arranque.",
+    "hecho": true
+   },
+   {
+    "id": "arnes-negocio",
+    "tipo": "espera",
+    "texto": "Ahora, paso R11 (PowerShell en la carpeta del original; solo lee; sin IA): como trato la prueba completa la base de negocio en los dos lados, que dejo el original en cada caso y el Spring Boot real de rescate."
    },
    {
     "id": "portar-negocio",
     "tipo": "espera",
-    "texto": "Despues de R10, si la 2.0.0 vale: portar a rescate, pieza a pieza (base y repositorio; servicio y chunk; correo), cada una con test, mvn test en verde y commit. Antes, las semillas de la prueba. Luego prueba completa, cierre, 56, configmap con esas bases y su Secret, y push."
+    "texto": "Despues de R11: portar a rescate, pieza a pieza (base y repositorio; servicio y chunk; correo), cada una con test, mvn test en verde y commit. Antes, las semillas de la prueba. Luego prueba completa, cierre, 56, configmap con esas bases y su Secret, y push."
    },
    {
     "id": "java21-ci",
