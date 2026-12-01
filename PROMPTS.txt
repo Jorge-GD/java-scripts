@@ -155,7 +155,7 @@ foreach ($d in @('<carpeta del migrado>', '<carpeta del configmap>')) {
 }
 }
 ---
-Al acabar: la foto. Si en R15 el properties.env no tenia Java 21 como la referencia, o la tarea, la descripcion o la imagen no llevaban el nombre real del repo, dimelo con la foto de R15 y te doy el arreglo.
+Al acabar: la foto. En el migrado tiene que salir un commit con 3 ficheros (los cd.yml de cert, pre y pro); en el configmap, "sin marcadores, nada que cambiar". Si sale otra cosa, para y mandame la foto. Despues, R13.
 
 R13. El push del migrado (despues de R12; un solo push; su PR ya existe y se actualiza sola).
 Donde: PowerShell, en la carpeta del migrado.
