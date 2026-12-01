@@ -11,11 +11,13 @@ QUE HACE
   PowerShell: en la carpeta del paso, con el mismo PowerShell que corre este script, escribiendo directo en la consola (las preguntas s/n se
   ven y se contestan); el log sale del transcript que abre el propio paso, sin su cabecera ni su cierre. Copilot: con CopilotExe y los
   CopilotArgs de ajustes.json; el texto va en resultados\B<n>-<xx>\<id>-texto.md y -p solo dice que lo lea; con --add-dir de cada carpeta del
-  batch que exista y de esa carpeta. Si el texto dice 'solo lee': nunca git commit, y no escribe, salvo que diga tambien 'solo escribes'.
+  batch que exista (tambien el configmap de referencia y el inventario de datos\configmap.json), de las de PasoCarpetas de ajustes.json (las de
+  fuera del batch que Copilot necesite, como la de un script de tu equipo: sin --add-dir, con -p se le niegan) y de esa carpeta. Si el texto dice 'solo lee': nunca git commit, y no escribe, salvo que diga tambien 'solo escribes'.
   En el texto cambia <original>, <migrado>, <carpeta del migrado>, <carpeta de rescate>, <carpeta del configmap>, <carpeta de la
   referencia> y <carpeta del configmap de referencia> (la de datos\configmap.json) por sus carpetas. En un paso de PowerShell, cualquier otro <...> con algun espacio (como <sufijo de las carpetas>) se pide antes de lanzarlo; uno de una sola
   palabra (como la etiqueta <parent> de un Select-String) se queda como esta.
-  Deja el resultado en resultados\B<n>-<xx>\<id>-<titulo>.txt (y en esa carpeta ultimo-repo.txt o ultimo-cm.txt, la copia del ultimo) y saca 13 lineas.
+  Deja el resultado en resultados\B<n>-<xx>\<id>-<titulo>.txt (y en esa carpeta ultimo-repo.txt o ultimo-cm.txt, la copia del ultimo) y saca 13 lineas; un paso que
+  solo lee (lo dice su titulo o su texto) con 40 lineas o menos, su salida entera. Si Copilot dice que le negaron un permiso, el resumen dice que hacer.
 
 USO
   .\paso.ps1 5 -Configurar    # una vez por batch: pide la carpeta del migrado y la del configmap, las guarda en <carpeta de ajustes.json>\paso.json
@@ -37,6 +39,7 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'comun.ps1')
+$Cfg += @{ PasoCarpetas = @() }   # carpetas de fuera del batch a las que Copilot tiene que llegar (por ejemplo, la de un script de tu equipo): --add-dir de cada una
 
 # Las tres letras con tilde que dice el script (el codigo es ASCII).
 $e_ = [string][char]0xE9
@@ -139,13 +142,13 @@ function Get-ConfigBatch([string]$N) {
 }
 
 # Las carpetas del batch por su palabra: las dos guardadas, rescate, java-scripts, repos (la de arriba del migrado, donde viven todos los repos) y,
-# de estado.json, el original y la referencia; de configmap.json, el configmap de referencia.
+# de estado.json, el original y la referencia; de configmap.json, el configmap de referencia y el inventario.
 function Get-Carpetas($Config) {
-  $c = [ordered]@{ 'java-scripts' = $PSScriptRoot; repos = (Split-Path -Parent $Config.migrado); migrado = $Config.migrado; rescate = ($Config.migrado + '-rescate'); configmap = $Config.configmap; original = ''; referencia = ''; 'configmap-referencia' = '' }
+  $c = [ordered]@{ 'java-scripts' = $PSScriptRoot; repos = (Split-Path -Parent $Config.migrado); migrado = $Config.migrado; rescate = ($Config.migrado + '-rescate'); configmap = $Config.configmap; original = ''; referencia = ''; 'configmap-referencia' = ''; inventario = '' }
   $estado = Get-DatoMigrado $Config.migrado 'estado.json'
   if ($estado) { $c.original = [string]$estado.legacy; $c.referencia = [string]$estado.plantilla }
   $cm = Get-DatoMigrado $Config.migrado 'configmap.json'
-  if ($cm) { $c['configmap-referencia'] = [string]$cm.referencia }
+  if ($cm) { $c['configmap-referencia'] = [string]$cm.referencia; $c.inventario = [string]$cm.inventario }
   return $c
 }
 
@@ -304,7 +307,7 @@ function Get-CarpetaResultados { return (Join-Path (Join-Path $PSScriptRoot 'res
 # Si el texto dice 'solo lee': nunca git commit, y no escribe, salvo que diga tambien 'solo escribes' (un fichero nuevo, como el PROMPT 71).
 function Get-ArgsPasoCopilot([string]$Texto, [string]$RutaTexto, [string]$Resultados) {
   $c = $Ctx.Carpetas
-  $a = Get-ArgsCopilot "Lee el fichero $RutaTexto y sigue sus instrucciones al pie de la letra." '' '' @($c.original, $c.referencia, $c.migrado, $c.rescate, $c.configmap, $c['configmap-referencia']) $false
+  $a = Get-ArgsCopilot "Lee el fichero $RutaTexto y sigue sus instrucciones al pie de la letra." '' '' (@($c.original, $c.referencia, $c.migrado, $c.rescate, $c.configmap, $c['configmap-referencia'], $c.inventario) + @($Cfg.PasoCarpetas)) $false
   $a += "--add-dir=$Resultados"
   if ($Texto -match '(?i)solo lee') {
     $a += '--deny-tool=shell(git commit)'
@@ -411,14 +414,22 @@ function Get-LineaSiguiente($Paso) {
 
 function Get-Cabecera($Paso) { return "== BATCH $($Ctx.N) ($($Ctx.Xx)) - $($Paso.Id) - $($Paso.Titulo) ==" }
 
-function Write-Resumen($Paso, $Plan, [string]$Nombre, $R, [string]$Min) {
+# Lo que dice Copilot cuando, con -p, le niegan algo que tendria que aprobar alguien (una carpeta fuera de sus --add-dir, sobre todo).
+$PermisoNegado = '(?i)aprobaci|approval|denegad|denied|could not request permission'
+
+function Write-Resumen($Paso, $Plan, [string]$Texto, [string]$Nombre, $R, [string]$Min) {
   $estado = 'acabado'
   if ($R.Codigo -ne 0) { $estado = "fallo, codigo $($R.Codigo)" }
   Info (Get-Cabecera $Paso)
   if ($R.Codigo -eq 0) { Bien "$($Plan.Tipo) en $($Plan.Carpeta) - $Min min - $estado" } else { Fallo "$($Plan.Tipo) en $($Plan.Carpeta) - $Min min - $estado" }
   Info ("Log: resultados\B$($Ctx.N)-$($Ctx.Xx)\$Nombre")
-  Info '--- Final ---'
-  foreach ($l in @($R.Salida | Where-Object { $_.Trim() } | Select-Object -Last 8)) { Info $l }
+  $lineas = @($R.Salida | Where-Object { $_.Trim() })
+  if ((($Paso.Titulo + "`n" + $Texto) -match '(?i)solo lee') -and $lineas.Count -le 40) { Info '--- Salida ---' }
+  else { Info '--- Final ---'; $lineas = @($lineas | Select-Object -Last 8) }
+  foreach ($l in $lineas) { Info $l }
+  if ($Plan.Tipo -eq 'Copilot' -and ((@($R.Salida) -join "`n") -match $PermisoNegado)) {
+    Aviso 'Copilot dice que le negaron un permiso. Si es una carpeta de fuera del batch (como la de un script de tu equipo), pon su ruta en PasoCarpetas de ajustes.json y vuelve a lanzar el paso.'
+  }
   Info (Get-LineaSiguiente $Paso)
 }
 
@@ -469,7 +480,7 @@ function Invoke-Paso($Paso) {
     $r = Invoke-PasoPowerShell $texto $dir (Join-Path $resultados ($Paso.Id + '.transcript.tmp'))
   }
   $min = ([Math]::Round($r.Segundos / 60, 1)).ToString('0.0', [System.Globalization.CultureInfo]::InvariantCulture)
-  Write-Resumen $Paso $plan (Save-Resultado $Paso $plan $texto $r $min) $r $min
+  Write-Resumen $Paso $plan $texto (Save-Resultado $Paso $plan $texto $r $min) $r $min
   if ($r.Codigo -eq 0) { return 0 }
   return 1
 }

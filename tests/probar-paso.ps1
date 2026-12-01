@@ -85,6 +85,18 @@ Donde: PowerShell, en la carpeta que tiene los repos.
 Write-Output ('cwd=' + (Get-Location).Path)
 ---
 
+R6. Lo que no cupo en la foto (solo lee).
+Donde: PowerShell, en la carpeta java-scripts.
+---
+1..20 | ForEach-Object { "dato $_" }
+---
+
+R7. Mucho que leer (solo lee).
+Donde: PowerShell, en la carpeta java-scripts.
+---
+1..45 | ForEach-Object { "fila $_" }
+---
+
 BATCH 5 (le)
 AHORA: R1 y, a la vez, C1.
 Hecho: cosas que no son pasos.
@@ -317,8 +329,9 @@ function Nuevo-Escenario([string]$Nombre, [bool]$ConConfig = $true) {
     Raiz = $raiz; Scripts = $sc; Home = (Join-Path $raiz 'home'); Llamadas = (Join-Path $raiz 'llamadas.jsonl')
     Migrado = (Join-Path $raiz 'b5-le'); Rescate = (Join-Path $raiz 'b5-le-rescate'); Original = (Join-Path $raiz 'original-le')
     Referencia = (Join-Path $raiz 'referencia-le'); Configmap = (Join-Path $raiz 'cm-le'); RefCm = (Join-Path $raiz 'cm-referencia')
+    Inventario = (Join-Path $raiz 'inventario-le')
   }
-  foreach ($c in @($e.Migrado, $e.Rescate, $e.Original, $e.Referencia, $e.Configmap, $e.RefCm, $e.Home)) { [void](New-Item -ItemType Directory -Path $c -Force) }
+  foreach ($c in @($e.Migrado, $e.Rescate, $e.Original, $e.Referencia, $e.Configmap, $e.RefCm, $e.Inventario, $e.Home)) { [void](New-Item -ItemType Directory -Path $c -Force) }
   Escribe-Estado $e.Migrado 'le' $e
   Escribe $e.Home 'ajustes.json' (ConvertTo-Json -InputObject ([ordered]@{ CopilotExe = $falso }))
   if ($ConConfig) {
@@ -332,7 +345,7 @@ function Nuevo-Escenario([string]$Nombre, [bool]$ConConfig = $true) {
 # <Migrado>\migracion-<batch>\datos\estado.json con lo que lee paso.ps1: el original (legacy) y la referencia (plantilla).
 function Escribe-Estado([string]$Migrado, [string]$Batch, $E) {
   Escribe $Migrado ("migracion-$Batch/datos/estado.json") (ConvertTo-Json -InputObject ([ordered]@{ version = 1; batch = $Batch; legacy = $E.Original; plantilla = $E.Referencia }))
-  Escribe $Migrado ("migracion-$Batch/datos/configmap.json") (ConvertTo-Json -InputObject ([ordered]@{ version = 1; destino = $E.Configmap; referencia = $E.RefCm }))
+  Escribe $Migrado ("migracion-$Batch/datos/configmap.json") (ConvertTo-Json -InputObject ([ordered]@{ version = 1; destino = $E.Configmap; referencia = $E.RefCm; inventario = $E.Inventario }))
 }
 
 # Lanza paso.ps1 del escenario con su RESCATE_HOME y su fichero de llamadas del Copilot falso.
@@ -581,13 +594,14 @@ $Pruebas['Copilot: texto del PROMPT 56, marcadores, flags y add-dir'] = {
   foreach ($f in @('-s', '--allow-all-tools', '--no-ask-user', '--deny-tool=shell(git push)')) { Comprueba "lleva $f (los CopilotArgs)" ($a -ccontains $f) ($a -join ' ') }
   Comprueba 'dice solo lees: --deny-tool=write y --deny-tool=shell(git commit)' (($a -ccontains '--deny-tool=write') -and ($a -ccontains '--deny-tool=shell(git commit)')) ($a -join ' ')
   $dirs = @($a | Where-Object { $_ -like '--add-dir=*' })
-  Igual '--add-dir de original, referencia, migrado, rescate, configmap y configmap de referencia (de configmap.json), en ese orden, y al final el de la carpeta de resultados del batch' (@($e.Original, $e.Referencia, $e.Migrado, $e.Rescate, $e.Configmap, $e.RefCm, (Get-Ruta $e.Scripts 'resultados/B5-le') | ForEach-Object { "--add-dir=$_" }) -join '|') ($dirs -join '|')
+  Igual '--add-dir de original, referencia, migrado, rescate, configmap, configmap de referencia e inventario (de configmap.json), en ese orden, y al final el de la carpeta de resultados del batch' (@($e.Original, $e.Referencia, $e.Migrado, $e.Rescate, $e.Configmap, $e.RefCm, $e.Inventario, (Get-Ruta $e.Scripts 'resultados/B5-le') | ForEach-Object { "--add-dir=$_" }) -join '|') ($dirs -join '|')
   $s = Resumen $r.Salida
   Igual 'linea 1 del resumen' '== BATCH 5 (le) - R3 - El PROMPT 56 (arriba; solo lee). ==' $s[0]
   Comprueba 'linea 2: Copilot, carpeta, minutos y acabado' ($s[1] -match '^Copilot en migrado - \d+(\.\d+)? min - acabado$') $s[1]
   Igual 'linea 3: el log' 'Log: resultados\B5-le\R3-el-prompt-56-arriba-solo-lee.txt' $s[2]
-  Igual 'las ultimas 8 lineas de lo que contesta Copilot' ((3..10 | ForEach-Object { "Respuesta de mentira $_" }) -join '|') (($s[4..11]) -join '|')
-  Igual 'siguiente' 'Siguiente: R4 Seguimiento con marcadores.' $s[12]
+  Igual 'linea 4: dice solo lee y contesta 10 lineas: la salida entera' '--- Salida ---' $s[3]
+  Igual 'las 10 lineas de lo que contesta Copilot' ((1..10 | ForEach-Object { "Respuesta de mentira $_" }) -join '|') (($s[4..13]) -join '|')
+  Igual 'siguiente' 'Siguiente: R4 Seguimiento con marcadores.' $s[14]
   $log = Lee $e.Scripts 'resultados/B5-le/R3-el-prompt-56-arriba-solo-lee.txt'
   Comprueba 'el log lleva el tipo, el texto entero y toda la respuesta' ($log -match '(?m)^Tipo: Copilot\r?$' -and $log.Contains('Segunda linea del 56.') -and $log -match '(?m)^Respuesta de mentira 1\r?$' -and $log -match '(?m)^Codigo: 0\r?$') $log
   Igual 'ultimo-repo.txt, en la carpeta de resultados del batch, es una copia del log' $log (Lee $e.Scripts 'resultados/B5-le/ultimo-repo.txt')
@@ -628,11 +642,49 @@ $Pruebas['Copilot: el texto va en un fichero y -p lleva una sola linea'] = {
   Comprueba 'el log sigue llevando el texto entero' ((Lee $e.Scripts 'resultados/B5-le/R4-seguimiento-con-marcadores.txt').Contains('Deja <batch> como esta.')) ''
 }
 
+$Pruebas['Resumen: un paso que solo lee (en su titulo o en su texto) con 40 lineas o menos saca la salida entera; con mas, el final'] = {
+  $e = Nuevo-Escenario 'resumen-sololee'
+  $r = Paso $e @('4', 'R6')
+  Igual 'sale con 0' 0 $r.Codigo
+  $s = Resumen $r.Salida
+  Igual 'linea 4' '--- Salida ---' $s[3]
+  Igual 'las 20 lineas' ((1..20 | ForEach-Object { "dato $_" }) -join '|') (($s[4..23]) -join '|')
+  Igual 'y el siguiente' 'Siguiente: R7 Mucho que leer (solo lee).' $s[24]
+  $r = Paso $e @('4', 'R7')
+  $s = Resumen $r.Salida
+  Igual 'con 45: linea 4' '--- Final ---' $s[3]
+  Igual 'las ultimas 8' ((38..45 | ForEach-Object { "fila $_" }) -join '|') (($s[4..11]) -join '|')
+}
+
+$Pruebas['Copilot: --add-dir de PasoCarpetas de ajustes.json (las que existen), antes del de resultados'] = {
+  $e = Nuevo-Escenario 'copilot-extra'
+  $extra = Join-Path $e.Raiz 'herramientas-del-equipo'
+  [void](New-Item -ItemType Directory -Path $extra -Force)
+  Escribe $e.Home 'ajustes.json' (ConvertTo-Json -InputObject ([ordered]@{ CopilotExe = $falso; PasoCarpetas = @($extra, (Join-Path $e.Raiz 'no-existe')) }))
+  $r = Paso $e @('5', 'R3')
+  Igual 'sale con 0' 0 $r.Codigo
+  $dirs = @((Llamadas $e)[0].args | Where-Object { $_ -like '--add-dir=*' })
+  Igual 'las del batch, la extra que existe y la de resultados' (@($e.Original, $e.Referencia, $e.Migrado, $e.Rescate, $e.Configmap, $e.RefCm, $e.Inventario, $extra, (Get-Ruta $e.Scripts 'resultados/B5-le') | ForEach-Object { "--add-dir=$_" }) -join '|') ($dirs -join '|')
+}
+
+$Pruebas['Copilot: si su respuesta dice que le negaron un permiso, el resumen dice que hacer; si no, nada'] = {
+  $e = Nuevo-Escenario 'copilot-permiso'
+  $r = Paso $e @('5', 'R3')
+  Igual 'sin negativa, ninguna linea de PasoCarpetas' 0 (@(Resumen $r.Salida | Where-Object { $_ -like '*PasoCarpetas*' }).Count)
+  foreach ($frase in @('No pude lanzar mvn: el entorno lo bloqueo por falta de aprobacion interactiva.', 'Permission denied and could not request permission from user')) {
+    $env:PASO_COPILOT_SALIDA = $frase
+    try { $r = Paso $e @('5', 'R3') } finally { $env:PASO_COPILOT_SALIDA = '' }
+    Igual "sale con 0 ($frase)" 0 $r.Codigo
+    Igual "una linea dice que la ponga en PasoCarpetas de ajustes.json ($frase)" 1 (@(Resumen $r.Salida | Where-Object { $_ -like '*PasoCarpetas de ajustes.json*' }).Count)
+  }
+}
+
 $Pruebas['Copilot: --add-dir solo de las carpetas que existen'] = {
   $e = Nuevo-Escenario 'copilot-dirs'
   Remove-Item -LiteralPath $e.Referencia -Recurse -Force
   Remove-Item -LiteralPath $e.Rescate -Recurse -Force
   Remove-Item -LiteralPath $e.RefCm -Recurse -Force
+  Remove-Item -LiteralPath $e.Inventario -Recurse -Force
   $r = Paso $e @('5', 'R3')
   Igual 'sale con 0' 0 $r.Codigo
   $dirs = @((Llamadas $e)[0].args | Where-Object { $_ -like '--add-dir=*' })
