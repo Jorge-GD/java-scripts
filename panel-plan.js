@@ -666,17 +666,23 @@ window.PLAN = {
    {
     "id": "log-original",
     "tipo": "espera",
-    "texto": "Ahora, paso R13 (PowerShell en la carpeta del original; solo lee; sin IA): que hizo el original en el caso con mas semillas, segun su log. Despues, parar por hoy."
+    "texto": "Hecho el 01-12 (R13): el log del original en el caso mas rico solo deja ver errores de su segundo pool contra el H2 (no encuentra el esquema); el migrado pasa sus cuatro pasos en milisegundos, solo con logs.",
+    "hecho": true
    },
    {
-    "id": "arnes-envios",
+    "id": "pieza-1",
     "tipo": "espera",
-    "texto": "Manana: arreglar el arnes de la prueba en los dos lados para que guarde lo que el batch envia (SFTP y correo) en envios/, como pide la especificacion del arnes; comprobarlo con el script que cuenta los envios por lado, job y caso."
+    "texto": "Ahora, paso R14 (Copilot en rescate; 30 a 60 min): la base de negocio con la libreria 2.0.0 y el repositorio con sus tres consultas, con su test, mvn test en verde y un commit."
    },
    {
     "id": "portar-negocio",
     "tipo": "espera",
-    "texto": "Despues de R13 (con la libreria 2.0.0: dependency:tree sin cambio de Boot; la cola y el gestor de configuracion apagados solo en los tests; sus claves al configmap; la PR dice el cambio de version): portar a rescate, pieza a pieza (base y repositorio; servicio y chunk; correo), cada una con test, mvn test en verde y commit. Antes, las semillas de la prueba. Luego prueba completa, cierre, 56, configmap con esas bases y su Secret, y push."
+    "texto": "Despues de R14, piezas 2 y 3 (con la libreria 2.0.0: dependency:tree sin cambio de Boot; la cola y el gestor de configuracion apagados solo en los tests; sus claves al configmap; la PR dice el cambio de version): portar a rescate, pieza a pieza (base y repositorio; servicio y chunk; correo), cada una con test, mvn test en verde y commit. Antes, las semillas de la prueba. Luego prueba completa, cierre, 56, configmap con esas bases y su Secret, y push."
+   },
+   {
+    "id": "arnes-envios",
+    "tipo": "espera",
+    "texto": "Despues de las piezas: arreglar el arnes de la prueba en los dos lados para que guarde lo que el batch envia (SFTP y correo) en envios/, como pide la especificacion del arnes; comprobarlo con el script que cuenta los envios por lado, job y caso; semillas que casen con las entradas."
    },
    {
     "id": "java21-ci",

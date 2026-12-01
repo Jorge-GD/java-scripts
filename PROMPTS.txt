@@ -2,7 +2,7 @@ QUE TOCA AHORA (se rehace al publicar; los dos primeros son los activos: los dem
 1. BATCH 1 (ls) [ACTIVO]: R7, R9 y R11 (solo leen, segundos) y R10 (un commit).
 2. BATCH 5 (le) [ACTIVO]: R25 (solo lee; si la ultima linea da 0, para). Despues, seguidos: R21, R18 (cierre) y R22 (rama nueva del migrado). R24 (configmap) ya se puede lanzar. Despues, las fotos y R19 (los dos push) cuando te lo diga; la PR nueva y R7.
 3. BATCH 2 (cl): R4, R5, R10, R12 y R13 a la vez (cada uno en su ventana); a la vez, C2 y luego C3.
-4. BATCH 3 (ba): R13 (que hizo el original en el caso con mas semillas, segun su log; solo lee; sin IA). Despues, parar por hoy. El push del migrado NO.
+4. BATCH 3 (ba): R14 (pieza 1: la base de negocio y su repositorio; Copilot; 30 a 60 minutos, va sola). El push del migrado NO.
 5. BATCH 4 (cs): R2 y, a la vez, R10. Listo para push: mvn test en verde, la prueba completa sin diferencias sin explicar y el configmap sin PENDIENTE en pre y pro.
 
 
@@ -571,33 +571,25 @@ git push
 Si git status no dice ahead, no hay nada que subir. Al acabar: la foto. Su PR se actualiza sola.
 
 BATCH 3 (ba)
-AHORA: R13 (que hizo el original en el caso con mas semillas, segun su log; solo lee; sin IA). Despues, parar por hoy. El push del migrado NO.
-Hecho: las dos PR, Sonar, el 70 (Spring Boot 4), -Cobertura, la prueba completa, el cierre, el 56, R4, R5 y R7 (el migrado no procesa: sus pasos de proceso y de correo solo escriben un log; lo puso asi el paso de paridad de rescate), R8 (el plan por piezas), R9 y R10 (la libreria: se usa la 2.0.0, la de Spring Boot 4; rescate tiene una sola clase de arranque), R11 y R12 (la prueba completa siembra la base de negocio, pero solo compara el estado, las entradas y las tablas sembradas: no ve lo que el batch escribe ni el correo), R6 (Java 21 y el CI, commit sin push), C1 y C2 (el driver y el STS, con push).
+AHORA: R14 (pieza 1: la base de negocio y su repositorio; Copilot; 30 a 60 minutos, va sola). El push del migrado NO.
+Hecho: las dos PR, Sonar, el 70 (Spring Boot 4), -Cobertura, la prueba completa, el cierre, el 56, R4, R5 y R7 (el migrado no procesa: sus pasos de proceso y de correo solo escriben un log; lo puso asi el paso de paridad de rescate), R8 (el plan por piezas), R9 y R10 (la libreria: se usa la 2.0.0, la de Spring Boot 4; rescate tiene una sola clase de arranque), R11, R12 y R13 (la prueba completa siembra la base de negocio, pero solo compara el estado, las entradas y las tablas sembradas: no ve lo que el batch escribe ni el correo; y el original no llego a conectar con su segunda base), R6 (Java 21 y el CI, commit sin push), C1 y C2 (el driver y el STS, con push).
 
 == REPO DEL MIGRADO ==
-R13. Que hizo el original en ese caso, segun su log: si leyo los ficheros, si consulto la base, que escribio, por donde lo envio y si mando el correo (solo lee; sin IA; unos segundos).
-Donde: PowerShell, en la carpeta del original.
+R14. Pieza 1 de 3: la base de negocio con la libreria de doble ejecucion 2.0.0 y el repositorio con sus tres consultas, con su test y un commit (30 a 60 minutos; va sola mientras haces otra cosa).
+Donde: Copilot, ventana NUEVA, en la carpeta de rescate.
 ---
-& {
-  $c = (Get-Location).Path + '-prueba-local'
-  $sql = Get-ChildItem -Recurse -Path (Join-Path $c 'src\test\resources\prueba-local') -Filter datos.sql | Sort-Object Length -Descending | Select-Object -First 1
-  if (-not $sql) { throw 'No hay ningun datos.sql en la copia del original.' }
-  $caso = $sql.Directory.Name; $job = $sql.Directory.Parent.Name
-  '== Caso: ' + $job + '\' + $caso + '. Sus parametros:'
-  Get-Content (Join-Path $sql.Directory.FullName 'parametros.properties') -ErrorAction SilentlyContinue | ForEach-Object { '  ' + $_ }
-  $reg = @('<carpeta del migrado>', '<carpeta de rescate>' | ForEach-Object { Get-ChildItem -Path $_ -Directory -Filter 'migracion-*' } | ForEach-Object { Join-Path $_.FullName 'prueba-local\registros' } | Where-Object { Test-Path $_ }) | Select-Object -First 1
-  if (-not $reg) { throw 'No encuentro los registros de la prueba.' }
-  $patron = 'sftp|upload|put\(|escrib|writ|read|leid|lectura|fichero|file|asiento|select|consulta|error|warn|exception|mail|correo|executing step|step: \[|job: \[|completed|failed'
-  foreach ($lado in 'original', 'migrado') {
-    $log = Get-ChildItem -Path $reg -Filter 'mvn-*.log' | Where-Object { $_.Name -match ('-' + $lado + '-') -and $_.Name -notmatch 'original-2' -and $_.Name -match [regex]::Escape($job) -and $_.Name -match [regex]::Escape($caso) } | Sort-Object LastWriteTimeUtc -Descending | Select-Object -First 1
-    '== Log del ' + $lado + ': ' + $(if ($log) { $log.Name } else { 'no esta' })
-    if (-not $log) { continue }
-    $n = 40; if ($lado -eq 'migrado') { $n = 20 }
-    Get-Content $log.FullName | Where-Object { $_ -match $patron -and $_ -notmatch '^\[INFO\] (Download|Copying|Using|skip|---)' } | Select-Object -First $n | ForEach-Object { $t = $_.Trim(); if ($t.Length -gt 220) { $t = $t.Substring(0, 220) }; '  ' + $t }
-  }
-}
+No hagas commits en el repo del original y no deshagas el que hay. En esta carpeta (rescate), un solo commit al final, y solo si mvn test sale en verde.
+Esta carpeta no hace el trabajo del batch: sus dos tasklets solo escriben un log en el paso de proceso y en el de correo. Esta es la pieza 1 de 3: la base de negocio y su repositorio. La pieza 2 (servicio, lector, procesador y escritor) y la 3 (correo) van despues: no las hagas ahora.
+1. Lee en <original> la clase de configuracion de la base de negocio (crea el DataSource de doble ejecucion con su libreria y el NamedParameterJdbcTemplate con nombre que inyecta el repositorio), el repositorio de esa base con sus tres consultas y lo que devuelven. Lee como lo hace <carpeta de la referencia>: puertos en application/ports/output, adaptadores en infrastructure/adapters/output y la configuracion.
+2. Anade al pom de esta carpeta la libreria de doble ejecucion del original, pero en la version 2.0.0 (la hecha para Spring Boot 4; esta en la .m2), y el driver de esa base si hace falta. Mira con mvn dependency:tree la version de Spring Boot antes y despues: si la libreria la cambia, deja la del padre de esta carpeta (con una exclusion o una propiedad) y dilo. Para ver las clases de la libreria usa jar tf y javap -cp con su jar de la .m2; si te niegan el acceso, dilo y sigue con lo que diga el compilador.
+3. Porta la configuracion y el repositorio tal cual: las mismas tres consultas, con el mismo texto SQL, los mismos parametros y los mismos tipos devueltos, sin reescribirlas. Con la forma de la referencia: un puerto de salida y su adaptador, en el paquete de la unica clase con @SpringBootApplication. Las propiedades, con los mismos nombres que lee el original, sin valores reales: con ${...} como las demas de esta carpeta.
+4. Test del adaptador contra un H2 en memoria (en el modo de compatibilidad de la base del original), con una DDL minima: solo las tablas y columnas que leen las tres consultas, con los tipos sacados del uso en el codigo. Pocas filas, una por rama: encuentra, no encuentra, y producto especial si y no. Copia o adapta los casos de los tests del original que fijan esas consultas (fichero:linea). En src/test, apaga con propiedades la autoconfiguracion de la libreria que conecta fuera al arrancar (la cola de mensajes, el gestor de configuracion y sus loggers), sin tocar src/main.
+5. mvn test en verde, todo y no solo tu test. Si la libreria 2.0.0 no compila o no deja arrancar el contexto con este Spring Boot, PARA: sin commit, sin buscar otra version, y dime el error exacto.
+6. Un commit: "feat(business-db): port business database and repository (piece 1)".
+Comprobacion final: la version de Spring Boot antes y despues; una tabla fichero del original (fichero:linea) | fichero nuevo o cambiado aqui | que hace; las propiedades nuevas que lee el batch, con su prefijo (para el configmap); las que la libreria pide al arrancar en el despliegue sin valor por defecto; el resultado de mvn test (tests y fallos); y el hash del commit.
+Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
 ---
-Al acabar: la foto entera (dos si no cabe). Despues de esta, si estas cansado, paramos por hoy.
+Al acabar: la foto del final. Si sale en verde, la libreria vale y seguimos con las piezas 2 y 3.
 
 == CONFIGMAP ==
 Nada ahora. El configmap ya tiene el push. Cambiara cuando se porte la base de negocio (sus claves y su Secret).
