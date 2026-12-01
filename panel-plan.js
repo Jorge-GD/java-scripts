@@ -747,6 +747,11 @@ window.PLAN = {
     "hecho": true
    },
    {
+    "id": "cm-rutas-locales",
+    "tipo": "espera",
+    "texto": "Despues del push: las rutas locales del contenedor como la referencia (o fuera); otro git push."
+   },
+   {
     "id": "push-configmap",
     "tipo": "espera",
     "texto": "Configmap: git push en el clon bueno (PR 1), cerrar la PR 2 de la copia y borrar su rama del remoto. Despues, el TEXTO DE LA PR con los Secret nuevos que crea plataforma (nombre y claves)."
