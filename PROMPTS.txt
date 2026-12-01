@@ -97,6 +97,11 @@ Comprobacion final: la ruta del fichero, cuantos pasos tiene, lo que no has podi
 Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
 
 
+PROMPT 72 (texto de la PR, despues del push; abre Copilot en la carpeta que has subido; solo lee)
+
+Solo lee: sin cambios, sin commits y sin push. Escribe en espanol el texto de la PR de la rama de ahora contra su rama base (development o main), para el revisor, en menos de 30 lineas. Si es el repo del migrado: que hace la migracion (version de Java y de Spring Boot, mismo comportamiento que el original); como se ha probado (casos iguales por job, de migracion-*\datos\prueba-local.json en esta carpeta); lo que hay que confirmar en pre (los avisos del cierre de migracion-*\datos\estado.json); el codigo de salida frente al del original; y lo que queda para despues (cobertura y Sonar). Si es el repo de configmap: los Secret con sus claves por entorno que tiene que crear la plataforma (solo los nombres), lo que queda <PENDIENTE> y lo que dice su PENDIENTE.md. Sin contrasenas, hosts, usuarios ni valores de secretos.
+
+
 COMANDOS (en PowerShell, desde la carpeta java-scripts; cambia lo que va entre < > por las rutas de cada batch; -Legacy y -Migrado siempre del MISMO batch. En cada batch, los pasos en orden: no empieces uno hasta que acabe el anterior. El configmap va en otra carpeta y puede ir a la vez. Mandame la foto de cada uno.)
 
 Primero, una vez: git pull en la carpeta java-scripts.
@@ -106,10 +111,7 @@ La prueba completa y el cierre, cuando un paso lo pida:
 .\migracion.ps1 -Legacy "<original>" -Migrado "<migrado>" -Cierre
 Si el cierre para por un conflicto: abre una ventana nueva de Copilot en la carpeta de rescate del batch, pega el texto que da el cierre despues de "Para pegar en Copilot:" y anade esto: "Antes del commit, mvn test en verde. Dime que has dejado de cada lado en cada conflicto (fichero:linea). No hagas commits en el repo del original y no deshagas el que hay. Comprobacion final: git status limpio y git log --oneline -3." Despues, el cierre otra vez: repite el solo la prueba completa.
 
-TEXTO DE LA PR (despues del push, en la ventana de Copilot de la carpeta que has subido; solo lee):
----
-Solo lee: sin cambios, sin commits y sin push. Escribe en espanol el texto de la PR de la rama de ahora contra su rama base (development o main), para el revisor, en menos de 30 lineas. Si es el repo del migrado: que hace la migracion (version de Java y de Spring Boot, mismo comportamiento que el original); como se ha probado (casos iguales por job, de migracion-*\datos\prueba-local.json en esta carpeta); lo que hay que confirmar en pre (los avisos del cierre de migracion-*\datos\estado.json); el codigo de salida frente al del original; y lo que queda para despues (cobertura y Sonar). Si es el repo de configmap: los Secret con sus claves por entorno que tiene que crear la plataforma (solo los nombres), lo que queda <PENDIENTE> y lo que dice su PENDIENTE.md. Sin contrasenas, hosts, usuarios ni valores de secretos.
----
+TEXTO DE LA PR: ahora es el PROMPT 72 (arriba).
 
 BATCH 1 (ls)
 AHORA: R1 y, a la vez, C1.
