@@ -1,7 +1,7 @@
 QUE TOCA AHORA (se rehace al publicar; los dos primeros son los activos: los demas, solo cuando los activos esperan algo largo)
 1. BATCH 3 (ba) [ACTIVO]: R1 y, a la vez, C1 (y C2 si Copilot pregunta por la referencia).
 2. BATCH 1 (ls) [ACTIVO]: R1 y, a la vez, C1.
-3. BATCH 5 (le): R1 y, a la vez, R2.
+3. BATCH 5 (le): R1 (limpiar las carpetas). Despues, R2.
 4. BATCH 2 (cl): R1 y R2 (fotos, solo leen); a la vez, R3 y C1.
 5. BATCH 4 (cs): R1.
 
@@ -383,11 +383,15 @@ Al acabar: la foto del final.
 Nada pendiente.
 
 BATCH 5 (le)
-AHORA: R1 y, a la vez, R2.
+AHORA: R1 (limpiar las carpetas). Despues, R2.
 Hecho: el 66, -Cobertura, -Sonar, la prueba completa (9 de 9), el cierre 4 (78,4 %) con su 56 y su push a la PR 2; en rescate, la salida local por defecto en una carpeta del contenedor (el codigo la crea) y la descripcion de la CI de este batch (el Java de la CI ya era el de la referencia). Configmap: rutas del SFTP del inventario con una sola /, la base de negocio con su propio Secret y la salida local fuera. Copilot nunca en la copia del configmap con sufijo.
 
 == REPO DEL MIGRADO ==
-R1. La URI de la base documental, por entorno (hoy lleva fija la de pre).
+R1. Limpiar las carpetas del sufijo, antes de seguir (decision del usuario). A mano: los comandos, con las rutas reales, te los da el carril en el chat.
+Donde: PowerShell, en la carpeta que tiene los repos. Antes, cierra las ventanas de Copilot, VS Code y PowerShell abiertas en las carpetas del batch.
+Al acabar: la foto de las comprobaciones; con el visto bueno, la del renombrado. Despues, .\paso.ps1 5 -Configurar otra vez, con las carpetas nuevas.
+
+R2. La URI de la base documental, por entorno (hoy lleva fija la de pre) (despues de R1).
 Donde: Copilot, ventana NUEVA, en la carpeta de rescate.
 ---
 En este repo, la carpeta de rescate del migrado, en su rama de ahora. No hagas commits en el repo del original ni en los de referencia, y no deshagas los commits que hay. Sin push. No escribas contrasenas ni valores de secretos: de un secreto, solo su nombre y fichero:linea. Cita fichero:linea de todo.
@@ -400,16 +404,7 @@ Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un 
 ---
 Al acabar: la foto del final.
 
-R2. Donde sale el sufijo de la carpeta del migrado (solo lee; a la vez que R1).
-Antes, una sola vez: git pull en java-scripts y .\paso.ps1 5 -Configurar (la carpeta del configmap: el clon SIN sufijo). Despues: .\paso.ps1 5 R2 -Ver, la foto, y .\paso.ps1 5 R2.
-Donde: PowerShell, en la carpeta del migrado.
----
-git grep -n -i "<sufijo>"
-Get-ChildItem .. -Directory -Filter "*<batch>*" | Select-Object Name
----
-Al acabar: la foto. El listado sirve para R8.
-
-R3. La prueba completa (despues de R1).
+R3. La prueba completa (despues de R2).
 Donde: PowerShell, en la carpeta java-scripts.
 ---
 .\prueba-local.ps1 -Legacy "<original>" -Migrado "<migrado>" -JavaLegacy "<jdk del original>"
@@ -422,7 +417,7 @@ Donde: PowerShell, en la carpeta java-scripts.
 ---
 .\migracion.ps1 -Legacy "<original>" -Migrado "<migrado>" -Cierre
 ---
-Al acabar: la foto del final.
+Al acabar: la foto del final. Su parte del configmap saldra en rojo ("Ya existe... No he tocado nada"): es lo esperado tras el renombrado, no toca el configmap.
 
 R5. El PROMPT 56 (arriba; solo lee) (despues de R4).
 Donde: Copilot, ventana NUEVA, en la carpeta del migrado.
@@ -439,26 +434,12 @@ R7. El PROMPT 72 (texto de la PR; solo lee) para la PR 2 (despues de R6).
 Donde: Copilot, ventana NUEVA, en la carpeta del migrado.
 Al acabar: pegalo en la descripcion de la PR 2 y anade a mano: un test nuevo fija algo que parece un error (una transformacion pierde la marca de tiempo del cliente): que lo revise el senior. La PR 1 del migrado (la vieja), no la toques esta noche. Cuando Sonar analice la PR 2: la foto de la cobertura (umbral 65 %; si no llega, PROMPT 68) y de los Major (menos de 50).
 
-R8. Quitar el sufijo de las carpetas: las comprobaciones (al final: despues de R7 y de C3).
-Donde: PowerShell, en la carpeta del migrado. Antes, cierra las ventanas de Copilot, VS Code y PowerShell abiertas en rescate y en el configmap.
----
-git status -sb
-git log --oneline "@{u}..HEAD"
-git rev-parse HEAD
-git -C "<carpeta de rescate>" rev-parse HEAD
-git -C "<carpeta de rescate>" status -sb
-git -C "<carpeta del configmap>" status -sb
-git -C "<carpeta del configmap>" log --oneline "@{u}..HEAD"
-git worktree list
----
-Al acabar: la foto. Si algo tiene cambios o commits sin subir, o las dos lineas de rev-parse no son iguales, para. Si no, te doy los Rename-Item, el borrado de las carpetas que sobran y el git worktree repair con las rutas reales. Si despues hace falta otro cierre, su parte del configmap saldra en rojo ("Ya existe... No he tocado nada"): es lo esperado, no toca el clon bueno.
-
-R9. El PROMPT 71, la guia de prueba en PRE (cuando tengas el despliegue en PRE; no esta noche).
+R8. El PROMPT 71, la guia de prueba en PRE (cuando tengas el despliegue en PRE; no esta noche).
 Donde: Copilot, ventana NUEVA, en la carpeta del migrado.
 Al acabar: la foto.
 
 == CONFIGMAP ==
-C1. La variable nueva de R1, lo que el 56 vio en la copia y los nombres (despues de R1).
+C1. La variable nueva de R2, lo que el 56 vio en la copia y los nombres (despues de R2).
 Donde: Copilot, ventana NUEVA, en la carpeta del configmap.
 ---
 En este repo de configmap, en su rama de ahora (la de su PR; no cambies de rama). No escribas contrasenas ni valores de secretos. Sin push. No toques .github. Cita fichero:linea de todo.

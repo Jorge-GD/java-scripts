@@ -856,21 +856,21 @@ window.PLAN = {
     "hecho": true
    },
    {
-    "id": "grep-sufijo",
-    "tipo": "espera",
-    "texto": "A la vez: git grep del sufijo de la carpeta en el migrado y en el clon bueno (solo lee).",
-    "aLaVez": true
-   },
-   {
     "id": "rescate-56",
     "tipo": "espera",
     "texto": "Hecho el 01-12: el Java de la CI ya era el de la referencia; la descripcion de la CI, de este batch; las claves fijas, iguales en pre y pro salvo la base documental.",
     "hecho": true
    },
    {
+    "id": "limpiar-carpetas",
+    "tipo": "espera",
+    "texto": "Ahora (decision del usuario): comprobar que no queda nada sin subir, borrar las carpetas que sobran, quitar el sufijo y git worktree repair.",
+    "aLaVez": false
+   },
+   {
     "id": "base-documental",
     "tipo": "espera",
-    "texto": "Ahora, en rescate: la URI de la base documental como variable por entorno (hoy lleva la de pre).",
+    "texto": "Despues de limpiar las carpetas, en rescate: la URI de la base documental como variable por entorno (hoy lleva la de pre).",
     "aLaVez": true
    },
    {
@@ -895,11 +895,6 @@ window.PLAN = {
     "id": "push-migrado",
     "tipo": "espera",
     "texto": "git push del migrado (PR 2) y el TEXTO DE LA PR, con la nota para el senior. Con el analisis nuevo de Sonar: cobertura (65 %) y menos de 50 Major."
-   },
-   {
-    "id": "renombrar",
-    "tipo": "espera",
-    "texto": "Al final, con las dos PR subidas: comprobar que no queda nada sin subir, quitar el sufijo de las carpetas y git worktree repair."
    },
    {
     "id": "p71",
