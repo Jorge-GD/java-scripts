@@ -1,6 +1,6 @@
 QUE TOCA AHORA (se rehace al publicar; los dos primeros son los activos: los demas, solo cuando los activos esperan algo largo)
 1. BATCH 1 (ls) [ACTIVO]: R5 y C6 (git pull antes) y la foto del log de C5.
-2. BATCH 5 (le) [ACTIVO]: R9 (comprobar antes del push; solo lee). Despues, R6 y R7.
+2. BATCH 5 (le) [ACTIVO]: R10 (comprobar antes del push, 2.a parte; solo lee). Despues, R6 y R7.
 3. BATCH 2 (cl): R4, R5 y R10 a la vez (cada uno en su ventana); a la vez, C2 y luego C3.
 4. BATCH 3 (ba): git pull; despues, a la vez, R5 (la base de negocio del original; solo lee), R6 (Java 21 y el CI del migrado) y C1 (la variable del driver). Ningun push todavia.
 5. BATCH 4 (cs): R2. Listo para push: mvn test en verde, la prueba completa sin diferencias sin explicar y el configmap sin PENDIENTE en pre y pro.
@@ -514,8 +514,8 @@ Donde: Copilot, ventana NUEVA, en la carpeta del configmap.
 Al acabar: pegalo en la descripcion de la PR del configmap.
 
 BATCH 5 (le)
-AHORA: R9 (comprobar antes del push; solo lee). Despues, R6 y R7.
-Hecho: R5 (el 56: ningun fallo de codigo; lo de plataforma va a la PR); C3 (texto de la PR 1, sin PENDIENTE); C2 (push del configmap); R4 (cierre 5: 3 commits juntados, cobertura 78,4 %; el unico aviso de las comprobaciones del configmap es falso); R3 (9 de 9 iguales); C1 (un commit en el configmap, sin subir, revisado: la URI documental sale del Secret de la base de negocio del batch, con una clave nueva); R2 (en rescate, la URI de la base documental por entorno, sin valor por defecto; lleva credenciales; 88 tests en verde); la limpieza de las carpetas (el migrado y rescate, sin sufijo; respaldo en respaldo-limpieza-*); el 66, -Cobertura, -Sonar, la prueba completa (9 de 9), el cierre 4 (78,4 %) con su 56 y su push a la PR 2; en rescate, la salida local por defecto en una carpeta del contenedor (el codigo la crea) y la descripcion de la CI de este batch (el Java de la CI ya era el de la referencia). Configmap: rutas del SFTP del inventario con una sola /, la base de negocio con su propio Secret y la salida local fuera. Copilot nunca en la copia del configmap con sufijo.
+AHORA: R10 (comprobar antes del push, 2.a parte; solo lee). Despues, R6 y R7.
+Hecho: R9 (Dockerfile y technologyVersion en 21, como la referencia; mismo parent, que es Boot 4, y el migrado lee la clave nueva de la URI documental; sasl-jaas sin la palabra password); R5 (el 56: ningun fallo de codigo; lo de plataforma va a la PR); C3 (texto de la PR 1, sin PENDIENTE); C2 (push del configmap); R4 (cierre 5: 3 commits juntados, cobertura 78,4 %; el unico aviso de las comprobaciones del configmap es falso); R3 (9 de 9 iguales); C1 (un commit en el configmap, sin subir, revisado: la URI documental sale del Secret de la base de negocio del batch, con una clave nueva); R2 (en rescate, la URI de la base documental por entorno, sin valor por defecto; lleva credenciales; 88 tests en verde); la limpieza de las carpetas (el migrado y rescate, sin sufijo; respaldo en respaldo-limpieza-*); el 66, -Cobertura, -Sonar, la prueba completa (9 de 9), el cierre 4 (78,4 %) con su 56 y su push a la PR 2; en rescate, la salida local por defecto en una carpeta del contenedor (el codigo la crea) y la descripcion de la CI de este batch (el Java de la CI ya era el de la referencia). Configmap: rutas del SFTP del inventario con una sola /, la base de negocio con su propio Secret y la salida local fuera. Copilot nunca en la copia del configmap con sufijo.
 
 == REPO DEL MIGRADO ==
 R2. La URI de la base documental, por entorno (hoy lleva fija la de pre) (despues de R1).
@@ -550,43 +550,41 @@ R5. El PROMPT 56 (arriba; solo lee) (despues de R4).
 Donde: Copilot, ventana NUEVA, en la carpeta del migrado.
 Al acabar: la foto. Su parte del configmap mira la copia con sufijo, no el clon bueno: esa parte no cuenta.
 
-R9. Comprobar antes del push (despues de R5; antes de R6): solo lee. La imagen del Dockerfile y el technologyVersion del CD, como en la referencia (aviso de B3: con Java 17 el pod no arranca); la version de Spring Boot del pom frente a la clave de la URI documental en las propiedades (el 56 pide confirmarla); si la clave sasl-jaas del configmap lleva password sin Secret (no ensena el valor); y que ningun commit sin subir toque .github (GitHub rechaza el push, aviso de B2).
+R10. Comprobar antes del push, 2.a parte (despues de R9; antes de R6): solo lee. Que ningun commit del migrado sin subir toque .github (GitHub rechaza el push, aviso de B2); si el migrado lee la clave sasl-jaas; la forma de esa clave en el configmap (modulo y nombres de clave, con los valores tapados) y que commits la pusieron; y si el configmap da la URI documental como referencia o en claro.
 Donde: PowerShell, en la carpeta java-scripts.
 ---
 & {
-$m = '<carpeta del migrado>'; $ref = '<carpeta de la referencia>'; $cm = '<carpeta del configmap>'
+$m = '<carpeta del migrado>'; $cm = '<carpeta del configmap>'
 function Rel([string]$raiz, [string]$ruta) { $ruta.Substring($raiz.Length).TrimStart('\', '/') }
-function Ver([string]$titulo, [string]$raiz, [string]$filtro, [string]$patron) {
-  "== $titulo"
-  $fs = @(Get-ChildItem -LiteralPath $raiz -Recurse -File -Force -Filter $filtro -ErrorAction SilentlyContinue | Where-Object { $_.FullName -notmatch '[\\/](target|\.git|node_modules|migracion-[^\\/]+)[\\/]' })
-  if ($fs.Count -eq 0) { "  (no hay $filtro)"; return }
-  $hay = @(Select-String -LiteralPath $fs.FullName -Pattern $patron)
-  if ($hay.Count -eq 0) { "  (ninguna linea con $patron)" }
-  foreach ($x in $hay) { '  ' + (Rel $raiz $x.Path) + ':' + $x.LineNumber + ': ' + $x.Line.Trim() }
-}
-foreach ($par in @(@('migrado', $m), @('referencia', $ref))) {
-  "== Padre del pom, $($par[0])"
-  try { $pom = [xml](Get-Content -LiteralPath (Join-Path $par[1] 'pom.xml') -Raw); '  ' + $pom.project.parent.artifactId + ' ' + $pom.project.parent.version } catch { '  (no lo puedo leer)' }
-  Ver "Imagen del Dockerfile, $($par[0])" $par[1] 'Dockerfile*' '^\s*FROM\b'
-  Ver "technologyVersion del CD, $($par[0])" $par[1] 'values*.y*ml' 'technologyVersion'
-}
-"== La URI documental en las propiedades del migrado (con su contexto)"
-$props = @(Get-ChildItem -LiteralPath (Join-Path $m 'src\main\resources') -Recurse -File -Include 'application*' -ErrorAction SilentlyContinue)
-foreach ($x in @(Select-String -LiteralPath $props.FullName -Pattern 'm[o]ngo' -Context 3,1)) { $x.Context.PreContext | ForEach-Object { '      ' + $_ }; '  ' + (Rel $m $x.Path) + ':' + $x.LineNumber + ': ' + $x.Line; $x.Context.PostContext | ForEach-Object { '      ' + $_ } }
-"== La clave sasl-jaas en el configmap (sin su valor)"
-foreach ($x in @(Select-String -LiteralPath (Get-ChildItem -LiteralPath (Join-Path $cm 'config') -Recurse -File).FullName -Pattern 'sasl-jaas')) {
-  $v = [string](($x.Line -split '[=:]', 2)[1]); $v = $v.Trim()
-  $que = if (-not $v) { 'vacia' } elseif ($v -match '(?i)password|passwd|pwd') { "LLEVA PASSWORD ($($v.Length) caracteres)" } else { "sin password ($($v.Length) caracteres)" }
-  '  ' + (Rel $cm $x.Path) + ':' + $x.LineNumber + ' -> ' + $que
-}
 "== Commits del migrado sin subir que tocan .github (tiene que salir: ninguno)"
 $gh = @(git -C $m log --oneline '@{u}..HEAD' -- .github)
 if ($LASTEXITCODE -ne 0) { '  (no puedo leer la rama remota)' } elseif ($gh.Count -eq 0) { '  ninguno' } else { $gh | ForEach-Object { '  ' + $_ } }
 "== Commits del migrado sin subir (todos)"
 git -C $m log --oneline '@{u}..HEAD' | ForEach-Object { '  ' + $_ }
+"== Donde lee el migrado la clave sasl-jaas"
+$src = @(Get-ChildItem -LiteralPath (Join-Path $m 'src\main') -Recurse -File -ErrorAction SilentlyContinue)
+$hay = @(Select-String -LiteralPath $src.FullName -Pattern 'sasl|jaas')
+if ($hay.Count -eq 0) { '  en ningun sitio' } else { foreach ($x in $hay) { '  ' + (Rel $m $x.Path) + ':' + $x.LineNumber + ': ' + $x.Line.Trim() } }
+$cfg = @(Get-ChildItem -LiteralPath (Join-Path $cm 'config') -Recurse -File)
+"== La clave sasl-jaas en el configmap: modulo y claves, sin valores"
+foreach ($x in @(Select-String -LiteralPath $cfg.FullName -Pattern 'sasl-jaas')) {
+  $v = ([string](($x.Line -split '[=:]', 2)[1])).Trim()
+  $mod = [regex]::Match($v, '[A-Za-z][\w.]*LoginModule').Value
+  $kv = @([regex]::Matches($v, '(?:^|\s)([A-Za-z][\w.]*)\s*=\s*("[^"]*"|[^\s;]*)') | ForEach-Object { $w = $_.Groups[2].Value; if ($w -match '\$\{') { $_.Groups[1].Value + '=referencia' } else { $_.Groups[1].Value + '=<' + $w.Trim('"').Length + ' caracteres>' } })
+  $f = (Rel $cm $x.Path).Replace('\', '/')
+  '  ' + $f + ':' + $x.LineNumber + ' -> modulo ' + $mod + '; ' + ($kv -join ' ')
+  '  Commits que ponen o quitan la clave, y ramas remotas que los tienen:'
+  foreach ($c in @(git -C $cm log --format='%h %ad %s' --date=short -S'sasl-jaas' -- $f)) { '    ' + $c; '      en: ' + ((@(git -C $cm branch -r --contains ($c -split ' ')[0]) | ForEach-Object { $_.Trim() }) -join ', ') }
+}
+"== La URI documental en el configmap (sin su valor)"
+foreach ($x in @(Select-String -LiteralPath $cfg.FullName -Pattern 'm[o]ngodb')) {
+  $l = $x.Line.Trim()
+  if ($l -match '://') { $l = ($l -split '[=:]', 2)[0] + ' -> URI EN CLARO (' + $l.Length + ' caracteres)' }
+  '  ' + (Rel $cm $x.Path) + ':' + $x.LineNumber + ': ' + $l
+}
 }
 ---
-Al acabar: la foto. Si todo cuadra, R6.
+Al acabar: la foto. Si en .github sale "ninguno" y no hay nada en claro, R6.
 
 R6. El push del migrado (despues de R5 limpio).
 Donde: PowerShell, en la carpeta del migrado.
