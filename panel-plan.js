@@ -257,9 +257,9 @@ window.PLAN = {
     "aLaVez": true
    },
    {
-    "id": "parent-b2",
+    "id": "sonar-b2",
     "tipo": "espera",
-    "texto": "A la vez, el parent del pom con Select-String y la foto. El 67, todavia no: espera a B3 (COMANDOS, BATCH 2, paso 3).",
+    "texto": "A la vez, en la carpeta de rescate: la foto de Rules de Sonar, el xlsx de la rama de la PR y rescate.ps1 -Sonar (COMANDOS, BATCH 2, paso 3).",
     "aLaVez": true
    },
    {
@@ -268,9 +268,9 @@ window.PLAN = {
     "texto": "Push del configmap a una rama nueva y su PR contra main: COMANDOS, BATCH 2, paso 4."
    },
    {
-    "id": "sonar-b2",
+    "id": "p67-espera",
     "tipo": "espera",
-    "texto": "Despues de la CI de la PR: la foto de Overview de Sonar en la rama de la PR, su xlsx, el ajuste de SonarSeveridades y rescate.ps1 -Sonar (COMANDOS, BATCH 2, paso 5)."
+    "texto": "El PROMPT 67, cuando avise el organizador y nunca durante el -Sonar (COMANDOS, BATCH 2, paso 5)."
    }
   ],
   "3": [
