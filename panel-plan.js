@@ -652,6 +652,11 @@ window.PLAN = {
     "hecho": true
    },
    {
+    "id": "ci-ids",
+    "tipo": "espera",
+    "texto": "Antes del merge de las dos PR: buscar el marcador del ID de CI de la plantilla en el CD y la CI del migrado y del configmap, y cambiarlo por los CI reales que da el usuario (Read-Host; ningun ID en ficheros). Un commit en la rama de cada PR, sin 56."
+   },
+   {
     "id": "push-app-2",
     "tipo": "espera",
     "texto": "Push del migrado: NO todavia. Antes hay que portar el trabajo del batch."
