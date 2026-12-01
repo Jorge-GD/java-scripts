@@ -845,9 +845,16 @@ window.PLAN = {
     "hecho": true
    },
    {
+    "id": "grep-sufijo",
+    "tipo": "espera",
+    "texto": "A la vez: git grep del sufijo de la carpeta en el migrado y en el clon bueno (solo lee).",
+    "aLaVez": true
+   },
+   {
     "id": "rescate-56",
     "tipo": "espera",
-    "texto": "Ahora, en rescate: el Java de la CI, los restos de la referencia y las claves fijas que cambian por entorno."
+    "texto": "Ahora, en rescate: el Java de la CI, los restos de la referencia y las claves fijas que cambian por entorno.",
+    "aLaVez": true
    },
    {
     "id": "prueba-4",
@@ -871,6 +878,11 @@ window.PLAN = {
     "id": "push-migrado",
     "tipo": "espera",
     "texto": "git push del migrado (PR 2) y el TEXTO DE LA PR, con la nota para el senior. Con el analisis nuevo de Sonar: cobertura (65 %) y menos de 50 Major."
+   },
+   {
+    "id": "renombrar",
+    "tipo": "espera",
+    "texto": "Al final, con las dos PR subidas: comprobar que no queda nada sin subir, quitar el sufijo de las carpetas y git worktree repair."
    },
    {
     "id": "p71",

@@ -348,7 +348,7 @@ Al acabar: la foto del final.
 Nada pendiente.
 
 BATCH 5 (le)
-AHORA: R1. Despues, R2 y, a la vez, C1.
+AHORA: R1 y, a la vez, R2 (solo lee). Despues, R3 y, a la vez, C1.
 Hecho: el 66, -Cobertura, -Sonar, la prueba completa (9 de 9), el cierre 4 (78,4 %) con su 56 y su push a la PR 2, y la salida local por defecto en una carpeta del contenedor (en rescate). Configmap: rutas del SFTP del inventario con una sola /, la base de negocio con su propio Secret y la salida local fuera. Copilot nunca en la copia del configmap con sufijo.
 
 == REPO DEL MIGRADO ==
@@ -366,7 +366,16 @@ Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un 
 ---
 Al acabar: la foto del final.
 
-R2. La prueba completa (despues de R1).
+R2. Donde sale el sufijo de la carpeta del migrado (solo lee; a la vez que R1).
+Donde: PowerShell, en la carpeta que tiene los repos.
+---
+git -C "<migrado>" grep -n -i "<sufijo>"
+git -C "<clon bueno del configmap>" grep -n -i "<sufijo>"
+Get-ChildItem -Directory -Filter "*<batch>*" | Select-Object Name
+---
+Al acabar: la foto. Lo que salga en el configmap se arregla en C1; el listado sirve para R7.
+
+R3. La prueba completa (despues de R1 y de R2).
 Donde: PowerShell, en la carpeta java-scripts (flecha arriba en la pestana de la prueba).
 ---
 .\prueba-local.ps1 -Legacy "<original>" -Migrado "<migrado>" -JavaLegacy "<jdk del original>"
@@ -374,37 +383,53 @@ Donde: PowerShell, en la carpeta java-scripts (flecha arriba en la pestana de la
 Mientras corre: nada de Copilot ni de git en la carpeta de rescate.
 Al acabar: la foto del final.
 
-R3. El cierre 5 (despues de R2 en verde).
+R4. El cierre 5 (despues de R3 en verde).
 Donde: PowerShell, en la carpeta java-scripts.
 ---
 .\migracion.ps1 -Legacy "<original>" -Migrado "<migrado>" -Cierre
 ---
 Al acabar: la foto del final.
 
-R4. El PROMPT 56 (arriba; solo lee) (despues de R3).
+R5. El PROMPT 56 (arriba; solo lee) (despues de R4).
 Donde: Copilot, ventana NUEVA, en la carpeta del migrado.
 Al acabar: la foto. Su parte del configmap mira la copia con sufijo, no el clon bueno: esa parte no cuenta. Los comandos de push que propone (rama nueva y gh pr create), no los lances: la PR 2 ya existe.
 
-R5. El push del migrado y el texto de la PR 2 (despues de R4 limpio).
+R6. El push del migrado y el texto de la PR 2 (despues de R5 limpio).
 Donde: PowerShell, en la carpeta del migrado.
 ---
 git push
 ---
 Al acabar: el TEXTO DE LA PR (arriba) en una ventana NUEVA de Copilot en la carpeta del migrado, y pegalo en la PR 2. Anade: un test nuevo fija algo que parece un error (una transformacion pierde la marca de tiempo del cliente): que lo revise el senior. La PR 1 del migrado (la vieja), no la toques esta noche. Cuando Sonar analice la PR 2: la foto de la cobertura (umbral 65 %; si no llega, PROMPT 68) y de los Major (menos de 50).
 
-R6. El PROMPT 71, la guia de prueba en PRE (cuando tengas el despliegue en PRE; no esta noche).
+R7. Quitar el sufijo de las carpetas (al final: despues de R6 y de C2).
+Donde: PowerShell, en la carpeta que tiene los repos. Antes, cierra las ventanas de Copilot, VS Code y PowerShell abiertas en el migrado, en rescate y en el configmap.
+---
+git -C "<migrado>" status -sb
+git -C "<migrado>" log --oneline "@{u}..HEAD"
+git -C "<migrado>-rescate" status -sb
+git -C "<migrado>" rev-parse HEAD
+git -C "<migrado>-rescate" rev-parse HEAD
+git -C "<clon bueno del configmap>" status -sb
+git -C "<clon bueno del configmap>" log --oneline "@{u}..HEAD"
+git -C "<migrado>" worktree list
+---
+Si algo tiene cambios o commits sin subir, o las dos lineas de rev-parse no son iguales, para y mandame la foto. Si no, te doy los Rename-Item, el borrado de las carpetas que sobran y el git worktree repair con las rutas reales.
+Al acabar: la foto de git worktree list. Si despues hace falta otro cierre, su parte del configmap saldra en rojo ("Ya existe... No he tocado nada"): es lo esperado, no toca el clon bueno.
+
+R8. El PROMPT 71, la guia de prueba en PRE (cuando tengas el despliegue en PRE; no esta noche).
 Donde: Copilot, ventana NUEVA, en la carpeta del migrado.
 Al acabar: la foto.
 
 == CONFIGMAP ==
-C1. Las variables nuevas de R1 y lo que el 56 vio en la copia (despues de R1).
+C1. Las variables nuevas de R1, lo que el 56 vio en la copia y el sufijo de los nombres (despues de R1 y de R2).
 Donde: Copilot, la MISMA ventana del configmap, en la carpeta del clon bueno (la que no tiene sufijo).
 ---
 Seguimiento. No escribas contrasenas ni valores de secretos. Sin push. No toques .github. Cita fichero:linea de todo.
 1. Las variables y los Secret nuevos del ultimo commit de la carpeta de rescate del migrado (git -C <esa carpeta> show --stat HEAD y su diff): ponlos en pre, pro y cert con el valor exacto del inventario del original (cert, con el de pre). Si es un Secret, solo su nombre y su clave.
 2. Comprueba en este repo, contra el repo de configmap de referencia: que la URL de la base de Spring Batch sale del mismo Secret y clave que en la referencia; que el dominio del SFTP sale de un Secret en los tres entornos si la referencia lo hace asi; y de donde sale el valor del endpoint documental de pre (fichero:linea del inventario). Si es el valor exacto del inventario, no lo cambies.
-3. Un commit, sin PENDIENTE.md.
-4. Comprobacion final: una fila por clave: clave | entorno | antes | ahora | de donde sale; los Secret que hay que pedir (nombre y claves); git status -sb y git log --oneline -3.
+3. Si el nombre del batch lleva el sufijo de la carpeta del migrado (git grep -n -i "<sufijo>"): ponlo sin el sufijo, como el nombre del repo remoto (git remote get-url origin), en todos los ficheros menos .github. Dime cada cambio con fichero:linea.
+4. Un commit, sin PENDIENTE.md.
+5. Comprobacion final: una fila por clave: clave | entorno | antes | ahora | de donde sale; los Secret que hay que pedir (nombre y claves); git status -sb y git log --oneline -3.
 Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
 ---
 Al acabar: la foto del final.
