@@ -181,6 +181,20 @@ Comprobacion final: la cobertura como Sonar antes y despues, las clases que has 
 Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
 
 
+PROMPT 69 (medir el salto a la version mayor de la referencia en una copia desechable; abre Copilot en la carpeta del migrado; no cambia nada)
+
+La referencia usa un parent con otra version mayor de Spring Boot, Spring Batch y Spring Framework. Antes de decidir si este batch se pasa a esas versiones, mide cuanto cambiaria, en una copia desechable. No hagas commits ni push en ningun repo, no cambies la carpeta del migrado ni la de rescate y no deshagas nada; no hagas commits en el repo del original y no deshagas el que hay. El repo de aplicacion de referencia es plantilla en <migrado>\migracion-<batch>\datos\estado.json.
+1. La copia: git worktree add --detach "<esta carpeta>-mayor" HEAD (al lado de esta carpeta). Todo lo demas, en esa copia.
+2. En la copia, pon el parent exactamente como en la referencia y los starters de Spring Boot y de Spring Batch con los nombres que usa la referencia (fichero:linea de los dos). No cambies codigo todavia.
+3. mvn -B -q test-compile, con la salida en "<esta carpeta>-mayor.log" (al lado, fuera de la copia). Agrupa los errores: paquete o clase movidos, clase o metodo que ya no existe, firma cambiada, configuracion (starters o propiedades), otros. Una tabla: grupo | errores | ficheros | un ejemplo fichero:linea | como lo hace la referencia (fichero:linea) o "la referencia no lo usa".
+4. Si hay imports de paquetes movidos, arregla solo esos imports en la copia y vuelve a compilar para ver lo que hay debajo; como mucho 3 vueltas. Apunta los errores antes y despues de cada vuelta.
+5. Si compila: mvn -B test y el resumen (cuantos pasan y, de cada uno que falla, el motivo en una linea). Y las propiedades de Spring Boot y Spring Batch de src/main/resources que la referencia escribe distinto (en el migrado | en la referencia).
+6. El repositorio de Spring Batch: como lo configura el migrado y como la referencia (base de datos o en memoria, clases y anotaciones, fichero:linea), y si las tablas BATCH_ de la base de datos del migrado valen tal cual o piden un cambio (por ejemplo, el nombre de una secuencia).
+7. Al final borra la copia: git worktree remove --force "<esta carpeta>-mayor" y git worktree prune. git status de esta carpeta, igual que al principio.
+Comprobacion final: primero, en 5 lineas: errores de compilacion al principio y despues de las vueltas, ficheros que habria que cambiar, tests que fallan, y tu estimacion: cuanto es mecanico (imports, nombres) y cuanto pide decidir algo (como se lanza el job, el repositorio, la configuracion). Despues las tablas del 3, el 5 y el 6, git worktree list y git status.
+Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
+
+
 COMANDOS (en PowerShell, desde la carpeta java-scripts; cambia lo que va entre < > por las rutas de cada batch; -Legacy y -Migrado siempre del MISMO batch. En cada batch, los pasos en orden: no empieces uno hasta que acabe el anterior. El configmap va en otra carpeta y puede ir a la vez. Mandame la foto de cada uno.)
 
 Primero, una vez: git pull en la carpeta java-scripts.
