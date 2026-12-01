@@ -1,5 +1,5 @@
 QUE TOCA AHORA (se rehace al publicar; los dos primeros son los activos: los demas, solo cuando los activos esperan algo largo)
-1. BATCH 1 (ls) [ACTIVO]: R18 (el trabajo del batch con la fila nueva de unidades JPA; solo lee; segundos) y, en el navegador, las condiciones del quality gate en la portada de Sonar.
+1. BATCH 1 (ls) [ACTIVO]: R18 (unidades JPA; segundos) y la portada de Sonar (condiciones del quality gate); despues R19 (Sonar en rescate con el xlsx nuevo).
 2. BATCH 5 (le) [ACTIVO]: R32 (el trabajo del batch, version nueva; segundos) y R28 (push y checks de las dos PR; segundos). Despues R31 (datos para plataforma) y, cuando puedas, R30 (Copilot). Las fotos.
 3. BATCH 2 (cl): git pull y R19 (Copilot, unos 30 min; si ya lo lanzaste antes, deja que acabe y despues R20); despues, R6. A la vez, R10, R13, C2 y luego C3. R5 va despues del push.
 4. BATCH 3 (ba): R15 (arreglar la prueba; Copilot; 30 a 60 minutos, va sola) y, en otra ventana, R18 (si el padre de la empresa fija la version de la libreria; segundos). Despues R19 (la base de Spring Batch, en rescate) y R16 (el caso 20 en rojo). El push del migrado NO.
@@ -115,7 +115,7 @@ Si el cierre para por un conflicto: abre una ventana nueva de Copilot en la carp
 TEXTO DE LA PR: ahora es el PROMPT 72 (arriba).
 
 BATCH 1 (ls)
-AHORA: R18 (el trabajo del batch con la fila nueva de unidades JPA; solo lee; segundos) y, en el navegador, las condiciones del quality gate en la portada de Sonar.
+AHORA: R18 (unidades JPA; segundos) y la portada de Sonar (condiciones del quality gate); despues R19 (Sonar en rescate con el xlsx nuevo).
 Hecho: en Sonar, el analisis del push: 12 Bug Major (campos que solo se usan como locales y un indice fijo), 3 Critical de complejidad, 20 Major, 0 Vulnerability; R17 (Quality falla por el quality gate de Sonar del push de las 23:42, sin excepcion; build y 185 tests bien); R16 (el log de Quality guardado; la referencia pasa Quality en development); el texto de las dos PR puesto con gh (R15 y C10); los textos de las dos PR (R14 y C9); los ID de CI del migrado como la referencia (R12, un commit; el configmap ya los tenia) y su push (R13); el trabajo del batch (R4 y R6: la logica esta); la prueba ve el trabajo (R9: 27 casos del original con envios); la Java del despliegue y .github (R5); el properties.env del migrado como la referencia (R10, un commit); la base de Batch en pre, pro y cert como la referencia (R11); los nombres entre configmap y migrado (R8); el push del configmap (C7); -Sonar, S3749, la prueba completa (0 distintos), el cierre y el 56.
 
 == REPO DEL MIGRADO ==
@@ -146,6 +146,15 @@ Donde: PowerShell, en la carpeta java-scripts.
 }
 ---
 Al acabar: la foto. Si la fila @EnableJpaRepositories sale con MENOS UNIDADES JPA, para y dimelo; si sale sin marca, seguimos con Sonar.
+
+R19. Sonar en rescate con el xlsx de este analisis (el del push del 01-12; largo: Copilot y Maven; despues de R18 y de ver la portada de Sonar). Arregla Bug, Vulnerability, Blocker, Critical y Major sin cambiar lo que hace el batch.
+Donde: PowerShell, en la carpeta java-scripts. Antes, baja el xlsx nuevo (mira que la fecha del analisis sea la del 01-12 por la noche y que Path tenga rutas del migrado).
+---
+git pull
+.\rescate.ps1 -Repo "<migrado>" -Sonar "<ruta del xlsx nuevo>" -Reintentar
+---
+Mientras corre: nada de Copilot ni de git en la carpeta de rescate.
+Al acabar: la foto del final. Si dice que algun Bug no se arregla porque cambiaria lo que hace el batch, para y mandame la foto. Despues: la prueba completa, R18 otra vez, el cierre y el push.
 
 == CONFIGMAP ==
 C10. (Hecho: no hace falta repetirlo; su PR no tiene checks, como es normal en el configmap.) Pone en la PR del configmap el texto de C9 con lo que faltaba (sin el numero de tests si lo trae) y ensena sus checks (un cambio en la PR; segundos). Guarda el texto anterior en resultados.
