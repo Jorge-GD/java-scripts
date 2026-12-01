@@ -119,7 +119,7 @@ AHORA: R16 (el log del check que falla en la PR del migrado; solo lee; segundos)
 Hecho: el texto de las dos PR puesto con gh (R15 y C10); los textos de las dos PR (R14 y C9); los ID de CI del migrado como la referencia (R12, un commit; el configmap ya los tenia) y su push (R13); el trabajo del batch (R4 y R6: la logica esta); la prueba ve el trabajo (R9: 27 casos del original con envios); la Java del despliegue y .github (R5); el properties.env del migrado como la referencia (R10, un commit); la base de Batch en pre, pro y cert como la referencia (R11); los nombres entre configmap y migrado (R8); el push del configmap (C7); -Sonar, S3749, la prueba completa (0 distintos), el cierre y el 56.
 
 == REPO DEL MIGRADO ==
-R16. El log del check que falla en la PR del migrado (Quality, Maven build and Sonar scan) y como le va a la referencia en ese mismo check (solo lee; segundos). Guarda el log entero en resultados.
+R16. (Arreglado el 02-12: Windows PowerShell no separaba la lista de runs.) El log del check que falla en la PR del migrado (Quality, Maven build and Sonar scan) y como le va a la referencia en ese mismo check (solo lee; segundos). Guarda el log entero en resultados.
 Donde: PowerShell, en la carpeta java-scripts.
 ---
 & {
@@ -133,7 +133,8 @@ $sha = "$(git rev-parse HEAD)".Trim()
 if ($LASTEXITCODE -ne 0) { throw 'git fallo' }
 $raw = gh run list --branch $rama --limit 30 --json 'databaseId,workflowName,conclusion,status,headSha'
 if ($LASTEXITCODE -ne 0) { throw 'gh run list fallo: mandame la foto' }
-$runs = @(($raw -join "`n") | ConvertFrom-Json | Where-Object { $_.headSha -eq $sha })
+$todos = ($raw -join "`n") | ConvertFrom-Json
+$runs = @($todos | Where-Object { $_.headSha -eq $sha })
 "== Runs del ultimo commit de $rama"
 $runs | ForEach-Object { '{0,-35} {1,-10} {2}' -f $_.workflowName, $_.status, $_.conclusion }
 $malos = @($runs | Where-Object { $_.conclusion -eq 'failure' })
@@ -154,7 +155,8 @@ Set-Location -LiteralPath '<carpeta de la referencia>'
 '== La referencia: sus ultimos runs de Quality'
 $raw = gh run list --limit 40 --json 'workflowName,conclusion,headBranch,createdAt'
 if ($LASTEXITCODE -ne 0) { throw 'gh run list fallo en la referencia: mandame la foto' }
-@(($raw -join "`n") | ConvertFrom-Json | Where-Object { $_.workflowName -match 'Quality' } | Select-Object -First 5) | ForEach-Object { '{0} {1,-10} {2}' -f $_.createdAt, $_.conclusion, $_.headBranch }
+$todos = ($raw -join "`n") | ConvertFrom-Json
+@($todos | Where-Object { $_.workflowName -match 'Quality' } | Select-Object -First 5) | ForEach-Object { '{0} {1,-10} {2}' -f $_.createdAt, $_.conclusion, $_.headBranch }
 }
 ---
 Al acabar: la foto de todo lo que sale (puede ser mas de una pantalla).
