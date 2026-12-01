@@ -341,6 +341,12 @@ window.PLAN = {
     "aLaVez": true
    },
    {
+    "id": "docker-b2",
+    "tipo": "espera",
+    "texto": "A la vez: la imagen del Dockerfile y el technologyVersion del CD frente a la referencia (BATCH 2, paso R10; si no son, R11 tras el cierre).",
+    "aLaVez": true
+   },
+   {
     "id": "cierre-4",
     "tipo": "comando",
     "comando": "cierre",

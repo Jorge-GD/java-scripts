@@ -194,7 +194,7 @@ Donde: PowerShell, en la carpeta java-scripts.
 Si al final dice que el repo de configmap ya existe y no lo toca, esta bien: el 66 ya lo arreglo.
 Al acabar: la foto del final.
 
-R7. El PROMPT 56 (arriba; solo lee) (despues de R6).
+R7. El PROMPT 56 (arriba; solo lee) (despues de R6 y, si toca, de R11).
 Donde: Copilot, ventana NUEVA, en la carpeta del migrado.
 Al acabar: la foto. Un solo 56: lo que diga y no sea codigo del migrado va al texto de la PR como pendiente de plataforma y no frena el push.
 
@@ -205,7 +205,7 @@ git status -sb
 git push
 ---
 Si git status dice behind o diverged, el push no sube nada: mandame la foto.
-Al acabar: la foto. Su PR se actualiza sola. Despues, el PROMPT 72 (texto de la PR, arriba) en Copilot de la carpeta del migrado, y pegalo en la descripcion de la PR.
+Al acabar: la foto. Su PR se actualiza sola. Despues, el PROMPT 72 (texto de la PR, arriba) en Copilot de la carpeta del migrado, y pegalo en la descripcion de la PR. Tiene que decir, como pendiente de plataforma, como se lanza cada job (perfil o argumento): si no lo dice, anadelo.
 
 R9. Sonar otra vez, con el analisis nuevo (cuando la CI de la PR haya pasado por Sonar, despues de R8; no frena el push).
 Donde: PowerShell, en la carpeta java-scripts. Antes, baja el xlsx nuevo (mira la fecha del analisis y que Path tenga rutas del migrado).
@@ -215,6 +215,23 @@ git pull
 ---
 Mientras corre: nada de Copilot ni de git en la carpeta de rescate.
 Al acabar: la foto del final y, en Sonar, la de Issues con Major y Code Smell (cuantos quedan).
+
+R10. La imagen del Dockerfile y el technologyVersion del CD, frente a la referencia (solo lee; segundos; a la vez que R4 y R5).
+Donde: PowerShell, en la carpeta del migrado.
+---
+Select-String -Path "Dockerfile","<carpeta de la referencia>\Dockerfile" -Pattern "^FROM"
+Get-ChildItem -Path ".","<carpeta de la referencia>" -Recurse -Force -Filter values.yaml | Where-Object FullName -notmatch '\\(target|\.git)\\' | Select-String -Pattern "technologyVersion"
+---
+Al acabar: la foto. Si no son los de la referencia, toca R11.
+
+R11. El Dockerfile y el technologyVersion del CD como los de la referencia (solo si R10 dice que no lo son; despues de R6 y antes de R7).
+Donde: Copilot, ventana NUEVA, en la carpeta del migrado.
+---
+En esta carpeta del migrado, la imagen del Dockerfile (las lineas FROM) y el technologyVersion del values.yaml del CD tienen que ser los de la carpeta de la referencia: el proyecto es Java 21 y, con una imagen o un technologyVersion de otra version, el pod no arranca. Copia de la referencia solo esas lineas, en un commit aparte. No toques src ni pom.xml ni nada mas. Sin push. No hagas commits en el repo del original y no deshagas los commits que hay.
+Comprobacion final: una tabla fichero:linea | antes | ahora | linea de la referencia, git status limpio y git log --oneline -3.
+Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
+---
+Al acabar: la foto de la comprobacion final.
 
 == CONFIGMAP ==
 C2. El push del configmap a una rama nueva, con su PR contra main.
