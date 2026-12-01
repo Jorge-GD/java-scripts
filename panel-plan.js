@@ -582,7 +582,7 @@ window.PLAN = {
    {
     "id": "push-app-2",
     "tipo": "espera",
-    "texto": "Paso R5: despues de los arreglos y de otro 56 limpio, git push en la carpeta del migrado: la PR se actualiza sola."
+    "texto": "Paso R5: despues de los arreglos (otro 56 solo si hay arreglo de codigo), git push en la carpeta del migrado: la PR se actualiza sola."
    },
    {
     "id": "p72-app",

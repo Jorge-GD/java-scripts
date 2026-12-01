@@ -259,7 +259,7 @@ Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un 
 ---
 Al acabar: la foto del final. Con ella te doy los arreglos.
 
-R5. El push del migrado (despues de los arreglos y de otro 56 limpio; su PR ya existe y se actualiza sola).
+R5. El push del migrado (despues de los arreglos; otro 56 solo si hay un arreglo de codigo; su PR ya existe y se actualiza sola).
 Donde: PowerShell, en la carpeta del migrado.
 ---
 git status -sb
