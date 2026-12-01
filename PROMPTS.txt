@@ -1,17 +1,3 @@
-PROMPT 12 (comprobacion final: pegalo en la ventana de Copilot que acabe de cambiar un test guardado, un caso o rescate, cuando acabe; misma carpeta)
-
-Antes de dar esto por acabado, lanza los casos que has tocado o que salen en tu tabla.
-
-Comprobacion final, con la herramienta y no con copias tuyas. Desde la carpeta java-scripts (al lado de los batches), con las rutas del original, del migrado y del JDK del original (preguntamelas si no las sabes), un lanzamiento por job:
-  .\prueba-local.ps1 -Legacy <original> -Migrado <migrado> -JavaLegacy <JDK del original> -Job <job> -Caso <casos separados por comas>
-- Usa lo mismo que la prueba completa: el ultimo commit de rescate, los tests guardados y las entradas de los casos. Compara igual que ella. No llama a la IA. Tarda unos minutos.
-- No la lances mientras corre la prueba completa de este batch.
-- No hagas commits ni cambios en el repo del original, tampoco en src/test: con un commit nuevo en el original la prueba rehace todos los casos con la IA y pisa los arreglos de las entradas.
-- Si para con "Con -Caso no llamo a la IA", dimelo: falta un test guardado o las entradas de un caso, y hay que lanzar la prueba sin -Caso.
-- Si has cambiado un test guardado, lanza ademas el mismo comando con -Rapida en lugar de -Job y -Caso: un caso de cada job, para ver que los demas jobs siguen bien.
-Dame la tabla que saca cada lanzamiento (Casos, Iguales, Distintos, Sin probar) con sus lineas de grupos y avisos; para cada caso que no salga igual, por que. Y git status de los dos repos (src/main del original sin tocar) y los commits nuevos de rescate.
-
-
 PROMPT 56 (antes del push; abre Copilot en la carpeta del migrado; solo lee)
 
 El cierre ya ha juntado la carpeta de rescate en la rama del migrado. Antes del push, comprueba esto. Solo lees: no hagas commits, push, stash ni cambios en ningun repo. No escribas contrasenas ni valores de secretos: de un secreto, solo su nombre y fichero:linea. Los datos del batch estan en migracion-<batch>\datos.
@@ -31,78 +17,6 @@ El cierre ya ha juntado la carpeta de rescate en la rama del migrado. Antes del 
 Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
 
 
-PROMPT 55 (abre Copilot en la carpeta del migrado; solo en el batch que te diga)
-
-La prueba local compara lo que escriben el original y el migrado con dos arneses: migracion-<batch>\prueba-local\arnes\original y arnes\migrado (sus PruebaLocalTest.java). Con los correos no escriben lo mismo: el del original escribe el toString() del contenido MIME, que lleva un @hash distinto en cada ejecucion, y el del migrado escribe solo una parte del cuerpo, normalizada. Por eso los casos con correo salen distintos aunque el correo sea el mismo, y una diferencia real fuera de esa parte no se veria.
-No escribas contrasenas. No hagas commits en el repo del original y no deshagas el que hay. No toques src del original. En el migrado, solo lo del punto 3 y en la carpeta de rescate.
-1. En los dos arneses, el codigo que escribe cada correo en su fichero de correo: dame fichero:linea de los dos.
-2. Deja en los dos el MISMO metodo para escribir un correo: asunto, remitente, destinatarios, el texto entero de cada parte de texto con los saltos de linea como \n, y de cada adjunto su nombre y un SHA-256 de su contenido. Ningun toString() de objetos MIME, no quites texto y no normalices nada mas.
-3. El texto "null null" que sale en el migrado: de donde sale (fichero:linea). Si sale de src/main, que hace el original en el mismo caso (fichero:linea). Si el original escribe otra cosa, es una diferencia real: arreglala en la carpeta de rescate con su test unitario y un commit. Si sale del arnes, arregla el arnes para que escriba el valor de verdad.
-4. Comprobacion final, desde la carpeta java-scripts, con un caso con correo de cada job que manda correos (prueba-local-rapida.json dice cuales no eran deterministas):
-.\prueba-local.ps1 -Legacy "<original>" -Migrado "<migrado>" -Job <job> -Caso <caso>
-Al arrancar debe decir "Original con el JDK ... (el guardado de este batch ...)". Dame si cada caso sale igual o distinto y, si sale distinto, la diferencia entre sus ficheros de correo.
-Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
-
-
-PROMPT 57 (arranque como en el servidor; abre Copilot en la carpeta de rescate del batch: la del migrado acabada en -rescate)
-
-Quiero saber si el migrado arranca en el servidor igual que el batch de referencia, que alli ya funciona. Los datos del batch estan en la carpeta del migrado (esta, sin -rescate): migracion-<batch>\datos\estado.json; legacy es la carpeta del original y plantilla la del batch de referencia. No hagas commits en el repo del original ni en el de referencia, y no deshagas el que hay. No toques la carpeta del migrado: los cambios, solo aqui. Cita fichero:linea de todo.
-1. El original: con que argumentos se lanza en el servidor (sus scripts de arranque, como run\*.sh, y su main) y como elige el job que corre.
-2. La referencia: como recibe y traduce esos argumentos (la clase con el main); que propiedades pone (spring.batch.job.enabled, spring.batch.job.name u otras); cuantos beans Job tiene; si usa @EnableBatchProcessing o DefaultBatchConfiguration; si lanza algun job a mano (JobLauncher, CommandLineRunner, ApplicationRunner); y con que DataSource guarda Spring Batch sus tablas BATCH_.
-3. El migrado (esta carpeta): lo mismo que en el 2. Dos reglas de Spring Boot 3 (guia oficial de migracion a 3.0): con varios beans Job, para lanzar uno al arrancar hay que darle spring.batch.job.name; y @EnableBatchProcessing, o un bean DefaultBatchConfiguration, apaga la configuracion automatica de Spring Batch.
-4. Una tabla, una fila por cada forma de lanzar el original: argumentos | que lanzaria al arrancar la referencia | que lanzaria el migrado (ningun job, cual, todos o error al arrancar) | base de datos de las tablas BATCH_ en cada uno.
-5. Si el migrado hace algo distinto que la referencia en esa tabla: cambialo aqui para que lo haga como la referencia, sin cambiar nada mas, con un test unitario que compruebe, con los argumentos del original, que job se lanza, y Javadoc en las clases y metodos publicos que crees. mvn test en verde y un commit. Si la referencia no sirve de modelo (por ejemplo, el original lanza varios jobs a la vez y la referencia uno), no cambies nada y explicamelo.
-6. Comprobacion final: git status limpio aqui, git log --oneline -3 y la tabla del 4 otra vez, ya con el cambio.
-Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
-
-
-PROMPT 58 (repo de configmap nuevo que no es git; abre Copilot en esa carpeta, al lado del migrado)
-
-La herramienta escribio este repo de configmap sin git, y asi no se puede subir. No escribas contrasenas ni valores de secretos: de un secreto, solo su nombre. No hagas commits en el repo del original y no deshagas el que hay. Sin push.
-1. Busca su repo en el remoto: el mismo nombre que esta carpeta, en la misma organizacion que el repo de configmap de referencia (su carpeta es referencia en <migrado>\migracion-<batch>\datos\configmap.json; mira su git remote -v). Si no existe o no tienes acceso, para y dimelo.
-2. Si existe: clonalo al lado, con el nombre de esta carpeta acabado en -antes; mueve su carpeta .git a esta y deja la -antes como copia, sin .git. Anade PENDIENTE.md a .git\info\exclude. Dame git status y git diff --stat.
-   a) Cada linea que antes tenia un valor y ahora tiene <PENDIENTE> u otro valor: fichero:linea | antes | ahora. Si ahora es <PENDIENTE> y el valor de antes es de este batch y no es secreto, pon el de antes.
-   b) Cada fichero que git status da como borrado: que era y si hace falta. Si es configuracion de este batch que el nuevo no tiene, recuperalo con git checkout -- <fichero> y dimelo.
-3. Cada <PENDIENTE> que quede, una fila: entorno | fichero:linea | variable | de donde sale. Ponlo solo si sale de una fuente que puedas citar: el inventario del original (inventario en el mismo configmap.json), el repo de antes o, si es de la plataforma (vale lo mismo en todos los entornos de la referencia y no lleva el nombre de ningun batch), el configmap de referencia. El nombre y la clave de cada Secret, con el mismo patron que la referencia (cita fichero:linea del patron). Lo que no tenga fuente se queda <PENDIENTE>.
-4. Un commit en este repo con lo que haya, sin PENDIENTE.md.
-5. Comprobacion final: git status limpio, git log --oneline -2, cuantos <PENDIENTE> quedan por entorno, que ningun fichero lleva una contrasena o un token (solo fichero:linea) y el mensaje para plataforma: los Secret con sus claves por entorno, sin valores, y lo que siga faltando.
-Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
-
-
-PROMPT 59 (filas desplazadas en un informe; abre Copilot en la carpeta de rescate del batch: la del migrado acabada en -rescate)
-
-El cierre ha parado: la prueba en local repetida con lo juntado da distintos en un job que en la prueba completa anterior salia igual. En sus diferencias, la misma linea sale en el migrado una fila mas arriba que en el original (por ejemplo, el original en la fila 14 y el migrado en la 13). Manda el original: el migrado tiene que escribir lo mismo y en la misma fila. No hagas commits en el repo del original y no deshagas el que hay. No toques la carpeta del migrado: los cambios, solo aqui. No uses no-aplica.txt ni cambies el arnes para tapar la diferencia.
-1. Lee las diferencias de ese job en migracion-<batch>\datos\prueba-local.json (en la carpeta del migrado: esta, sin -rescate) y dame, por caso, la primera fila distinta en cada lado.
-2. Busca el cambio que lo ha movido: git log -p en esta carpeta sobre el codigo que escribe esa hoja y sus tests, desde el commit que probo la prueba completa anterior. Dime commit, fichero:linea y para que se hizo (si fue para que pasara un test unitario, cual).
-3. Arreglalo para que el migrado escriba en la misma fila que el original (cita la linea del original que lo decide). Si un test unitario esperaba la fila desplazada, cambialo a la del original. mvn test en verde y un commit.
-4. Comprobacion final con la herramienta, desde la carpeta java-scripts, solo ese job (todos sus casos), y dame su tabla: todos sus casos tienen que salir igual o sin probar, como en la prueba completa anterior. No la lances mientras corre otra prueba de este batch.
-   .\prueba-local.ps1 -Legacy "<original>" -Migrado "<migrado>" -Job <job>
-Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
-
-
-PROMPT 60 (en la misma ventana de Copilot del prompt del arranque, si su cambio activa un perfil de Spring al arrancar)
-
-Tu cambio del arranque activa un perfil de Spring tambien en el servidor. Antes de probarlo:
-1. Dame cada bean, propiedad o fichero de configuracion que cambia con ese perfil (fichero:linea): datasources, rutas, H2, mocks, servidores falsos de SFTP o de correo, datos de ejemplo.
-2. Si ese perfil solo hace que exista el job, dejalo. Si ademas activa algo de pruebas o de local, no lo actives en el arranque del servidor: deja solo lo necesario para que exista el job, como la referencia. Cambia el test del arranque para que lo compruebe, mvn test en verde y un commit.
-3. Comprobacion final: git status limpio, git log --oneline -3 y, con los argumentos del original, que perfiles quedan activos y que job se lanza.
-Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
-
-
-PROMPT 61 (lo que el servidor hace y la prueba en local no; abre Copilot en la carpeta de rescate del batch: la del migrado acabada en -rescate)
-
-La prueba en local lanza cada job desde un test: no mira como acaba el proceso ni que pasa al relanzarlo. Compara el original, la referencia y el migrado en estos puntos. Los datos del batch estan en la carpeta del migrado (esta, sin -rescate): migracion-<batch>\datos\estado.json; legacy es la carpeta del original y plantilla la del batch de referencia. No hagas commits en el repo del original ni en el de referencia, y no deshagas el que hay. No toques la carpeta del migrado: los cambios, solo aqui. Cita fichero:linea de todo.
-1. Codigo de salida: con que codigo acaba el proceso cuando el job acaba COMPLETED y cuando acaba FAILED o con una excepcion (System.exit, SpringApplication.exit, ExitCodeGenerator), y que hace con ese codigo el script de arranque del original. El planificador da por bueno un 0.
-2. Relanzar: que pasa si el planificador lanza dos veces seguidas con los mismos argumentos, y si relanza tras un FAILED (incrementer, parametros del job, restartable). Si el original guardaba ese estado en memoria y el migrado en una base, sin incrementer el segundo lanzamiento del migrado con los mismos argumentos falla y el del original no: ahi el incrementer es lo que lo deja igual que el original; no lo quites.
-3. Fin del proceso: si el proceso termina solo cuando acaba el job (spring.main.web-application-type, hilos o pools que se quedan vivos).
-4. JVM: las opciones -X y -D del script de arranque del original (memoria y otras) y si el migrado o el configmap de referencia las ponen. En el contenedor, las opciones de Java y la zona horaria salen sobre todo del fichero de valores del despliegue (values.yaml) del migrado y de la referencia: miralo antes que el Dockerfile. Y la version de Java de esos values frente a la del pom y la de la referencia.
-5. Zona horaria y locale: cuales usa el original (script, -Duser.timezone, TZ) y cuales tendra el migrado en el contenedor (values.yaml del despliegue, configmap, Dockerfile; en values.yaml busca tz y TZ); y donde calcula el batch fechas como hoy, ayer o el mes anterior.
-6. Una tabla: punto | original | referencia | migrado | igual o distinto.
-7. Si el 1 o el 2 salen distintos del original: cambialo aqui para que el migrado haga lo mismo que el original, sin cambiar nada mas, con un test unitario que lo compruebe (para el 1: el mismo codigo que el original cuando el job acaba COMPLETED, cuando acaba FAILED y con una excepcion), y Javadoc en las clases y metodos publicos que crees. mvn test en verde y un commit. Del 3 al 5 no cambies codigo: dime que falta y donde se pondria (configmap o guion de pre).
-8. Comprobacion final: git status limpio aqui, git log --oneline -3 y la tabla del 6 otra vez.
-Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
-
-
 PROMPT 62 (valores de la referencia en el repo de configmap; abre Copilot en la carpeta del repo de configmap nuevo del batch)
 
 El repo de configmap nuevo sale del repo de configmap de referencia. Algunos valores son de la plataforma (iguales en todos los batch) y otros son de la aplicacion de referencia y no valen para este batch. No escribas contrasenas ni valores de secretos. No hagas commits en el repo del original ni en el de referencia, y no deshagas el que hay. Sin push. Cambia <migrado> por la carpeta del migrado de este batch. Los datos estan en la carpeta del migrado, no en la referencia: <migrado>\migracion-<batch>\datos\configmap.json (su campo referencia es la carpeta del repo de configmap de referencia) y <migrado>\migracion-<batch>\datos\estado.json (su campo plantilla es la carpeta del repo de aplicacion de referencia).
@@ -111,27 +25,6 @@ El repo de configmap nuevo sale del repo de configmap de referencia. Algunos val
 3. Los ficheros que traia el remoto y la migracion borra o cambia (git diff --stat entre la rama del remoto y HEAD; por ejemplo CODEOWNERS o los workflows de la plataforma): dejalos como en el remoto (git checkout <rama del remoto> -- <fichero>), salvo un valor de este batch. Si crees que sobran, dilo para la PR, pero no los borres. El nombre del configmap (en los ficheros de valores del despliegue) tiene que ser el que espera el despliegue del migrado: buscalo en el repo del migrado y compara con como casan esos dos nombres en la referencia (su repo de aplicacion y su repo de configmap). Dime tambien el nombre del repo remoto de este configmap y el del migrado (git remote -v en los dos): tienen que casar como en la referencia. Si no casan, no cambies nada de esto, para y dimelo.
 4. Un commit con los cambios.
 5. Comprobacion final: git status limpio, git log --oneline -3, la tabla del 1 con lo que ha quedado, cuantos <PENDIENTE> quedan por entorno y el mensaje para plataforma o para el equipo del batch: los Secret con sus claves por entorno (solo nombres) y los valores que tienen que dar ellos.
-Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
-
-
-PROMPT 63 (zona horaria y repos de configmap de todos los batch; solo lee; abre Copilot en la carpeta padre de java-scripts, donde estan los batch)
-
-Solo lee: no cambies, no borres ni muevas nada, y sin commits ni push en ningun repo. No hagas commits en el repo del original y no deshagas el que hay. Cada batch tiene sus datos en la carpeta de su migrado, en migracion-(nombre del batch)\datos\: estado.json (legacy es la carpeta del original y plantilla la del repo de aplicacion de referencia) y, si ya tiene configmap, configmap.json (destino es la carpeta del repo de configmap nuevo y referencia la del repo de configmap de referencia). Buscalos aqui y en las subcarpetas, hasta 6 niveles, sin entrar en carpetas acabadas en -rescate, -prueba-local o -antes, ni en target o .git. Cita fichero:linea de todo.
-1. Los batch: carpeta del migrado | rama | remoto (git remote get-url origin) | destino del configmap.
-2. Zona horaria. En el repo de aplicacion de referencia y en cada migrado, en su fichero de valores del despliegue (values.yaml, dentro de las carpetas que empiezan por punto; no el del repo de configmap): la linea de la zona horaria (tz o TZ) y las opciones de Java (JAVA_OPTS, -Duser.timezone). En el repo de configmap de cada batch: si alguna variable pone TZ o -Duser.timezone. Una fila por batch: batch | zona en values.yaml (fichero:linea y valor, o no tiene) | zona en las opciones de Java | zona en el configmap | igual que la referencia?
-3. Repos de configmap. Para cada batch: su destino (aunque no sea git) y las demas carpetas de aqui que son clones del mismo remoto (el mismo git remote get-url origin). Una fila por carpeta: carpeta | es el destino de configmap.json? | rama | primera linea de git status -sb y cuantos ficheros sin commit (git status --short) | git log --oneline -3 | marcas <PENDIENTE por entorno (sin contar PENDIENTE.md) | PENDIENTE.md esta en git? Si un batch tiene mas de una carpeta: en que se diferencian sus ficheros (git diff --no-index --stat entre las dos, sin .git) y cual esta mas completa.
-4. Nombres. En cada carpeta de configmap: el nombre del configmap, el de la imagen y la clave del proyecto de Sonar. Tienen que salir del nombre del remoto del migrado, no del nombre de su carpeta. Una fila: carpeta | fichero:linea | valor | casa con el remoto del migrado?
-5. Comprobacion final: git status de cada repo que has mirado, igual que al empezar (no has cambiado nada), y otra vez las tablas del 2 y del 3.
-Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
-
-
-PROMPT 64 (claves que el migrado lee con un valor por defecto y que un entorno del configmap no pone; abre Copilot en la carpeta del repo de configmap nuevo del batch)
-
-El migrado lee algunas claves con un valor por defecto (en su application.yml, como ${CLAVE:valor}). Si este repo no las pone en un entorno, alli se usa ese valor por defecto, que puede no valer. PENDIENTE.md las lista en "Con valor por defecto en el migrado"; si no tiene esa seccion, sacalas del application.yml del migrado. No escribas contrasenas ni valores de secretos. No hagas commits en el repo del original ni en los de referencia, y no deshagas el que hay. En el migrado no cambies nada. Sin push. Los datos estan en la carpeta del migrado: <migrado>\migracion-<batch>\datos\configmap.json (referencia es la carpeta del repo de configmap de referencia) y <migrado>\migracion-<batch>\datos\estado.json (legacy es el original y plantilla el repo de aplicacion de referencia). Cita fichero:linea de todo.
-1. Una fila por clave y entorno de este repo que el migrado lee con valor por defecto y este repo no pone: clave | valor por defecto en el migrado | valor en el original para ese entorno | lo pone el configmap de referencia en ese entorno? con que valor | valor por defecto en el repo de aplicacion de referencia.
-2. Solo las claves de la tabla: no cambies, alinees ni borres ninguna otra. Las rutas del SFTP y los nombres de fichero son de cada batch: nunca copies los de la referencia. Haz lo que hace la referencia. Si el configmap de referencia la pone en ese entorno, ponla aqui igual, con este batch en lugar del suyo. Si no la pone, no la pongas. Una excepcion: un valor de negocio del original (dias, puertos, limites; no rutas de su servidor, que en el contenedor no existen) distinto del valor por defecto va al entorno donde el original lo tiene. Si dudas, pon <PENDIENTE: el motivo> y apuntalo en PENDIENTE.md.
-3. Un commit con los cambios, sin PENDIENTE.md.
-4. Comprobacion final: la tabla del 1 con una columna mas (que has puesto, o por que nada), git status limpio y git log --oneline -2.
 Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
 
 
@@ -159,18 +52,6 @@ Antes del push de este repo de configmap, arregla esto. No escribas contrasenas 
 Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
 
 
-PROMPT 67 (las CVE que paran la CI de la PR, sin cambiar de version mayor; abre Copilot en la carpeta de rescate del batch: la del migrado acabada en -rescate)
-
-La CI de la PR del migrado falla, o fallara, por dependencias con CVE (el analisis SCA y el de la imagen). Arreglalo aqui, en la rama de rescate, no en la carpeta del migrado, sin cambiar la version mayor de nada. Solo el pom y las dependencias: lo de Sonar va aparte. Sin push. No hagas commits en el repo del original ni en el de referencia, y no deshagas los commits que hay. El repo de aplicacion de referencia es plantilla en <migrado>\migracion-<batch>\datos\estado.json.
-1. Antes de tocar nada: git status limpio (si no, para y dimelo) y mvn -q dependency:list -DoutputFile=.rescate\deps-antes.txt. Compara el parent y la version de Spring Boot, Spring Batch y Spring Framework de aqui con los de la referencia.
-2. Si el parent de la referencia tiene la misma version mayor de Spring Boot, Spring Batch y Spring Framework que el de aqui: ponlo exactamente como en la referencia y quita las versiones fijadas a mano que ya gestiona. Si sube alguna version mayor: no lo pongas, deja el parent de ahora y ve al 4. No anadas ni quites dependencias.
-3. mvn test en verde. Si algo falla por el parent nuevo, arreglalo sin cambiar lo que hace el batch; si no puedes, vuelve al parent de antes (git checkout -- pom.xml), dime por que y sigue con el 4.
-4. Las CVE criticas y altas: estan en el log del ultimo run de la PR (en la carpeta del migrado: gh run list --limit 3 y gh run view <id> --log-failed); si la PR aun no tiene run, en el informe de la CI de otro batch con el mismo parent. Para cada una, la version mas baja que la arregla. Si esa version no cambia la version mayor, subela (con la propiedad de version que gestiona el parent o en dependencyManagement; de Spring Boot, la ultima de su misma version menor). Si solo se arregla con una version mayor, no la toques.
-5. mvn test en verde otra vez y un commit con todo lo del 2 y el 4, en la rama de rescate. Si al final no has cambiado nada, git status limpio y sin commit.
-Comprobacion final: al principio, en una linea, cuantas CVE criticas y altas quedan que solo se arreglan con una version mayor. Despues: git log --oneline -3, git status, el resumen de mvn test, mvn -q dependency:list -DoutputFile=.rescate\deps-despues.txt con las versiones que cambian (antes | despues), y una tabla: CVE | dependencia | version de ahora | version que la arregla | sin version mayor (si o no) | que has hecho.
-Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
-
-
 PROMPT 68 (solo si rescate.ps1 -Cobertura no puede: cobertura para el Quality Gate de Sonar; abre Copilot en la carpeta de rescate del batch: la del migrado acabada en -rescate)
 
 El Quality Gate de Sonar pide una cobertura minima: el umbral sale en el mensaje de la CI o de Sonar; si no lo encuentras, 65 %. Sonar cuenta lineas y ramas juntas: (lineas cubiertas + ramas cubiertas) / (lineas + ramas). Sube la cobertura con tests nuevos en src/test, aqui en la rama de rescate. No cambies src/main ni pom.xml. Sin push. No hagas commits en el repo del original y no deshagas los commits que hay.
@@ -178,20 +59,6 @@ El Quality Gate de Sonar pide una cobertura minima: el umbral sale en el mensaje
 2. Ordena las clases por lineas y ramas sin cubrir y escribe tests para las primeras hasta pasar el umbral con 5 puntos de margen. Cada test comprueba lo que hace el codigo hoy (salidas y casos de error), con los mocks que ya usan los tests de aqui. Nada de tests que llaman a un metodo sin comprobar nada.
 3. mvn test en verde. Un commit con los tests.
 Comprobacion final: la cobertura como Sonar antes y despues, las clases que has cubierto, git log --oneline -2 y git status limpio.
-Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
-
-
-PROMPT 69 (medir el salto a la version mayor de la referencia en una copia desechable; abre Copilot en la carpeta del migrado; no cambia nada)
-
-La referencia usa un parent con otra version mayor de Spring Boot, Spring Batch y Spring Framework. Antes de decidir si este batch se pasa a esas versiones, mide cuanto cambiaria, en una copia desechable. No hagas commits ni push en ningun repo, no cambies la carpeta del migrado ni la de rescate y no deshagas nada; no hagas commits en el repo del original y no deshagas el que hay. El repo de aplicacion de referencia es plantilla en <migrado>\migracion-<batch>\datos\estado.json.
-1. La copia: git worktree add --detach "<esta carpeta>-mayor" HEAD (al lado de esta carpeta). Todo lo demas, en esa copia.
-2. En la copia, pon el parent exactamente como en la referencia y los starters de Spring Boot y de Spring Batch con los nombres que usa la referencia (fichero:linea de los dos). No cambies codigo todavia.
-3. mvn -B -q test-compile, con la salida en "<esta carpeta>-mayor.log" (al lado, fuera de la copia). Agrupa los errores: paquete o clase movidos, clase o metodo que ya no existe, firma cambiada, configuracion (starters o propiedades), otros. Una tabla: grupo | errores | ficheros | un ejemplo fichero:linea | como lo hace la referencia (fichero:linea) o "la referencia no lo usa".
-4. Si hay imports de paquetes movidos, arregla solo esos imports en la copia y vuelve a compilar para ver lo que hay debajo; como mucho 3 vueltas. Apunta los errores antes y despues de cada vuelta.
-5. Si compila: mvn -B test y el resumen (cuantos pasan y, de cada uno que falla, el motivo en una linea). Y las propiedades de Spring Boot y Spring Batch de src/main/resources que la referencia escribe distinto (en el migrado | en la referencia).
-6. El repositorio de Spring Batch: como lo configura el migrado y como la referencia (base de datos o en memoria, clases y anotaciones, fichero:linea), y si las tablas BATCH_ de la base de datos del migrado valen tal cual o piden un cambio (por ejemplo, el nombre de una secuencia).
-7. Al final borra la copia: git worktree remove --force "<esta carpeta>-mayor" y git worktree prune. git status de esta carpeta, igual que al principio.
-Comprobacion final: primero, en 5 lineas: errores de compilacion al principio y despues de las vueltas, ficheros que habria que cambiar, tests que fallan, y tu estimacion: cuanto es mecanico (imports, nombres) y cuanto pide decidir algo (como se lanza el job, el repositorio, la configuracion). Despues las tablas del 3, el 5 y el 6, git worktree list y git status.
 Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
 
 
@@ -222,7 +89,7 @@ TEXTO DE LA PR (despues del push, en la ventana de Copilot de la carpeta que has
 Solo lee: sin cambios, sin commits y sin push. Escribe en espanol el texto de la PR de la rama de ahora contra su rama base (development o main), para el revisor, en menos de 30 lineas. Si es el repo del migrado: que hace la migracion (version de Java y de Spring Boot, mismo comportamiento que el original); como se ha probado (casos iguales por job, de migracion-*\datos\prueba-local.json en esta carpeta); lo que hay que confirmar en pre (los avisos del cierre de migracion-*\datos\estado.json y las rutas del SFTP); el codigo de salida frente al del original; y lo que queda para despues (cobertura y Sonar). Si es el repo de configmap: los Secret con sus claves por entorno que tiene que crear la plataforma (solo los nombres), lo que queda <PENDIENTE> y lo que dice su PENDIENTE.md. Sin contrasenas, hosts, usuarios ni valores de secretos.
 ---
 
-BATCH 1
+BATCH 1 (ls)
 Hecho: el cierre 4 (cobertura 84,3 %). -Sonar corriendo (96 Major; al final, menos de 50). El push del configmap lo rechaza una regla de la organizacion (.github): su remoto aun no tiene main.
 1. Sonar, YA CORRIENDO: dejalo acabar y mandame la foto del final. Lo que habia que hacer antes:
 - En Sonar, mira que el ultimo analisis es de hoy y que Path tiene rutas del migrado (application, usecases). Si Sonar no tiene ramas, sale como main y vale.
@@ -273,7 +140,7 @@ Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un 
 Si hace un commit, no hagas push hasta que se decida lo de .github.
 6. Mandame las fotos: el arranque de -Sonar, la comprobacion del 2, el push del migrado y el texto 5.
 
-BATCH 2
+BATCH 2 (cl)
 Hecho: el cierre, el PROMPT 56 y los dos textos (el fichero de salida fuera de git en el migrado; en el configmap, la base de Spring Batch desde el Secret, las claves y la descripcion).
 Sonar (decision del usuario, texto comun del final): el filtro por defecto, sin ajustes, y al final menos de 50 Major (con margen: 40). Aqui hay 447 Major: la pasada es larga, asi que va la primera.
 En el Sonar de este batch solo hay la rama main, y si es el codigo migrado: lo dicen sus rutas (application/ports, usecases) y la fecha del analisis, hoy. Su xlsx vale.
@@ -307,7 +174,7 @@ Mandame la foto. Si el migrado no tiene el mismo parent que la referencia: el PR
 7. Ahora, en otra PowerShell (solo lee; no molesta al -Sonar): a que ritmo va. Mandame la foto de esto:
 $t = @(Import-Csv -Delimiter "`t" "<carpeta de rescate>\.rescate\intentos.tsv" | ? paso -eq 'sonar'); $ok = @($t | ? resultado -eq 'pasa'); "intentos: $($t.Count) | pasan: $($ok.Count) | incidencias en lotes que pasan: $(($ok | Measure-Object hallazgos -Sum).Sum) | primero: $($t[0].fecha) | ultimo: $($t[-1].fecha)"; $t | Select-Object -Last 5 fecha,lote,intento,hallazgos,reglas,resultado | Format-Table -AutoSize
 
-BATCH 3
+BATCH 3 (ba)
 Hecho: las dos PR (el migrado y el configmap), el 69 y Sonar: -Sonar y -Reintentar arreglan 46 de 47, compila y tests en verde. Falta 1, una vulnerabilidad: va con el 70. Decidido: el PROMPT 70 (Spring Boot 4).
 Paso A2. Si no lo has hecho: en una PowerShell en la carpeta del migrado (la que no acaba en -rescate), borra los 4 ficheros .TXT KO que sobran:
 ---
@@ -334,7 +201,7 @@ Mandame la foto. Despues, en una PowerShell en la carpeta del configmap: git pus
 Paso D. Cuando acabe el 70: a la vez, la prueba completa y -Cobertura; el cierre y git push en la carpeta del migrado (la PR se actualiza sola). Si el cierre cambia el configmap: git push en su carpeta; si GitHub lo rechaza, mandame la foto. No uses los git merge que saca rescate.ps1 al final: eso lo hace el cierre.
 Configmap: cuando quieras, en la ventana de Copilot del configmap, el TEXTO DE LA PR (arriba, antes de BATCH 1), y pegalo en la descripcion de su PR.
 
-BATCH 4
+BATCH 4 (cs)
 Hecho: el test del migrado ya arranca los jobs (3 de 6 casos iguales). El parent ya es el de la referencia (Boot 4): el 70 no hace falta. Quedan un job que no llega a ejecutarse (su test intenta una conexion real) y dos casos distintos por el correo.
 1. En la MISMA ventana de Copilot del arreglo del test (carpeta del migrado):
 ---
@@ -349,7 +216,7 @@ Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un 
 ---
 2. Con su foto te digo si hay que arreglar codigo en rescate antes de la prueba completa.
 
-BATCH 5
+BATCH 5 (le)
 Hecho: el 56 y el 66; -Cobertura (77,1 % de lineas). El migrado ya tiene su PR (la 2, en una rama nueva). El configmap tiene dos PR: la 1 (clon bueno, con 4 commits sin subir) y la 2 (salio de la copia con sufijo).
 Decision: el migrado sigue en su PR 2. El configmap se queda con la PR 1 (la del clon bueno) y la 2 se cierra, borrando su rama del remoto.
 Regla desde ahora: Copilot nunca en la copia del configmap con sufijo, solo en el clon bueno.
@@ -379,19 +246,19 @@ git push origin --delete feature/migracion-java21
    Si GitHub rechaza el push por .github, no deshagas nada y mandame la foto. Despues, el TEXTO DE LA PR en la ventana del clon bueno, para la PR 1: los <PENDIENTE> que quedan como datos que faltan y quien los da, y que CERT usa los valores de PRE.
 3. Sonar, con la PR 2 del migrado ya analizada: mira la cobertura (umbral 65 %; si no llega, PROMPT 68). Despues git pull en java-scripts y rescate.ps1 -Sonar sin ajustes, con el xlsx del ultimo analisis del migrado (fecha, y Path con rutas del migrado). Al final, menos de 50 Major. Como cambia src/main: la prueba completa, el cierre y git push.
 
-Para la CI de la PR de cada batch (la misma que la de BATCH 3): antes de -Cobertura, mira el parent del pom en unos segundos (Select-String -Path "<carpeta del migrado>\pom.xml","<carpeta de la referencia>\pom.xml" -Pattern "<parent>" -Context 0,4) o en el 56. Si no es el de la referencia, antes del push: PROMPT 67 en rescate; despues, a la vez, la prueba completa y .\rescate.ps1 -Repo "<carpeta del migrado>" -Cobertura; despues el cierre y el push. Si el parent esta bien pero la cobertura del cierre es menor del 80 %: solo el -Cobertura y otra vez el cierre (sin prueba). Sonar, cuando su PR tenga el analisis: el xlsx y rescate.ps1 -Sonar como en BATCH 3, y despues la prueba completa, el cierre y el push.
+Para la CI de la PR de cada batch (la misma en todos): el parent del pom tiene que ser el de la referencia (Spring Boot 4). Miralo en unos segundos (Select-String -Path "<carpeta del migrado>\pom.xml","<carpeta de la referencia>\pom.xml" -Pattern "<parent>" -Context 0,4) o en el 56. Si no es el mismo: PROMPT 70 en rescate, antes de la siguiente prueba completa. Si la cobertura del cierre es menor del 80 %: .\rescate.ps1 -Repo "<carpeta del migrado>" -Cobertura (a la vez que la prueba completa, si toca) y otra vez el cierre. Sonar, cuando su PR tenga el analisis: rescate.ps1 -Sonar con el xlsx, y despues la prueba completa, el cierre y el push.
 
-Sonar, en todos los batch (decision del usuario): Bug y Vulnerability (sin Minor ni Info), Blocker, Critical y Major, y al final menos de 50 Major (con margen: 40). Es el filtro por defecto de rescate.ps1 -Sonar: no hace falta ningun ajuste. Si ya pusiste el ajuste SonarSeveridades en el config.json de la carpeta de rescate, quitalo antes del siguiente -Sonar:
+Sonar, en todos los batch (decision del usuario): Bug y Vulnerability (sin Minor ni Info), Blocker, Critical y Major, y al final menos de 50 Major (con margen: 40). Es el filtro por defecto de rescate.ps1 -Sonar: no hace falta ningun ajuste. Si pusiste SonarSeveridades en el config.json de la carpeta de rescate, quitalo antes del siguiente -Sonar:
 ---
 $c = "<carpeta de rescate>\.rescate\config.json"; $o = Get-Content -Raw $c | ConvertFrom-Json; $o.PSObject.Properties.Remove('SonarSeveridades'); $o | ConvertTo-Json -Depth 10 | Set-Content -Encoding ascii $c; Get-Content $c
 ---
 No tiene que salir SonarSeveridades. El xlsx de -Sonar, del ultimo analisis del codigo migrado (el de la PR): mira la fecha y que la columna Path tenga rutas del migrado. En un Sonar sin ramas ese analisis sale como main, y vale.
 
-Si -Sonar deja un fichero ATASCADO por avisos de Javadoc (Document this public..., Document the parameter(s)...): ya esta arreglado en la herramienta (01-12). Cuando acabe ese -Sonar, actualiza la herramienta (git pull en su carpeta) y relanza solo los atascados:
+Si -Sonar deja ficheros ATASCADOS: cuando acabe, actualiza la herramienta (git pull en su carpeta) y relanza solo los atascados:
 ---
 .\rescate.ps1 -Repo "<carpeta del migrado>" -Sonar "<ruta del xlsx>" -Reintentar
 ---
 
-Si GitHub rechaza el push del configmap con "File path is restricted" en .github: no deshagas nada todavia y pasale la foto a la sesion del batch. Se esta mirando si es una regla solo de ese repo y si los workflows que la herramienta copia de la referencia (.github) hacen falta para desplegar.
+Si GitHub rechaza el push del configmap con "File path is restricted" en .github: el repo de configmap aun no esta inicializado (no tiene main). No deshagas nada: lanza su workflow de inicio (o pideselo a plataforma) y pasale la foto a la sesion del batch, que rehace la rama encima de main sin tocar .github.
 
 Antes del push de cada batch: PROMPT 56, en la carpeta del migrado. El push, solo cuando el paso de su batch lo diga: el migrado a su rama o a una rama nueva, y el configmap a una rama nueva, cada uno con su PR. Nunca a main ni a development.
