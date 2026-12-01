@@ -746,12 +746,6 @@ window.PLAN = {
     "texto": "Configmap: git push en el clon bueno (PR 1), cerrar la PR 2 de la copia y borrar su rama del remoto. Despues, el TEXTO DE LA PR con los Secret nuevos que crea plataforma (nombre y claves)."
    },
    {
-    "id": "guia-pre",
-    "tipo": "espera",
-    "texto": "A la vez: la guia de PRE corregida y en una pagina HTML fuera de git (seguimiento en la misma ventana).",
-    "aLaVez": true
-   },
-   {
     "id": "sonar",
     "tipo": "espera",
     "texto": "Hecho el 01-12: 33 arregladas en rescate, el Bug tambien; quedan 3 Code Smell Major (un DTO con 8 parametros y su Javadoc, y un metodo obsoleto).",
@@ -774,6 +768,11 @@ window.PLAN = {
     "id": "push-migrado",
     "tipo": "espera",
     "texto": "git push del migrado (PR 2) y el TEXTO DE LA PR, con la nota para el senior. Con el analisis nuevo de Sonar: cobertura (65 %) y menos de 50 Major."
+   },
+   {
+    "id": "guia-pre",
+    "tipo": "espera",
+    "texto": "Despues de subir: la guia de PRE corregida y en una pagina HTML fuera de git."
    }
   ]
  },
