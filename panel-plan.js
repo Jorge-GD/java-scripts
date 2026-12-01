@@ -496,8 +496,13 @@ window.PLAN = {
    {
     "id": "cm-claves",
     "tipo": "espera",
-    "texto": "A la vez que el R1, paso CM4: en la ventana del configmap, la clave del datasource que renombra el 70; despues git push en la carpeta del configmap.",
+    "texto": "A la vez que el R1, paso CM4: en la ventana del configmap, la clave del datasource que renombra el 70 y si hay otra base de datos. Sin push.",
     "aLaVez": true
+   },
+   {
+    "id": "cm-barras",
+    "tipo": "espera",
+    "texto": "Paso CM5, cuando te lo diga tras el R1: las rutas con /// pasan a una sola / en el configmap; despues git push en su carpeta."
    },
    {
     "id": "texto-pr-cm",

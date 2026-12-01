@@ -139,7 +139,7 @@ Y la foto de su final.
 
 BATCH 3 (ba)
 Hecho: las dos PR, Sonar (46 de 47), el 70 (Spring Boot 4.0.8, 34 tests en verde) y cert del configmap con las rutas de pre (sin push).
-Paso R1. Ahora, en la ventana de Copilot del 70 (carpeta de rescate), pega esto. Las tres barras (///) de las rutas salen del inventario y se quedan en el configmap; esto mira si el codigo las lee bien:
+Paso R1. Ahora, en la ventana de Copilot del 70 (carpeta de rescate), pega esto. Mira si el codigo depende de las tres barras (///) de las rutas; si no, el CM5 las deja en una sola /:
 ---
 Dos comprobaciones mas. Solo lees: no cambies nada.
 1. Si no la hiciste: la tabla del punto 2 de antes (commit "rescate(sonar): lote 10"; prefijo de cada @ConfigurationProperties y nombre de cada clave, antes y despues).
@@ -150,7 +150,7 @@ Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un 
 Mandame la foto.
 Paso CM4. A la vez, en la ventana de Copilot del configmap, pega esto:
 ---
-El migrado renombra una clave al pasar a Spring Boot 4: spring.batch.datasource.driver-class pasa a ser spring.batch.datasource.driver-class-name. Mira si este repo la pone en algun entorno: git grep -n -i -E "driver.?class". Si la pone, renombrala en todos los entornos con el mismo valor: un commit, sin push. Si no, no cambies nada. Las tres barras (///) de las rutas se quedan como estan.
+El migrado renombra una clave al pasar a Spring Boot 4: spring.batch.datasource.driver-class pasa a ser spring.batch.datasource.driver-class-name. Mira si este repo la pone en algun entorno: git grep -n -i -E "driver.?class". Si la pone, renombrala en todos los entornos con el mismo valor: un commit, sin push. Si no, no cambies nada. Las tres barras (///) de las rutas, por ahora, como estan.
 Comprueba tambien, solo leyendo: el file.input de pre (y ahora de cert) apunta a una carpeta con el nombre de otro proceso. Dime si el inventario del original lo tiene igual (fichero:linea).
 Comprobacion final: la salida del git grep, la linea del inventario del file.input, git status limpio y git log --oneline -3.
 Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
@@ -161,7 +161,14 @@ Solo lees: el migrado usa alguna base de datos ademas de la de Spring Batch (otr
 Comprobacion final: la respuesta en una linea, con fichero:linea.
 Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
 ---
-Mandame la foto de los dos. Si no hay otra base: en una PowerShell en la carpeta del configmap, git push (la PR del configmap se actualiza sola). Si la hay, te doy un texto antes del push.
+Mandame la foto de los dos. Todavia no hagas git push del configmap: va despues del CM5.
+Paso CM5. Cuando te diga que el R1 esta bien (el codigo no depende de las tres barras), en la misma ventana del configmap, pega esto:
+---
+Cambio acordado para todos los batch: las rutas que empiezan por /// pasan a empezar por una sola /, en pre, pro y cert, en las rutas de fichero y en las del SFTP. Es la misma carpeta: en Linux, ///x es lo mismo que /x. No cambies nada mas: ni el resto de la ruta ni los Secrets. Un commit, sin push.
+Comprobacion final: una tabla clave | entorno | antes | ahora, git grep -n "///" (no debe salir ninguna ruta), git status limpio y git log --oneline -3.
+Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
+---
+Mandame la foto. Despues, si no hay otra base de datos: en una PowerShell en la carpeta del configmap, git push (la PR del configmap se actualiza sola).
 Paso D. Cuando acabe el R1 (Copilot y rescate.ps1 nunca a la vez en la carpeta de rescate): a la vez, la prueba completa y -Cobertura; despues el cierre y git push en la carpeta del migrado (la PR se actualiza sola). Si el cierre cambia el configmap: git push en su carpeta; si GitHub lo rechaza, mandame la foto. No uses los git merge que saca rescate.ps1 al final: eso lo hace el cierre.
 Configmap: cuando quieras, en la ventana de Copilot del configmap, el TEXTO DE LA PR (arriba, antes de BATCH 1), y pegalo en la descripcion de su PR.
 
