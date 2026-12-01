@@ -176,24 +176,41 @@ window.PLAN = {
     "tipo": "prompt",
     "prompt": "66",
     "aLaVez": true,
-    "nota": "Ahora, en su repo de configmap y en una ventana nueva."
+    "nota": "Corriendo en su repo de configmap: dejalo acabar."
    },
    {
     "id": "p56",
     "tipo": "prompt",
     "prompt": "56",
-    "aLaVez": true,
-    "nota": "A la vez que el 66, en la carpeta del migrado y en otra ventana nueva. Solo lee."
+    "hecho": true,
+    "nota": "Hecho el 01-12: limpio en el migrado; parent y Java como la referencia."
    },
    {
     "id": "push",
     "tipo": "espera",
-    "texto": "Con el 56 limpio: push del migrado a una rama nueva, con su PR. Cuando te lo diga."
+    "texto": "Ahora: push del migrado (git push -u origin HEAD) y su PR contra development. Despues, el texto de la PR."
+   },
+   {
+    "id": "cobertura",
+    "tipo": "espera",
+    "texto": "A la vez: git status en rescate y rescate.ps1 -Cobertura (78,8 %, falta el 80 %).",
+    "aLaVez": true
+   },
+   {
+    "id": "cierre-4",
+    "tipo": "comando",
+    "comando": "cierre",
+    "nota": "Cuando acaben el 66 y -Cobertura: otro cierre, sin prueba. Despues, git push del migrado."
    },
    {
     "id": "push-configmap",
     "tipo": "espera",
-    "texto": "Con el 66 hecho: push del configmap a una rama nueva, con su PR. Cuando te lo diga."
+    "texto": "Despues del cierre: push del configmap a una rama nueva, con su PR."
+   },
+   {
+    "id": "sonar",
+    "tipo": "espera",
+    "texto": "Cuando la PR tenga el analisis: el xlsx y rescate.ps1 -Sonar, sin ajustes."
    }
   ],
   "2": [

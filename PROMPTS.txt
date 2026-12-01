@@ -210,10 +210,28 @@ Solo lee: sin cambios, sin commits y sin push. Escribe en espanol el texto de la
 ---
 
 BATCH 1
-Hecho: el PROMPT 62 (un commit en el configmap, sin push; CODEOWNERS y el workflow, como en el remoto). Quedan unos 31 <PENDIENTE> por entorno.
-1. Ahora, en su repo de configmap: PROMPT 66 en una ventana nueva.
-2. A la vez, en la carpeta del migrado: PROMPT 56 en otra ventana nueva. Solo lee. Su punto 5 (el configmap) puede salir a medias por el 66: lo miro yo.
-3. Mandame la foto del final de cada uno. Despues va el push del migrado a una rama nueva, con su PR.
+Hecho: el PROMPT 56, limpio en el migrado (rama, Java y parent como la referencia; los 7 jobs con casos iguales). El 66 sigue en el configmap: dejalo acabar.
+1. Ahora, el push del migrado. En PowerShell, en la carpeta del migrado:
+---
+git status -sb
+---
+Si dice behind o diverged, para y mandame la foto. Si solo dice ahead:
+---
+git push -u origin HEAD
+gh pr create --base development --fill
+---
+Si gh dice que ya hay una PR, vale: el push la actualiza. Despues, en una ventana nueva de Copilot en la carpeta del migrado, el TEXTO DE LA PR (arriba, antes de BATCH 1), y pegalo en la descripcion de la PR.
+2. A la vez, la cobertura (78,8 %; hace falta el 80 %). En PowerShell, en la carpeta java-scripts:
+---
+git -C "<migrado>-rescate" status --short
+---
+Si no saca nada:
+---
+.\rescate.ps1 -Repo "<migrado>" -Cobertura
+---
+Si saca algo (por ejemplo pom.xml), no lo lances: mandame la foto. Mientras corre, nada de Copilot en la carpeta de rescate.
+3. Mandame la foto del final del 66 y la de -Cobertura. Despues: otro cierre (sin prueba), git push del migrado y el push del configmap a una rama nueva.
+4. El PROMPT 67 no hace falta en este batch: el parent ya es el de la referencia.
 
 BATCH 2
 Hecho: el cierre, el PROMPT 56 y los dos textos (el fichero de salida fuera de git en el migrado; en el configmap, la base de Spring Batch desde el Secret, las claves y la descripcion).
