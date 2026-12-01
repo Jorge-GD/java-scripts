@@ -178,20 +178,61 @@ Y la foto de su final.
 7. Sin prisa: en Sonar, Issues (Major y Code Smell), en Rule, pulsa "@Deprecated code marked for removal" (19) y mandame la foto de la lista.
 
 BATCH 3 (ba)
-Hecho: las dos PR, Sonar (46 de 47), el 70 (Spring Boot 4.0.8, 34 tests en verde), R1 y R2, y el configmap entero con su push (CM4, CM5 y CM6).
-Paso D1. La prueba completa paro: el test guardado del migrado no compila con Spring Batch 6 (lo cambiaste antes a mano y la herramienta no lo reescribe). Se arreglan solo sus imports, sin perder tus cambios. Ahora, en una ventana NUEVA de Copilot en la carpeta del migrado (la que no acaba en -rescate), pega esto:
+AHORA: R1 y, a la vez, C1 (y R3, si -Cobertura no esta ya en marcha).
+Hecho: las dos PR, Sonar (46 de 47), el 70 (Spring Boot 4.0.8, 34 tests en verde) y el configmap con su push (cert desde pre, clave del driver, una sola /).
+
+== REPO DEL MIGRADO ==
+R1. Arreglar el test guardado del migrado: no compila con Spring Batch 6 (lo cambiaste antes a mano y la herramienta no lo reescribe). Solo sus imports, sin perder tus cambios.
+Donde: Copilot, ventana NUEVA, en la carpeta del migrado (la que no acaba en -rescate).
 ---
 Arregla solo el test guardado del migrado de la prueba local: migracion-*\prueba-local\arnes\migrado. No toques src ni pom.xml del migrado ni la carpeta de rescate; ningun commit en ningun repo. No hagas commits en el repo del original y no deshagas el que hay.
 El migrado ha pasado a Spring Boot 4 y Spring Batch 6 en su rama de rescate, y este test ya no compila: no encuentra Job ni JobExecution en org.springframework.batch.core, y no existe el paquete org.springframework.batch.core.explore. Cambia solo los imports que Spring Batch 6 ha movido: copia como lo hacen los tests de la carpeta de rescate (la del migrado acabada en -rescate), que ya compilan con Batch 6. No cambies lo que comprueba el test ni lo que simula. Si hace falta cambiar algo mas que un import, no lo cambies: dime que y por que. Antes de cambiar, guarda una copia de cada fichero fuera de los repos (en $env:TEMP) para el diff.
 Comprobacion final: que el arnes compila (copialo encima del suyo en la carpeta del migrado acabada en -prueba-local, que es donde lo pone prueba-local.ps1, y alli mvn -B -q test-compile); git diff --no-index de cada copia frente al fichero nuevo, en el que solo cambian lineas de import; y la busqueda de imports viejos en arnes\migrado (Select-String "org.springframework.batch.core.(Job|JobExecution|JobParameters|Step[A-Za-z]*|explore)[.;]"), que no debe sacar nada.
 Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
 ---
-Mandame la foto. Despues, relanza la prueba igual que antes (sin -Rehacer):
+Al acabar: la foto. Despues, R2.
+
+R2. La prueba completa, otra vez (despues de R1).
+Donde: PowerShell, en la carpeta java-scripts.
 ---
 .\prueba-local.ps1 -Legacy "<original>" -Migrado "<migrado>"
 ---
-Mandame la foto del final, y la de -Cobertura cuando acabe. No uses los git merge que saca rescate.ps1 al final: eso lo hace el cierre.
-Paso CM7. A la vez que el D1 (no toca el migrado): has decidido que las rutas locales del contenedor van como en la referencia. En una ventana NUEVA de Copilot en la carpeta del configmap, pega esto:
+Sin -Rehacer. Mientras corre: nada de Copilot ni de git en la carpeta de rescate.
+Al acabar: la foto del final.
+
+R3. La cobertura (si no esta ya en marcha; puede ir a la vez que R1 y R2).
+Donde: PowerShell, en la carpeta java-scripts.
+---
+.\rescate.ps1 -Repo "<migrado>" -Cobertura
+---
+No uses los git merge que saca al final: eso lo hace el cierre.
+Al acabar: la foto del final.
+
+R4. El cierre (despues de R2, R3 y C1).
+Donde: PowerShell, en la carpeta java-scripts.
+---
+.\migracion.ps1 -Legacy "<original>" -Migrado "<migrado>" -Cierre
+---
+Al acabar: la foto del final. Si cambia el configmap, C2.
+
+R5. El PROMPT 56 (arriba; solo lee).
+Donde: Copilot, ventana NUEVA, en la carpeta del migrado.
+Al acabar: la foto. Si sale limpio, R6.
+
+R6. El push del migrado (su PR ya existe y se actualiza sola).
+Donde: PowerShell, en la carpeta del migrado.
+---
+git status -sb
+---
+Si dice behind o diverged, para y mandame la foto. Si no:
+---
+git push
+---
+Al acabar: la foto.
+
+== CONFIGMAP ==
+C1. Rutas locales del contenedor como en la referencia (lo has decidido tu); las carpetas del inventario, solo en el SFTP. No toca el migrado.
+Donde: Copilot, ventana NUEVA, en la carpeta del configmap.
 ---
 Seguimiento de la PR del configmap. Decision del usuario: las rutas del disco local del contenedor van como en el configmap de referencia.
 1. Quita file.input, file.output y file.backup de pre, pro y cert, y cualquier otra ruta del disco local del contenedor, si la referencia no las pone. Para la otra ruta de salida que tiene el configmap (la que no empieza por file. ni por sftp.), mira antes en el codigo del migrado si es una ruta local o del SFTP (fichero:linea).
@@ -201,15 +242,19 @@ Un commit y git push (la PR del configmap se actualiza sola).
 Comprobacion final: una tabla clave | entorno | quitada o se queda | valor por defecto del migrado (fichero:linea) | la referencia; git status limpio, git log --oneline -3 y la salida del push.
 Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
 ---
-Mandame la foto.
-Paso D2. Cuando acaben las dos, el cierre, en la carpeta de los scripts:
+Al acabar: la foto del final (Copilot ya hace el push).
+
+C2. El push del configmap, solo si el cierre (R4) lo cambia.
+Donde: PowerShell, en la carpeta del configmap.
 ---
-.\migracion.ps1 -Legacy "<original>" -Migrado "<migrado>" -Cierre
+git status -sb
+git push
 ---
-Mandame la foto. Si el cierre cambia el configmap: git push en su carpeta.
-Paso D3. El PROMPT 56 en una ventana NUEVA de Copilot en la carpeta del migrado. Solo lee. Mandame la foto.
-Paso D4. Con el 56 limpio: git push en la carpeta del migrado (la PR del migrado se actualiza sola).
-Configmap: cuando quieras, en la ventana de Copilot del configmap, el TEXTO DE LA PR (arriba, antes de BATCH 1), y pegalo en la descripcion de su PR.
+Al acabar: la foto. Si GitHub lo rechaza, mandamela.
+
+C3. El texto de la PR del configmap (cuando quieras).
+Donde: Copilot, la ventana del configmap.
+Al acabar: pega el TEXTO DE LA PR (arriba) en esa ventana y copia su resultado en la descripcion de la PR del configmap.
 
 BATCH 4 (cs)
 AHORA: R1.
@@ -242,8 +287,31 @@ Al acabar: la foto del final.
 Nada pendiente.
 
 BATCH 5 (le)
-Hecho: el 56, el 66, -Cobertura (77,1 %), el cierre 3 y -Sonar; en el configmap, las rutas del SFTP desde el inventario y con una sola /, y la base de negocio con su propio Secret; la primera version de la guia de PRE; el migrado tiene su PR 2. Configmap: vale la PR 1 (clon bueno, commits sin subir); la 2 se cierra. Copilot nunca en la copia del configmap con sufijo.
-1. Configmap (push hecho a la PR 1). Ahora, a la vez que el paso 2: en la ventana de Copilot del configmap (clon bueno), este seguimiento (decision del usuario: las rutas locales del contenedor, como la referencia):
+AHORA: R1 y, a la vez, C1.
+Hecho: el 56, el 66, -Cobertura (77,1 %), el cierre 3, -Sonar y la prueba completa (9 casos, 9 iguales); el migrado tiene su PR 2. Configmap: rutas del SFTP desde el inventario y con una sola /, la base de negocio con su propio Secret, y push a la PR 1 (la 2 se cierra). Copilot nunca en la copia del configmap con sufijo.
+
+== REPO DEL MIGRADO ==
+R1. El cierre 4.
+Donde: PowerShell, en la carpeta java-scripts.
+---
+.\migracion.ps1 -Legacy "<original>" -Migrado "<migrado>" -Cierre
+---
+Al acabar: la foto del final.
+
+R2. El push del migrado (despues de R1).
+Donde: PowerShell, en la carpeta del migrado.
+---
+git push
+---
+Al acabar: el TEXTO DE LA PR (arriba) en una ventana NUEVA de Copilot en la carpeta del migrado, y pegalo en la PR 2. Anade: un test nuevo fija algo que parece un error (una transformacion pierde la marca de tiempo del cliente): que lo revise el senior. La PR 1 del migrado (la vieja), no la toques esta noche. Cuando Sonar analice la PR 2: la foto de la cobertura (umbral 65 %; si no llega, PROMPT 68) y de los Major (menos de 50).
+
+R3. El PROMPT 71, la guia de prueba en PRE (cuando tengas el despliegue en PRE; no esta noche).
+Donde: Copilot, ventana NUEVA, en la carpeta del migrado.
+Al acabar: la foto.
+
+== CONFIGMAP ==
+C1. Las rutas locales del contenedor, como la referencia (decision del usuario).
+Donde: Copilot, la MISMA ventana del configmap, en la carpeta del clon bueno (la que no tiene sufijo).
 ---
 Seguimiento. No escribas contrasenas ni valores de secretos. Sin push. No toques .github. Cita fichero:linea de todo.
 1. Las rutas locales del contenedor (las de su propio disco: salida local, entrada, copia, trabajo y similares; no las del SFTP) van como en el repo de configmap de referencia en ese entorno. Si la referencia no pone esa clave, quitala de este repo en todos los entornos: vale el valor por defecto del migrado. Di cual es ese valor por defecto (fichero:linea) y si es una carpeta del contenedor como las de la referencia; si no lo es (por ejemplo "." o una ruta de Windows), dilo, pero no cambies el codigo.
@@ -252,9 +320,14 @@ Seguimiento. No escribas contrasenas ni valores de secretos. Sin push. No toques
 4. Comprobacion final: una fila por clave de ruta: clave | entorno | antes | ahora (o quitada) | de donde sale; los valores por defecto que no son una carpeta del contenedor; git status -sb y git log --oneline -3.
 Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
 ---
-   Mandame la foto. Si no hay que tocar el codigo: git push en el clon bueno y, despues, el TEXTO DE LA PR en esa ventana, para la PR 1. Anade: los Secret nuevos que tiene que crear plataforma (solo su nombre y sus claves: el de la base de negocio y el del SFTP); que CERT usa los valores de PRE; y que el staging y el puerto del SFTP no se ponen porque el original no los tenia (el migrado usa el temporal y el 22).
-2. Migrado: -Sonar hecho (33 arregladas, el Bug tambien; quedan 3 Code Smell Major: no hace falta -Reintentar). Prueba completa hecha: 9 casos, 9 iguales. Ahora, a la vez que el paso 1: el cierre 4 (la misma linea del cierre 3, con -Cierre). Despues, en la carpeta del migrado, git push. Despues, en una ventana NUEVA de Copilot en el migrado, el TEXTO DE LA PR (arriba) y pegalo en la PR 2. Anade: un test nuevo fija algo que parece un error (una transformacion pierde la marca de tiempo del cliente): que lo revise el senior. La PR 1 del migrado (la vieja), no la toques esta noche. Con el analisis nuevo de Sonar: la cobertura (umbral 65 %; si no llega, PROMPT 68) y menos de 50 Major.
-3. Cuando tengas el despliegue en PRE, no esta noche: el PROMPT 71 (la guia de prueba en PRE), en una ventana NUEVA de Copilot en la carpeta del migrado.
+Al acabar: la foto. Si dice que un valor por defecto del migrado no es una carpeta del contenedor, espera: es un cambio en el repo del migrado. Si no, C2.
+
+C2. El push y el texto de la PR 1 (despues de C1).
+Donde: PowerShell, en la carpeta del clon bueno.
+---
+git push
+---
+Al acabar: el TEXTO DE LA PR (arriba) en la ventana de Copilot del configmap, y pegalo en la PR 1. Anade: los Secret nuevos que tiene que crear plataforma (solo su nombre y sus claves: el de la base de negocio y el del SFTP); que CERT usa los valores de PRE; y que el staging y el puerto del SFTP no se ponen porque el original no los tenia (el migrado usa el temporal y el 22).
 
 Para la CI de la PR de cada batch (la misma en todos): el parent del pom tiene que ser el de la referencia (Spring Boot 4). Miralo en unos segundos (Select-String -Path "<carpeta del migrado>\pom.xml","<carpeta de la referencia>\pom.xml" -Pattern "<parent>" -Context 0,4) o en el 56. Si no es el mismo: PROMPT 70 en rescate, antes de la siguiente prueba completa. Si despues la prueba completa para porque el test guardado del migrado (migracion-*\prueba-local\arnes\migrado) no compila: no uses -RehacerArnes, que pierde los arreglos a mano; en una ventana NUEVA de Copilot en la carpeta del migrado, cambia solo los imports de ese arnes como los de los tests de rescate, sin tocar lo que comprueba, y relanza la prueba. Si la cobertura del cierre es menor del 80 %: .\rescate.ps1 -Repo "<carpeta del migrado>" -Cobertura (a la vez que la prueba completa, si toca) y otra vez el cierre. Sonar, cuando su PR tenga el analisis: rescate.ps1 -Sonar con el xlsx, y despues la prueba completa, el cierre y el push.
 
