@@ -619,7 +619,7 @@ window.PLAN = {
    {
     "id": "sonar",
     "tipo": "espera",
-    "texto": "Con la PR analizada: rescate.ps1 -Sonar, sin ajustes, con el xlsx de la rama de la PR (nunca de main ni de development). Al final, menos de 50 Major (mejor 40). Despues, otro cierre."
+    "texto": "Con la PR analizada: rescate.ps1 -Sonar, sin ajustes, con el xlsx del ultimo analisis del codigo migrado (la fecha, y Path con rutas del migrado). Al final, menos de 50 Major (mejor 40). Despues, otro cierre."
    }
   ]
  },
