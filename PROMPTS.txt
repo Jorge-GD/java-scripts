@@ -1,5 +1,5 @@
 QUE TOCA AHORA (se rehace al publicar; los dos primeros son los activos: los demas, solo cuando los activos esperan algo largo)
-1. BATCH 3 (ba) [ACTIVO]: R2.
+1. BATCH 3 (ba) [ACTIVO]: R1 (antes del cierre). Si ya lanzaste R2, deja que acabe y haz R1 despues.
 2. BATCH 1 (ls) [ACTIVO]: C1 y, a la vez, R1 (la foto del resumen de la prueba).
 3. BATCH 5 (le): .\paso.ps1 5 -Configurar con las carpetas sin sufijo. Despues, R2.
 4. BATCH 2 (cl): R1 (segundos) y R2; a la vez, C1.
@@ -270,11 +270,25 @@ git push
 Al acabar: la foto. Su PR se actualiza sola.
 
 BATCH 3 (ba)
-AHORA: R2.
+AHORA: R1 (antes del cierre). Si ya lanzaste R2, deja que acabe y haz R1 despues.
 Hecho: las dos PR, Sonar (46 de 47), el 70 (Spring Boot 4), -Cobertura (86,1 %), la prueba completa (0 distintos) y en el configmap las rutas locales quitadas, con su push.
 
 == REPO DEL MIGRADO ==
-R2. El cierre (antes, una vez: git pull en la carpeta java-scripts, sin ningun .ps1 corriendo).
+R1. Las carpetas locales: que hace la referencia (solo lee; antes del cierre).
+Donde: Copilot, ventana NUEVA, en la carpeta del migrado.
+---
+Solo lees: no cambies nada en ningun repo.
+Quiero saber si el migrado puede usar "." (la carpeta de trabajo del contenedor) para sus ficheros locales, como hace hoy.
+1. En <carpeta de la referencia> (el batch de referencia, ya desplegado): el valor por defecto de sus carpetas del disco local del contenedor (file.input, file.output, file.backup y parecidas) en src/main/resources, con fichero:linea.
+2. Si el configmap de referencia las pone, y con que valor, en pre, pro y cert. Su carpeta esta en la clave "referencia" de <carpeta del migrado>\migracion-<batch>\datos\configmap.json.
+3. En el codigo mas nuevo del migrado, el de <carpeta de rescate>: el valor por defecto de esas claves (fichero:linea) y si el job escribe, mueve o borra ficheros en ellas (fichero:linea).
+4. En el Dockerfile de cada uno, si lo hay: el WORKDIR y el USER.
+Comprobacion final: una tabla clave | defecto en la referencia | configmap de la referencia (pre, pro, cert) | defecto en el migrado | uso en el migrado; y una linea: "la referencia usa una carpeta relativa" o "la referencia usa una carpeta absoluta: <su patron>".
+Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
+---
+Al acabar: la foto del final. Con ella te digo si hay que cambiar algo antes del cierre.
+
+R2. El cierre (despues de R1; antes, una vez: git pull en la carpeta java-scripts, sin ningun .ps1 corriendo).
 Donde: PowerShell, en la carpeta java-scripts.
 ---
 .\migracion.ps1 -Legacy "<original>" -Migrado "<migrado>" -Cierre

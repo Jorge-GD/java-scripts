@@ -521,10 +521,15 @@ window.PLAN = {
     "hecho": true
    },
    {
+    "id": "ref-locales",
+    "tipo": "espera",
+    "texto": "Ahora, paso R1, antes del cierre: que carpeta local usa la referencia (solo lee). Con su foto se decide si cambia el valor por defecto del migrado."
+   },
+   {
     "id": "cierre-4",
     "tipo": "comando",
     "comando": "cierre",
-    "nota": "Ahora, paso R2 (antes, git pull en java-scripts). Si avisa del e2e, no para."
+    "nota": "Paso R2, despues de R1 (antes, git pull en java-scripts). Si avisa del e2e, no para."
    },
    {
     "id": "p56-3",
