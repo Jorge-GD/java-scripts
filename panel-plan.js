@@ -227,7 +227,13 @@ window.PLAN = {
    {
     "id": "java-r5",
     "tipo": "espera",
-    "texto": "Ahora (R4 y R5): el trabajo del batch frente al original, y la Java del Dockerfile y del CD frente a la referencia; despues push (R6) y texto de la PR (R7).",
+    "texto": "Hecho el 01-12: Java 21 como la referencia; nada de .github; el configmap sin PENDIENTE. R4: FALTA @Repository y DataSource en el migrado.",
+    "hecho": true
+   },
+   {
+    "id": "falta-r6",
+    "tipo": "espera",
+    "texto": "Ahora (R6): un Copilot que solo lee mira los dos FALTA; a la vez, el push del configmap (C7).",
     "aLaVez": true
    },
    {

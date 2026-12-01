@@ -1,5 +1,5 @@
 QUE TOCA AHORA (se rehace al publicar; los dos primeros son los activos: los demas, solo cuando los activos esperan algo largo)
-1. BATCH 1 (ls) [ACTIVO]: git pull; despues R4, R5 y C6, a la vez.
+1. BATCH 1 (ls) [ACTIVO]: R6 (Copilot, solo lee) y, a la vez, C7 (push del configmap).
 2. BATCH 5 (le) [ACTIVO]: R14 (que clase arranca el jar; segundos, solo lee). R7 (texto de la PR 2) espera a R14.
 3. BATCH 2 (cl): R4, R5, R10, R12 y R13 a la vez (cada uno en su ventana); a la vez, C2 y luego C3.
 4. BATCH 3 (ba): espera a que acabe R9 (foto del final) y despues R10 (la version 2.0.0 de la libreria; solo lee; sin IA). El push del migrado NO.
@@ -115,92 +115,36 @@ Si el cierre para por un conflicto: abre una ventana nueva de Copilot en la carp
 TEXTO DE LA PR: ahora es el PROMPT 72 (arriba).
 
 BATCH 1 (ls)
-AHORA: git pull; despues R4, R5 y C6, a la vez.
-Hecho: -Sonar y S3749; la prueba completa (42 iguales, 0 distintos, 13 sin probar); el cierre; el 56 (codigo bien; pendiente de plataforma: perfiles y SFTP); R4 (ahead 19; el log de la prueba con 5 diferencias es del 30-11, el resultado bueno es el de hoy); en el configmap, la URI de la base y el correo (C4) y el SFTP y el lanzamiento (C5); la Java del despliegue, 21 como la referencia.
+AHORA: R6 (Copilot, solo lee) y, a la vez, C7 (push del configmap).
+Hecho: -Sonar y S3749; la prueba completa (42 iguales, 0 distintos, 13 sin probar); el cierre; el 56; la Java del despliegue (21 como la referencia); nada de .github en los commits nuevos; en el configmap, la base, el correo y el host del SFTP desde su Secret, sin PENDIENTE en pre y pro.
 
 == REPO DEL MIGRADO ==
-R4. El trabajo del batch: el migrado hace lo que hace el original (solo lee; paso nuevo, el R4 de antes ya esta hecho).
-Donde: PowerShell, en la carpeta del migrado.
+R6. Los dos FALTA del trabajo del batch (solo lee).
+Donde: Copilot, ventana NUEVA, en la carpeta del migrado.
 ---
-& {
-  # Solo lee. Cuenta, en src\main del original y del migrado, lo que hace trabajo de verdad (acceso a datos, lectores, escritores).
-  # Si el migrado tiene mucho menos que el original, puede faltar logica: no se hace push hasta mirarlo (B3, 01-12).
-  $lados = [ordered]@{ original = '<original>'; migrado = '<migrado>' }
-  $pat = '@SpringBootApplication|JdbcTemplate|NamedParameterJdbcTemplate|@Repository|JpaRepository|CrudRepository|EntityManager|@Query|DataSource|ItemReader|ItemProcessor|ItemWriter|\bSELECT\b|\bINSERT\b|\bUPDATE\b|\bDELETE\b|MERGE INTO|JavaMailSender|MimeMessage|ChannelSftp|RestTemplate|WebClient|RestClient'
-  $tabla = @{}
-  foreach ($l in $lados.Keys) {
-    $raiz = Join-Path $lados[$l] 'src\main'
-    if (-not (Test-Path -LiteralPath $raiz)) { throw "No existe $raiz" }
-    $fs = @(Get-ChildItem -LiteralPath $raiz -Recurse -File | Where-Object { $_.Extension -in '.java', '.xml', '.sql' })
-    $lineas = 0; foreach ($f in $fs) { if ($f.Extension -eq '.java') { $lineas += @(Get-Content -LiteralPath $f.FullName).Count } }
-    $tabla["(lineas .java)|$l"] = $lineas
-    foreach ($m in @($fs | Select-String -Pattern $pat -AllMatches -CaseSensitive | ForEach-Object { $_.Matches })) { $k = "$($m.Value)|$l"; $tabla[$k] = 1 + [int]$tabla[$k] }
-  }
-  $nombres = @($tabla.Keys | ForEach-Object { $_.Split('|')[0] } | Sort-Object -Unique)
-  '{0,-28} {1,9} {2,9}' -f 'que', 'original', 'migrado'
-  foreach ($n in $nombres) {
-    $o = [int]$tabla["$n|original"]; $g = [int]$tabla["$n|migrado"]
-    $marca = ''; if ($n -eq '@SpringBootApplication' -and $g -gt 1) { $marca = '  <- MAS DE UNA: mira cual arranca en el jar (B5, 01-12)' } elseif ($o -gt 0 -and $g -eq 0) { $marca = '  <- FALTA en el migrado' } elseif ($o -ge 4 -and $g * 2 -lt $o) { $marca = '  <- menos de la mitad' }
-    '{0,-28} {1,9} {2,9}{3}' -f $n, $o, $g, $marca
-  }
-}
-& {
-  '== Commits de paridad (jobs que creo la herramienta; mejor que no salga ninguno)'
-  git log --oneline --grep 'rescate(paridad)'
-  if ($LASTEXITCODE -ne 0) { throw 'git fallo' }
-}
+Solo lee: no cambies ningun fichero y no hagas commits, stash ni push. No hagas commits en el repo del original y no deshagas el que hay. El original esta en <original> y el migrado en <migrado>. Un conteo en src\main de los dos dice que en el migrado faltan dos cosas que el original tiene: la anotacion @Repository (1 en el original, 0 en el migrado) y DataSource (2 en el original, 0 en el migrado). No hay commits de paridad.
+1. Para cada aparicion en el original (fichero:linea): que hace esa clase o ese uso (que lee o escribe, en que base o almacen y desde que paso o tasklet se llama).
+2. Para cada una, donde esta esa misma logica en el migrado (fichero:linea): la clase que lee o escribe lo mismo, con que anotacion o mecanismo, y desde que paso. Si no esta, dilo claro: FALTA.
+3. Si el DataSource del original solo sirve para el repositorio de jobs de Spring Batch (por ejemplo, para trabajar sin base relacional), dime como lo resuelve el migrado (fichero:linea) y si arranca sin base relacional.
+4. Lista los pasos o tasklets del migrado cuyo metodo principal solo escribe un log y no lee, escribe, envia ni llama a nada (fichero:linea). Si no hay ninguno, dilo.
+Comprobacion final: una tabla original fichero:linea | que hace | migrado fichero:linea | esta (si / no / no hace falta, y por que); la lista del punto 4; y git status -sb en <migrado> y en <original>, para ver que no has cambiado nada.
+Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
 ---
-Al acabar: la foto. Si no sale FALTA, ni menos de la mitad, ni MAS DE UNA, y no sale ningun commit de paridad, R5. Si sale algo de eso, para y mandame la foto: no hay push hasta mirarlo.
+Al acabar: la foto del final. Si todo esta (o no hace falta, con su motivo) y el punto 4 sale vacio, R7. Si sale algun FALTA, para: no hay push.
 
-R5. Nada de .github en los commits que vas a subir (la Java ya esta bien: 21, como la referencia).
-Donde: PowerShell, en la carpeta del migrado.
----
-& {
-'== Commits que tocan .github (las dos listas tienen que salir vacias)'
-git log --oneline '@{u}..HEAD' -- .github
-if ($LASTEXITCODE -ne 0) { throw 'git fallo' }
-git log --oneline origin/development..HEAD -- .github
-if ($LASTEXITCODE -ne 0) { throw 'git fallo' }
-'== fin'
-}
----
-Al acabar: la foto. Si entre las dos lineas == no sale ningun commit, y R4 salio bien, R6. Si no, para y mandame la foto.
-
-R6. El push del migrado (su PR ya existe y se actualiza sola).
+R7. El push del migrado (despues de R6, si salio bien; su PR ya existe y se actualiza sola).
 Donde: PowerShell, en la carpeta del migrado.
 ---
 git push
 ---
-Al acabar: la foto. Despues, R7.
+Al acabar: la foto. Despues, R8.
 
-R7. El PROMPT 72 (texto de la PR; solo lee), despues de R6.
+R8. El PROMPT 72 (texto de la PR; solo lee), despues de R7.
 Donde: Copilot, ventana NUEVA, en la carpeta del migrado.
 Al acabar: pegalo en la descripcion de la PR y anade, si no sale, que el test nuevo del mapper de persistencia fija dos comportamientos que parecen un error (un null sin comprobar y unas fechas que se pierden al pasar a dominio) y que los revise el senior; y tambien, si no sale, que 13 casos quedan sin probar en local (perfiles, varios pasos y una ejecucion que no acaba bien) y se prueban en pre; y como se lanza cada job: una ejecucion por job con SPRING_PROFILES_ACTIVE=<entorno>,<perfil del job> (la lista, en la PR del configmap); y un apartado Pendiente de plataforma: el perfil de cada job al lanzarlo, el SFTP (host y fichero de claves del servidor) y los Secret, todo en la PR del configmap. Mandame la foto.
 
 == CONFIGMAP ==
-C6. Mirar el configmap antes del push: nada de .github en sus commits.
-Donde: PowerShell, en la carpeta del configmap.
----
-& {
-git status -sb
-if ($LASTEXITCODE -ne 0) { throw 'git fallo' }
-'== Commits que tocan .github (las dos listas tienen que salir vacias)'
-git log --oneline '@{u}..HEAD' -- .github
-if ($LASTEXITCODE -ne 0) { throw 'git fallo' }
-git log --oneline origin/main..HEAD -- .github
-if ($LASTEXITCODE -ne 0) { throw 'git fallo' }
-'== PENDIENTE en pre y pro (tiene que salir vacio)'
-Get-ChildItem -Recurse -File | Where-Object { $_.FullName -notmatch '\\\.git\\' -and $_.FullName -match '\\(pre|pro)\\' } | Select-String -Pattern 'PENDIENTE' | ForEach-Object { '{0}:{1}' -f $_.Filename, $_.LineNumber }
-'== Lo que cambio el ultimo commit'
-git show --stat --oneline HEAD
-if ($LASTEXITCODE -ne 0) { throw 'git fallo' }
-git log --oneline -4
-'== fin'
-}
----
-Al acabar: la foto. Si dice behind o diverged, o sale algun commit debajo de .github, o algun PENDIENTE, para y mandame la foto. Si no, C7.
-
-C7. El push del configmap (despues de C6).
+C7. El push del configmap (C6 salio limpio: ya puedes).
 Donde: PowerShell, en la carpeta del configmap.
 ---
 git push
