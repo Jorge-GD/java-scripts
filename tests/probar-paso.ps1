@@ -103,7 +103,8 @@ Al acabar: la foto del final.
 R2. El cierre (despues de R1 y de C1).
 Donde: PowerShell, en la carpeta java-scripts.
 ---
-Write-Output 'sufijo=<sufijo>'
+Write-Output 'sufijo=<sufijo de las carpetas>'
+Write-Output 'xml=<parent></parent>'
 ---
 Al acabar: la foto del final.
 
@@ -511,11 +512,13 @@ $Pruebas['PowerShell: un <...> que queda se pide; sin respuesta no se lanza'] = 
   $r = Paso $e @('5', 'R2') @('XYZ')
   Igual 'sale con 0' 0 $r.Codigo
   Comprueba 'lanza el texto con el valor que se dio' (Tiene-Linea $r.Salida 'sufijo=XYZ') (Cola $r.Salida)
+  Comprueba 'una etiqueta XML sin espacio no se pide y queda igual' (Tiene-Linea $r.Salida 'xml=<parent></parent>') (Cola $r.Salida)
+  Comprueba 'solo pregunta por el hueco con espacios' (-not ($r.Salida -match 'Valor para <parent>')) (Cola $r.Salida)
   Comprueba 'el log lleva el texto ya con el valor' ((Lee $e.Scripts 'resultados/B5-le/R2-el-cierre-despues-de-r1-y-de-c1.txt').Contains("sufijo=XYZ")) ''
   $e2 = Nuevo-Escenario 'ps-pide-vacio'
   $r2 = Paso $e2 @('5', 'R2') @('')
   Igual 'sin respuesta: sale con 2' 2 $r2.Codigo
-  Comprueba 'dice que valor falta' ($r2.Salida -match '<sufijo>') (Cola $r2.Salida)
+  Comprueba 'dice que valor falta' ($r2.Salida.Contains('<sufijo de las carpetas>')) (Cola $r2.Salida)
   Comprueba 'y no lanza nada' (-not (Tiene-Linea $r2.Salida 'sufijo=') -and -not (Existe $e2 'resultados')) (Cola $r2.Salida)
 }
 
@@ -683,7 +686,8 @@ $Pruebas['-Ver: dice lo que lanzaria y no lanza nada'] = {
   Comprueba 'no lo lanza: sin la salida del paso' (-not (Tiene-Linea $r.Salida 'salida 1') -and -not (Tiene-Linea $r.Salida ('cwd=' + $e.Scripts))) (Cola $r.Salida)
   $r = Paso $e @('5', 'R2', '-Ver')
   Igual 'con un <...> que quedaria por pedir: sale con 0 sin preguntar' 0 $r.Codigo
-  Comprueba 'y lo deja como esta en el texto' ($r.Salida.Contains('<sufijo>')) (Cola $r.Salida)
+  Comprueba 'y lo deja como esta en el texto' ($r.Salida.Contains('<sufijo de las carpetas>')) (Cola $r.Salida)
+  Comprueba 'dice que huecos pedira, sin la etiqueta XML' (($r.Salida -match 'Te pedira: <sufijo de las carpetas>') -and -not ($r.Salida -match 'Te pedira:.*<parent>')) (Cola $r.Salida)
   Igual 'ningun -Ver deja resultados' $false (Existe $e 'resultados')
   $r = Paso $e @('5', 'R9', '-Ver')
   Igual 'un push con -Ver tampoco se lanza: sale con 4' 4 $r.Codigo

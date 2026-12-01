@@ -13,7 +13,8 @@ QUE HACE
   CopilotArgs de ajustes.json; el texto va en resultados\B<n>-<xx>\<id>-texto.md y -p solo dice que lo lea; con --add-dir de cada carpeta del
   batch que exista y de esa carpeta. Si el texto dice 'solo lee': nunca git commit, y no escribe, salvo que diga tambien 'solo escribes'.
   En el texto cambia <original>, <migrado>, <carpeta del migrado>, <carpeta de rescate>, <carpeta del configmap> y <carpeta de la
-  referencia> por sus carpetas. En un paso de PowerShell, cualquier otro <...> que quede se pide antes de lanzarlo.
+  referencia> por sus carpetas. En un paso de PowerShell, cualquier otro <...> con algun espacio (como <sufijo de las carpetas>) se pide antes de lanzarlo; uno de una sola
+  palabra (como la etiqueta <parent> de un Select-String) se queda como esta.
   Deja el resultado en resultados\B<n>-<xx>\<id>-<titulo>.txt (y en esa carpeta ultimo-repo.txt o ultimo-cm.txt, la copia del ultimo) y saca 13 lineas.
 
 USO
@@ -277,9 +278,10 @@ function Convert-Marcadores([string]$Texto) {
   return $Texto
 }
 
-# Los <...> que quedan en un texto de PowerShell, sin repetir.
+# Los huecos que quedan en un texto de PowerShell, sin repetir: un <...> con algun espacio, como <sufijo de las carpetas>. Uno de una sola
+# palabra, como la etiqueta <parent> de un Select-String, es parte del comando y se queda como esta (B2, 01-12).
 function Get-Pendientes([string]$Texto) {
-  return @([regex]::Matches($Texto, '<[A-Za-z][^<>\r\n]*>') | ForEach-Object { $_.Value } | Select-Object -Unique)
+  return @([regex]::Matches($Texto, '<[A-Za-z][^<>\r\n]* [^<>\r\n]*>') | ForEach-Object { $_.Value } | Select-Object -Unique)
 }
 
 function Read-Pendientes([string]$Texto) {
@@ -437,7 +439,7 @@ function Show-Ver($Paso, $Plan, [string]$Dir, [string]$Texto, [string[]]$ArgsCop
   Info '--- Texto ---'
   Info $Texto
   Info '---'
-  if ($Plan.Tipo -eq 'PowerShell' -and (Get-Pendientes $Texto).Count -gt 0) { Info 'Los <...> que quedan se piden al lanzarlo.' }
+  if ($Plan.Tipo -eq 'PowerShell' -and (Get-Pendientes $Texto).Count -gt 0) { Info ('Te pedira: ' + ((Get-Pendientes $Texto) -join ', ')) }
 }
 
 # Hace lo que toca con un paso. Devuelve su codigo de salida: 0, 1 (el paso fallo), 3 (manual) o 4 (push); un error de uso sale con 2.
