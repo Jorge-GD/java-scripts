@@ -29,6 +29,9 @@ y para PowerShell 7.
       principio) de como traer el .git del repo de configmap del batch. En la tabla por entorno, una fila pendiente cuya variable ya tiene valor en un fichero del entorno (no puesto por el
       script sin IA ni en un comentario) sale 'a mano' (configmap.json: estado 'a mano'; PENDIENTE.md: puesto a mano, compruebalo).
       PENDIENTE.md dice ademas que variables con ${X:defecto} siguen pendientes y ninguna referencia pone (Get-ConDefectoConfigMap): solo informa, no cambia ningun fichero.
+      Comprobaciones sin IA (Get-ComprobacionesConfigMap): al final, avisos (nunca cambian el codigo de salida ni hacen fallar la fase) en datos\comprobaciones-configmap.json, en
+      PENDIENTE.md y en pantalla (con 'Ya existe', solo leen la carpeta que hay y dejan su fichero en datos): codigo-sin-valor, inventario-sin-destino, ruta-sftp, fijo-pre-pro, sobra y ruta-local. Un nombre de variable del configmap sale de una linea
+      'algo.variables.<nombre>=valor' o de un '"variable":"<nombre>"' (Read-VariablesEntornoConfigMap).
 
   Guardas (las comprueba el script, siempre)
       (a) cada variable no secreta sale en algun fichero del entorno, con su valor en su linea (o con <PENDIENTE> si no se sabe);
@@ -58,6 +61,8 @@ $CmMinLetras = 4        # la parte del nombre que cambia tiene que tener al meno
 $CmMinSecreto = 4       # un valor de un secreto con menos caracteres no se vigila (saldria en cualquier sitio)
 $CmMarca = '<PENDIENTE(?::[^>]*)?>'
 $CmComentario = '^\s*(#|//|;)'   # una linea de comentario no cuenta como valor
+$CmRutaCarpeta = @('file', 'files', 'fichero', 'ficheros', 'path', 'dir', 'directory', 'folder', 'ruta', 'carpeta')   # los trozos del nombre de una propiedad que es una carpeta o un fichero...
+$CmRutaUso = @('input', 'output', 'backup', 'entrada', 'salida', 'copia', 'tmp', 'temp', 'in', 'out')                   # ... y los que dicen para que (ruta-local: las dos listas)
 $CmE = [string][char]0xE9
 $CmI = [string][char]0xED
 $CmO = [string][char]0xF3
@@ -453,7 +458,7 @@ function Get-FicherosReferenciaConfigMap([string]$Ref) {
 }
 
 # ================================ TABLAS ================================
-# Por variable y entorno: estado 'valor' (con su valor), 'secreto' (sin valor) o 'pendiente'. Pares: variable -> clave del inventario (la que ha dicho la IA).
+# Por variable y entorno: estado 'valor' (con su valor; una ruta que empieza por barras lleva una sola), 'secreto' (sin valor) o 'pendiente'. Pares: variable -> clave del inventario (la que ha dicho la IA).
 function Get-TablaEntornoConfigMap($Variables, $Pares, $Secretas, $InvEntorno) {
   $res = @()
   foreach ($v in $Variables) {
@@ -463,7 +468,7 @@ function Get-TablaEntornoConfigMap($Variables, $Pares, $Secretas, $InvEntorno) {
     $fila = [pscustomobject]@{ variable = $n; clave = $clave; estado = 'pendiente'; valor = '' }
     if ($Secretas.ContainsKey($n)) { $fila.estado = 'secreto' }
     elseif ($clave -and $InvEntorno.Tiene -and $InvEntorno.Claves.ContainsKey($clave)) {
-      $val = (([string]$InvEntorno.Claves[$clave]) -replace '\r?\n', ' ').Trim()
+      $val = ((([string]$InvEntorno.Claves[$clave]) -replace '\r?\n', ' ').Trim()) -replace '^/{2,}', '/'   # una ruta con barras de mas al principio (///x) va con una sola
       if ($val) { $fila.estado = 'valor'; $fila.valor = $val }
     }
     $res += $fila
@@ -1196,6 +1201,13 @@ function Get-TextoPendienteConfigMap($D) {
   $l.Add('')
   if (@($D.atascadas).Count -eq 0) { $l.Add('Ninguna.') }
   else { foreach ($x in $D.atascadas) { $l.Add("- $tilde$($x.id)$tilde $($x.motivo)") } }
+  $compr = @($D.comprobaciones | Where-Object { $_ })
+  if ($compr.Count -gt 0) {
+    $l.Add('')
+    $l.Add('## Comprobaciones sin IA')
+    $l.Add('')
+    foreach ($x in $compr) { $l.Add('- ' + (Get-TextoComprobacionConfigMap $x)) }
+  }
   $l.Add('')
   $l.Add('## Ficheros que has cambiado')
   $l.Add('')
@@ -1229,6 +1241,251 @@ function Get-TextoPendienteConfigMap($D) {
   return (Hide-SecretosConfigMap ($l -join "`n"))
 }
 
+# ============================ COMPROBACIONES SIN IA ============================
+# Avisos, nunca errores: no cambian el codigo de salida ni hacen fallar la fase. Cada uno es { tipo, clave, variable, entornos, fichero, linea, mensaje }; lo que no aplica va
+# vacio y el mensaje sale sin ningun valor de secreto.
+function New-ComprobacionConfigMap([string]$Tipo, [string]$Mensaje, [string]$Clave = '', [string]$Variable = '', [string[]]$Entornos = @(), [string]$Fichero = '', $Linea = '') {
+  return [pscustomobject]@{ tipo = $Tipo; clave = $Clave; variable = $Variable; entornos = @($Entornos); fichero = $Fichero; linea = $Linea; mensaje = (Hide-SecretosConfigMap $Mensaje) }
+}
+
+# Un aviso en una linea: tipo, mensaje y, si lo tiene, fichero:linea.
+function Get-TextoComprobacionConfigMap($C) {
+  $t = "$($C.tipo): $($C.mensaje)"
+  if ($C.fichero) { $t += " ($($C.fichero):$($C.linea))" }
+  return $t
+}
+
+# Los entornos para un mensaje: en mayusculas y separados por comas.
+function Join-EntornosConfigMap([string[]]$Entornos) { return ((@($Entornos) | ForEach-Object { $_.ToUpperInvariant() }) -join ', ') }
+
+# El nombre como lo busca Spring en una variable de entorno: en mayusculas y con . y - cambiados por _.
+function Get-NombreRelajadoConfigMap([string]$Nombre) { return ($Nombre.ToUpperInvariant() -replace '[.\-]', '_') }
+
+# $Variable sale como nombre entero en el texto de la referencia ($TextoRef: todos sus ficheros)?
+function Test-EnReferenciaConfigMap([string]$TextoRef, [string]$Variable) { return [regex]::IsMatch($TextoRef, (Get-ReVariableConfigMap $Variable)) }
+
+# Las variables que el configmap $Destino pone en el entorno $Entorno (los ficheros de config/<entorno>/), una por nombre: nombre, valor (sin comillas; vacio en un secreto), fichero y
+# linea. Un nombre sale de una linea 'algo.variables.<nombre>=valor' o de un '"variable":"<nombre>"' (los secretos); una linea de comentario no cuenta.
+function Read-VariablesEntornoConfigMap([string]$Destino, [string]$Entorno) {
+  $res = New-Object 'System.Collections.Generic.List[object]'
+  $vistos = New-Object 'System.Collections.Generic.HashSet[string]'
+  $carpeta = [string]$Cfg.ConfigMapCarpeta + '/' + $Entorno
+  $dir = Join-Ruta $Destino $carpeta
+  if (-not (Test-Path -LiteralPath $dir -PathType Container)) { return @() }
+  foreach ($rel in @(Get-FicherosSinGit $dir)) {
+    $ls = @((Read-TextoConfigMap (Join-Ruta $dir $rel)) -split '\r?\n')
+    for ($i = 0; $i -lt $ls.Count; $i++) {
+      if ($ls[$i] -match $CmComentario) { continue }
+      $valor = ''
+      $m = [regex]::Match($ls[$i], '^\s*(?:[^\s=:#"]*?\.)?variables\.([^\s=:]+)\s*[=:]\s*(.*)$')
+      if ($m.Success) { $valor = [regex]::Replace($m.Groups[2].Value.Trim(), '^(["''])(.*)\1$', '$2') }
+      else { $m = [regex]::Match($ls[$i], '"variable"\s*:\s*"([^"]+)"') }
+      if ($m.Success -and $vistos.Add($m.Groups[1].Value)) { $res.Add([pscustomobject]@{ nombre = $m.Groups[1].Value; valor = $valor; fichero = "$carpeta/$rel"; linea = $i + 1 }) }
+    }
+  }
+  return $res.ToArray()
+}
+
+# La variable de $Lista (la de Read-VariablesEntornoConfigMap) que se llama como alguno de $Nombres; $null si ninguna.
+function Get-VariableEntornoConfigMap($Lista, [string[]]$Nombres) { return @($Lista | Where-Object { $Nombres -ccontains $_.nombre })[0] }
+
+# Lo que el codigo del migrado (src/main/java) lee del entorno: cada ${k} de un @Value (conDefecto si lleva :defecto) y cada System.getenv("K") literal, con su fichero y linea.
+function Get-LecturasCodigoConfigMap([string]$Migrado) {
+  $fallos = New-Object 'System.Collections.Generic.List[string]'
+  $res = New-Object 'System.Collections.Generic.List[object]'
+  foreach ($f in @(Get-FicherosCodigo $Migrado $fallos | Where-Object { $_.Rel -clike 'src/main/java/*.java' })) {
+    $t = [string]$f.Texto
+    foreach ($m in [regex]::Matches($t, '@Value\s*\(\s*(?:value\s*=\s*)?"((?:[^"\\]|\\.)*)"')) {
+      foreach ($p in [regex]::Matches($m.Groups[1].Value, '\$\{\s*([^}:\s]+)\s*([:}])')) {
+        $linea = $t.Substring(0, $m.Groups[1].Index + $p.Index).Split([char]10).Count
+        $res.Add([pscustomobject]@{ nombre = $p.Groups[1].Value; conDefecto = ($p.Groups[2].Value -ceq ':'); fichero = $f.Rel; linea = $linea })
+      }
+    }
+    foreach ($m in [regex]::Matches($t, 'System\.getenv\(\s*"([^"]+)"\s*\)')) {
+      $res.Add([pscustomobject]@{ nombre = $m.Groups[1].Value; conDefecto = $false; fichero = $f.Rel; linea = $t.Substring(0, $m.Index).Split([char]10).Count })
+    }
+  }
+  $res.Sort([System.Comparison[object]]{ param($a, $b) $c = [string]::CompareOrdinal($a.fichero, $b.fichero); if ($c -eq 0) { $c = $a.linea - $b.linea }; $c })
+  return $res.ToArray()
+}
+
+# 1. codigo-sin-valor: lo que lee el codigo sin defecto y no es una propiedad del migrado (Conocidas) tiene que ser (tal cual o en su forma relajada) una variable del configmap
+# en todos los entornos. Un aviso por nombre, en su primer sitio.
+function Get-AvisosCodigoSinValorConfigMap($Lecturas, $Conocidas, $Config) {
+  $res = New-Object 'System.Collections.Generic.List[object]'
+  $vistos = New-Object 'System.Collections.Generic.HashSet[string]'
+  foreach ($l in @($Lecturas | Where-Object { -not $_.conDefecto })) {
+    $k = [string]$l.nombre
+    if (-not $vistos.Add($k) -or $Conocidas.Contains((ConvertTo-ClaveCanonica $k))) { continue }
+    $nombres = @($k, (Get-NombreRelajadoConfigMap $k))
+    $faltan = @($Config.Keys | Where-Object { $null -eq (Get-VariableEntornoConfigMap $Config[$_] $nombres) })
+    if ($faltan.Count -eq 0) { continue }
+    $res.Add((New-ComprobacionConfigMap 'codigo-sin-valor' "el codigo lee $k y el configmap no la pone en $(Join-EntornosConfigMap $faltan)" $k $k $faltan $l.fichero $l.linea))
+  }
+  return $res.ToArray()
+}
+
+# 2. inventario-sin-destino: una clave del inventario que ninguna variable tiene por pareja, que no es una propiedad del migrado y que no esta exenta. Sin parejas no se comprueba.
+function Get-AvisosInventarioSinDestinoConfigMap($Inv, $Pares, $Conocidas, [string[]]$Exentos) {
+  $claves = @(Get-ClavesInventarioConfigMap $Inv)
+  if ($claves.Count -eq 0) { return @() }
+  if ($Pares.Count -eq 0) { return @(New-ComprobacionConfigMap 'inventario-sin-destino' 'sin emparejar: no se comprueba') }
+  $res = New-Object 'System.Collections.Generic.List[object]'
+  $emparejadas = @($Pares.Values)
+  foreach ($k in $claves) {
+    if (($emparejadas -ccontains $k) -or $Conocidas.Contains((ConvertTo-ClaveCanonica $k)) -or ($Exentos -ccontains $k)) { continue }
+    $en = @($Inv.Values | Where-Object { $_.Claves.ContainsKey($k) } | ForEach-Object { $_.Entorno })
+    $res.Add((New-ComprobacionConfigMap 'inventario-sin-destino' "la clave $k del inventario (en $(Join-EntornosConfigMap $en)) no tiene variable ni es una propiedad del migrado" $k '' $en))
+  }
+  return $res.ToArray()
+}
+
+# 3. ruta-sftp: una variable cuyo valor del inventario es una ruta (empieza por /) lleva en el configmap esa ruta, con una sola barra al principio. $Tablas: entorno -> su tabla.
+function Get-AvisosRutaSftpConfigMap($Tablas, $Config) {
+  $res = New-Object 'System.Collections.Generic.List[object]'
+  foreach ($e in $Tablas.Keys) {
+    foreach ($f in @($Tablas[$e] | Where-Object { $_.estado -ceq 'valor' -and ([string]$_.valor).StartsWith('/') })) {
+      $c = Get-VariableEntornoConfigMap $Config[$e] @([string]$f.variable)
+      if ($null -eq $c) { continue }
+      $donde = "$($f.variable) en $($e.ToUpperInvariant())"
+      if ($c.valor.StartsWith('//')) { $res.Add((New-ComprobacionConfigMap 'ruta-sftp' "$donde lleva // al principio ($($c.valor)): el inventario dice $($f.valor)" $f.clave $f.variable @($e) $c.fichero $c.linea)) }
+      elseif ($c.valor -cne $f.valor) { $res.Add((New-ComprobacionConfigMap 'ruta-sftp' "$donde tiene otro valor ($($c.valor)): el inventario dice $($f.valor)" $f.clave $f.variable @($e) $c.fichero $c.linea)) }
+    }
+  }
+  return $res.ToArray()
+}
+
+# 4. fijo-pre-pro: una clave del inventario con valores distintos en dos o mas entornos y una propiedad del migrado (perfil por defecto, $Props) con su nombre canonico y un valor fijo,
+# sin ${...}: en pro se quedaria con ese valor.
+function Get-AvisosFijoPreProConfigMap($Inv, $Props) {
+  $res = New-Object 'System.Collections.Generic.List[object]'
+  $conInv = @($Inv.Values | Where-Object { $_.Tiene })
+  foreach ($k in @(Get-ClavesInventarioConfigMap $Inv)) {
+    $con = @($conInv | Where-Object { $_.Claves.ContainsKey($k) })
+    if (@($con | ForEach-Object { $_.Claves[$k] } | Select-Object -Unique).Count -lt 2) { continue }
+    $canonica = ConvertTo-ClaveCanonica $k
+    $p = @($Props | Where-Object { (ConvertTo-ClaveCanonica $_.clave) -ceq $canonica })[0]
+    if ($null -eq $p -or ([string]$p.valor).Contains('${')) { continue }
+    $en = @($con | ForEach-Object { $_.Entorno })
+    $res.Add((New-ComprobacionConfigMap 'fijo-pre-pro' ("$k vale distinto en $(Join-EntornosConfigMap $en) y el migrado la fija sin `${...}: en pro se quedar${CmI}a con el valor fijo") $k '' $en $p.fichero $p.linea))
+  }
+  return $res.ToArray()
+}
+
+# 5. sobra: una variable del configmap que no es de Get-VariablesConfigMap ni la lee el codigo (tal cual o relajada) ni sale en la referencia (las de plataforma). Un aviso por nombre.
+function Get-AvisosSobraConfigMap($Config, $Vars, $Lecturas, [string]$TextoRef) {
+  $leidas = New-Object 'System.Collections.Generic.HashSet[string]'
+  foreach ($v in @($Vars)) { [void]$leidas.Add([string]$v.variable) }
+  foreach ($l in @($Lecturas)) { [void]$leidas.Add([string]$l.nombre); [void]$leidas.Add((Get-NombreRelajadoConfigMap ([string]$l.nombre))) }
+  $sobran = New-Object 'System.Collections.Generic.Dictionary[string,object]'
+  foreach ($e in $Config.Keys) {
+    foreach ($v in @($Config[$e])) {
+      if ($leidas.Contains($v.nombre) -or (Test-EnReferenciaConfigMap $TextoRef $v.nombre)) { continue }
+      if (-not $sobran.ContainsKey($v.nombre)) { $sobran[$v.nombre] = [pscustomobject]@{ primera = $v; entornos = (New-Object 'System.Collections.Generic.List[string]') } }
+      $sobran[$v.nombre].entornos.Add($e)
+    }
+  }
+  $nombres = New-Object 'System.Collections.Generic.List[string]'
+  foreach ($n in $sobran.Keys) { $nombres.Add($n) }
+  $nombres.Sort([System.StringComparer]::Ordinal)
+  $res = New-Object 'System.Collections.Generic.List[object]'
+  foreach ($n in $nombres) {
+    $s = $sobran[$n]
+    $res.Add((New-ComprobacionConfigMap 'sobra' "$n esta en el configmap de $(Join-EntornosConfigMap $s.entornos) y nadie la lee" '' $n $s.entornos $s.primera.fichero $s.primera.linea))
+  }
+  return $res.ToArray()
+}
+
+# El nombre de la propiedad es una carpeta o un fichero para algo (entrada, salida, copia...): un trozo de cada lista ($CmRutaCarpeta y $CmRutaUso). Trozos: por . - _ [ ] y por mayusculas.
+function Test-PropiedadRutaLocalConfigMap([string]$Clave) {
+  $trozos = @([regex]::Split($Clave, '[.\-_\[\]]+|(?<=[a-z0-9])(?=[A-Z])') | Where-Object { $_ } | ForEach-Object { $_.ToLowerInvariant() })
+  return ((@($trozos | Where-Object { $CmRutaCarpeta -ccontains $_ }).Count -gt 0) -and (@($trozos | Where-Object { $CmRutaUso -ccontains $_ }).Count -gt 0))
+}
+
+# El valor por defecto de una propiedad: el literal, o el defecto de ${X:defecto}; $null si no lo tiene (${X} sin defecto o un valor armado con varios ${...}).
+function Get-DefectoPropiedadConfigMap([string]$Valor) {
+  $m = [regex]::Match($Valor, '^\s*\$\{\s*[^}:\s]+\s*:([^}]*)\}\s*$')
+  if ($m.Success) { return $m.Groups[1].Value }
+  if (-not $Valor.Contains('${')) { return $Valor }
+  return $null
+}
+
+# 6. ruta-local: una propiedad de carpeta o fichero (Test-PropiedadRutaLocalConfigMap) con un defecto que no es una carpeta del contenedor (., ./, .\, C: o con \), o cuya variable
+# pone el configmap de un entorno y la referencia no.
+function Get-AvisosRutaLocalConfigMap($Props, $Config, [string]$TextoRef) {
+  $res = New-Object 'System.Collections.Generic.List[object]'
+  foreach ($p in @($Props | Where-Object { Test-PropiedadRutaLocalConfigMap $_.clave })) {
+    $variable = [string](Get-VariablePropiedad ([string]$p.valor))
+    $defecto = Get-DefectoPropiedadConfigMap ([string]$p.valor)
+    if ($null -ne $defecto -and [regex]::IsMatch($defecto, '^\.$|^\.[/\\]|^[A-Za-z]:|\\')) {
+      $res.Add((New-ComprobacionConfigMap 'ruta-local' "$($p.clave): por defecto no es una carpeta del contenedor ($defecto)" $p.clave $variable @() $p.fichero $p.linea))
+    }
+    if (-not $variable -or (Test-EnReferenciaConfigMap $TextoRef $variable)) { continue }
+    $ponen = @($Config.Keys | Where-Object { $null -ne (Get-VariableEntornoConfigMap $Config[$_] @($variable)) })
+    if ($ponen.Count -gt 0) {
+      $res.Add((New-ComprobacionConfigMap 'ruta-local' ("$($p.clave): la referencia no la pone: qu${CmI}tala del configmap de $(Join-EntornosConfigMap $ponen) ($variable)") $p.clave $variable $ponen $p.fichero $p.linea))
+    }
+  }
+  return $res.ToArray()
+}
+
+# Las seis comprobaciones, en este orden. $Tablas: entorno -> su tabla; $Pares: variable -> clave del inventario; $Exentos: lo de Get-ExentosConfigMap.
+function Get-ComprobacionesConfigMap([string]$Migrado, [string]$Destino, [string]$Referencia, [string[]]$Entornos, $Vars, $Inv, $Pares, $Tablas, [string[]]$Exentos) {
+  $d = Read-PropiedadesMigradoConfigMap $Migrado
+  $props = @($d.Props | Where-Object { $_.perfil -ceq 'default' })
+  $lecturas = @(Get-LecturasCodigoConfigMap $Migrado)
+  $config = [ordered]@{}
+  foreach ($e in $Entornos) { $config[$e] = @(Read-VariablesEntornoConfigMap $Destino $e) }
+  $textoRef = Get-TextoReposConfigMap @($Referencia)
+  return @(
+    Get-AvisosCodigoSinValorConfigMap $lecturas $d.Conocidas $config
+    Get-AvisosInventarioSinDestinoConfigMap $Inv $Pares $d.Conocidas $Exentos
+    Get-AvisosRutaSftpConfigMap $Tablas $config
+    Get-AvisosFijoPreProConfigMap $Inv $props
+    Get-AvisosSobraConfigMap $config $Vars $lecturas $textoRef
+    Get-AvisosRutaLocalConfigMap $props $config $textoRef
+  )
+}
+
+# En pantalla: cuantos avisos hay (en amarillo) y los 10 primeros.
+function Write-ComprobacionesConfigMap($Lista) {
+  $l = @($Lista | Where-Object { $_ })
+  if ($l.Count -eq 0) { Bien 'Comprobaciones sin IA: 0 avisos.'; return }
+  Aviso "Comprobaciones sin IA: $($l.Count) avisos (PENDIENTE.md)"
+  foreach ($c in @($l | Select-Object -First 10)) { Aviso ('  - ' + (Get-TextoComprobacionConfigMap $c)) }
+  if ($l.Count -gt 10) { Aviso "  y $($l.Count - 10) mas" }
+}
+
+# datos\comprobaciones-configmap.json: las comprobaciones de esta pasada (aparte de configmap.json, que solo se escribe cuando la fase hace el repo).
+function Save-ComprobacionesConfigMap([string]$Destino, $Lista) {
+  Write-JsonConfigMap (Join-Path $Datos 'comprobaciones-configmap.json') ([ordered]@{ destino = $Destino; cuando = (Get-Date).ToString('s'); comprobaciones = @($Lista) })
+}
+
+# El caso 'Ya existe': la carpeta del repo nuevo no es de esta herramienta y la fase no la toca. Las comprobaciones solo la leen (los pares, del configmap.json de una pasada anterior si
+# esta; si no, sale 'sin emparejar'), dejan su fichero en datos y salen en pantalla. No escriben en la carpeta ni en configmap.json.
+function Invoke-ComprobacionesYaExisteConfigMap([string]$Plantilla, [string]$Migrado, [string]$Referencia, [string]$Inventario, $ref, $parte, [string]$nombre, [string]$destino, $previo) {
+  try {
+    $en = Read-EntradasConfigMap $Plantilla $Migrado $Referencia $Inventario $ref $parte $nombre
+    $pares = @{}
+    foreach ($r in @($previo.variables | Where-Object { $_ -and $_.clave })) { $pares[[string]$r.variable] = [string]$r.clave }
+    $secretas = @{}
+    Add-SecretasConfigMap $en.Vars $pares $secretas $en.Inv
+    $tablas = [ordered]@{}
+    foreach ($e in $en.Entornos) { $tablas[$e] = @(Get-TablaEntornoConfigMap $en.Vars $pares $secretas $en.Inv[$e]) }
+    $lista = @(Get-ComprobacionesConfigMap $Migrado $destino $Referencia $en.Entornos $en.Vars $en.Inv $pares $tablas $script:CmExentos)
+    Save-ComprobacionesConfigMap $destino $lista
+    Write-ComprobacionesConfigMap $lista
+  }
+  catch { Aviso "No he podido hacer las comprobaciones sin IA: $($_.Exception.Message)" }
+}
+
+# Una variable de la tabla de un entorno para configmap.json: su valor ((secreto) si lo es; sin el campo si no se sabe).
+function Get-DatosVariableEntornoConfigMap($Fila) {
+  $d = [ordered]@{ variable = $Fila.variable; clave = $Fila.clave; estado = $Fila.estado }
+  if ($Fila.estado -ceq 'valor') { $d['valor'] = [string]$Fila.valor } elseif ($Fila.estado -ceq 'secreto') { $d['valor'] = '(secreto)' }
+  return $d
+}
+
 # ================================ LA FASE ================================
 function New-ResultadoFaseConfigMap([int]$Codigo, [string]$Ruta, [int]$Pendientes = 0, [int]$Atascadas = 0) {
   return [pscustomobject]@{ Codigo = $Codigo; Ruta = $Ruta; Pendientes = $Pendientes; Atascadas = $Atascadas }
@@ -1242,6 +1499,37 @@ function Get-IdPlataformaConfigMap([string]$Rel, $Usados) {
 }
 
 # La fase entera. Devuelve Codigo (0 bien, 1 no pudo arrancar), Ruta del repo nuevo, Pendientes y Atascadas.
+# Lo que lee la fase del inventario y del migrado: los entornos de la referencia, el inventario de cada uno y las variables del migrado. Deja apuntado lo de esta pasada: los valores de
+# secreto que se vigilan ($CmSecretos), los demasiado comunes ($CmComunes) y los exentos de (d) ($CmExentos).
+function Read-EntradasConfigMap([string]$Plantilla, [string]$Migrado, [string]$Referencia, [string]$Inventario, $ref, $parte, [string]$nombre) {
+  $entornos = @($ref.Entornos.Keys)
+  $inv = Read-InventarioConfigMap $Inventario $entornos
+  $vars = @(Get-VariablesConfigMap $Migrado)
+  # un valor de secreto que sale como palabra entera en lo que la IA recibe de forma legitima (nombres, variables, claves, referencia, application*) es
+  # demasiado comun para vigilarlo: no prueba nada y la clave va a PENDIENTE.md; los demas se vigilan
+  $legitimo = Get-TextoLegitimoConfigMap @((Split-Path $Plantilla -Leaf), (Split-Path $Migrado -Leaf), $parte.R, $parte.M, $nombre, (Split-Path $Referencia -Leaf)) $vars $inv $Migrado $Referencia
+  $script:CmSecretos.Clear()
+  $script:CmComunes.Clear()
+  foreach ($o in $inv.Values) {
+    foreach ($k in $o.Secretas.Keys) {
+      $v = [string]$o.Secretas[$k]
+      if ($v.Length -lt $CmMinSecreto) { continue }
+      if (Test-PalabraConfigMap $legitimo $v) { $script:CmComunes.Add([pscustomobject]@{ entorno = $o.Entorno; clave = $k }) }
+      elseif (-not $script:CmSecretos.Contains($v)) { $script:CmSecretos.Add($v) }
+    }
+  }
+  $script:CmExentos = @(Get-ExentosConfigMap $vars $inv)
+  return [pscustomobject]@{ Entornos = $entornos; Inv = $inv; Vars = $vars }
+}
+
+# Marca en $Secretas las variables cuyo nombre es de secreto o cuya pareja del inventario lo es.
+function Add-SecretasConfigMap($Vars, $Pares, $Secretas, $Inv) {
+  foreach ($v in $Vars) {
+    $n = $v.variable
+    if ((Test-NombreSecretoConfigMap $n) -or ($Pares.ContainsKey($n) -and (Test-ClaveSecretaConfigMap $Pares[$n] $Inv))) { $Secretas[$n] = $true }
+  }
+}
+
 function Invoke-FaseConfigMap([string]$Plantilla, [string]$Migrado, [string]$Referencia, [string]$Inventario, [bool]$ConservarAtascadas = $false, [string[]]$Comparar = @(), [string]$SinInventario = '') {
   # 1. Lo que se puede comprobar sin crear nada
   if (-not $Inventario -or -not (Test-Path -LiteralPath $Inventario -PathType Container)) { Fallo "No encuentro la carpeta del inventario del original: $Inventario"; return (New-ResultadoFaseConfigMap 1 '') }
@@ -1274,6 +1562,7 @@ function Invoke-FaseConfigMap([string]$Plantilla, [string]$Migrado, [string]$Ref
   if (Test-Path -LiteralPath $destino) {
     if (-not ($previo -and "$($previo.destino)" -ieq $destino)) {
       Fallo ("Ya existe ${destino}: mu${CmE}vela o b${CmO}rrala. No he tocado nada.")
+      Invoke-ComprobacionesYaExisteConfigMap $Plantilla $Migrado $Referencia $Inventario $ref $parte $nombre $destino $previo
       return (New-ResultadoFaseConfigMap 1 $destino)
     }
   }
@@ -1334,23 +1623,10 @@ function Test-MigradoSinCambiosConfigMap([string]$Migrado, $Antes) {
 }
 
 function Invoke-PasosConfigMap([string]$Plantilla, [string]$Migrado, [string]$Referencia, [string]$Inventario, [bool]$ConservarAtascadas, $ref, $parte, [string]$nombre, [string]$destino, [string]$rutaJson, $cambiados, $hashes, [string[]]$comparar = @(), $previo = $null, [string]$sinInventario = '') {
-  $entornos = @($ref.Entornos.Keys)
-  $inv = Read-InventarioConfigMap $Inventario $entornos
-  $vars = @(Get-VariablesConfigMap $Migrado)
-  # un valor de secreto que sale como palabra entera en lo que la IA recibe de forma legitima (nombres, variables, claves, referencia, application*) es
-  # demasiado comun para vigilarlo: no prueba nada y la clave va a PENDIENTE.md; los demas se vigilan
-  $legitimo = Get-TextoLegitimoConfigMap @((Split-Path $Plantilla -Leaf), (Split-Path $Migrado -Leaf), $parte.R, $parte.M, $nombre, (Split-Path $Referencia -Leaf)) $vars $inv $Migrado $Referencia
-  $script:CmSecretos.Clear()
-  $script:CmComunes.Clear()
-  foreach ($o in $inv.Values) {
-    foreach ($k in $o.Secretas.Keys) {
-      $v = [string]$o.Secretas[$k]
-      if ($v.Length -lt $CmMinSecreto) { continue }
-      if (Test-PalabraConfigMap $legitimo $v) { $script:CmComunes.Add([pscustomobject]@{ entorno = $o.Entorno; clave = $k }) }
-      elseif (-not $script:CmSecretos.Contains($v)) { $script:CmSecretos.Add($v) }
-    }
-  }
-  $script:CmExentos = @(Get-ExentosConfigMap $vars $inv)
+  $en = Read-EntradasConfigMap $Plantilla $Migrado $Referencia $Inventario $ref $parte $nombre
+  $entornos = @($en.Entornos)
+  $inv = $en.Inv
+  $vars = @($en.Vars)
   $claves = @(Get-ClavesInventarioConfigMap $inv)
   Info "Repo de configmap: $nombre ($($parte.R) -> $($parte.M); $($vars.Count) variables, $($entornos.Count) entornos, $(@($inv.Values | Where-Object { $_.Tiene }).Count) con inventario)."
   $ejecutadas = New-Object 'System.Collections.Generic.HashSet[string]'
@@ -1387,10 +1663,7 @@ function Invoke-PasosConfigMap([string]$Plantilla, [string]$Migrado, [string]$Re
       if ($r.secreto) { $secretas[[string]$r.variable] = $true }
     }
   }
-  foreach ($v in $vars) {
-    $n = $v.variable
-    if ((Test-NombreSecretoConfigMap $n) -or ($pares.ContainsKey($n) -and (Test-ClaveSecretaConfigMap $pares[$n] $inv))) { $secretas[$n] = $true }
-  }
+  Add-SecretasConfigMap $vars $pares $secretas $inv
 
   # 3. Paso 2: un entorno por carpeta de config\ y un fichero por cada uno de las carpetas de punto
   $carp = [string]$Cfg.ConfigMapCarpeta
@@ -1511,12 +1784,14 @@ function Invoke-PasosConfigMap([string]$Plantilla, [string]$Migrado, [string]$Re
   $fuenteSin = $fuenteHoy
   if (-not $fuenteSin -and $sinInvFinal.Count -gt 0) { $fuenteSin = [string]$sinInvFinal[0].fuente }   # sin -ConfigMapSinInventario en esta pasada, la fuente con que se pusieron los de antes
   $conDefecto = @(Get-ConDefectoConfigMap @(Get-DefectosConfigMap $Migrado) $pendientes (@($Referencia) + $comparar))
+  try { $comprobaciones = @(Get-ComprobacionesConfigMap $Migrado $destino $Referencia $entornos $vars $inv $pares $tablas $script:CmExentos) }
+  catch { $comprobaciones = @(); Aviso "No he podido hacer las comprobaciones sin IA: $($_.Exception.Message)" }   # son avisos: si fallan, la fase sigue
   $nRefs = $comparar.Count + 1   # sin -ConfigMapComparar en esta pasada, los repos con que se pusieron los de antes
   if ($comparar.Count -eq 0 -and $comunesFinal.Count -gt 0) { $nRefs = [int](@($comunesFinal | ForEach-Object { $_.referencias }) | Measure-Object -Maximum).Maximum }
   $esRepo = Test-Path -LiteralPath (Join-Path $destino '.git')
   $sinGit = ''
   if (-not $esRepo) { $sinGit = "$destino no es un repo git. Antes de subirlo: clona en otra carpeta el repo de configmap de este batch, mueve su carpeta .git aqui y relanza -ConfigMap (dejara PENDIENTE.md fuera de git). Despues, git status te dice que cambia frente al remoto." }
-  $D = [pscustomobject]@{ nombre = $nombre; sinGit = $sinGit; entornos = $datosEntornos; diferencias = $dif; pendientes = $pendientes; hallazgos = $hallazgos; atascadas = $atascadas; cambiados = @($cambiados); borrados = $borrados; aMano = $aMano; comunes = $CmComunes.ToArray(); secretas = $nSecretas; comparar = $comparar.Count; referencias = $nRefs; puestos = $comunesFinal; sinInventario = $sinInvFinal; conDefecto = $conDefecto }
+  $D = [pscustomobject]@{ nombre = $nombre; sinGit = $sinGit; entornos = $datosEntornos; diferencias = $dif; pendientes = $pendientes; hallazgos = $hallazgos; atascadas = $atascadas; cambiados = @($cambiados); borrados = $borrados; aMano = $aMano; comunes = $CmComunes.ToArray(); secretas = $nSecretas; comparar = $comparar.Count; referencias = $nRefs; puestos = $comunesFinal; sinInventario = $sinInvFinal; conDefecto = $conDefecto; comprobaciones = $comprobaciones }
   [System.IO.File]::WriteAllText((Join-Path $destino 'PENDIENTE.md'), (Get-TextoPendienteConfigMap $D), $Utf8)
   $avisoGit = $sinGit
   if ($esRepo) { $avisoGit = Set-PendienteFueraDeGitConfigMap $destino }
@@ -1536,7 +1811,7 @@ function Invoke-PasosConfigMap([string]$Plantilla, [string]$Migrado, [string]$Re
       version = 1; destino = $destino; referencia = $Referencia; inventario = $Inventario; migrado = $Migrado; modelo = "$ModeloElegido"
       parte = [ordered]@{ referencia = $parte.R; migrado = $parte.M }; actualizado = (Get-Date).ToString('s')
       variables = $datosVars
-      entornos = @($datosEntornos | ForEach-Object { [ordered]@{ nombre = $_.nombre; inventario = $_.inventario; variables = @($_.tabla | ForEach-Object { [ordered]@{ variable = $_.variable; clave = $_.clave; estado = $_.estado } }) } })
+      entornos = @($datosEntornos | ForEach-Object { [ordered]@{ nombre = $_.nombre; inventario = $_.inventario; variables = @($_.tabla | ForEach-Object { Get-DatosVariableEntornoConfigMap $_ }) } })
       diferencias = $dif
       pendientes = @($pendientes | ForEach-Object { [ordered]@{ fichero = $_.fichero; linea = $_.linea; marca = $_.marca } })
       hallazgos = @($hallazgos | ForEach-Object { [ordered]@{ fichero = $_.fichero; linea = $_.linea; cita = $_.cita; problema = $_.problema } })
@@ -1548,6 +1823,7 @@ function Invoke-PasosConfigMap([string]$Plantilla, [string]$Migrado, [string]$Re
       sinInventario = [ordered]@{ fuente = $fuenteSin; lista = @($sinInvFinal | ForEach-Object { [ordered]@{ fichero = $_.fichero; linea = $_.linea; entorno = $_.entorno; fuente = $_.fuente } }) }
       ficheros = $ficheros
     })
+  Save-ComprobacionesConfigMap $destino $comprobaciones
   foreach ($m in $borrados) { Aviso "Borrado: $m llevaba el valor de un secreto." }
   Bien "Repo de configmap hecho: $destino"
   $sumaComunes = ''
@@ -1564,5 +1840,6 @@ function Invoke-PasosConfigMap([string]$Plantilla, [string]$Migrado, [string]$Re
     }
   }
   if ($avisoGit) { Aviso $avisoGit }
+  Write-ComprobacionesConfigMap $comprobaciones
   return (New-ResultadoFaseConfigMap 0 $destino $pendientes.Count $atascadas.Count)
 }

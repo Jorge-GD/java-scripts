@@ -2029,4 +2029,337 @@ $Pruebas['m115 (h) sin -ConfigMapSinInventario: para un entorno pro sin inventar
   Comprueba 'con -ConfigMapSinInventario no sale ni lo uno ni lo otro (como hoy: solo el aviso de pro de m115 (e))' (-not $y.Consola.Contains('pide sus valores (produccion') -and -not $y.Consola.Contains('relanza con -ConfigMapSinInventario')) $y.Consola
 }
 
+# ---- cierre-config: comprobaciones sin IA (avisos en configmap.json, PENDIENTE.md y consola; nunca cambian el codigo de salida) ----
+$TituloCompr = 'Comprobaciones sin IA'
+function Json-Compr($E) { return (Lee-Json (Join-Path $E.Datos 'comprobaciones-configmap.json')) }
+function Avisos-De($E, [string]$Tipo = '') {
+  $c = @((Json-Compr $E).comprobaciones | Where-Object { $_ })
+  if ($Tipo) { $c = @($c | Where-Object { $_.tipo -ceq $Tipo }) }
+  return $c
+}
+function Claves-De($Avisos, [string]$Campo = 'clave') { return (@($Avisos | ForEach-Object { $_.$Campo }) -join ',') }
+function Entornos-De($Aviso) { return (@($Aviso.entornos) -join ',') }
+# Lo que el inventario del escenario lleva de mas en la carpeta $Env (PRE, PRO).
+function Anade-Inventario($E, [string]$Env, [string]$Extra) { Anade-Linea $E.Inv "$Env/app.properties" $Extra }
+# Los valores de $Valores[$Env] con los cambios de $Cambios (variable -> valor).
+function Valores-Con([string]$Env, [hashtable]$Cambios) {
+  $v = [ordered]@{}
+  foreach ($k in $Valores[$Env].Keys) { $v[$k] = $Valores[$Env][$k] }
+  foreach ($k in $Cambios.Keys) { $v[$k] = $Cambios[$k] }
+  return $v
+}
+
+$JavaCierre = @'
+package acme;
+import org.springframework.beans.factory.annotation.Value;
+public class Servicio {
+  @Value("${env.ruta-entrada}") String a;
+  @Value("${env.solo-en-dos}") String b;
+  @Value("${env.nadie}") String c;
+  @Value("${env.con-defecto:5}") String d;
+  @Value("${lote.entrada}") String e;
+  @Value("${lote.relajada}") String f;
+  String g = System.getenv("ENV_NADIE_GETENV");
+  String h = System.getenv("ENV_EXACTA");
+}
+'@
+
+$Pruebas['cierre (a1) codigo-sin-valor: un ${k} de @Value (sin defecto) o un getenv que no es propiedad del migrado ni variable del configmap en todos los entornos avisa con fichero:linea y los entornos que faltan; lo demas no'] = {
+  $e = Nuevo-Escenario 'cierre-a1'
+  Escribe $e.Migrado 'src/main/java/acme/Servicio.java' $JavaCierre
+  Planes-Buenos $e
+  $extra = "pfx.variables.LOTE_RELAJADA=1`npfx.variables.ENV_EXACTA=1`n"
+  Plan-Lineas $e @{ des = ("pfx.variables.env.solo-en-dos=1`n" + $extra); pre = ("pfx.variables.env.solo-en-dos=1`n" + $extra); pro = $extra }
+  $x = Corre $e
+  Igual 'sale con 0' 0 $x.R.Codigo
+  $a = @(Avisos-De $e 'codigo-sin-valor')
+  Igual 'avisa de estas tres, en el orden del codigo (no de env.con-defecto, lote.entrada, lote.relajada ni ENV_EXACTA)' 'env.solo-en-dos,env.nadie,ENV_NADIE_GETENV' (Claves-De $a)
+  Igual 'env.solo-en-dos solo falta en pro' 'pro' (Entornos-De $a[0])
+  Igual 'env.nadie falta en los tres' 'des,pre,pro' (Entornos-De $a[1])
+  Igual 'con su fichero y su linea' 'src/main/java/acme/Servicio.java:6' "$($a[1].fichero):$($a[1].linea)"
+  Igual 'el getenv, en su linea' 10 $a[2].linea
+  Igual 'la variable que falta' 'env.nadie' $a[1].variable
+  Igual 'ninguna otra comprobacion avisa (lo que lee el codigo no sobra)' 3 @(Avisos-De $e).Count
+}
+
+$Pruebas['cierre (b1) inventario-sin-destino: una clave del inventario sin pareja, que no es propiedad del migrado ni exenta, avisa con sus entornos; el valor de un secreto no sale'] = {
+  $e = Nuevo-Escenario 'cierre-b1'
+  Planes-Buenos $e
+  Anade-Inventario $e 'PRE' "huerfana.clave=1`nlote.endpoint=https://x.acme.test`nlote.precios.viejo=1`nsecreta.password=SECRETO-HUERFANO-9"
+  Anade-Inventario $e 'PRO' 'otra.huerfana=zz'
+  $x = Corre $e
+  Igual 'sale con 0' 0 $x.R.Codigo
+  $a = @(Avisos-De $e 'inventario-sin-destino')
+  Igual 'avisa de las tres sin destino (lote.endpoint es propiedad del migrado, lote.precios.viejo esta exenta y las seis emparejadas tienen variable)' 'huerfana.clave,otra.huerfana,secreta.password' (Claves-De $a)
+  Igual 'huerfana.clave esta en pre' 'pre' (Entornos-De $a[0])
+  Igual 'otra.huerfana esta en pro' 'pro' (Entornos-De $a[1])
+  Igual 'el valor del secreto sin pareja no sale en ningun sitio' 0 (Sale-Valor $e 'SECRETO-HUERFANO-9' $x.Consola)
+}
+
+$Pruebas['cierre (b2) inventario-sin-destino: si la IA no empareja ninguna variable no se comprueba y sale un solo aviso'] = {
+  $e = Nuevo-Escenario 'cierre-b2'
+  $sinSecreta = @('env.cliente', 'env.lote-pedidos-endpoint', 'env.reintentos', 'env.ruta-entrada', 'env.url-auth')
+  Planes-Buenos $e $sinSecreta
+  $n = [ordered]@{}
+  foreach ($k in $ParesBuenos.Keys) { $n[$k] = 'ninguna' }
+  Plan $e 'configmap-variables-1' $null (Respuesta-Variables $n)
+  $x = Corre $e
+  Igual 'sale con 0' 0 $x.R.Codigo
+  $a = @(Avisos-De $e 'inventario-sin-destino')
+  Igual 'un solo aviso' 1 $a.Count
+  Igual 'dice que no se comprueba' 'sin emparejar: no se comprueba' $a[0].mensaje
+  Igual 'sin clave' '' $a[0].clave
+}
+
+$Pruebas['cierre (c0) tabla: el valor de una ruta del inventario que empieza por barras lleva una sola; lo demas queda como esta'] = {
+  $inv = [pscustomobject]@{ Tiene = $true; Claves = (New-Object 'System.Collections.Generic.Dictionary[string,string]') }
+  $inv.Claves['a'] = '///data/x'
+  $inv.Claves['b'] = '//srv/x'
+  $inv.Claves['c'] = '/data/x'
+  $inv.Claves['d'] = 'data//x'
+  $inv.Claves['e'] = 'sftp:///x'
+  $vars = @('a', 'b', 'c', 'd', 'e') | ForEach-Object { [pscustomobject]@{ variable = $_ } }
+  $pares = @{ a = 'a'; b = 'b'; c = 'c'; d = 'd'; e = 'e' }
+  $t = @(Get-TablaEntornoConfigMap $vars $pares @{} $inv)
+  Igual 'tres barras' '/data/x' $t[0].valor
+  Igual 'dos barras' '/srv/x' $t[1].valor
+  Igual 'una barra' '/data/x' $t[2].valor
+  Igual 'barras en medio no se tocan' 'data//x' $t[3].valor
+  Igual 'ni las de un esquema' 'sftp:///x' $t[4].valor
+}
+
+$Pruebas['cierre (c1) ruta-sftp: una ruta del inventario con /// sale con una barra: la tarea la da por buena, el prompt dice /x y no hay aviso'] = {
+  $e = Nuevo-Escenario 'cierre-c1'
+  Escribe $e.Inv 'PRE/app.properties' ((Lee $e.Inv 'PRE/app.properties').Replace('ruta.entrada=/data/pre/entrada', 'ruta.entrada=///data/pre/entrada'))
+  Planes-Buenos $e
+  $x = Corre $e
+  Igual 'sale con 0' 0 $x.R.Codigo
+  Igual 'la tarea de pre queda hecha' 'hecha' (Tarea-Guardada $e 'configmap-entorno-pre').estado
+  $p = Prompt-De $e 'configmap-entorno-pre'
+  Comprueba 'el prompt le dice /data/pre/entrada' ($p.Contains('- env.ruta-entrada = /data/pre/entrada')) (Cola $p)
+  Comprueba 'y no lleva ///' (-not $p.Contains('///data'))
+  Igual 'sin avisos de ruta-sftp' 0 @(Avisos-De $e 'ruta-sftp').Count
+  $pre = @((Json-Datos $e).entornos | Where-Object { $_.nombre -ceq 'pre' })[0]
+  Igual 'configmap.json guarda el valor con una barra' '/data/pre/entrada' @($pre.variables | Where-Object { $_.variable -ceq 'env.ruta-entrada' })[0].valor
+}
+
+$Pruebas['cierre (c2) ruta-sftp: un valor con // al principio o distinto del esperado avisa con su fichero y linea; el que ya vale no'] = {
+  $e = Nuevo-Escenario 'cierre-c2'
+  Escribe $e.Inv 'PRE/app.properties' ((Lee $e.Inv 'PRE/app.properties').Replace('ruta.entrada=/data/pre/entrada', 'ruta.entrada=//data/pre/entrada'))
+  Planes-Buenos $e
+  $f = Ficheros-Entorno 'pre' (Ficheros-Referencia) (Valores-Con 'pre' @{ 'env.ruta-entrada' = '///data/pre/entrada' })
+  Plan $e 'configmap-entorno-pre' $f
+  Plan $e 'configmap-entorno-pro' (Ficheros-Entorno 'pro' (Ficheros-Referencia) (Valores-Con 'pro' @{ 'env.ruta-entrada' = '/data/pro/entrada/extra' }))
+  $x = Corre $e
+  Igual 'sale con 0' 0 $x.R.Codigo
+  Igual 'las dos tareas quedan hechas' 'hecha,hecha' ((Tarea-Guardada $e 'configmap-entorno-pre').estado + ',' + (Tarea-Guardada $e 'configmap-entorno-pro').estado)
+  $a = @(Avisos-De $e 'ruta-sftp')
+  Igual 'avisa de pre y de pro (des no tiene inventario)' 'pre,pro' (@($a | ForEach-Object { Entornos-De $_ }) -join ',')
+  Igual 'la variable' 'env.ruta-entrada' $a[0].variable
+  Igual 'la clave del inventario' 'ruta.entrada' $a[0].clave
+  Igual 'fichero y linea de pre' ('config/pre/variables:' + (Numero-Linea $e 'config/pre/variables' 'pfx.variables.env.ruta-entrada=')) "$($a[0].fichero):$($a[0].linea)"
+  Comprueba 'pre: dice que lleva // al principio' ($a[0].mensaje.Contains('al principio')) $a[0].mensaje
+  Comprueba 'pro: dice que es otro valor' ($a[1].mensaje.Contains('otro valor')) $a[1].mensaje
+}
+
+$YmlFijo = @'
+max:
+  reintentos: 3
+  otro: ${lote.entrada}
+igual:
+  valor: 7
+url:
+  auth:
+    clave: fijo
+'@
+
+$Pruebas['cierre (d1) fijo-pre-pro: una clave del inventario con valores distintos que el migrado fija sin ${...} avisa; con ${...} o con el mismo valor no; ningun valor sale'] = {
+  $yml = $YmlBase + "`n" + $YmlFijo
+  $e = Nuevo-Escenario 'cierre-d1' @{ Yml = $yml }
+  Planes-Buenos $e
+  Anade-Inventario $e 'PRE' "max.otro=a`nigual.valor=7"
+  Anade-Inventario $e 'PRO' "max.otro=b`nigual.valor=7"
+  $x = Corre $e
+  Igual 'sale con 0' 0 $x.R.Codigo
+  $a = @(Avisos-De $e 'fijo-pre-pro')
+  Igual 'avisa de max.reintentos y de url.auth.clave (no de max.otro, que lleva ${, ni de igual.valor, que vale lo mismo)' 'max.reintentos,url.auth.clave' (Claves-De $a)
+  Igual 'los entornos con valores distintos' 'pre,pro' (Entornos-De $a[0])
+  $linea = [array]::IndexOf(@($yml -split '\r?\n'), '  reintentos: 3') + 1
+  Igual 'el fichero y la linea donde el migrado lo fija' "src/main/resources/application.yml:$linea" "$($a[0].fichero):$($a[0].linea)"
+  Comprueba 'el mensaje dice que en pro se quedaria con el valor fijo' ($a[0].mensaje.Contains('en pro se quedar' + [char]0xED + 'a con el valor fijo')) $a[0].mensaje
+  Igual 'el valor de los secretos no sale en ningun sitio (pre)' 0 (Sale-Valor $e $SecretoPre $x.Consola)
+  Igual 'ni el de pro' 0 (Sale-Valor $e $SecretoPro $x.Consola)
+  Igual 'solo esos dos avisos' 2 @(Avisos-De $e).Count
+}
+
+$JavaLee = @'
+package acme;
+public class Lector {
+  @Value("${env.leida:x}") String a;
+}
+'@
+
+$Pruebas['cierre (e1) sobra: una variable del configmap que ni el migrado ni el codigo leen ni la referencia pone avisa con sus entornos; una de la plataforma o una que lee el codigo (aunque tenga defecto) no'] = {
+  $e = Nuevo-Escenario 'cierre-e1'
+  Escribe $e.Migrado 'src/main/java/acme/Lector.java' $JavaLee
+  Planes-Buenos $e
+  Plan-Lineas $e @{ des = "pfx.variables.env.environment=des`npfx.variables.env.leida=1`n"; pre = "pfx.variables.env.huerfana=1`n"; pro = "pfx.variables.env.huerfana=1`n" }
+  $x = Corre $e
+  Igual 'sale con 0' 0 $x.R.Codigo
+  $a = @(Avisos-De $e 'sobra')
+  Igual 'avisa solo de env.huerfana' 'env.huerfana' (Claves-De $a 'variable')
+  Igual 'en pre y pro' 'pre,pro' (Entornos-De $a[0])
+  Igual 'ninguna otra comprobacion avisa' 1 @(Avisos-De $e).Count
+}
+
+$YmlRutas = @'
+file:
+  input: ${env.file-input:./in}
+  output: .
+  backup: C:\datos\copia
+  tmp: /tmp/lote
+  dir-salida: ${env.dir-salida:/data/salida}
+  dir-copia: ${env.dir-copia:/data/copia}
+salida:
+  out: ./x
+'@
+
+$Pruebas['cierre (f1) ruta-local: una propiedad de carpeta con defecto ., ./, C: o \ avisa; si el configmap pone su variable y la referencia no, tambien; con buen defecto, o la referencia la pone, o sin nombre de carpeta, no'] = {
+  $e = Nuevo-Escenario 'cierre-f1' @{ Yml = ($YmlBase + "`n" + $YmlRutas) }
+  $nuevas = @('env.file-input', 'env.dir-salida', 'env.dir-copia')
+  Anade-Linea $e.Ref 'config/pre/variables' 'pfx.variables.env.dir-copia=x'
+  Planes-Buenos $e $nuevas
+  $p = [ordered]@{}
+  foreach ($k in $ParesBuenos.Keys) { $p[$k] = $ParesBuenos[$k] }
+  foreach ($k in $nuevas) { $p[$k] = 'ninguna' }
+  Plan $e 'configmap-variables-1' $null (Respuesta-Variables $p)
+  $x = Corre $e
+  Igual 'sale con 0' 0 $x.R.Codigo
+  Igual 'ninguna tarea atascada' 0 $x.R.Atascadas
+  $a = @(Avisos-De $e 'ruta-local')
+  Igual 'avisa de estas cinco, en el orden del migrado' 'file.input,file.input,file.output,file.backup,file.dir-salida' (Claves-De $a)
+  Comprueba 'file.input: su defecto no es una carpeta del contenedor' ($a[0].mensaje.Contains('por defecto no es una carpeta del contenedor')) $a[0].mensaje
+  Igual 'y su variable' 'env.file-input' $a[0].variable
+  Comprueba 'file.input: tambien la referencia no la pone' ($a[1].mensaje.Contains('la referencia no la pone: qu' + [char]0xED + 'tala del configmap')) $a[1].mensaje
+  Igual 'en los tres entornos' 'des,pre,pro' (Entornos-De $a[1])
+  Comprueba 'file.output: defecto .' ($a[2].mensaje.Contains('por defecto no es una carpeta del contenedor')) $a[2].mensaje
+  Comprueba 'file.backup: defecto con unidad y \' ($a[3].mensaje.Contains('por defecto no es una carpeta del contenedor')) $a[3].mensaje
+  Comprueba 'file.dir-salida: la referencia no la pone' ($a[4].mensaje.Contains('la referencia no la pone')) $a[4].mensaje
+  Igual 'con su fichero y linea' 'src/main/resources/application.yml' $a[0].fichero
+}
+
+$Pruebas['cierre (g1) configmap.json y comprobaciones-configmap.json: cada variable de un entorno lleva su valor ((secreto) la secreta, ninguno la pendiente); sin avisos no hay seccion y la consola dice 0'] = {
+  $e = Nuevo-Escenario 'cierre-g1'
+  Planes-Buenos $e
+  $x = Corre $e
+  Igual 'sale con 0' 0 $x.R.Codigo
+  $j = Json-Datos $e
+  $pre = @($j.entornos | Where-Object { $_.nombre -ceq 'pre' })[0]
+  $fila = { param($n) @($pre.variables | Where-Object { $_.variable -ceq $n })[0] }
+  Igual 'una variable con valor' '/data/pre/entrada' (& $fila 'env.ruta-entrada').valor
+  Igual 'una secreta' '(secreto)' (& $fila 'env.url-auth-clave').valor
+  Igual 'una pendiente: estado pendiente' 'pendiente' (& $fila 'env.cliente').estado
+  Comprueba 'y sin campo valor' ($null -eq (& $fila 'env.cliente').PSObject.Properties['valor'])
+  $des = @($j.entornos | Where-Object { $_.nombre -ceq 'des' })[0]
+  Igual 'des (sin inventario): ninguna lleva valor salvo la secreta' '(secreto)' (@($des.variables | Where-Object { $null -ne $_.PSObject.Properties['valor'] } | ForEach-Object { $_.valor }) -join ',')
+  Igual 'el valor del secreto no sale en ningun sitio' 0 (Sale-Valor $e $SecretoPre $x.Consola)
+  Comprueba 'configmap.json no lleva la lista de comprobaciones' ($null -eq $j.PSObject.Properties['comprobaciones'])
+  $c = Json-Compr $e
+  Comprueba 'comprobaciones-configmap.json lleva el destino, la hora y una lista vacia' ($c.destino -ceq $e.Destino -and [System.IO.File]::ReadAllText((Join-Path $e.Datos 'comprobaciones-configmap.json')).Contains('"cuando": "20') -and $null -ne $c.PSObject.Properties['comprobaciones'] -and @($c.comprobaciones | Where-Object { $_ }).Count -eq 0)
+  Comprueba 'PENDIENTE.md no tiene la seccion' ((Pendiente $e) -notmatch ('(?m)^## ' + $TituloCompr))
+  Comprueba 'la consola dice 0 avisos' ($x.Consola.Contains('Comprobaciones sin IA: 0 avisos.')) $x.Consola
+}
+
+$Pruebas['cierre (h1) avisos: 12 avisos salen en comprobaciones-configmap.json, en PENDIENTE.md y en pantalla (10 y "y 2 mas"); no cambian el codigo de salida ni las tareas; relanzar da lo mismo'] = {
+  $e = Nuevo-Escenario 'cierre-h1'
+  $java = "package acme;`npublic class Muchas {`n" + ((1..12 | ForEach-Object { '  @Value("${env.faltaN}") String vN;'.Replace('N', "$_") }) -join "`n") + "`n}`n"
+  Escribe $e.Migrado 'src/main/java/acme/Muchas.java' $java
+  Planes-Buenos $e
+  $x = Corre $e
+  Igual 'sale con 0' 0 $x.R.Codigo
+  Igual 'sin tareas atascadas' 0 $x.R.Atascadas
+  Igual 'doce avisos en comprobaciones-configmap.json' 12 @(Avisos-De $e).Count
+  Comprueba 'la consola cuenta 12' ($x.Consola.Contains('Comprobaciones sin IA: 12 avisos (PENDIENTE.md)')) $x.Consola
+  Igual 'y ensena 10' 10 ([regex]::Matches($x.Consola, '(?m)^  - codigo-sin-valor: ')).Count
+  Comprueba 'y dice y 2 mas' ($x.Consola.Contains('y 2 mas')) $x.Consola
+  $p = Pendiente $e
+  Igual 'PENDIENTE.md: una linea por aviso' 12 ([regex]::Matches((Seccion $p $TituloCompr), '(?m)^- codigo-sin-valor: ')).Count
+  Comprueba 'la seccion va despues de las tareas atascadas y antes de los ficheros cambiados' ((Titulos $p).Contains('Tareas atascadas | ' + $TituloCompr + ' | Ficheros que has cambiado')) (Titulos $p)
+  $h1 = Hashes-Destino $e
+  $y = Corre $e
+  Igual 'relanzar: sale con 0' 0 $y.R.Codigo
+  Igual 'mismos ficheros' $h1 (Hashes-Destino $e)
+  Igual 'y los mismos doce avisos' 12 @(Avisos-De $e).Count
+}
+
+$Pruebas['cierre (i1) avisos: si una comprobacion falla, la fase sigue con 0, avisa en la consola y deja su fichero y PENDIENTE.md sin avisos'] = {
+  $e = Nuevo-Escenario 'cierre-i1'
+  Planes-Buenos $e
+  function Get-LecturasCodigoConfigMap { throw 'roto a proposito' }
+  $x = Corre $e
+  Igual 'sale con 0' 0 $x.R.Codigo
+  Comprueba 'la consola lo dice' ($x.Consola.Contains('roto a proposito')) $x.Consola
+  Igual 'su fichero sin avisos' 0 @(Avisos-De $e).Count
+  Comprueba 'PENDIENTE.md existe' (Existe-Destino $e 'PENDIENTE.md')
+}
+
+# Un repo de configmap que ya existe y no es de esta herramienta: la fase para con 1 como hoy, y las comprobaciones solo lo leen.
+function Nuevo-Existente($E) {
+  Escribe $E.Destino 'config/pre/variables' "pfx.variables.env.ruta-entrada=/data/pre/entrada`n"
+  Escribe $E.Destino 'config/pro/variables' "pfx.variables.env.ruta-entrada=/data/pro/entrada`n"
+  Escribe $E.Destino 'README.md' "de otro`n"
+}
+function Hash-Fichero($Ruta) { return (Get-HashFicheroConfigMap $Ruta) }
+
+$Pruebas['cierre (j1) Ya existe: la fase para con 1 sin tocar la carpeta, pero las comprobaciones corren, dejan su fichero y salen en pantalla; sin configmap.json previo no hay pares'] = {
+  $e = Nuevo-Escenario 'cierre-j1'
+  Escribe $e.Migrado 'src/main/java/acme/Servicio.java' $JavaCierre
+  Nuevo-Existente $e
+  $antes = Hashes-Destino $e
+  $x = Corre $e
+  Igual 'sale con 1, como hoy' 1 $x.R.Codigo
+  Igual 'la ruta es la del repo que ya estaba' $e.Destino $x.R.Ruta
+  Comprueba 'dice Ya existe y que no ha tocado nada' ($x.Consola.Contains('Ya existe') -and $x.Consola.Contains('No he tocado nada')) $x.Consola
+  Igual 'la carpeta, con los mismos ficheros y los mismos hash (ni PENDIENTE.md ni .rescate)' $antes (Hashes-Destino $e)
+  Igual 'ningun fichero mas en la carpeta' 3 @(Get-FicherosSinGit $e.Destino @('.git')).Count
+  Igual 'ni llamadas a Copilot' 0 @(Llamadas-De $e).Count
+  Comprueba 'no escribe configmap.json' (-not (Test-Path -LiteralPath (Join-Path $e.Datos 'configmap.json')))
+  $c = Json-Compr $e
+  Igual 'comprobaciones-configmap.json lleva el destino' $e.Destino $c.destino
+  $a = @(Avisos-De $e 'codigo-sin-valor')
+  Igual 'avisa de lo que lee el codigo y la carpeta no pone' 'env.ruta-entrada,env.solo-en-dos,env.nadie,lote.relajada,ENV_NADIE_GETENV,ENV_EXACTA' (Claves-De $a)
+  Igual 'env.ruta-entrada solo falta en des (no tiene carpeta)' 'des' (Entornos-De $a[0])
+  Igual 'las demas faltan en los tres' 'des,pre,pro' (Entornos-De $a[1])
+  Igual 'sin parejas: un solo aviso de inventario-sin-destino' 'sin emparejar: no se comprueba' (Claves-De (Avisos-De $e 'inventario-sin-destino') 'mensaje')
+  Igual 'y nada mas' 7 @(Avisos-De $e).Count
+  Comprueba 'la consola cuenta los avisos' ($x.Consola -match 'Comprobaciones sin IA: \d+ avisos \(PENDIENTE.md\)') $x.Consola
+}
+
+$Pruebas['cierre (j2) Ya existe: con el configmap.json de una pasada anterior lee de ahi los pares; sin tocar la carpeta, configmap.json ni las llamadas'] = {
+  $e = Nuevo-Escenario 'cierre-j2'
+  Escribe $e.Migrado 'src/main/java/acme/Servicio.java' $JavaCierre
+  Anade-Inventario $e 'PRE' 'huerfana.clave=1'
+  Planes-Buenos $e
+  [void](Corre $e)
+  $normal = @(Avisos-De $e | ForEach-Object { $_.tipo + '/' + $_.clave } | Sort-Object -CaseSensitive)
+  Comprueba 'la pasada normal avisa de la clave huerfana' ($normal -contains 'inventario-sin-destino/huerfana.clave') ($normal -join ',')
+  # la carpeta pasa a ser de otro: el configmap.json guarda otro destino
+  $rutaJson = Join-Path $e.Datos 'configmap.json'
+  $j = Lee-Json $rutaJson
+  $j.destino = $e.Raiz
+  [System.IO.File]::WriteAllText($rutaJson, (ConvertTo-Json -InputObject $j -Depth 10))
+  Remove-Item -LiteralPath (Join-Path $e.Datos 'comprobaciones-configmap.json')
+  $hashes = Hashes-Destino $e
+  $json = [System.IO.File]::ReadAllText($rutaJson)
+  $llamadas = @(Llamadas-De $e).Count
+  $x = Corre $e
+  Igual 'sale con 1' 1 $x.R.Codigo
+  Comprueba 'dice Ya existe' ($x.Consola.Contains('Ya existe')) $x.Consola
+  Igual 'la carpeta queda igual (mismos ficheros y hash, PENDIENTE.md incluido)' $hashes (Hashes-Destino $e)
+  Igual 'configmap.json queda igual' $json ([System.IO.File]::ReadAllText($rutaJson))
+  Igual 'sin llamadas nuevas a Copilot' $llamadas @(Llamadas-De $e).Count
+  $ya = @(Avisos-De $e | ForEach-Object { $_.tipo + '/' + $_.clave } | Sort-Object -CaseSensitive)
+  Igual 'las mismas comprobaciones que en la pasada normal (con las parejas del configmap.json previo)' ($normal -join ',') ($ya -join ',')
+}
+
 Invoke-Banco $Pruebas 'tests/probar-configmap.ps1'
