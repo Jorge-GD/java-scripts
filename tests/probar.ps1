@@ -7106,6 +7106,24 @@ function BaseBatch-M76([string]$Anot, [string]$Cuerpo, [string]$Pkg = 'com.acme.
 }
 $MemoriaH2 = 'return new EmbeddedDatabaseBuilder().setType(EmbeddedDatabaseType.H2).build();'
 
+$Pruebas['e2e (Batch 6): un test con JobOperatorTestUtils y startJob que mira COMPLETED lanza el job entero; con JobLauncherTestUtils tambien; sin lanzador, sigue el error'] = {
+  $e = Nuevo-Escenario 'e2e-batch6'
+  Escribe $e.Repo 'src/main/java/com/acme/life/CargaConfig.java' "package com.acme.life;`n`npublic class CargaConfig {`n  static final String NOMBRE = `"cargaJob`";`n}`n"
+  Escribe $e.Repo '.rescate/contrato.json' (ConvertTo-Json -Depth 5 -InputObject @{ jobs = @(@{ nombre = 'cargaJob'; origen = 'script'; definidoEn = 'Viejo.java'; entrada = 'un fichero'; salida = 'una tabla' }) })
+  $cuerpo = @{
+    operador = "  @Autowired JobOperatorTestUtils utils;`n  @Autowired Job cargaJob;`n  void lanza() throws Exception {`n    utils.setJob(cargaJob);`n    JobExecution ex = utils.startJob();`n    assertEquals(BatchStatus.COMPLETED, ex.getStatus());`n  }`n"
+    lanzador = "  @Autowired JobLauncherTestUtils utils;`n  @Autowired Job cargaJob;`n  void lanza() throws Exception {`n    utils.setJob(cargaJob);`n    JobExecution ex = utils.launchJob();`n    assertEquals(BatchStatus.COMPLETED, ex.getStatus());`n  }`n"
+    ninguno  = "  @Autowired Job cargaJob;`n  void mira() {`n    assertEquals(BatchStatus.COMPLETED, BatchStatus.valueOf(`"COMPLETED`"));`n  }`n"
+  }
+  $esperado = @{ operador = 0; lanzador = 0; ninguno = 1 }
+  foreach ($k in @('operador', 'lanzador', 'ninguno')) {
+    Escribe $e.Repo 'src/test/java/com/acme/life/CargaJobIT.java' ("package com.acme.life;`n`n@SpringBatchTest`nclass CargaJobIT {`n" + $cuerpo[$k] + "}`n")
+    [void](Rescate @('-Repo', $e.Repo, '-Plantilla', $e.Plantilla, '-SinBuild'))
+    $n = @(Hallazgos $e.Repo | Where-Object { $_.Cat -eq 'e2e' -and $_.Sev -eq 'error' -and $_.Fichero -eq 'job:cargaJob' }).Count
+    Igual ("errores e2e de cargaJob con el test '" + $k + "'") $esperado[$k] $n
+  }
+}
+
 $Pruebas['m76 (h1) repositorio-batch (SBT5-04): el original no guarda las ejecuciones (Map) y el migrado acaba en la base del negocio: sale una vez, como error, en la clase de arranque'] = {
   $e = Escenario-M70 'm76-h1' @{ Uno = (Pide-M76 'Uno' 'String a'); Dos = (Pide-M76 'Dos' 'String b') } @{ BaseBatch = (BaseBatch-M76 '@BatchDataSource' $MemoriaH2) }
   Escribe $e.Repo 'src/main/resources/application.yml' "spring:`n  datasource:`n    url: `${DB_URL}`n"

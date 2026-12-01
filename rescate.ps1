@@ -208,7 +208,7 @@ $Cfg += @{
     '<(?:\w+:)?job(?=[\s>])[^>]*\bid="([^"]+)"'
   )
   # Como se reconoce un test que lanza un job de verdad
-  LanzaJob              = 'launchJob\s*\(|JobLauncherTestUtils|[jJ]obLauncher\s*\.\s*run\s*\(|[jJ]obOperator\s*\.\s*start\s*\(|SpringApplication\s*\.\s*run\s*\('
+  LanzaJob              = 'launchJob\s*\(|JobLauncherTestUtils|\bstartJob\s*\(|[jJ]obLauncher\s*\.\s*run\s*\(|[jJ]obOperator\s*\.\s*start\s*\(|SpringApplication\s*\.\s*run\s*\('
   PasosDeUnoEnUno       = @('paridad', 'e2e', 'cobertura')   # un job (o una clase) por llamada a Copilot
   PasosSoloCompila      = @('sonar')   # pasos en los que el modelo solo compila (MvnCompilar) y los tests los pasa el script en sus puertas
   PasosTestsElegidos    = @('sonar')   # pasos en los que cada lote pasa solo los tests ligeros (sin los de contexto de Spring) y la suite entera va en un control
