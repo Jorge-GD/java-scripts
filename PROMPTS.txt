@@ -217,6 +217,18 @@ git push origin --delete feature/migracion-java21
 ---
    Si GitHub rechaza el push por .github, no deshagas nada y mandame la foto. Despues, el TEXTO DE LA PR en la ventana del clon bueno, para la PR 1. Anade: los Secret nuevos que tiene que crear plataforma (solo su nombre y sus claves, entre ellos el de la base de negocio); que CERT usa los valores de PRE; y que el staging y el puerto del SFTP no se ponen porque el original no los tenia (el migrado usa el temporal y el 22).
 3. Sonar, con la PR 2 del migrado ya analizada: mira la cobertura (umbral 65 %; si no llega, PROMPT 68). Nunca arregles en la carpeta del migrado: rompe el cierre. Despues git pull en java-scripts y rescate.ps1 -Sonar sin ajustes, con el xlsx del ultimo analisis del migrado (fecha, y Path con rutas del migrado). Al final, menos de 50 Major. Como cambia src/main: la prueba completa, el cierre y git push.
+4. Guia de prueba en PRE para alguien que no conoce el batch. Cuando quieras, en una ventana NUEVA de Copilot en la carpeta del migrado (solo lee; puede ir a la vez que -Sonar, pero no con un cierre):
+---
+Solo lee: sin cambios y sin commits. Escribe una guia de prueba en pre de este batch para alguien que no lo conoce: frases cortas, pasos numerados y nada de jerga. Usa el codigo del migrado, el del original (legacy en <migrado>\migracion-<batch>\datos\estado.json) y la pagina 1 del informe (<migrado>\migracion-<batch>\1-batch-original.html). Cita fichero:linea de cada dato, sin datos de personas.
+1. Que lee: que base (documental o relacional), que coleccion o tabla y con que filtro. Que tiene que haber en pre para que salga algo.
+2. Que cambia al acabar: si marca solicitudes como consumidas o actualiza algo en alguna base, que campo y con que valor, en el original y en el migrado. Si cambia algo, como dejarlo como estaba para que el segundo encuentre lo mismo.
+3. El fichero: carpeta (clave y su valor en pre, en el original y en el migrado), nombre exacto con la fecha, si sobrescribe o anade lineas al final, y si el migrado lo sube al SFTP o lo deja en local.
+4. El correo: de donde saca los destinatarios, desde que direccion, el asunto y el adjunto. Si en pre le llega a gente real.
+5. Como se lanza cada uno en pre (script, planificador o job, y sus parametros). Si el original esta planificado en pre, hay que pararlo durante la prueba.
+6. La guia, en este orden: antes de empezar; lanzar el original; que guardar y de donde (el fichero, el correo y el log); que deshacer antes del segundo y por que; lanzar el migrado; que comparar.
+Comprobacion final: la guia en menos de 40 lineas, y cada paso dice donde (carpeta, base o pantalla) y que hacer; despues, lo que no has podido saber del codigo y quien lo sabe.
+Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
+---
 
 Para la CI de la PR de cada batch (la misma en todos): el parent del pom tiene que ser el de la referencia (Spring Boot 4). Miralo en unos segundos (Select-String -Path "<carpeta del migrado>\pom.xml","<carpeta de la referencia>\pom.xml" -Pattern "<parent>" -Context 0,4) o en el 56. Si no es el mismo: PROMPT 70 en rescate, antes de la siguiente prueba completa. Si la cobertura del cierre es menor del 80 %: .\rescate.ps1 -Repo "<carpeta del migrado>" -Cobertura (a la vez que la prueba completa, si toca) y otra vez el cierre. Sonar, cuando su PR tenga el analisis: rescate.ps1 -Sonar con el xlsx, y despues la prueba completa, el cierre y el push.
 

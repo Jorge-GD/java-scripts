@@ -720,6 +720,12 @@ window.PLAN = {
     "texto": "Configmap: git push en el clon bueno (PR 1), cerrar la PR 2 de la copia y borrar su rama del remoto. Despues, el TEXTO DE LA PR con los Secret nuevos que crea plataforma (nombre y claves)."
    },
    {
+    "id": "guia-pre",
+    "tipo": "espera",
+    "texto": "Cuando quieras: la guia de prueba en PRE para alguien que no conoce el batch (Copilot en el migrado, solo lee).",
+    "aLaVez": true
+   },
+   {
     "id": "sonar",
     "tipo": "espera",
     "texto": "Con la PR del migrado analizada: la cobertura de Sonar (65 %; si no llega, PROMPT 68). git pull y rescate.ps1 -Sonar sin ajustes, con el xlsx del ultimo analisis del migrado. Menos de 50 Major. Despues, prueba completa, cierre y git push."
