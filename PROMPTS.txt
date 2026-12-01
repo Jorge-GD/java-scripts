@@ -289,7 +289,7 @@ Al acabar: la foto.
 C1. Rutas locales del contenedor como en la referencia (lo has decidido tu); las carpetas del inventario, solo en el SFTP. No toca el migrado.
 Donde: Copilot, ventana NUEVA, en la carpeta del configmap.
 ---
-Seguimiento de la PR del configmap. Decision del usuario: las rutas del disco local del contenedor van como en el configmap de referencia.
+Seguimiento de la PR del configmap. Decision del usuario: las rutas del disco local del contenedor van como en el configmap de referencia. La carpeta del configmap de referencia esta en la clave "referencia" de <carpeta del migrado>\migracion-<batch>\datos\configmap.json.
 1. Quita file.input, file.output y file.backup de pre, pro y cert, y cualquier otra ruta del disco local del contenedor, si la referencia no las pone. Para la otra ruta de salida que tiene el configmap (la que no empieza por file. ni por sftp.), mira antes en el codigo del migrado si es una ruta local o del SFTP (fichero:linea).
 2. Las carpetas del inventario se quedan solo en las claves del SFTP (sftp.input-path, sftp.output-path y sftp.backup-path): no las toques. Tampoco los dias de copia ni los Secrets.
 3. Solo lees: el valor por defecto de cada clave que quitas, en el application.yml del migrado (el de la carpeta acabada en -rescate, que es el mas nuevo), tiene que ser una carpeta del contenedor, como en la referencia. Si no lo es, no quites esa clave y dimelo.
@@ -298,6 +298,11 @@ Comprobacion final: una tabla clave | entorno | quitada o se queda | valor por d
 Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
 ---
 Al acabar: la foto del final (Copilot ya hace el push). Ojo: la ventana de Copilot que tienes abierta en la carpeta del configmap hizo el texto del test guardado, no este; abre una NUEVA.
+
+Si Copilot pregunta donde esta el configmap de referencia, contestale esto:
+---
+La carpeta del configmap de referencia esta en la clave "referencia" de <carpeta del migrado>\migracion-<batch>\datos\configmap.json: lee alli su fichero de variables de cada entorno (en config, una carpeta por entorno). El commit y el push van en el repo del configmap de este batch (el de la PR del configmap), no en el del migrado.
+---
 
 C2. El push del configmap, solo si el cierre (R2) lo cambia.
 Donde: PowerShell, en la carpeta del configmap.
