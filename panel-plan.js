@@ -705,6 +705,11 @@ window.PLAN = {
     "aLaVez": true
    },
    {
+    "id": "cm-barras",
+    "tipo": "espera",
+    "texto": "Despues, en la misma ventana: las rutas que empiezan por /// con una sola / (pre, pro y cert)."
+   },
+   {
     "id": "push-configmap",
     "tipo": "espera",
     "texto": "Configmap: git push en el clon bueno (PR 1), cerrar la PR 2 de la copia y borrar su rama del remoto. Despues, el TEXTO DE LA PR con los Secret nuevos que crea plataforma (nombre y claves)."
