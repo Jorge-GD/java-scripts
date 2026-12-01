@@ -830,7 +830,7 @@ window.PLAN = {
    {
     "id": "cm-claves-nuevas",
     "tipo": "espera",
-    "texto": "Despues de base-documental: la variable nueva en el configmap, lo que el 56 vio en la copia y los nombres."
+    "texto": "Hecho el 01-12 (un commit en el configmap bueno; la URI documental sale de un Secret). Falta revisar su informe: el endpoint documental de pre no esta en el inventario."
    },
    {
     "id": "push-configmap-2",
@@ -909,7 +909,8 @@ window.PLAN = {
     "id": "prueba-4",
     "tipo": "comando",
     "comando": "prueba",
-    "nota": "Despues del arreglo de la salida local."
+    "hecho": true,
+    "nota": "Hecha el 01-12, tras la salida local y la URI documental: 9 de 9 iguales."
    },
    {
     "id": "cierre-5",
