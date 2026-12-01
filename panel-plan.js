@@ -357,7 +357,7 @@ window.PLAN = {
     "id": "prueba-4",
     "tipo": "comando",
     "comando": "prueba",
-    "nota": "Ahora: la prueba completa y, a la vez, -Cobertura, cada uno en su ventana (BATCH 2, pasos R4 y R5)."
+    "nota": "La prueba completa hecha el 01-12 (25 de 25 iguales); -Cobertura sigue (BATCH 2, pasos R4 y R5)."
    },
    {
     "id": "push",
