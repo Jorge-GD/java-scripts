@@ -203,7 +203,7 @@ git status -sb
 git push
 ---
 Si git status dice behind o diverged, el push no sube nada: mandame la foto.
-Al acabar: la foto. Su PR ya abierta se actualiza sola. Despues, el TEXTO DE LA PR (arriba) en Copilot de la carpeta del migrado, y pegalo en la descripcion de la PR.
+Al acabar: la foto. Su PR ya abierta se actualiza sola. Despues, el PROMPT 72 (texto de la PR, arriba) en Copilot de la carpeta del migrado, y pegalo en la descripcion de la PR.
 
 R4. Los atascados del -Sonar (cuando acabe el -Sonar).
 Donde: PowerShell, en la carpeta java-scripts.
@@ -253,9 +253,12 @@ git push
 ---
 Al acabar: la foto. La PR se actualiza sola.
 
-R11. Sin prisa: los 19 deprecated de Sonar.
-Donde: el navegador, en Sonar: Issues (Major y Code Smell), en Rule, pulsa "@Deprecated code marked for removal".
-Al acabar: la foto de la lista.
+R11. Los deprecated que deja el -Sonar (solo lee; despues de R4; solo hace falta si R4 deja mas de 50 Major).
+Donde: PowerShell, en la carpeta de rescate.
+---
+Select-String -Path ".rescate\sonar-faltan.md" -Pattern "deprecated|removal" | Select-Object -First 40
+---
+Al acabar: la foto. Con ella se prepara un texto para esos usos.
 
 == CONFIGMAP ==
 C1. El PROMPT 66 (arriba).
@@ -270,7 +273,7 @@ git push -u origin feature/migracion-java21
 gh pr create --base main --fill
 ---
 Si GitHub rechaza el push, no deshagas nada y mandame la foto.
-Al acabar: el TEXTO DE LA PR (arriba) en Copilot de la carpeta del configmap, y pegalo en la descripcion de la PR.
+Al acabar: el PROMPT 72 (texto de la PR, arriba) en Copilot de la carpeta del configmap, y pegalo en la descripcion de la PR.
 
 C3. Otra vez el push del configmap (despues de R8: el cierre lo rehace).
 Donde: PowerShell, en la carpeta del configmap.

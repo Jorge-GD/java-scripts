@@ -331,7 +331,7 @@ window.PLAN = {
    {
     "id": "deprecated-b2",
     "tipo": "espera",
-    "texto": "Sin prisa: la foto de los 19 @Deprecated marcados para quitar, en Sonar (BATCH 2, paso R11)."
+    "texto": "Si R4 deja mas de 50 Major: los deprecated de sonar-faltan.md, en rescate (BATCH 2, paso R11)."
    }
   ],
   "3": [
