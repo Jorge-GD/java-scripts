@@ -869,6 +869,11 @@ window.PLAN = {
     "texto": "R6, despues del cierre (va con -Seguido): lo que hace trabajo en el original y en el migrado. FALTA o menos de la mitad se mira antes del push."
    },
    {
+    "id": "ve-trabajo",
+    "tipo": "espera",
+    "texto": "R12, despues de la prueba completa: envios simulados y ficheros por caso (solo lee). Sin SFTP en el original, si el batch sube ficheros, se mira antes del push."
+   },
+   {
     "id": "p56",
     "tipo": "prompt",
     "prompt": "56",

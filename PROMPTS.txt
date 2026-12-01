@@ -592,7 +592,7 @@ R7. El PROMPT 56 (arriba; solo lee; despues de R5). Uno solo: se repite solo si 
 Donde: Copilot, ventana NUEVA, en la carpeta del migrado.
 Al acabar: la foto. Lo que no sea codigo del migrado va al texto de la PR.
 
-R8. El push del migrado (despues de R7, si no hay fallo de codigo, de R6 sin nada que mirar y de R11).
+R8. El push del migrado (despues de R7, si no hay fallo de codigo, de R6 y R12 sin nada que mirar y de R11).
 Donde: PowerShell, en la carpeta del migrado.
 ---
 & {
@@ -681,6 +681,30 @@ foreach ($d in @('<carpeta del migrado>', '<carpeta del configmap>')) {
 }
 ---
 Al acabar: la foto. Si en R10 el properties.env no tenia Java 21 como la referencia, o la tarea, la descripcion o la imagen no llevaban el nombre real del repo, dimelo con la foto de R10 y te doy el arreglo.
+
+R12. Que la prueba ve el trabajo: envios simulados (correo, SFTP, HTTP) y ficheros por lado, job y caso (solo lee; despues de R4; segundos).
+Donde: PowerShell, en la carpeta java-scripts.
+---
+& {
+  # Solo lee. Cuenta, por lado, job y caso de la ultima prueba completa, los envios simulados (correo, SFTP, HTTP) y los ficheros que quedaron.
+  # Si en el lado del original ningun caso tiene envios ni mas ficheros que sus entradas, la prueba no ve el trabajo del batch: "iguales" no prueba nada (B3, 01-12).
+  $d = @(Get-ChildItem -Directory -Path "<migrado>" -Filter 'migracion-*')
+  if ($d.Count -ne 1) { throw 'No encuentro una sola carpeta migracion-* en el migrado' }
+  $salidas = Join-Path $d[0].FullName 'prueba-local\salidas'
+  if (-not (Test-Path -LiteralPath $salidas)) { throw "No existe $salidas" }
+  foreach ($lado in @(Get-ChildItem -LiteralPath $salidas -Directory | Where-Object { $_.Name -notlike 'vacio*' })) {
+    foreach ($job in @(Get-ChildItem -LiteralPath $lado.FullName -Directory)) {
+      foreach ($caso in @(Get-ChildItem -LiteralPath $job.FullName -Directory)) {
+        $env = @(Get-ChildItem -LiteralPath (Join-Path $caso.FullName 'envios') -File -ErrorAction SilentlyContinue)
+        $fic = @(Get-ChildItem -LiteralPath (Join-Path $caso.FullName 'ficheros') -File -Recurse -ErrorAction SilentlyContinue)
+        $tipos = (@($env | ForEach-Object { ($_.BaseName -split '-', 2)[-1] }) | Group-Object | ForEach-Object { "$($_.Name)=$($_.Count)" }) -join ' '
+        '{0,-9} {1,-30} {2,-30} envios={3,-3} ficheros={4,-3} {5}' -f $lado.Name, $job.Name, $caso.Name, $env.Count, $fic.Count, $tipos
+      }
+    }
+  }
+}
+---
+Al acabar: la foto (si no cabe, la del log). Si el batch sube ficheros por SFTP y no sale ningun envio de SFTP en el original, la prueba no lo ve: se mira antes del push.
 
 == CONFIGMAP ==
 C1. El PROMPT 62 (despues de R5: el cierre rehace el configmap).
