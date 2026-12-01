@@ -1,6 +1,6 @@
 QUE TOCA AHORA (se rehace al publicar; los dos primeros son los activos: los demas, solo cuando los activos esperan algo largo)
 1. BATCH 1 (ls) [ACTIVO]: R15 y C10 (cada uno pone el texto de su PR con lo que faltaba y ensena sus checks; segundos).
-2. BATCH 5 (le) [ACTIVO]: R22 (rama nueva del migrado; segundos) y la foto. Despues, R19 (los dos push) cuando te lo diga; la PR nueva y R7.
+2. BATCH 5 (le) [ACTIVO]: R7 (texto de la PR nueva; segundos) y, seguido, R19 (los dos push y la PR nueva contra development; lo haces tu). Despues, la foto.
 3. BATCH 2 (cl): git pull y R12 otra vez (segundos; ya separa EntityManagerFactory); si EntityManager sigue en FALTA, R18; despues, R6. A la vez, R10, R13, C2 y luego C3. R5 va despues del push.
 4. BATCH 3 (ba): R15 (arreglar la prueba; Copilot; 30 a 60 minutos, va sola) y, en otra ventana, R18 (si el padre de la empresa fija la version de la libreria; segundos). Despues R16 (el caso 20 en rojo). El push del migrado NO.
 5. BATCH 4 (cs): R2 y, a la vez, R10. Listo para push: mvn test en verde, la prueba completa sin diferencias sin explicar y el configmap sin PENDIENTE en pre y pro.
@@ -791,8 +791,8 @@ Donde: Copilot, ventana NUEVA, en la carpeta del configmap.
 Al acabar: pegalo en la descripcion de la PR del configmap.
 
 BATCH 5 (le)
-AHORA: R22 (rama nueva del migrado; segundos) y la foto. Despues, R19 (los dos push) cuando te lo diga; la PR nueva y R7.
-Hecho: R18 (cierre hecho: el migrado ya esta en 681718a; el ultimo log de Maven del cierre da 74 tests, 0 fallos, BUILD SUCCESS); R24 (rama de la PR 1 del configmap en a832348, 1 por delante, 3 cd.yml; el codigo 1 era de git grep sin resultados, ya corregido); R27 (solo leyo); R26 2.a version (fichero a fichero: no hay clases viejas en target; no borro nada); R26 1.a version (miraba carpetas: no vio restos y no borro nada); R25 (la prueba ve el trabajo: los 9 casos del original mandan un correo y dejan 2 o 3 ficheros); R21 (el migrado, en la rama de la PR 2); R18 paro sin mover nada: fallan los 9 tests del esqueleto, que ya no existen (restos en target); R17 (la prueba con el commit del esqueleto: 9 de 9 iguales); R23 (la referencia despliega con la misma version de Java que tenia el migrado, en main y en development: R22 la deja; el pro/cd.yml del configmap de la referencia tiene las mismas dos entradas y los mismos ficheros que el del Copilot, y todos existen: R24 vale); R20 (development tiene la PR 2 entera; la PR 3 no ha entrado en main; la PR 1 del configmap sigue sin juntar; los commits del Copilot solo tocan la carpeta del CD y la CI, sin marcadores); R16 (2.a version: commit en rescate que quita el esqueleto, 13 ficheros de main y 9 de test, y pasa 3 claves de log al paquete del batch; queda 1 @SpringBootApplication; el configmap no lo nombra); el usuario fusiono la PR 2 en development (por la historia, con squash); decidido por el usuario: el esqueleto de la plantilla se quita en esta PR (R15 ya no hace falta); R14 (el jar arranca la clase del paquete del original: mainClass del pom y JarLauncher; el otro paquete es el esqueleto, con un job de ejemplo; ninguno importa del otro); los checks de la PR 2 en verde (Sonar, Fortify y trivy; lo dice el usuario); R13 (sin commits de la paridad; pero dos @SpringBootApplication, una por paquete raiz); R6 (push del migrado: 0a21dfb..1801557 a la rama de la PR 2; sin rechazo; checks en marcha: 12 bien, 2 saltados, 4 en curso); R12 (hexagonal: ningun hallazgo de capas, estructura ni ficheros antes ni en el cierre 5; las mismas capas y subcarpetas que la referencia, pero en dos paquetes raiz); R11 (trabajo del batch: ninguna fila con FALTA ni menos de la mitad; lineas .java 1219 frente a 2482); R10 (ningun commit sin subir toca .github; la clave sasl-jaas de CERT es Kerberos con fichero de claves, sin password, y el migrado no la lee; la URI documental sale de un Secret en CERT, PRE y PRO); R9 (Dockerfile y technologyVersion en 21, como la referencia; mismo parent, que es Boot 4, y el migrado lee la clave nueva de la URI documental; sasl-jaas sin la palabra password); R5 (el 56: ningun fallo de codigo; lo de plataforma va a la PR); C3 (texto de la PR 1, sin PENDIENTE); C2 (push del configmap); R4 (cierre 5: 3 commits juntados, cobertura 78,4 %; el unico aviso de las comprobaciones del configmap es falso); R3 (9 de 9 iguales); C1 (un commit en el configmap, sin subir, revisado: la URI documental sale del Secret de la base de negocio del batch, con una clave nueva); R2 (en rescate, la URI de la base documental por entorno, sin valor por defecto; lleva credenciales; 88 tests en verde); la limpieza de las carpetas (el migrado y rescate, sin sufijo; respaldo en respaldo-limpieza-*); el 66, -Cobertura, -Sonar, la prueba completa (9 de 9), el cierre 4 (78,4 %) con su 56 y su push a la PR 2; en rescate, la salida local por defecto en una carpeta del contenedor (el codigo la crea) y la descripcion de la CI de este batch (el Java de la CI ya era el de la referencia). Configmap: rutas del SFTP del inventario con una sola /, la base de negocio con su propio Secret y la salida local fuera. Copilot nunca en la copia del configmap con sufijo.
+AHORA: R7 (texto de la PR nueva; segundos) y, seguido, R19 (los dos push y la PR nueva contra development; lo haces tu). Despues, la foto.
+Hecho: R22 (rama nueva desde development con el commit de rescate, el del Copilot y la version de Java de la referencia; frente a 681718a solo cambian 4 ficheros del CD y la CI; GH013 y marcadores, ninguno); R18 (cierre hecho: el migrado ya esta en 681718a; el ultimo log de Maven del cierre da 74 tests, 0 fallos, BUILD SUCCESS); R24 (rama de la PR 1 del configmap en a832348, 1 por delante, 3 cd.yml; el codigo 1 era de git grep sin resultados, ya corregido); R27 (solo leyo); R26 2.a version (fichero a fichero: no hay clases viejas en target; no borro nada); R26 1.a version (miraba carpetas: no vio restos y no borro nada); R25 (la prueba ve el trabajo: los 9 casos del original mandan un correo y dejan 2 o 3 ficheros); R21 (el migrado, en la rama de la PR 2); R18 paro sin mover nada: fallan los 9 tests del esqueleto, que ya no existen (restos en target); R17 (la prueba con el commit del esqueleto: 9 de 9 iguales); R23 (la referencia despliega con la misma version de Java que tenia el migrado, en main y en development: R22 la deja; el pro/cd.yml del configmap de la referencia tiene las mismas dos entradas y los mismos ficheros que el del Copilot, y todos existen: R24 vale); R20 (development tiene la PR 2 entera; la PR 3 no ha entrado en main; la PR 1 del configmap sigue sin juntar; los commits del Copilot solo tocan la carpeta del CD y la CI, sin marcadores); R16 (2.a version: commit en rescate que quita el esqueleto, 13 ficheros de main y 9 de test, y pasa 3 claves de log al paquete del batch; queda 1 @SpringBootApplication; el configmap no lo nombra); el usuario fusiono la PR 2 en development (por la historia, con squash); decidido por el usuario: el esqueleto de la plantilla se quita en esta PR (R15 ya no hace falta); R14 (el jar arranca la clase del paquete del original: mainClass del pom y JarLauncher; el otro paquete es el esqueleto, con un job de ejemplo; ninguno importa del otro); los checks de la PR 2 en verde (Sonar, Fortify y trivy; lo dice el usuario); R13 (sin commits de la paridad; pero dos @SpringBootApplication, una por paquete raiz); R6 (push del migrado: 0a21dfb..1801557 a la rama de la PR 2; sin rechazo; checks en marcha: 12 bien, 2 saltados, 4 en curso); R12 (hexagonal: ningun hallazgo de capas, estructura ni ficheros antes ni en el cierre 5; las mismas capas y subcarpetas que la referencia, pero en dos paquetes raiz); R11 (trabajo del batch: ninguna fila con FALTA ni menos de la mitad; lineas .java 1219 frente a 2482); R10 (ningun commit sin subir toca .github; la clave sasl-jaas de CERT es Kerberos con fichero de claves, sin password, y el migrado no la lee; la URI documental sale de un Secret en CERT, PRE y PRO); R9 (Dockerfile y technologyVersion en 21, como la referencia; mismo parent, que es Boot 4, y el migrado lee la clave nueva de la URI documental; sasl-jaas sin la palabra password); R5 (el 56: ningun fallo de codigo; lo de plataforma va a la PR); C3 (texto de la PR 1, sin PENDIENTE); C2 (push del configmap); R4 (cierre 5: 3 commits juntados, cobertura 78,4 %; el unico aviso de las comprobaciones del configmap es falso); R3 (9 de 9 iguales); C1 (un commit en el configmap, sin subir, revisado: la URI documental sale del Secret de la base de negocio del batch, con una clave nueva); R2 (en rescate, la URI de la base documental por entorno, sin valor por defecto; lleva credenciales; 88 tests en verde); la limpieza de las carpetas (el migrado y rescate, sin sufijo; respaldo en respaldo-limpieza-*); el 66, -Cobertura, -Sonar, la prueba completa (9 de 9), el cierre 4 (78,4 %) con su 56 y su push a la PR 2; en rescate, la salida local por defecto en una carpeta del contenedor (el codigo la crea) y la descripcion de la CI de este batch (el Java de la CI ya era el de la referencia). Configmap: rutas del SFTP del inventario con una sola /, la base de negocio con su propio Secret y la salida local fuera. Copilot nunca en la copia del configmap con sufijo.
 
 == REPO DEL MIGRADO ==
 R2. La URI de la base documental, por entorno (hoy lleva fija la de pre) (despues de R1).
@@ -1229,17 +1229,66 @@ Donde: PowerShell, en la carpeta java-scripts.
 ---
 Al acabar: la foto. Mira la cobertura (umbral 65 %).
 
-R19. Los dos push (despues de ver las fotos de R22 y R24): la rama nueva del migrado, que no existe aun en GitHub, y la rama de la PR 1 del configmap.
-Donde: PowerShell. Primero en la carpeta del migrado, despues en la del configmap.
+R19. Los dos push y la PR nueva (despues de R7). En el migrado, la rama nueva (no existe aun en GitHub) y su PR contra development; en el configmap, la rama de la PR 1.
+Donde: PowerShell. Primero en la carpeta del migrado (las dos primeras lineas), despues en la del configmap (la ultima).
 ---
 git push -u origin HEAD
+(aqui, la linea de gh que dio R7: copiala de la ventana y pegala)
 git push
 ---
-Al acabar: la foto de los dos. En el migrado, GitHub da el enlace para abrir la PR nueva: base development (nunca main). La PR 1 del configmap se actualiza sola.
+Al acabar: la foto de los dos. gh da el enlace de la PR nueva: mira que dice development (nunca main). La PR 1 del configmap se actualiza sola.
 
-R7. El PROMPT 72 (texto de la PR; solo lee) para la PR 2 (despues de R19).
-Donde: Copilot, ventana NUEVA, en la carpeta del migrado.
-Al acabar: pegalo en la descripcion de la PR 2 y anade a mano: un test nuevo fija algo que parece un error (una transformacion pierde la marca de tiempo del cliente): que lo revise el senior. La PR 1 del migrado (la vieja), no la toques esta noche. Que esta PR quita el esqueleto de la plantilla (un segundo paquete raiz con su propio @SpringBootApplication y un job de ejemplo, que no se cargaba). Como trabajo para otra PR: pasar el batch al paquete con el estilo de la referencia. Como pendiente de plataforma: los nombres genericos de tarea e imagen en la CI; como se lanza cada job, perfil o argumento (si el texto no lo dice, pideselo en la misma ventana); los Secret, sin comprobar en el cluster; y la secuencia de Batch 6 en la base de pre y pro. Cuando Sonar analice la PR 2: la foto de la cobertura (umbral 65 %; si no llega, PROMPT 68) y de los Major (menos de 50).
+R7. El texto de la PR nueva (sin IA; segundos; antes de R19). Lo guarda en resultados y da la linea de gh que abre la PR contra development en R19. Dice que sigue a la PR 2 (quita el esqueleto, pone los ID de CI reales, Java como la referencia) y lleva lo que la PR 2 dejaba para el revisor.
+Donde: PowerShell, en la carpeta java-scripts.
+---
+& {
+$m = '<carpeta del migrado>'; $base = 'development'
+$res = Join-Path (Get-Location) 'resultados\B5-le'
+if (-not (Test-Path -LiteralPath $res)) { New-Item -ItemType Directory -Path $res | Out-Null }
+$rama = ((@(git -C $m rev-parse --abbrev-ref HEAD)) -join '').Trim()
+if ($rama -notlike 'fix/*-skeleton-and-ci-ids') { throw "El migrado esta en $rama y espero la rama nueva de R22: mandame la foto" }
+$titulo = 'Quitar el esqueleto de la plantilla y poner los ID de CI reales'
+$cuerpo = @'
+## Qu{e} hace
+Sigue a la PR #2, que ya est{a} en development. Son tres commits de limpieza y de despliegue:
+- Quita el esqueleto de la plantilla: un segundo paquete ra{i}z con su propio `@SpringBootApplication` y un job de ejemplo que no se cargaba, con sus tests y las tres claves de log que solo usaba {e}l. El batch no cambia.
+- Pone los ID de CI reales y los nombres de tarea e imagen en el `properties.env` de la CI y en los `cd.yml` de cert, pre y pro, como en el batch de referencia. Antes hab{i}a marcadores, y por eso fall{o} el despliegue.
+- Deja la versi{o}n de Java de la CI igual que la del batch de referencia, que es con la que despliega.
+
+## C{o}mo se ha probado
+- La prueba en local completa: los 9 casos dan lo mismo que el original, tambi{e}n los env{i}os (correo y ficheros).
+- `mvn test` en verde.
+- Frente al commit probado solo cambian ficheros del CD y de la CI. Ning{u}n commit toca `.github`.
+
+## Va con
+- La PR 1 del repo del configmap: los ID de CI de cert, pre y pro.
+
+Lo que la PR #2 dejaba para el revisor va aqu{i} abajo.
+
+## Para revisar (senior)
+- Un test nuevo fija algo que parece un error: una transformaci{o}n pierde la marca de tiempo del cliente.
+
+## Pendiente de plataforma
+- C{o}mo se lanza cada job: perfil o argumento.
+- Los Secret, sin comprobar en el cl{u}ster.
+- La secuencia de Batch 6 en la base de pre y pro.
+
+## Para otra PR
+- Pasar el batch al paquete con el estilo de la referencia.
+'@
+$acentos = @{ '{a}' = 0xE1; '{e}' = 0xE9; '{i}' = 0xED; '{o}' = 0xF3; '{u}' = 0xFA; '{n}' = 0xF1 }
+foreach ($k in $acentos.Keys) { $cuerpo = $cuerpo.Replace($k, [string][char]$acentos[$k]) }
+$ruta = Join-Path $res 'R7-cuerpo-pr.md'
+[IO.File]::WriteAllText($ruta, ($cuerpo -replace "`r", '').Trim() + "`n", (New-Object Text.UTF8Encoding $false))
+try { [Console]::OutputEncoding = [Text.Encoding]::UTF8 } catch { }
+'== Texto de la PR nueva (guardado en ' + $ruta + ')'
+[IO.File]::ReadAllLines($ruta, [Text.Encoding]::UTF8) | ForEach-Object { '  ' + $_ }
+$c = 'cre' + 'ate'
+'== Para R19: despues del push del migrado, en su carpeta, copia y pega esta linea (abre la PR contra development):'
+"gh pr $c --base $base --head $rama --title `"$titulo`" --body-file `"$ruta`""
+}
+---
+Al acabar: sigue con R19 sin esperarme.
 
 R8. El PROMPT 71, la guia de prueba en PRE (cuando tengas el despliegue en PRE; no esta noche).
 Donde: Copilot, ventana NUEVA, en la carpeta del migrado.
