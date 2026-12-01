@@ -286,7 +286,10 @@ La PR que ya tienes se actualiza sola. Despues, el TEXTO DE LA PR (arriba, antes
 4. Cuando acabe el 66 y con 0 <PENDIENTE> en todos los entornos (su tabla del punto 2), el push del configmap a una rama nueva (nunca a main). En PowerShell, en la carpeta de su repo de configmap:
 git status -sb
 git switch -c feature/migracion-java21
+git fetch origin; git log --oneline origin/main..HEAD -- .github
+Si no sale nada:
 git push -u origin feature/migracion-java21
+Si sale algun commit, GitHub rechazaria el push: antes, el squash del texto comun del final (Antes del push del configmap), con main como rama base del remoto, y despues el push.
 El push te da un enlace para crear la PR: abrelo y pon como base main. Su texto: el TEXTO DE LA PR en la ventana de Copilot del configmap.
 5. El PROMPT 67, todavia no: la referencia sube de version mayor y se decide con lo que traiga B3. Nunca mientras corre el -Sonar.
 6. Sin prisa, mientras corre el -Sonar: en Sonar, en la misma pagina de Issues (Major y Code Smell), en Rule, pulsa "@Deprecated code marked for removal" (19) y mandame la foto de la lista: el mensaje y el fichero de cada una.
