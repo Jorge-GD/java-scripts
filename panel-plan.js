@@ -227,7 +227,7 @@ window.PLAN = {
    {
     "id": "java-r5",
     "tipo": "espera",
-    "texto": "Ahora (R5): la Java del Dockerfile y del CD frente a la referencia; despues push (R6) y texto de la PR (R7).",
+    "texto": "Ahora (R4 y R5): el trabajo del batch frente al original, y la Java del Dockerfile y del CD frente a la referencia; despues push (R6) y texto de la PR (R7).",
     "aLaVez": true
    },
    {
