@@ -565,7 +565,7 @@ window.PLAN = {
    {
     "id": "parent",
     "tipo": "espera",
-    "texto": "Ahora: Select-String del parent en el pom de rescate y en el de la referencia (comando en COMANDOS). Tarda segundos.",
+    "texto": "Ahora: Select-String del parent y git status de rescate (comandos en COMANDOS). Tarda segundos.",
     "aLaVez": true
    },
    {
@@ -585,19 +585,14 @@ window.PLAN = {
    {
     "id": "cobertura",
     "tipo": "espera",
-    "texto": "A la vez, solo si los dos parent son iguales: rescate.ps1 -Cobertura (68,5 % de lineas, hace falta 80 %). Solo tests: no hace falta otra prueba.",
+    "texto": "A la vez, con rescate sin cambios sin commit: rescate.ps1 -Cobertura (68 % de lineas, hace falta 80 %). Solo tests: no hace falta otra prueba.",
     "aLaVez": true
-   },
-   {
-    "id": "si-parent",
-    "tipo": "espera",
-    "texto": "Si los parent no son iguales: el 67 en rescate y despues, a la vez, la prueba completa y -Cobertura."
    },
    {
     "id": "cierre-3",
     "tipo": "comando",
     "comando": "cierre",
-    "nota": "Despues de -Cobertura (y del 67 con su prueba, si hace falta). Nunca mientras el 66 trabaja en el configmap."
+    "nota": "Despues de -Cobertura. Nunca mientras el 66 trabaja en el configmap."
    },
    {
     "id": "push",
@@ -608,6 +603,11 @@ window.PLAN = {
     "id": "push-configmap",
     "tipo": "espera",
     "texto": "Con el 66 hecho: push del configmap a una rama nueva, con su PR. Cuando te lo diga."
+   },
+   {
+    "id": "espera-67",
+    "tipo": "espera",
+    "texto": "El 67 espera el aviso del organizador (la decision de B3 sobre el parent). Despues: el 67 en rescate, la prueba completa y otro cierre, a la misma rama de la PR."
    },
    {
     "id": "sonar-ajuste",
