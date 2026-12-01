@@ -210,7 +210,7 @@ window.PLAN = {
    {
     "id": "sonar",
     "tipo": "espera",
-    "texto": "Cuando la PR tenga el analisis: el xlsx y rescate.ps1 -Sonar, sin ajustes."
+    "texto": "Cuando la PR tenga el analisis: git pull en la carpeta java-scripts (no mientras corre -Cobertura), el xlsx y rescate.ps1 -Sonar, sin ajustes."
    }
   ],
   "2": [
@@ -643,7 +643,7 @@ window.PLAN = {
    {
     "id": "sonar",
     "tipo": "espera",
-    "texto": "Con la PR analizada: rescate.ps1 -Sonar, sin ajustes, con el xlsx del ultimo analisis del codigo migrado (la fecha, y Path con rutas del migrado). Al final, menos de 50 Major (mejor 40). Despues, otro cierre."
+    "texto": "Con la PR analizada: git pull en la carpeta de la herramienta y rescate.ps1 -Sonar, sin ajustes, con el xlsx del ultimo analisis del codigo migrado (la fecha, y Path con rutas del migrado). Al final, menos de 50 Major (mejor 40). Despues, otro cierre."
    }
   ]
  },
