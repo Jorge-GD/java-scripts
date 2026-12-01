@@ -859,7 +859,8 @@ window.PLAN = {
    {
     "id": "push-configmap-2",
     "tipo": "espera",
-    "texto": "git push del configmap (el clon bueno)."
+    "texto": "Hecho el 01-12: git push del configmap (el clon bueno); la PR 1 lleva el commit de C1.",
+    "hecho": true
    },
    {
     "id": "texto-pr-configmap",
