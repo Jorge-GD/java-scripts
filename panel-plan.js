@@ -450,13 +450,15 @@ window.PLAN = {
    {
     "id": "r2",
     "tipo": "espera",
-    "texto": "Ahora, paso R2: en la ventana del 70, el valor exacto de cada ruta en el inventario del original. Solo lee."
+    "texto": "Hecho el 01-12: las rutas del configmap son las del inventario del original, tambien la de entrada. El inventario no tiene rutas del SFTP aparte.",
+    "hecho": true
    },
    {
     "id": "prueba-4",
     "tipo": "comando",
     "comando": "prueba",
-    "nota": "Cuando acabe el R2: una sola prueba para Sonar y el 70. Mira que los jobs lean las propiedades de la clase que partio el lote 10: un prefijo mal puesto da un valor vacio sin error."
+    "nota": "Ahora, paso D1, a la vez que el CM6 y que la cobertura: una sola prueba para Sonar y el 70.",
+    "aLaVez": true
    },
    {
     "id": "cobertura",
@@ -471,9 +473,15 @@ window.PLAN = {
     "nota": "Cuando acaben la prueba y la cobertura."
    },
    {
+    "id": "p56-3",
+    "tipo": "prompt",
+    "prompt": "56",
+    "nota": "Paso D3: despues del cierre, en una ventana NUEVA en la carpeta del migrado. Solo lee."
+   },
+   {
     "id": "push-app-2",
     "tipo": "espera",
-    "texto": "git push en la carpeta del migrado: la PR se actualiza sola."
+    "texto": "Paso D4: con el 56 limpio, git push en la carpeta del migrado: la PR se actualiza sola."
    },
    {
     "id": "push-cm-2",
@@ -508,8 +516,13 @@ window.PLAN = {
    {
     "id": "cm-barras",
     "tipo": "espera",
-    "texto": "A la vez que el R2, paso CM5: las rutas con /// pasan a una sola / en el configmap. Sin push hasta ver el R2.",
-    "aLaVez": true
+    "texto": "Hecho el 01-12: una sola / en todas las rutas; el SFTP de cert, igual que pre.",
+    "hecho": true
+   },
+   {
+    "id": "push-cm-3",
+    "tipo": "espera",
+    "texto": "Ahora, paso CM6: git push en la carpeta del configmap. La PR se actualiza sola."
    },
    {
     "id": "texto-pr-cm",

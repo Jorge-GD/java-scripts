@@ -138,24 +138,29 @@ Y la foto de su final.
 7. Sin prisa: en Sonar, Issues (Major y Code Smell), en Rule, pulsa "@Deprecated code marked for removal" (19) y mandame la foto de la lista.
 
 BATCH 3 (ba)
-Hecho: las dos PR, Sonar (46 de 47), el 70 (Spring Boot 4.0.8, 34 tests en verde), el R1 (el codigo lee igual /// que /; el lote 10 no cambia claves) y el CM4 (clave del driver renombrada; no hay otra base de datos). Configmap: 3 commits sin push.
-Paso R2. Ahora, en la ventana de Copilot del 70 (carpeta de rescate), pega esto. El configmap dice que el inventario no usa la carpeta de entrada que tiene ahora; hay que ver el valor de verdad:
+Hecho: las dos PR, Sonar (46 de 47), el 70 (Spring Boot 4.0.8, 34 tests en verde), el R1 y el R2 (las rutas del configmap son las del inventario, tambien la de entrada) y en el configmap el CM4 y el CM5 (una sola /; el SFTP de cert, igual que pre).
+Paso CM6. Ahora, en una PowerShell en la carpeta del configmap:
 ---
-Solo lees, no cambies nada (no hagas commits en el repo del original y no deshagas el que hay). Las rutas del configmap tienen que ser las del inventario del original. Copia tal cual el valor de cada ruta en el inventario del original, en pre y en pro. El inventario esta en la carpeta del migrado (la que no acaba en -rescate), en migracion-<batch>\datos\configmap.json: la clave "inventario", y los valores por entorno en entornos[].variables. Compara tambien con el application.properties del original que citaste (lineas 70-73). Las rutas: la de entrada (file.input o la clave que usaba el original para lo mismo), la de salida, la de copia y las tres del SFTP. Si el inventario no tiene alguna, dilo.
-Comprobacion final: una tabla ruta | pre | pro | fichero:linea (del configmap.json y del application.properties) y git status limpio.
-Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
+git status --short
+git push
 ---
-Mandame la foto.
-Paso CM5. A la vez, en la ventana de Copilot del configmap, pega esto:
+La PR del configmap se actualiza sola. Si GitHub lo rechaza, mandame la foto.
+Paso D1. A la vez, en dos PowerShell en la carpeta de los scripts (no escribas nada mas en la ventana de Copilot de rescate). En la primera, la prueba completa:
 ---
-Dos cosas:
-1. Cambio acordado para todos los batch: las rutas que empiezan por /// pasan a empezar por una sola /, en pre, pro y cert, en las rutas de fichero y en las del SFTP. Es la misma carpeta: en Linux, ///x es lo mismo que /x. No cambies nada mas: ni el resto de la ruta ni los Secrets. Un commit, sin push.
-2. Solo lees: las rutas del SFTP (entrada, salida y copia) en cert y en pre, para ver si coinciden.
-Comprobacion final: una tabla clave | entorno | antes | ahora, git grep -n "///" (no debe salir ninguna ruta), la tabla del 2 (clave | cert | pre), git status limpio y git log --oneline -3.
-Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
+.\prueba-local.ps1 -Legacy "<original>" -Migrado "<migrado>"
 ---
-Mandame la foto. Todavia no hagas git push del configmap: te digo cuando, al ver la foto del R2.
-Paso D. Cuando acabe el R2 (Copilot y rescate.ps1 nunca a la vez en la carpeta de rescate): a la vez, la prueba completa y -Cobertura; despues el cierre y git push en la carpeta del migrado (la PR se actualiza sola). Si el cierre cambia el configmap: git push en su carpeta; si GitHub lo rechaza, mandame la foto. No uses los git merge que saca rescate.ps1 al final: eso lo hace el cierre.
+En la segunda, a la vez, la cobertura:
+---
+.\rescate.ps1 -Repo "<migrado>" -Cobertura
+---
+Mandame la foto del final de cada una. No uses los git merge que saca rescate.ps1 al final: eso lo hace el cierre.
+Paso D2. Cuando acaben las dos, el cierre, en la carpeta de los scripts:
+---
+.\migracion.ps1 -Legacy "<original>" -Migrado "<migrado>" -Cierre
+---
+Mandame la foto. Si el cierre cambia el configmap: git push en su carpeta.
+Paso D3. El PROMPT 56 en una ventana NUEVA de Copilot en la carpeta del migrado. Solo lee. Mandame la foto.
+Paso D4. Con el 56 limpio: git push en la carpeta del migrado (la PR del migrado se actualiza sola).
 Configmap: cuando quieras, en la ventana de Copilot del configmap, el TEXTO DE LA PR (arriba, antes de BATCH 1), y pegalo en la descripcion de su PR.
 
 BATCH 4 (cs)
