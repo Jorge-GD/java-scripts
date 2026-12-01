@@ -91,11 +91,16 @@ Solo lee: sin cambios, sin commits y sin push. Escribe en espanol el texto de la
 
 BATCH 1 (ls)
 Hecho: -Sonar (88 arregladas; quedan 16, todas Major: 8 Vulnerability, 2 Bug y 6 Code Smell, que el modelo no toca porque cambiarian lo que hace el batch); el push del configmap, rechazado porque su remoto aun no tiene main.
-1. Ahora, la prueba completa (-Sonar cambio src/main). En PowerShell, en la carpeta java-scripts, con el mismo -Legacy y -Migrado que el cierre:
+1. Antes de la prueba, un texto en rescate (asi una sola prueba lo cubre todo). Si ya lanzaste la prueba completa, parala con Ctrl+C: se repite despues. Abre una ventana NUEVA de Copilot en la carpeta de rescate (la del migrado acabada en -rescate) y pega:
 ---
-.\prueba-local.ps1 -Legacy "<original>" -Migrado "<migrado>"
+Estas en la carpeta de rescate del batch, en su rama de rescate. Antes de nada: git status --short tiene que salir vacio; si no, para y dimelo. Sin push. No cambies lo que hace el batch. Las listas de Sonar estan en .rescate\sonar-faltan.md y .rescate\decisiones.md.
+1. Las 8 Vulnerability de la regla S3749 ("Annotate this member with @Autowired, @Resource, @Inject, or @Value, or remove it"), con su fichero:linea en sonar-faltan.md. La regla no salta con un campo que se asigna en el unico constructor de la clase o en el constructor marcado con @Autowired. Para cada clase: si tiene un solo constructor, asigna en el los campos marcados, con el mismo valor inicial que tienen hoy; si tiene varios, pon @Autowired en el que usa Spring hoy (dime por que es ese) y asigna ahi los que falten; si no tiene ninguno, anade uno sin argumentos que los asigne. Los campos siguen siendo de instancia, como ahora: no los hagas static ni locales, y no cambies como se crea el bean.
+2. Los 2 Bug de un enum de columnas ("defines fields that are used only as locals"), con su fichero:linea en sonar-faltan.md: dime la clave de la regla, ensena el codigo y explica por que la regla ve esos campos como locales. Arreglalos solo si el resultado es el mismo para cualquier fila (mismas cabeceras, mismo orden y mismos valores) y lo justificas con el codigo. Si arreglarlos cambiaria algo, no los toques y dime que cambiaria.
+3. mvn test en verde. Un commit por punto que cambie algo, en esta rama.
+Comprobacion final: una tabla fichero:linea | regla | que has hecho | por que no cambia lo que hace el batch; el resumen de mvn test; git status limpio y git log --oneline -3.
+Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
 ---
-Mientras corre, nada de Copilot ni de git en la carpeta de rescate. Si sale algun caso distinto, mandame la foto: -Sonar cambio a proposito el resultado de un Bug (equals y hashCode de un objeto con un array). Despues: el cierre, mirar .github en el configmap y git push del migrado.
+Mandame la foto del final. Despues: la prueba completa, el cierre, mirar .github en el configmap y git push del migrado.
 2. El configmap: no toques su rama. Dime si en otro batch el init-workflow del configmap lo lanzaste tu o plataforma. Si fuiste tu, lo lanzas aqui y despues rehacemos la rama sobre main.
 3. Cuando quieras, en la ventana de Copilot del configmap (la del 66), este texto. Sin push hasta que haya main:
 ---

@@ -168,10 +168,15 @@ window.PLAN = {
     "hecho": true
    },
    {
+    "id": "sonar-s3749",
+    "tipo": "espera",
+    "texto": "Ahora: un texto en rescate para las 8 Vulnerability S3749 y los 2 Bug del enum (paso 1 de COMANDOS). Si la prueba ya corre, parala."
+   },
+   {
     "id": "prueba-5",
     "tipo": "comando",
     "comando": "prueba",
-    "nota": "Ahora: la prueba completa (-Sonar cambio src/main y un Bug a proposito)."
+    "nota": "Despues del texto: la prueba completa (-Sonar cambio src/main y un Bug a proposito)."
    },
    {
     "id": "cierre-5",
