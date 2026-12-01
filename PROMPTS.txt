@@ -250,7 +250,7 @@ Al acabar: la foto. Su PR se actualiza sola.
 
 BATCH 3 (ba)
 AHORA: R1 y, a la vez, C1.
-Hecho: las dos PR, Sonar (46 de 47), el 70 (Spring Boot 4), el configmap con su push, el test guardado arreglado (solo imports) y -Cobertura (86,1 %; su e2e con 2 errores es una falsa alarma: no lances -Modo fix ni -Paso e2e).
+Hecho: las dos PR, Sonar (46 de 47), el 70 (Spring Boot 4), el configmap con su push, el test guardado arreglado (solo imports) y -Cobertura (86,1 %; su e2e con 2 errores era una falsa alarma, ya arreglada en la herramienta: no lances -Modo fix ni -Paso e2e).
 
 == REPO DEL MIGRADO ==
 R1. La prueba completa, otra vez (el test guardado ya compila).
@@ -264,9 +264,10 @@ Al acabar: la foto del final.
 R2. El cierre (despues de R1 y de C1).
 Donde: PowerShell, en la carpeta java-scripts.
 ---
+git pull
 .\migracion.ps1 -Legacy "<original>" -Migrado "<migrado>" -Cierre
 ---
-Avisara del e2e: no para el cierre y no hay que arreglarlo.
+El git pull trae el arreglo del falso e2e; hazlo solo cuando no corra ningun .ps1. Si aun asi avisa del e2e, no para el cierre y no hay que arreglarlo.
 Al acabar: la foto del final. Si cambia el configmap, C2.
 
 R3. El PROMPT 56 (arriba; solo lee).
