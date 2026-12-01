@@ -158,7 +158,7 @@ $ruta = Join-Path $res "$id-cuerpo-pr.md"
 [IO.File]::WriteAllText($ruta, ((@($cuerpo) + @('', $extra.Trim())) -join "`n") + "`n", (New-Object Text.UTF8Encoding $false))
 try { [Console]::OutputEncoding = [Text.Encoding]::UTF8 } catch { }
 Set-Location -LiteralPath $repo
-$raw = gh pr view --json number,state,baseRefName,headRefName,body
+$raw = gh pr view --json 'number,state,baseRefName,headRefName,body'
 if ($LASTEXITCODE -ne 0) { throw 'gh no encuentra la PR de esta rama: mandame la foto' }
 $pr = ($raw -join "`n") | ConvertFrom-Json
 if ($pr.state -ne 'OPEN' -or $pr.baseRefName -ne $base) { throw "La PR #$($pr.number) esta $($pr.state) contra $($pr.baseRefName) y espero OPEN contra ${base}: mandame la foto" }
@@ -199,7 +199,7 @@ $ruta = Join-Path $res "$id-cuerpo-pr.md"
 [IO.File]::WriteAllText($ruta, ((@($cuerpo) + @('', $extra.Trim())) -join "`n") + "`n", (New-Object Text.UTF8Encoding $false))
 try { [Console]::OutputEncoding = [Text.Encoding]::UTF8 } catch { }
 Set-Location -LiteralPath $repo
-$raw = gh pr view --json number,state,baseRefName,headRefName,body
+$raw = gh pr view --json 'number,state,baseRefName,headRefName,body'
 if ($LASTEXITCODE -ne 0) { throw 'gh no encuentra la PR de esta rama: mandame la foto' }
 $pr = ($raw -join "`n") | ConvertFrom-Json
 if ($pr.state -ne 'OPEN' -or $pr.baseRefName -ne $base) { throw "La PR #$($pr.number) esta $($pr.state) contra $($pr.baseRefName) y espero OPEN contra ${base}: mandame la foto" }
