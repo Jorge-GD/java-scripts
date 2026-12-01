@@ -1,6 +1,6 @@
 QUE TOCA AHORA (se rehace al publicar; los dos primeros son los activos: los demas, solo cuando los activos esperan algo largo)
 1. BATCH 3 (ba) [ACTIVO]: git pull; despues, a la vez, R2 (el cierre) y R1 (si el job escribe en el disco del contenedor; solo lee).
-2. BATCH 1 (ls) [ACTIVO]: R1 y, a la vez, C2.
+2. BATCH 1 (ls) [ACTIVO]: C3 y, a la vez, R1 (corriendo).
 3. BATCH 5 (le): R3 (la prueba) y, a la vez, C1 en otra ventana. Despues, R4.
 4. BATCH 2 (cl): R1 (segundos) y R2; a la vez, C1.
 5. BATCH 4 (cs): R2 (con -Seguido sigue solo con R3 y R4).
@@ -115,8 +115,8 @@ Si el cierre para por un conflicto: abre una ventana nueva de Copilot en la carp
 TEXTO DE LA PR: ahora es el PROMPT 72 (arriba).
 
 BATCH 1 (ls)
-AHORA: R1 y, a la vez, C2.
-Hecho: -Sonar y S3749 (2 commits en rescate); la prueba completa (42 iguales, 0 distintos, 13 sin probar); en el configmap, 2 commits (rutas; credenciales de la base aparte), sin push.
+AHORA: C3 y, a la vez, R1 (corriendo).
+Hecho: -Sonar y S3749 (2 commits en rescate); la prueba completa (42 iguales, 0 distintos, 13 sin probar); en el configmap, 2 commits revisados (rutas; la base con su propio Secret), sin push.
 
 == REPO DEL MIGRADO ==
 R1. Como se elige cada job (solo lee), a la vez que C1.
@@ -162,14 +162,7 @@ Donde: Copilot, ventana NUEVA, en la carpeta del migrado.
 Al acabar: pegalo en la descripcion de la PR y anade, si no sale, que el test nuevo del mapper de persistencia fija dos comportamientos que parecen un error (un null sin comprobar y unas fechas que se pierden al pasar a dominio) y que los revise el senior; y tambien, si no sale, que 13 casos quedan sin probar en local (perfiles, varios pasos y una ejecucion que no acaba bien) y se prueban en pre. Mandame la foto.
 
 == CONFIGMAP ==
-C2. Ver lo que hizo C1 (la foto solo trae el final).
-Donde: PowerShell, en la carpeta java-scripts (otra ventana, si R1 sigue corriendo).
----
-Get-Content .\resultados\B1-ls\C1-*.txt -Tail 80
----
-Al acabar: la foto (o dos) con la tabla de la base, la ruta del informe en cert, las claves del SFTP y PENDIENTE.md. Despues, C3.
-
-C3. El push del configmap (despues de C2).
+C3. El push del configmap (ya revisado).
 Donde: PowerShell, en la carpeta del configmap.
 ---
 git push

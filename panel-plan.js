@@ -177,7 +177,7 @@ window.PLAN = {
    {
     "id": "seguimiento-c1",
     "tipo": "espera",
-    "texto": "Hecho el 01-12: un commit con las credenciales de la base aparte; falta ver el detalle (paso C2) antes del push (C3).",
+    "texto": "Hecho el 01-12: la base con su propio Secret, cert con la ruta del informe de pre y PENDIENTE.md para la plataforma. Siguiente: push (C3).",
     "hecho": true
    },
    {
