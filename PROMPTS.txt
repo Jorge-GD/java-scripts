@@ -322,36 +322,26 @@ Al acabar: copia su resultado en la descripcion de la PR del configmap.
 
 BATCH 4 (cs)
 AHORA: R1.
-Hecho: la prueba completa (61 min): 53 iguales, 12 distintos (todos de un job) y 23 sin probar por limites de la prueba local. El cierre espera a que no quede ningun distinto.
+Hecho: la prueba completa (61 min): 53 iguales, 12 distintos (todos de un job) y 23 sin probar por limites de la prueba local. El cierre espera a que no quede ningun distinto. Los adjuntos se comparan por sus bytes (decision del organizador).
 
 == REPO DEL MIGRADO ==
-R1. Los 12 casos distintos: el texto del correo y un pago que el original rechaza.
+R1. Los 12 casos distintos: los adjuntos del correo y un pago que el original rechaza.
 Donde: Copilot, ventana NUEVA, en la carpeta del migrado.
 ---
-La prueba completa deja 12 casos distintos, todos del mismo job. Solo cambias el arnes del migrado (<migrado>\migracion-*\prueba-local\arnes\migrado); lo demas, sin cambiar nada. No toques src ni pom.xml del migrado y ningun commit en ningun repo. No hagas commits en el repo del original y no deshagas el que hay. Los casos distintos y sus diferencias estan en <migrado>\migracion-*\datos\prueba-local.json (resultado distinto), y sus salidas en migracion-*\salidas.
-1. El texto del correo: normalizeText del arnes del migrado relee como ISO-8859-1 todas las partes de texto, y ahora estropea los cuerpos con tildes que el original lee bien. Dejalo solo para las partes que el arnes del original descodifica sin juego de caracteres declarado (los adjuntos sin charset), con el mismo juego de caracteres con que las lee el original (compruebalo con los bytes de un caso). Las partes que declaran su charset no se tocan. Dime fichero:linea del cambio.
+La prueba completa deja 12 casos distintos, todos del mismo job. Solo cambias los dos arneses de la prueba (<migrado>\migracion-*\prueba-local\arnes\original y arnes\migrado); lo demas, sin cambiar nada. No toques src ni pom.xml del migrado y ningun commit en ningun repo. No hagas commits en el repo del original y no deshagas el que hay. Los casos distintos y sus diferencias estan en <migrado>\migracion-*\datos\prueba-local.json (resultado distinto), y sus salidas en migracion-*\salidas.
+1. Los adjuntos del correo: quita de arnes\migrado el ajuste de normalizeText que relee el texto como ISO-8859-1. En los dos arneses, con el mismo metodo, cada adjunto (una parte con nombre de fichero, sea de texto o no) se escribe como su nombre y el SHA-256 de sus bytes (los de getInputStream, sin pasarlos a texto). Las partes de texto que no son adjuntos, como hasta ahora. Dime fichero:linea de los cambios en los dos.
 2. Los casos en que el original escribe el fichero de los pagos rechazados y el migrado el de los que se procesan (y el correo va a otro destinatario): para el primero, el motivo del rechazo en la salida del original (la fila de ese fichero), el codigo que decide rechazar o procesar en el original y en el migrado (fichero:linea de los dos) y lo que devuelve en ese caso la simulacion HTTP de cada arnes (fichero:linea). Dime si la diferencia es del arnes o del codigo. Si es del arnes, arreglalo en arnes\migrado igual que lo hace arnes\original. Si es del codigo, no lo toques: dime fichero:linea y el cambio que harias.
-Comprobacion final: una tabla (grupo de casos | causa | arnes o codigo | que has cambiado, fichero:linea) y git status de esta carpeta.
+Comprobacion final: una tabla (grupo de casos | causa | arnes o codigo | que has cambiado, fichero:linea), que los dos arneses compilan (mvn -q test-compile en cada uno, si se puede) y git status de esta carpeta.
 Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
 ---
-Al acabar: la foto del resumen. Si todo era del arnes, R2. Si algo es del codigo, te doy el arreglo en rescate.
+Al acabar: la foto del resumen. Si todo era de los arneses, R2. Si algo es del codigo, te doy el arreglo en rescate.
 
-R2. Otra vez los jobs con casos distintos (despues de R1, si todo era del arnes).
+R2. La prueba completa (despues de R1, si todo era de los arneses).
 Donde: PowerShell, en la carpeta java-scripts.
 ---
-& {
-  $d = @(Get-ChildItem -Directory -Path "<migrado>" -Filter 'migracion-*')
-  if ($d.Count -ne 1) { throw 'No encuentro una sola carpeta migracion-* en el migrado' }
-  $pl = Get-Content -Raw -Path (Join-Path $d[0].FullName 'datos\prueba-local.json') | ConvertFrom-Json
-  $jobs = @($pl.jobs | Where-Object { [int]$_.distintos -gt 0 } | ForEach-Object { [string]$_.job })
-  if ($jobs.Count -eq 0) { throw 'No hay jobs con casos distintos en prueba-local.json' }
-  foreach ($j in $jobs) {
-    .\prueba-local.ps1 -Legacy "<original>" -Migrado "<migrado>" -Job $j
-    if ($LASTEXITCODE -eq 1) { throw "La prueba del job $j no ha podido" }
-  }
-}
+.\prueba-local.ps1 -Legacy "<original>" -Migrado "<migrado>"
 ---
-Mientras corre (unos 15 min): nada de Copilot ni de git en la carpeta de rescate.
+Mientras corre (unos 80 min: el arnes del original cambia y el original se ejecuta otra vez): nada de Copilot ni de git en la carpeta de rescate.
 Al acabar: la foto del final.
 
 R3. El cierre (despues de R2; se para solo si hay distintos).

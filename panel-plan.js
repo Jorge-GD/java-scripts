@@ -708,13 +708,13 @@ window.PLAN = {
    {
     "id": "distintos-1",
     "tipo": "espera",
-    "texto": "R1: .\\paso.ps1 4 R1. Copilot en el migrado: el texto del correo y un pago que el original rechaza. Foto del resumen."
+    "texto": "R1: .\\paso.ps1 4 R1. Copilot en el migrado: los adjuntos por sus bytes en los dos arneses y un pago que el original rechaza. Foto del resumen."
    },
    {
     "id": "prueba-2",
     "tipo": "comando",
     "comando": "prueba",
-    "nota": "R2: .\\paso.ps1 4 R2 -Seguido, si R1 era todo del arnes: solo los jobs con distintos (unos 15 min) y sigue con el cierre."
+    "nota": "R2: .\\paso.ps1 4 R2 -Seguido, si R1 era todo de los arneses: la prueba completa (unos 80 min) y sigue con el cierre."
    },
    {
     "id": "cierre-1",
