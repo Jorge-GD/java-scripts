@@ -612,7 +612,7 @@ window.PLAN = {
     "id": "cierre-1",
     "tipo": "comando",
     "comando": "cierre",
-    "nota": "Cuando la prueba salga sin distintos o con los que te diga."
+    "nota": "Cuando la prueba salga sin distintos o con los que te diga. Anade -ConfigMapSinInventario pre al comando del cierre: cert toma los valores de negocio de pre."
    }
   ],
   "5": [
