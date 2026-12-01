@@ -580,9 +580,14 @@ window.PLAN = {
     "texto": "Con el 66 hecho: push del configmap a una rama nueva, con su PR. Cuando te lo diga."
    },
    {
+    "id": "sonar-ajuste",
+    "tipo": "espera",
+    "texto": "Antes del primer -Sonar, una vez: el comando del texto comun que pone SonarSeveridades (BLOCKER y CRITICAL) en el config.json de rescate."
+   },
+   {
     "id": "sonar",
     "tipo": "espera",
-    "texto": "Con la PR analizada: rescate.ps1 -Sonar con el xlsx de esa rama, y otro cierre."
+    "texto": "Con la PR analizada: rescate.ps1 -Sonar con el xlsx de la rama de la PR (nunca de main ni de development), y otro cierre."
    }
   ]
  },
