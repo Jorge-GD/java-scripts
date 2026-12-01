@@ -1811,44 +1811,53 @@ function Test-SonarSigueAhi([string]$Unidad, [bool]$SinDoc, [string]$Normal, [in
 
 # Los avisos de Javadoc (java:S1176) tambien se dan por hechos por lo que pide el mensaje. Con una firma en varias lineas, un constructor o
 # un campo de una linea, la unidad es solo la linea marcada y no cambia al anadir o completar el Javadoc de encima: el paso se atascaba.
-# Devuelve los regex que tiene que cumplir ese Javadoc normalizado (Get-SonarNormal, sin espacios), o $null si el mensaje no es de Javadoc.
-# Sin espacios, '@parama' tambien casa con '@paramab': un parametro 'a' sin documentar junto a un 'ab' documentado pasaria por hecho.
+# Devuelve los regex que tiene que cumplir ese Javadoc, tal cual esta en el fichero, o $null si el mensaje no es de Javadoc.
 function Get-SonarDocPide([string]$Mensaje) {
   $m = [regex]::Match($Mensaje, '^Document (this public |this method return value|the parameter\(s\):(.*)|this method thrown exception\(s\):(.*))')
   if (-not $m.Success) { return $null }
-  if ($m.Groups[1].Value -eq 'this method return value') { return @('@return') }
+  $fin = '(?![\w$])'
+  if ($m.Groups[1].Value -eq 'this method return value') { return @('@return' + $fin) }
   $pide = @()
   if ($m.Groups[2].Success) {
-    foreach ($n in ($m.Groups[2].Value -split ',')) { $n = $n.Trim().TrimEnd('.'); if ($n) { $pide += '@param' + [regex]::Escape($n) } }
+    foreach ($n in ($m.Groups[2].Value -split ',')) { $n = $n.Trim().TrimEnd('.'); if ($n) { $pide += '@param\s+' + [regex]::Escape($n) + $fin } }
   }
   elseif ($m.Groups[3].Success) {
-    foreach ($n in ($m.Groups[3].Value -split ',')) { $n = $n.Trim().TrimEnd('.').Split('.')[-1]; if ($n) { $pide += '@(throws|exception)([\w$]+\.)*' + [regex]::Escape($n) } }
+    foreach ($n in ($m.Groups[3].Value -split ',')) { $n = $n.Trim().TrimEnd('.').Split('.')[-1]; if ($n) { $pide += '@(throws|exception)\s+([\w$]+\.)*' + [regex]::Escape($n) + $fin } }
   }
-  if ($pide.Count -eq 0) { return @('^/\*\*') }
+  # 'Document this public ...': un Javadoc con algo de texto
+  if ($pide.Count -eq 0) { return @('^/\*\*[\s*]*[^\s*/]') }
   return $pide
 }
 
-# Esta hecho lo que pide un aviso de Javadoc ($Pide, de Get-SonarDocPide)? Mira el Javadoc pegado encima de la aparicion $Indice de la unidad
-# en el fichero normalizado, saltando las anotaciones. Sin ninguna aparicion, $false: eso ya lo dice Test-SonarSigueAhi.
-function Test-SonarDocHecho([string[]]$Pide, [string]$Unidad, [string]$Normal, [int]$Indice = 0) {
+# Esta hecho lo que pide un aviso de Javadoc ($Pide, de Get-SonarDocPide)? Cada aparicion de la unidad en el fichero normalizado se mira con el
+# Javadoc pegado encima (saltando las anotaciones), tal cual esta en $Texto, y se cuentan las que no lo cumplen. Como en Test-SonarSigueAhi, la
+# de orden $Indice esta hecha si no lo cumplen $Indice o menos. $Normal es Get-SonarNormal $Texto (si no se da, se calcula).
+function Test-SonarDocHecho([string[]]$Pide, [string]$Unidad, [string]$Texto, [int]$Indice = 0, [string]$Normal = '') {
   if (-not $Unidad -or -not $Pide) { return $false }
-  $ps = New-Object System.Collections.Generic.List[int]
+  if (-not $Normal) { $Normal = Get-SonarNormal $Texto }
+  # los Javadoc del fichero tal cual, por su forma sin espacios (la del normalizado)
+  $jds = New-Object 'System.Collections.Generic.Dictionary[string,string]'
+  foreach ($m in $script:RxLexico.Matches($Texto)) {
+    if ($m.Value.StartsWith('/**') -and $m.Value.Length -gt 4) { $jds[($m.Value -replace '\s+', '')] = $m.Value }
+  }
+  $rxAnot = '(@[\w.$]+(\((?>"(?:\\.|[^"\\])*"|[^()"]+|\((?<d>)|\)(?<-d>))*(?(d)(?!))\))?)+$'
+  $fallan = 0
   $pos = 0
   while ($true) {
     $p = $Normal.IndexOf($Unidad, $pos, [System.StringComparison]::Ordinal)
     if ($p -lt 0) { break }
-    $ps.Add($p)
     $pos = $p + $Unidad.Length
+    $antes = [regex]::Replace($Normal.Substring(0, $p), $rxAnot, '')
+    $jd = ''
+    if ($antes.EndsWith('*/')) {
+      $i = $antes.LastIndexOf('/**')
+      if ($i -ge 0 -and $jds.ContainsKey($antes.Substring($i))) { $jd = $jds[$antes.Substring($i)] }
+    }
+    $ok = [bool]$jd
+    foreach ($r in $Pide) { if ($ok -and -not [regex]::IsMatch($jd, $r)) { $ok = $false } }
+    if (-not $ok) { $fallan++ }
   }
-  if ($ps.Count -eq 0) { return $false }
-  $antes = $Normal.Substring(0, $ps[[Math]::Min($Indice, $ps.Count - 1)])
-  $antes = [regex]::Replace($antes, '(@[\w.$]+(\((?>[^()]+|\((?<d>)|\)(?<-d>))*(?(d)(?!))\))?)+$', '')
-  if (-not $antes.EndsWith('*/')) { return $false }
-  $i = $antes.LastIndexOf('/**')
-  if ($i -lt 0) { return $false }
-  $jd = $antes.Substring($i)
-  foreach ($r in $Pide) { if (-not [regex]::IsMatch($jd, $r)) { return $false } }
-  return $true
+  return ($fallan -le $Indice)
 }
 
 # Las entradas de SonarProhibido que el diff de un intento incumple: sus motivos, en el orden de la lista y sin repetir. $Diff es un
@@ -2049,6 +2058,7 @@ function Set-SonarResueltas([string]$Commit) {
 function Get-SonarEstado {
   Initialize-SonarBase
   $normales = @{}
+  $textos = @{}
   $res = New-Object System.Collections.Generic.List[object]
   foreach ($f in $script:SonarFilas) {
     $b = $script:SonarBase["$($f.Fila)"]
@@ -2059,11 +2069,11 @@ function Get-SonarEstado {
       $ruta = Join-Ruta $RepoRoot $b.fichero
       if (-not (Test-Path -LiteralPath $ruta -PathType Leaf)) { $estado = 'resuelta' }
       else {
-        if (-not $normales.ContainsKey($b.fichero)) { $normales[$b.fichero] = Get-SonarNormal ([System.IO.File]::ReadAllText($ruta)) }
+        if (-not $normales.ContainsKey($b.fichero)) { $textos[$b.fichero] = [System.IO.File]::ReadAllText($ruta); $normales[$b.fichero] = Get-SonarNormal $textos[$b.fichero] }
         if (-not (Test-SonarSigueAhi "$($b.unidad)" ([bool]$b.sinDoc) $normales[$b.fichero] ([int]$b.indice))) { $estado = 'resuelta' }
         else {
           $pide = Get-SonarDocPide $f.Mensaje
-          if ($pide -and (Test-SonarDocHecho $pide "$($b.unidad)" $normales[$b.fichero] ([int]$b.indice))) { $estado = 'resuelta' }
+          if ($pide -and (Test-SonarDocHecho $pide "$($b.unidad)" $textos[$b.fichero] ([int]$b.indice) $normales[$b.fichero])) { $estado = 'resuelta' }
         }
       }
     }

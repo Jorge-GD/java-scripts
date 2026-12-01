@@ -4139,28 +4139,56 @@ class C {
     public static final String K = "k";
 }
 '@
-  $tal = Get-SonarNormal $c
-  $doc = { param($Que) Get-SonarNormal ($c.Replace('     * Hace algo.', "     * Hace algo.`n" + $Que)) }
+  $doc = { param($Que) $c.Replace('     * Hace algo.', "     * Hace algo.`n" + $Que) }
   $u1 = Get-SonarUnidad $c 2
   $p1 = Get-SonarDocPide 'Document this public constructor.'
-  Igual 'constructor de una linea sin Javadoc: no esta hecho' $false (Test-SonarDocHecho $p1 $u1.Unidad $tal)
-  Igual 'con un Javadoc encima: hecho' $true (Test-SonarDocHecho $p1 $u1.Unidad (Get-SonarNormal ($c.Replace('    public C() { }', "    /** Crea. */`n    public C() { }"))))
-  Igual 'con un comentario normal encima: no' $false (Test-SonarDocHecho $p1 $u1.Unidad (Get-SonarNormal ($c.Replace('    public C() { }', "    /* nota */`n    public C() { }"))))
+  Igual 'constructor de una linea sin Javadoc: no esta hecho' $false (Test-SonarDocHecho $p1 $u1.Unidad $c)
+  Igual 'con un Javadoc encima: hecho' $true (Test-SonarDocHecho $p1 $u1.Unidad ($c.Replace('    public C() { }', "    /** Crea. */`n    public C() { }")))
+  Igual 'con un comentario normal encima: no' $false (Test-SonarDocHecho $p1 $u1.Unidad ($c.Replace('    public C() { }', "    /* nota */`n    public C() { }")))
+  Igual 'con un Javadoc vacio encima: no' $false (Test-SonarDocHecho $p1 $u1.Unidad ($c.Replace('    public C() { }', "    /** */`n    public C() { }")))
   $u2 = Get-SonarUnidad $c 8
   Igual 'la firma en varias lineas: la unidad es su primera linea' 'publicStringh(Stringa,' $u2.Unidad
   $p2 = Get-SonarDocPide 'Document the parameter(s): a, b'
-  Igual 'sin los @param: no' $false (Test-SonarDocHecho $p2 $u2.Unidad $tal)
+  Igual 'sin los @param: no' $false (Test-SonarDocHecho $p2 $u2.Unidad $c)
   Igual 'con uno solo: no' $false (Test-SonarDocHecho $p2 $u2.Unidad (& $doc '     * @param a uno'))
   Igual 'con los dos, por encima de una anotacion con parentesis: hecho' $true (Test-SonarDocHecho $p2 $u2.Unidad (& $doc "     * @param a uno`n     * @param b otro"))
+  Igual 'un @param de otro nombre que empieza igual no vale' $false (Test-SonarDocHecho (Get-SonarDocPide 'Document the parameter(s): a') $u2.Unidad (& $doc '     * @param ab otro'))
   $p3 = Get-SonarDocPide 'Document this method return value.'
-  Igual 'sin @return: no' $false (Test-SonarDocHecho $p3 $u2.Unidad $tal)
+  Igual 'sin @return: no' $false (Test-SonarDocHecho $p3 $u2.Unidad $c)
   Igual 'con @return: hecho' $true (Test-SonarDocHecho $p3 $u2.Unidad (& $doc '     * @return el texto'))
   $p4 = Get-SonarDocPide 'Document this method thrown exception(s): IOException'
   Igual 'con @throws y el nombre largo: hecho' $true (Test-SonarDocHecho $p4 $u2.Unidad (& $doc '     * @throws java.io.IOException si falla'))
   Igual 'con @throws de otra: no' $false (Test-SonarDocHecho $p4 $u2.Unidad (& $doc '     * @throws IllegalStateException si falla'))
+  Igual 'con @throws de otra que empieza igual: no' $false (Test-SonarDocHecho $p4 $u2.Unidad (& $doc '     * @throws IOExceptionHandler si falla'))
   $u3 = Get-SonarUnidad $c 13
-  Igual 'campo de una linea sin Javadoc: no' $false (Test-SonarDocHecho $p1 $u3.Unidad $tal)
-  Igual 'campo con un Javadoc encima: hecho' $true (Test-SonarDocHecho $p1 $u3.Unidad (Get-SonarNormal ($c.Replace('    public static final String K', "    /** La clave. */`n    public static final String K"))))
+  Igual 'campo de una linea sin Javadoc: no' $false (Test-SonarDocHecho $p1 $u3.Unidad $c)
+  Igual 'campo con un Javadoc encima: hecho' $true (Test-SonarDocHecho $p1 $u3.Unidad ($c.Replace('    public static final String K', "    /** La clave. */`n    public static final String K")))
+  # la unidad tambien casa con otra linea que si tiene Javadoc; y una anotacion con un parentesis suelto en una cadena
+  $d = @'
+class D {
+    /** Vacio. */
+    public D() { }
+
+    public D(
+            String a) {
+    }
+
+    /**
+     * Con cabecera.
+     */
+    @Header(name = "h", value = "(")
+    public void m(String s,
+                  int size) {
+    }
+}
+'@
+  $u5 = Get-SonarUnidad $d 5
+  Igual 'otro constructor documentado no tapa al que falta' $false (Test-SonarDocHecho $p1 $u5.Unidad $d)
+  Igual 'cuando el que falta lo tiene: hecho' $true (Test-SonarDocHecho $p1 $u5.Unidad ($d.Replace("    public D(`n", "    /** Con a. */`n    public D(`n")))
+  $u6 = Get-SonarUnidad $d 13
+  $p6 = Get-SonarDocPide 'Document the parameter(s): s'
+  Igual 'solo @param size: no' $false (Test-SonarDocHecho $p6 $u6.Unidad ($d.Replace('     * Con cabecera.', "     * Con cabecera.`n     * @param size el tamano")))
+  Igual 'con @param s, por encima de una anotacion con un parentesis en una cadena: hecho' $true (Test-SonarDocHecho $p6 $u6.Unidad ($d.Replace('     * Con cabecera.', "     * Con cabecera.`n     * @param s el texto")))
 }
 
 $Pruebas['m10 sonar: puertas del diff - anadida, neto+, neto-, neto0, sumando todo el diff, y las condiciones Si y Salvo'] = {
