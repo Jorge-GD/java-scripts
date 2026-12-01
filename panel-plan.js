@@ -496,7 +496,7 @@ window.PLAN = {
     "id": "p70",
     "tipo": "prompt",
     "prompt": "70",
-    "nota": "Paso C: cuando acabe el paso B, en una ventana NUEVA en la carpeta de rescate, sin nada debajo. Pasa a Spring Boot 4."
+    "nota": "Paso C: cuando acabe el paso B, en una ventana NUEVA en la carpeta de rescate, con el texto de COMANDOS debajo (la vulnerabilidad del codigo de salida). Pasa a Spring Boot 4."
    },
    {
     "id": "prueba-4",

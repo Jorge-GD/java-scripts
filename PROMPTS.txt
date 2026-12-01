@@ -326,7 +326,13 @@ $c = git log --format=%h --grep="lote 10," -1
 git show $c | Select-String "ConfigurationProperties|prefix"
 ---
 Mandame la foto.
-Paso C. Cuando acabe el paso B: PROMPT 70 en una ventana NUEVA de Copilot en la carpeta de rescate, sin nada debajo (recarga PROMPTS.txt: lo han afinado). Mandame la foto del final: si renombra alguna clave que usa el configmap, te doy un texto para su PR.
+Paso C. Cuando acabe el paso B: PROMPT 70 en una ventana NUEVA de Copilot en la carpeta de rescate (recarga PROMPTS.txt: lo han afinado), y pega esto debajo:
+---
+Despues del 70, en otro commit: Sonar marca una VULNERABILITY Major (java:S3749, "Annotate this member with @Autowired... or remove it") en el campo AtomicInteger que guarda el codigo de salida del job (su clase esta en infrastructure/config). Si esa clase es un componente singleton (lo normal), pasa el campo a private static final AtomicInteger: asi no cambia lo que hace el batch. Si algun test comprueba el codigo de salida, que lo ponga a 0 al empezar, porque al ser estatico se comparte entre tests. No cambies nada mas. mvn -B test en verde.
+Comprobacion final de este punto: el diff de ese commit, el resumen de mvn test y git log --oneline -3.
+Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
+---
+Mandame la foto del final: si el 70 renombra alguna clave que usa el configmap, te doy un texto para su PR.
 Paso D. Cuando acabe el 70: a la vez, la prueba completa y -Cobertura; el cierre y git push en la carpeta del migrado (la PR se actualiza sola). Si el cierre cambia el configmap: git push en su carpeta; si GitHub lo rechaza, mandame la foto.
 Configmap: cuando quieras, en la ventana de Copilot del configmap, el TEXTO DE LA PR (arriba, antes de BATCH 1), y pegalo en la descripcion de su PR.
 
