@@ -612,9 +612,14 @@ window.PLAN = {
     "aLaVez": true
    },
    {
+    "id": "plan-portar",
+    "tipo": "espera",
+    "texto": "Paso R8, despues de R7 (solo lee, en rescate): la libreria de la base de negocio para Java 21 y Boot 4, las piezas con sus ficheros y tests, y las semillas de la prueba."
+   },
+   {
     "id": "portar-negocio",
     "tipo": "espera",
-    "texto": "Despues de R7: portar a rescate lo que falta del original, con tests; prueba completa con datos en la base, cierre y 56. Lo decidimos con el organizador."
+    "texto": "Despues de R8: portar a rescate, pieza a pieza (base y repositorio; servicio y chunk; correo), cada una con test, mvn test en verde y commit. Antes, las semillas de la prueba. Luego prueba completa, cierre, 56, configmap con esas bases y su Secret, y push."
    },
    {
     "id": "java21-ci",
