@@ -292,7 +292,8 @@ En resultados\B3-ba estan el resultado del PROMPT 56 (el fichero que empieza por
 7. La otra ruta de salida del configmap (la que no empieza por file. ni por sftp.): si el job que se lanza en pre escribe en ella o solo la valida al arrancar (fichero:linea).
 8. El Secret del SFTP: si su nombre y sus claves coinciden con lo que lee el migrado (fichero:linea). Las rutas del SFTP ya se compararon con el inventario: no las mires.
 9. Como se elige el job que corre en cada ejecucion: en el original (un perfil que exporta un script por job, spring.batch.job.name, un argumento...), en el migrado y en la referencia, con fichero:linea.
-Comprobacion final: una tabla n | real o falsa alarma | prueba (fichero:linea) | arreglo (repo: el de rescate, el del migrado o el del configmap; fichero; valor de ahora -> valor nuevo; nunca el valor de un secreto) | hace falta para el push, para pre o para nada. Despues, tres lineas: como elige el job el original, el migrado y la referencia.
+10. Los avisos de rutas locales del cierre (en <carpeta del migrado>\migracion-<batch>\datos\comprobaciones-configmap.json): el nombre de cada clave, sin su valor, y si es del SFTP o remota.
+Comprobacion final: una tabla n | real o falsa alarma | prueba (fichero:linea) | arreglo (repo: el de rescate, el del migrado o el del configmap; fichero; valor de ahora -> valor nuevo; nunca el valor de un secreto) | hace falta para el push, para pre o para nada. Despues, tres lineas: como elige el job el original, el migrado y la referencia. Y otra: como se llama la variable del driver en la referencia y donde esta fijado el perfil (fichero:linea, sin valores).
 Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
 ---
 Al acabar: la foto del final. Con ella te doy los arreglos.
