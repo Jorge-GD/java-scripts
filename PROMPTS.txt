@@ -286,10 +286,8 @@ La PR que ya tienes se actualiza sola. Despues, el TEXTO DE LA PR (arriba, antes
 4. Cuando acabe el 66 y con 0 <PENDIENTE> en todos los entornos (su tabla del punto 2), el push del configmap a una rama nueva (nunca a main). En PowerShell, en la carpeta de su repo de configmap:
 git status -sb
 git switch -c feature/migracion-java21
-git fetch origin; git log --oneline origin/main..HEAD -- .github
-Si no sale nada:
 git push -u origin feature/migracion-java21
-Si sale algun commit, GitHub rechazaria el push: antes, el squash del texto comun del final (Antes del push del configmap), con main como rama base del remoto, y despues el push.
+Si GitHub lo rechaza ("File path is restricted" u otro motivo), no deshagas nada y mandame la foto.
 El push te da un enlace para crear la PR: abrelo y pon como base main. Su texto: el TEXTO DE LA PR en la ventana de Copilot del configmap.
 5. El PROMPT 67, todavia no: la referencia sube de version mayor y se decide con lo que traiga B3. Nunca mientras corre el -Sonar.
 6. Sin prisa, mientras corre el -Sonar: en Sonar, en la misma pagina de Issues (Major y Code Smell), en Rule, pulsa "@Deprecated code marked for removal" (19) y mandame la foto de la lista: el mensaje y el fichero de cada una.
@@ -343,7 +341,7 @@ git -C "<migrado>-rescate" status --short
 ---
    Si saca algo (por ejemplo pom.xml), no lo lances: mandame la foto.
 3. El PROMPT 67 todavia NO: espera mi aviso.
-4. Cuando acaben -Cobertura y el 66 (los dos): otro cierre. Despues, en la carpeta del configmap, la comprobacion de .github del texto comun (y el squash si saca algo). Despues, los dos push, cada uno a una rama nueva con su PR.
+4. Cuando acaben -Cobertura y el 66 (los dos): otro cierre. Despues, los dos push, cada uno a una rama nueva con su PR. Si GitHub rechaza el del configmap por .github, no deshagas nada y mandame la foto.
 5. Sonar, despues del push: antes, git pull en la carpeta de java-scripts. Despues, rescate.ps1 -Sonar sin ningun ajuste. El xlsx, del ultimo analisis del codigo migrado: mira la fecha y que Path tenga rutas del migrado (si Sonar no tiene ramas, sale como main y vale).
    Si -Sonar deja ficheros ATASCADO por Javadoc: al acabar, se relanza con -Reintentar (texto comun de COMANDOS).
 6. Solo si copiaste el 66 antes de recargar PROMPTS.txt: cuando acabe, en esa misma ventana:
