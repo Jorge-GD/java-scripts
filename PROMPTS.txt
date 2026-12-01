@@ -1,7 +1,7 @@
 QUE TOCA AHORA (se rehace al publicar; los dos primeros son los activos: los demas, solo cuando los activos esperan algo largo)
 1. BATCH 1 (ls) [ACTIVO]: mirar en el navegador, en Sonar, que condiciones del quality gate fallan (el enlace va en el chat). Sin paso.
 2. BATCH 5 (le) [ACTIVO]: R28 (push y checks de las dos PR; segundos) y R31 (datos para la peticion a plataforma; segundos); R30 (Copilot, que repone entre el viejo y el nuevo) cuando puedas. Las fotos.
-3. BATCH 2 (cl): git pull y R12 otra vez (segundos; ya separa EntityManagerFactory); si EntityManager sigue en FALTA, R18; despues, R6. A la vez, R10, R13, C2 y luego C3. R5 va despues del push.
+3. BATCH 2 (cl): git pull y R19 (Copilot, unos 30 min); despues, R6. A la vez, R10, R13, C2 y luego C3. R5 va despues del push.
 4. BATCH 3 (ba): R15 (arreglar la prueba; Copilot; 30 a 60 minutos, va sola) y, en otra ventana, R18 (si el padre de la empresa fija la version de la libreria; segundos). Despues R16 (el caso 20 en rojo). El push del migrado NO.
 5. BATCH 4 (cs): R2 y, a la vez, R10. Listo para push: mvn test en verde, la prueba completa sin diferencias sin explicar y el configmap sin PENDIENTE en pre y pro.
 
@@ -183,8 +183,8 @@ $global:LASTEXITCODE = 0
 Al acabar: la foto. Tiene que decir "Texto puesto en la PR" y la lista de checks. Abre la PR en el navegador y mira que el texto se ve bien.
 
 BATCH 2 (cl)
-AHORA: git pull y R12 otra vez (segundos; ya separa EntityManagerFactory); si EntityManager sigue en FALTA, R18; despues, R6. A la vez, R10, R13, C2 y luego C3. R5 va despues del push.
-Hecho: -Sonar (404 resueltas); la Vulnerability del constructor; los dos Bug de recursos (220 tests en verde); el parent ya es el de la referencia; el 66 (0 PENDIENTE); PasoCarpetas; la prueba completa (25 de 25 iguales); R17 (24 casos del original con envios: la prueba ve el trabajo).
+AHORA: git pull y R19 (Copilot, unos 30 min); despues, R6. A la vez, R10, R13, C2 y luego C3. R5 va despues del push.
+Hecho: -Sonar (404 resueltas); la Vulnerability del constructor; los dos Bug de recursos (220 tests en verde); el parent ya es el de la referencia; el 66 (0 PENDIENTE); PasoCarpetas; la prueba completa (25 de 25 iguales); R17 (24 casos del original con envios: la prueba ve el trabajo); R12 y R18 (falta la unidad JPA de cada base de negocio: R19).
 
 == REPO DEL MIGRADO ==
 R4. La prueba completa.
@@ -203,7 +203,7 @@ Donde: PowerShell, en la carpeta java-scripts.
 No uses los git merge que saca al final: eso lo hace el cierre.
 Al acabar: la foto del final.
 
-R6. El cierre (despues de R4, R12, R17 y R18: el cierre repite la prueba y cambia el src del migrado).
+R6. El cierre (despues de R4, R12, R17, R18 y R19: el cierre repite la prueba y cambia el src del migrado).
 Donde: PowerShell, en la carpeta java-scripts.
 ---
 .\migracion.ps1 -Legacy "<original>" -Migrado "<migrado>" -Cierre
@@ -383,6 +383,20 @@ Comprobacion final: una tabla original fichero:linea | que hace | migrado ficher
 Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
 ---
 Al acabar: la foto de la tabla y de la linea final. Si falta logica, no hay cierre ni push hasta arreglarlo.
+
+R19. Una unidad JPA por base de negocio, como en el original (Copilot; escribe en la carpeta de rescate; unos 30 min; antes de R6).
+Donde: Copilot, ventana NUEVA, en la carpeta de rescate.
+---
+No hagas commits en el repo del original y no deshagas el que hay. La carpeta <carpeta del configmap> solo la lees.
+Contexto: en el original (carpeta <original>), src\main tiene dos clases de configuracion JPA, una por base de negocio (la de los festivos y la de los destinatarios de correo). Cada una crea su DataSource desde sus propiedades, su EntityManagerFactory (con su dialecto, sus entidades y su unidad de persistencia), su JpaTransactionManager y un @EnableJpaRepositories que ata sus repositorios a esa EntityManagerFactory. En este migrado (esta carpeta de rescate) no hay ninguna: Spring Boot crea una sola unidad JPA sobre el DataSource por defecto y, en pre, los dos repositorios irian a la misma base. La prueba local no lo ve porque simula todas las bases con H2.
+1. Comprueba primero, con fichero:linea, a que DataSource va en ejecucion cada repositorio JPA y cada lector o escritor JDBC del migrado, y de que propiedades sale cada DataSource (los application*.yml del migrado y los ficheros de pre, cert y pro de <carpeta del configmap>). Haz lo mismo en el original. Si cada repositorio y cada lector ya llega a la misma base que en el original, no cambies nada, dilo y para.
+2. Si no: rehaz en el migrado las dos unidades como en el original, con lo que ya usa el migrado (jakarta.persistence y la version de Hibernate de su pom). Cada una con su DataSource leido de las MISMAS claves de propiedades que el original, su EntityManagerFactory con sus entidades, su JpaTransactionManager y su @EnableJpaRepositories (entityManagerFactoryRef y transactionManagerRef) solo sobre sus repositorios. Si un lector o escritor JDBC va a otra base que en el original, cambialo tambien. Si un dialecto del original ya no existe en esa version de Hibernate, usa el que lo sustituye y dilo. Si una propiedad del original viene de una libreria que el migrado no tiene, no la inventes: dilo. La base y el gestor de transacciones de Spring Batch y los de cada paso no cambian; si hace falta un @Primary para que Spring Boot arranque, que no cambie la base que hoy usan Spring Batch ni los lectores JDBC.
+3. Que el contexto de los tests siga arrancando (H2 para las dos unidades) y mvn test, con el script de Maven del equipo, en verde.
+4. Un solo commit en la rama de esta carpeta: "fix(jpa): una unidad JPA por base de negocio, como en el original".
+Comprobacion final: una tabla repositorio o lector | base en el original | en el migrado antes | despues | fichero:linea. Despues: mvn test (tests y fallos), el hash del commit, y otra tabla con cada clave de propiedad que leen las dos unidades | esta en pre | en cert | en pro (si o no, sin valores).
+Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
+---
+Al acabar: la foto de las dos tablas y de mvn test. Despues, R6. Si falta una clave en el configmap, mandame la foto antes de R6.
 
 == CONFIGMAP ==
 C2. Juntar en un solo commit lo del configmap que no esta en origin/main: GitHub rechaza el push si algun commit toca .github, aunque al final quede igual que en el remoto. Tu main local se queda como estaba (de respaldo).

@@ -386,8 +386,8 @@ window.PLAN = {
    {
     "id": "trabajo-b2",
     "tipo": "espera",
-    "texto": "A la vez: lo que hace trabajo de verdad, contado en el original y en el migrado (BATCH 2, paso R12; antes del push).",
-    "aLaVez": true
+    "texto": "Hecho el 01-12: todo igual o mas en el migrado salvo EntityManagerFactory (lo mira R18).",
+    "hecho": true
    },
    {
     "id": "paridad-b2",
@@ -404,13 +404,19 @@ window.PLAN = {
    {
     "id": "em-b2",
     "tipo": "espera",
-    "texto": "Ahora: R12 dice FALTA en EntityManager; Copilot que solo lee compara los 24 usos del original con el migrado (BATCH 2, paso R18)."
+    "texto": "Hecho el 02-12: falta la unidad JPA de cada base de negocio; la prueba local no lo ve (H2).",
+    "hecho": true
+   },
+   {
+    "id": "jpa-b2",
+    "tipo": "espera",
+    "texto": "Ahora: una unidad JPA por base de negocio, como en el original (BATCH 2, paso R19; antes del cierre)."
    },
    {
     "id": "cierre-4",
     "tipo": "comando",
     "comando": "cierre",
-    "nota": "Despues de R18 (BATCH 2, paso R6)."
+    "nota": "Despues de R19 (BATCH 2, paso R6)."
    },
    {
     "id": "p56-2",
