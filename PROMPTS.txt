@@ -154,7 +154,13 @@ Comprueba tambien, solo leyendo: el file.input de pre (y ahora de cert) apunta a
 Comprobacion final: la salida del git grep, la linea del inventario del file.input, git status limpio y git log --oneline -3.
 Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
 ---
-Mandame la foto. Despues, en una PowerShell en la carpeta del configmap: git push (la PR del configmap se actualiza sola).
+Cuando acabe, en la misma ventana, pega esto:
+---
+Solo lees: el migrado usa alguna base de datos ademas de la de Spring Batch (otro DataSource, spring.datasource, JdbcTemplate o repositorios)? Si la usa, dime de donde saca este repo su URL, su usuario y su contrasena en cada entorno (fichero:linea). No cambies nada.
+Comprobacion final: la respuesta en una linea, con fichero:linea.
+Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
+---
+Mandame la foto de los dos. Si no hay otra base: en una PowerShell en la carpeta del configmap, git push (la PR del configmap se actualiza sola). Si la hay, te doy un texto antes del push.
 Paso D. Cuando acabe el R1 (Copilot y rescate.ps1 nunca a la vez en la carpeta de rescate): a la vez, la prueba completa y -Cobertura; despues el cierre y git push en la carpeta del migrado (la PR se actualiza sola). Si el cierre cambia el configmap: git push en su carpeta; si GitHub lo rechaza, mandame la foto. No uses los git merge que saca rescate.ps1 al final: eso lo hace el cierre.
 Configmap: cuando quieras, en la ventana de Copilot del configmap, el TEXTO DE LA PR (arriba, antes de BATCH 1), y pegalo en la descripcion de su PR.
 
