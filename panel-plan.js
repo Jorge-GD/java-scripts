@@ -785,7 +785,13 @@ window.PLAN = {
    {
     "id": "cm-rutas-locales",
     "tipo": "espera",
-    "texto": "Ahora: las rutas locales del contenedor como la referencia (o fuera); despues, otro git push y el TEXTO DE LA PR.",
+    "texto": "Hecho el 01-12: la ruta de salida local fuera en los tres entornos (la referencia no la pone).",
+    "hecho": true
+   },
+   {
+    "id": "push-configmap-2",
+    "tipo": "espera",
+    "texto": "Ahora: git push del configmap y el TEXTO DE LA PR 1.",
     "aLaVez": true
    },
    {
@@ -811,8 +817,32 @@ window.PLAN = {
     "id": "cierre-4",
     "tipo": "comando",
     "comando": "cierre",
-    "aLaVez": true,
-    "nota": "Ahora, a la vez que el seguimiento de las rutas locales del configmap."
+    "hecho": true,
+    "nota": "Hecho el 01-12: 3 commits juntados, cobertura 78,4 %."
+   },
+   {
+    "id": "push-4",
+    "tipo": "espera",
+    "texto": "Ahora: git push del cierre 4, para que Sonar analice la PR 2.",
+    "aLaVez": true
+   },
+   {
+    "id": "salida-local",
+    "tipo": "espera",
+    "texto": "A la vez, en rescate: el valor por defecto de la salida local, de \".\" a una carpeta del contenedor como la referencia.",
+    "aLaVez": true
+   },
+   {
+    "id": "prueba-4",
+    "tipo": "comando",
+    "comando": "prueba",
+    "nota": "Despues del arreglo de la salida local."
+   },
+   {
+    "id": "cierre-5",
+    "tipo": "comando",
+    "comando": "cierre",
+    "nota": "Con la prueba en verde."
    },
    {
     "id": "push-migrado",
