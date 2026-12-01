@@ -171,7 +171,13 @@ window.PLAN = {
    {
     "id": "rutas-66",
     "tipo": "espera",
-    "texto": "Ahora, a la vez que la prueba: rutas, SFTP y base de negocio (paso C1); acabar antes del cierre, despues git push.",
+    "texto": "Hecho el 01-12: un commit con las rutas; 0 PENDIENTE. Pero la base documental usa el Secret del SFTP y cert perdio la ruta del informe.",
+    "hecho": true
+   },
+   {
+    "id": "seguimiento-c1",
+    "tipo": "espera",
+    "texto": "Ahora (paso C1): Secret propio de la base, ruta del informe en cert y PENDIENTE.md de nuevo; antes del cierre.",
     "aLaVez": true
    },
    {
@@ -190,7 +196,8 @@ window.PLAN = {
     "id": "prueba-5",
     "tipo": "comando",
     "comando": "prueba",
-    "nota": "Ahora: la prueba completa (-Sonar y el enum de columnas cambiaron src/main)."
+    "hecho": true,
+    "nota": "Hecha el 01-12 (65 min): falta la foto de sus cuentas (paso R1)."
    },
    {
     "id": "cierre-5",

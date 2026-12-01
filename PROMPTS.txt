@@ -1,6 +1,6 @@
 QUE TOCA AHORA (se rehace al publicar; los dos primeros son los activos: los demas, solo cuando los activos esperan algo largo)
 1. BATCH 3 (ba) [ACTIVO]: R1 y, a la vez, C1 (y C2 si Copilot pregunta por la referencia).
-2. BATCH 1 (ls) [ACTIVO]: R1 y, a la vez, C1.
+2. BATCH 1 (ls) [ACTIVO]: C1 y, a la vez, R1 (la foto del resumen de la prueba).
 3. BATCH 5 (le): R1 (limpiar las carpetas). Despues, R2.
 4. BATCH 2 (cl): R1 y R2 (fotos, solo leen); a la vez, R3 y C1.
 5. BATCH 4 (cs): R1.
@@ -114,19 +114,15 @@ Si el cierre para por un conflicto: abre una ventana nueva de Copilot en la carp
 TEXTO DE LA PR: ahora es el PROMPT 72 (arriba).
 
 BATCH 1 (ls)
-AHORA: R1 y, a la vez, C1.
-Hecho: -Sonar y el texto de S3749 y los 2 Bug (2 commits en rescate, 185 tests en verde); el configmap ya esta sobre main, sin cambios en .github, subido y con su PR.
+AHORA: C1 y, a la vez, R1 (la foto del resumen de la prueba).
+Hecho: -Sonar y S3749 (2 commits en rescate); la prueba completa (65 min, falta su resumen); en el configmap, un commit con las rutas y 0 PENDIENTE.
 
 == REPO DEL MIGRADO ==
-R1. La prueba completa.
-Donde: PowerShell, en la carpeta java-scripts.
----
-.\prueba-local.ps1 -Legacy "<original>" -Migrado "<migrado>"
----
-Mientras corre: nada de Copilot ni de git en la carpeta de rescate. -Legacy y -Migrado, los mismos del cierre.
-Al acabar: la foto del final. Si sale algun caso distinto, tambien (un Bug cambio el informe a proposito y el enum de columnas se rehizo).
+R1. El resumen de la prueba completa (ya acabo, 65 min).
+Donde: PowerShell, la misma ventana donde acabo la prueba.
+Al acabar: sube con la rueda hasta el principio de la lista de casos (antes del primer igual:) y mandame la foto de las cuentas: iguales, distintos y sin probar.
 
-R2. El cierre (despues de R1 y de C1).
+R2. El cierre (despues de R1 y de C1, con C1 acabado).
 Donde: PowerShell, en la carpeta java-scripts.
 ---
 .\migracion.ps1 -Legacy "<original>" -Migrado "<migrado>" -Cierre
@@ -157,15 +153,16 @@ Donde: Copilot, ventana NUEVA, en la carpeta del migrado.
 Al acabar: pegalo en la descripcion de la PR y anade, si no sale, que el test nuevo del mapper de persistencia fija dos comportamientos que parecen un error (un null sin comprobar y unas fechas que se pierden al pasar a dominio) y que los revise el senior. Mandame la foto.
 
 == CONFIGMAP ==
-C1. Rutas, SFTP y base de negocio (antes de R2: el cierre toca el configmap).
+C1. Seguimiento del configmap: la base documental con su propio Secret y la ruta del informe en cert (antes de R2: el cierre toca el configmap).
 Donde: Copilot, ventana NUEVA, en la carpeta del configmap.
 ---
-Antes de nada: git status -sb limpio y al dia con origin, y git log --oneline origin/main..HEAD -- .github vacio; si no, para y dimelo. No toques nada de .github.
-Primero solo lees. El inventario del original esta en la clave inventario de <migrado>\migracion-<batch>\datos\configmap.json, y sus valores por entorno, en entornos[].variables: saca de ahi los valores, no de la historia de git de este repo. En pre, pro y cert, cada clave de los ficheros de variables cuyo valor es una ruta: una fila clave | entorno | valor | local del contenedor o del SFTP | de donde sale (inventario del original fichero:linea, configmap de referencia fichero:linea, o de ninguno). Mira tambien las dos claves que siguen con <PENDIENTE> y son rutas (la carpeta de log local y la ruta del informe en el SFTP); para la del SFTP, busca en el codigo del original que clave del inventario usaba para esa misma funcion y cita fichero:linea.
-Despues, la regla. Rutas locales del contenedor (las de su propio disco: entrada, salida, copia, log local y similares): como la referencia; si la referencia no las pone, quitalas del configmap en todos los entornos y vale el valor por defecto del migrado. Rutas del SFTP (salida, trabajo o staging, informe): del inventario del original con su valor exacto; son las carpetas que ya usaba y no se piden ni se confirman con el equipo del SFTP; si PENDIENTE.md las da como dato pendiente de plataforma, quitalo. Las carpetas del inventario van solo en las claves del SFTP, y nunca copies rutas del SFTP de la referencia. El resto de claves de negocio: si el inventario del original la tiene en ese entorno, su valor exacto; la referencia, solo para lo que el original no tiene. En cert (no tiene inventario), las claves de negocio van como en pre: si pre no pone una clave, cert tampoco (quita la linea con <PENDIENTE>); lo de la plataforma, como la referencia en cert. Arregla las filas que no la cumplen, en un commit sin PENDIENTE.md y sin tocar nada de .github. Sin push.
-Ademas, la base de negocio: el migrado tiene configuracion de una base documental. Dime de donde saca en cada entorno la URI o el host, la base, el usuario y la contrasena (fichero:linea del migrado, del configmap y del inventario del original). Si la referencia conecta con una base de ese tipo (con las credenciales montadas como volumen), hazlo como la referencia. Si no, usuario y contrasena van a un Secret propio de este batch, nombrado como el del SFTP y con las claves username y password, y si la URI lleva credenciales, la URI entera va en ese Secret (lo crea la plataforma con los valores del original: apuntalo en PENDIENTE.md para la PR); nunca del Secret de Spring Batch. La URL o el host, del inventario.
-Una ruta del inventario que empieza por /// va con una sola / (es la misma carpeta).
-Comprobacion final: git log --oneline origin/main..HEAD -- .github vacio, la tabla con lo que queda, de donde sale cada dato de la base de negocio por entorno, cuantos <PENDIENTE> quedan por entorno, git status limpio y git log --oneline -3.
+Estas en el repo de configmap del batch, en la rama de su PR. Sin push. Antes de nada: git status -sb limpio y git log --oneline origin/main..HEAD -- .github vacio; si no, para y dimelo. No toques nada de .github. El inventario del original esta en la clave inventario de <migrado>\migracion-<batch>\datos\configmap.json, y sus valores por entorno, en entornos[].variables.
+1. La base documental: hoy su usuario y su contrasena salen del Secret del SFTP. Eso esta mal: el SFTP y la base tienen credenciales distintas. En pre, pro y cert, sacalos de un Secret nuevo, solo para la base de este batch, con un nombre que siga el patron del Secret del SFTP pero para la base (dime el nombre y de donde sale el patron, fichero:linea), y con las claves username y password. Si la URI lleva credenciales, la URI entera va tambien en ese Secret nuevo. El Secret del SFTP queda solo para el SFTP. La URL o el host, del inventario, como ahora.
+2. En cert, la ruta del informe en el SFTP: pre la tiene, asi que cert lleva el mismo valor que pre (en cert, las claves de negocio van como en pre).
+3. Sin cambiar nada, dime que ha pasado con las claves del SFTP que antes tenian <PENDIENTE> (enabled, host, claves del servidor y puerto): valor por entorno y de donde sale (fichero:linea). Y para cada ruta local que se quito del configmap, su valor por defecto en el migrado (fichero:linea) y a que carpeta del contenedor apunta.
+4. Vuelve a crear PENDIENTE.md, fuera de git (no lo anadas a ningun commit), con lo que tiene que hacer la plataforma: el Secret nuevo de la base (nombre y claves, con los valores que usaba el original; no escribas ningun valor) y lo que quede del SFTP.
+Un commit con 1 y 2, sin PENDIENTE.md. Sin push.
+Comprobacion final: una tabla de la base por entorno (dato | de donde sale | Secret y clave), el contenido de PENDIENTE.md, git log --oneline origin/main..HEAD -- .github vacio, git status limpio y git log --oneline -3.
 Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
 ---
 Al acabar: la foto del final. Despues, C2.
