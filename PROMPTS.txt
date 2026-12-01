@@ -296,8 +296,8 @@ Donde: PowerShell, en la carpeta java-scripts.
 ---
 .\migracion.ps1 -Legacy "<original>" -Migrado "<migrado>" -Cierre
 ---
-Si avisa del e2e, no para el cierre y no hay que arreglarlo.
-Al acabar: la foto del final.
+Si avisa del e2e, no para el cierre y no hay que arreglarlo. Ahora tambien da avisos del configmap (no lo paran).
+Al acabar: la foto del final y la de los avisos del configmap.
 
 R3. El PROMPT 56 (arriba; solo lee; despues de R2; a la vez que C1).
 Donde: Copilot, ventana NUEVA, en la carpeta del migrado.
