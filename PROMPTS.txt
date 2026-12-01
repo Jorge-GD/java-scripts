@@ -117,11 +117,11 @@ Hecho: -Sonar y el texto de S3749 y los 2 Bug (2 commits en rescate, 185 tests e
 
 == REPO DEL MIGRADO ==
 R1. La prueba completa.
-Donde: PowerShell, en la carpeta java-scripts (el mismo -Legacy y -Migrado que el cierre).
+Donde: PowerShell, en la carpeta java-scripts.
 ---
 .\prueba-local.ps1 -Legacy "<original>" -Migrado "<migrado>"
 ---
-Mientras corre: nada de Copilot ni de git en la carpeta de rescate.
+Mientras corre: nada de Copilot ni de git en la carpeta de rescate. -Legacy y -Migrado, los mismos del cierre.
 Al acabar: la foto del final. Si sale algun caso distinto, tambien (un Bug cambio el informe a proposito y el enum de columnas se rehizo).
 
 R2. El cierre (despues de R1 y de C1).
@@ -135,18 +135,27 @@ R3. El PROMPT 56 otra vez (arriba; solo lee).
 Donde: Copilot, ventana NUEVA, en la carpeta del migrado.
 Al acabar: la foto. Si sale limpio, R4.
 
-R4. El push del migrado.
+R4. Mirar el migrado antes del push (despues de R3, si salio limpio).
 Donde: PowerShell, en la carpeta del migrado.
 ---
 git status -sb
 ---
-Si dice behind o diverged, para y mandame la foto. Si no:
+Al acabar: si dice behind o diverged, para y mandame la foto. Si no, R5.
+
+R5. El push del migrado y su PR.
+Donde: PowerShell, en la carpeta del migrado.
 ---
 git push -u origin HEAD
 gh pr create --base development --fill
 ---
-Si gh dice que ya hay una PR, vale.
-Al acabar: el TEXTO DE LA PR (arriba) en Copilot de la carpeta del migrado, y pegalo en la descripcion de la PR. Anade si no sale: el test nuevo del mapper de persistencia fija dos comportamientos que parecen un error (un null sin comprobar y unas fechas que se pierden al pasar a dominio): que los revise el senior.
+Al acabar: la foto. Si gh dice que ya hay una PR, vale. Despues, R6.
+
+R6. El texto de la PR del migrado (despues de R5).
+Donde: Copilot, ventana NUEVA, en la carpeta del migrado.
+---
+El TEXTO DE LA PR (arriba, antes de los bloques de batch), y anade al final si no sale: el test nuevo del mapper de persistencia fija dos comportamientos que parecen un error (un null sin comprobar y unas fechas que se pierden al pasar a dominio): que los revise el senior.
+---
+Al acabar: pega lo que salga en la descripcion de la PR y mandame la foto.
 
 == CONFIGMAP ==
 C1. Rutas, SFTP y base de negocio (antes de R2: el cierre toca el configmap).
@@ -160,7 +169,14 @@ Una ruta del inventario que empieza por /// va con una sola / (es la misma carpe
 Comprobacion final: git log --oneline origin/main..HEAD -- .github vacio, la tabla con lo que queda, de donde sale cada dato de la base de negocio por entorno, cuantos <PENDIENTE> quedan por entorno, git status limpio y git log --oneline -3.
 Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
 ---
-Al acabar: la foto del final y, despues, git push en esa carpeta (su PR se actualiza sola). La rama local acabada en -source no es nuestra: no la toques.
+Al acabar: la foto del final. Despues, C2.
+
+C2. El push del configmap (despues de C1).
+Donde: PowerShell, en la carpeta del configmap.
+---
+git push
+---
+Al acabar: la foto (su PR se actualiza sola). La rama local acabada en -source no es nuestra: no la toques.
 
 BATCH 2 (cl)
 AHORA: R1 y R2 y, a la vez, C1.
