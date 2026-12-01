@@ -175,8 +175,8 @@ window.PLAN = {
     "id": "p66",
     "tipo": "prompt",
     "prompt": "66",
-    "aLaVez": true,
-    "nota": "Corriendo en su repo de configmap: dejalo acabar."
+    "hecho": true,
+    "nota": "Hecho el 01-12: un commit; quedan 6 PENDIENTE en pre y pro y 8 en cert (SFTP y log, del equipo)."
    },
    {
     "id": "p56",
@@ -193,19 +193,25 @@ window.PLAN = {
    {
     "id": "cobertura",
     "tipo": "espera",
-    "texto": "A la vez: git status en rescate y rescate.ps1 -Cobertura (78,8 %, falta el 80 %).",
+    "texto": "A la vez: git status en la carpeta de rescate y rescate.ps1 -Cobertura (78,8 %, falta el 80 %).",
     "aLaVez": true
+   },
+   {
+    "id": "seguimiento-66",
+    "tipo": "espera",
+    "texto": "A la vez, en la ventana del 66: el endpoint de cert y el patron de .gitignore (texto 3 de COMANDOS).",
+    "aLaVez": true
+   },
+   {
+    "id": "push-configmap",
+    "tipo": "espera",
+    "texto": "Despues del texto 3: push del configmap a una rama nueva, con su PR contra main."
    },
    {
     "id": "cierre-4",
     "tipo": "comando",
     "comando": "cierre",
-    "nota": "Cuando acaben el 66 y -Cobertura: otro cierre, sin prueba. Despues, git push del migrado."
-   },
-   {
-    "id": "push-configmap",
-    "tipo": "espera",
-    "texto": "Despues del cierre: push del configmap a una rama nueva, con su PR."
+    "nota": "Cuando acabe -Cobertura: otro cierre, sin prueba. Despues, git push del migrado."
    },
    {
     "id": "sonar",
