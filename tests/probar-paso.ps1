@@ -1,9 +1,9 @@
 <#
 probar-paso.ps1 - Banco de pruebas de paso.ps1 (lanzar un paso de un bloque BATCH de PROMPTS.txt).
 No necesita Copilot, Maven ni Java y no los llama nunca: usa el Copilot de mentira tests/falsos/paso-copilot.ps1, que apunta sus argumentos
-y su carpeta de trabajo, y un PROMPTS.txt de juguete con tres batch (5, 6 y 7) en el formato que genera carriles/montar.py. Las carpetas
-(migrado, rescate, original, referencia, configmap) son de juguete, con datos inventados. No hace falta ni git.
-Vale para Windows PowerShell 5.1 y para PowerShell 7. Solo ASCII a proposito.
+y su carpeta de trabajo, y un PROMPTS.txt de juguete con cuatro batch (4, 5, 6 y 7) en el formato que genera carriles/montar.py. Las carpetas
+(migrado, rescate, original, referencia, configmap) son de juguete, con datos inventados.
+Vale para Windows PowerShell 5.1 y para PowerShell 7. Solo ASCII a proposito. Solo hace falta git (para los repos de -Configurar y un paso nativo).
 
   .\tests\probar-paso.ps1                          # todas las pruebas
   .\tests\probar-paso.ps1 -Solo seguido            # las que llevan 'seguido' en el nombre
@@ -27,11 +27,14 @@ if (-not $Script) { $Script = Join-Path $raizRepo 'paso.ps1' }
 $origen = Split-Path -Parent $Script
 $falso = Join-Path (Join-Path $aqui 'falsos') 'paso-copilot.ps1'
 . (Join-Path $aqui 'comun-banco.ps1')
-$u_ = [string][char]0xFA   # la u con tilde: el script no lleva tildes en el codigo, pero si en lo que dice
+# Las letras con tilde que dice paso.ps1 (el codigo es ASCII): u, a y e.
+$u_ = [string][char]0xFA
+$a_ = [string][char]0xE1
 $e_ = [string][char]0xE9
 
 # ============================== PROMPTS.txt DE JUGUETE ==============================
-# Batch 5: los pasos de cada regla. Batch 6: la cadena de -Seguido. Batch 7: AHORA sin pasos, -Configurar y el final del bloque
+# Batch 4: la salida de un paso de PowerShell (transcript, codigos, preguntas) y la carpeta que tiene los repos. Batch 5: los pasos de cada
+# regla. Batch 6: la cadena de -Seguido. Batch 7: AHORA sin pasos, -Configurar y el final del bloque
 # (despues de la linea 'Para la CI...' hay un R99 que no es del batch).
 $Prompts = @'
 PROMPT 56 (antes del push; abre Copilot en la carpeta del migrado; solo lee)
@@ -42,8 +45,45 @@ Segunda linea del 56.
 
 PROMPT 71 (guia; abre Copilot en la carpeta del original)
 
-Escribe la guia con la referencia en <carpeta de la referencia> y el original en <original>.
+Solo lee el codigo y la referencia en <carpeta de la referencia>; el original esta en <original>. Solo escribes un fichero nuevo: la guia.
 
+
+BATCH 4 (ef)
+AHORA: R1.
+Hecho: nada.
+
+== REPO DEL MIGRADO ==
+R1. Host y nativo.
+Donde: PowerShell, en la carpeta java-scripts.
+---
+Write-Host 'linea-host'
+git --version
+---
+
+R2. Un script que sale con 3.
+Donde: PowerShell, en la carpeta java-scripts.
+---
+.\salir3.ps1
+---
+
+R3. Un throw.
+Donde: PowerShell, en la carpeta java-scripts.
+---
+throw 'boom'
+---
+
+R4. Una pregunta.
+Donde: PowerShell, en la carpeta java-scripts.
+---
+$cuantos = Read-Host 'Cuantos'
+Write-Output ('respuesta=' + $cuantos)
+---
+
+R5. El padre del migrado.
+Donde: PowerShell, en la carpeta que tiene los repos.
+---
+Write-Output ('cwd=' + (Get-Location).Path)
+---
 
 BATCH 5 (le)
 AHORA: R1 y, a la vez, C1.
@@ -114,7 +154,7 @@ gh pr create --base development --fill
 Al acabar: el texto de la PR.
 
 R10. En una carpeta rara.
-Donde: PowerShell, en la carpeta que tiene los repos.
+Donde: PowerShell, en la carpeta de nadie.
 ---
 Write-Output 'no deberia lanzarse'
 ---
@@ -271,6 +311,7 @@ function Nuevo-Escenario([string]$Nombre, [bool]$ConConfig = $true) {
   Copy-Item -LiteralPath (Join-Path $origen 'comun.ps1') -Destination (Join-Path $sc 'comun.ps1')
   if (Test-Path -LiteralPath $Script) { Copy-Item -LiteralPath $Script -Destination (Join-Path $sc 'paso.ps1') }
   Escribe $sc 'PROMPTS.txt' $Prompts
+  Escribe $sc 'salir3.ps1' "exit 3`n"
   $e = [pscustomobject]@{
     Raiz = $raiz; Scripts = $sc; Home = (Join-Path $raiz 'home'); Llamadas = (Join-Path $raiz 'llamadas.jsonl')
     Migrado = (Join-Path $raiz 'b5-le'); Rescate = (Join-Path $raiz 'b5-le-rescate'); Original = (Join-Path $raiz 'original-le')
@@ -281,7 +322,7 @@ function Nuevo-Escenario([string]$Nombre, [bool]$ConConfig = $true) {
   Escribe $e.Home 'ajustes.json' (ConvertTo-Json -InputObject ([ordered]@{ CopilotExe = $falso }))
   if ($ConConfig) {
     $o = [ordered]@{}
-    foreach ($n in @('5', '6', '7')) { $o[$n] = [ordered]@{ migrado = $e.Migrado; configmap = $e.Configmap } }
+    foreach ($n in @('4', '5', '6', '7')) { $o[$n] = [ordered]@{ migrado = $e.Migrado; configmap = $e.Configmap } }
     Escribe $e.Home 'paso.json' (ConvertTo-Json -InputObject $o)
   }
   return $e
@@ -305,6 +346,9 @@ function Llamadas($E) {
   if (-not (Test-Path -LiteralPath $E.Llamadas)) { return @() }
   return @([System.IO.File]::ReadAllLines($E.Llamadas) | Where-Object { $_ } | ForEach-Object { $_ | ConvertFrom-Json })
 }
+
+# El texto que se le dio a Copilot en el fichero <id>-texto.md de los resultados del batch 5 (sin los retornos de carro).
+function Texto-Copilot($E, [string]$Id) { return ((Lee $E.Scripts "resultados/B5-le/$Id-texto.md") -replace "`r", '') }
 
 function Existe($E, [string]$Rel) { return (Test-Path -LiteralPath (Get-Ruta $E.Scripts $Rel)) }
 
@@ -399,8 +443,50 @@ $Pruebas['PowerShell: carpeta, marcadores, salida, resumen, log y ultimo-repo'] 
   Comprueba 'el texto lanzado, ya con los marcadores cambiados' ($log.Contains('original=' + $e.Original + ' migrado=' + $e.Migrado)) $log
   Comprueba 'toda la salida (no solo el final)' ($log -match '(?m)^salida 1\r?$' -and $log -match '(?m)^salida 12\r?$') $log
   Comprueba 'el codigo y la duracion' ($log -match '(?m)^Codigo: 0\r?$' -and $log -match '(?m)^Duracion: \d+(\.\d+)? min\r?$') $log
-  Igual 'ultimo-repo.txt es una copia del log' $log (Lee $e.Scripts 'ultimo-repo.txt')
-  Igual 'no hay ultimo-cm.txt: es de un paso C' $false (Existe $e 'ultimo-cm.txt')
+  Igual 'ultimo-repo.txt, en la carpeta de resultados del batch, es una copia del log' $log (Lee $e.Scripts 'resultados/B5-le/ultimo-repo.txt')
+  Igual 'no hay ultimo-cm.txt: es de un paso C' $false (Existe $e 'resultados/B5-le/ultimo-cm.txt')
+  Igual 'ni ultimo-repo.txt ni ultimo-cm.txt en la raiz: se pisarian entre batch' $false ((Existe $e 'ultimo-repo.txt') -or (Existe $e 'ultimo-cm.txt'))
+}
+
+$Pruebas['PowerShell: el hijo escribe en la consola; la salida del log viene de su transcript, sin cabecera ni cierre'] = {
+  $e = Nuevo-Escenario 'ps-transcript'
+  $r = Paso $e @('4', 'R1')
+  Igual 'sale con 0' 0 $r.Codigo
+  Comprueba 'la linea de Write-Host y la de un programa nativo se ven' ((Tiene-Linea $r.Salida 'linea-host') -and ($r.Salida -match '(?m)^git version ')) (Cola $r.Salida)
+  $log = Lee $e.Scripts 'resultados/B4-ef/R1-host-y-nativo.txt'
+  Comprueba 'las dos estan en el log' ($log -match '(?m)^linea-host\r?$' -and $log -match '(?m)^git version ') $log
+  $s = Resumen $r.Salida
+  Comprueba 'y en el resumen' (($s -ccontains 'linea-host') -and (@($s | Where-Object { $_ -like 'git version *' }).Count -eq 1)) ($s -join ' / ')
+  Comprueba 'ni transcript, ni Username, ni Machine, ni lineas de asteriscos en el log' ($log -notmatch '(?i)transcript|username|machine|(?m)^\*{5,}') $log
+  Comprueba 'ni en el resumen ni en lo que se ve' ($r.Salida -notmatch '(?i)transcript|username|machine') (Cola $r.Salida)
+  Comprueba 'no deja ningun .tmp' (@(Get-ChildItem -LiteralPath (Get-Ruta $e.Scripts 'resultados/B4-ef') -Filter '*.tmp').Count -eq 0) ((Get-ChildItem -LiteralPath (Get-Ruta $e.Scripts 'resultados/B4-ef') | ForEach-Object { $_.Name }) -join ' ')
+  $r = Paso $e @('4', 'R4') @('tres')
+  Igual 'una pregunta del paso: sale con 0' 0 $r.Codigo
+  Comprueba 'se ve la pregunta y le llega la respuesta' ($r.Salida -match 'Cuantos' -and (Tiene-Linea $r.Salida 'respuesta=tres')) (Cola $r.Salida)
+}
+
+$Pruebas['PowerShell: un .ps1 que hace exit 3, un throw y un paso bueno'] = {
+  $e = Nuevo-Escenario 'ps-codigos'
+  $r = Paso $e @('4', 'R2')
+  Igual 'un .ps1 con exit 3: paso.ps1 sale con 1' 1 $r.Codigo
+  Comprueba 'el resumen dice el codigo 3' ((Resumen $r.Salida)[1] -match '^PowerShell en java-scripts - \d+(\.\d+)? min - fallo, codigo 3$') (Cola $r.Salida)
+  Comprueba 'el log lleva el codigo 3' ((Lee $e.Scripts 'resultados/B4-ef/R2-un-script-que-sale-con-3.txt') -match '(?m)^Codigo: 3\r?$') ''
+  $r = Paso $e @('4', 'R3')
+  Igual 'un throw: paso.ps1 sale con 1' 1 $r.Codigo
+  $log = Lee $e.Scripts 'resultados/B4-ef/R3-un-throw.txt'
+  Comprueba 'el log lleva el mensaje y el codigo 1, sin lineas del transcript' ($log -match '(?m)^boom\r?$' -and $log -match '(?m)^Codigo: 1\r?$' -and $log -notmatch '(?i)transcript|terminatingerror') $log
+  $r = Paso $e @('4', 'R5')
+  Igual 'un paso bueno: sale con 0' 0 $r.Codigo
+  Comprueba 'ningun .tmp en los resultados' (@(Get-ChildItem -LiteralPath (Get-Ruta $e.Scripts 'resultados/B4-ef') -Filter '*.tmp').Count -eq 0) ''
+}
+
+$Pruebas['PowerShell: la carpeta que tiene los repos es la de arriba del migrado'] = {
+  $e = Nuevo-Escenario 'ps-repos'
+  $r = Paso $e @('4', 'R5')
+  Igual 'sale con 0' 0 $r.Codigo
+  Comprueba 'corre en la carpeta de arriba del migrado' (Tiene-Linea $r.Salida ('cwd=' + $e.Raiz)) (Cola $r.Salida)
+  Comprueba 'el resumen dice PowerShell en repos' ((Resumen $r.Salida)[1] -match '^PowerShell en repos - ') (Resumen $r.Salida)[1]
+  Comprueba 'el log dice Carpeta: repos' ((Lee $e.Scripts 'resultados/B4-ef/R5-el-padre-del-migrado.txt') -match '(?m)^Carpeta: repos\r?$') ''
 }
 
 $Pruebas['PowerShell: un paso C va al configmap y deja ultimo-cm.txt'] = {
@@ -412,8 +498,11 @@ $Pruebas['PowerShell: un paso C va al configmap y deja ultimo-cm.txt'] = {
   Comprueba 'el resumen dice PowerShell en configmap' ($s[1] -match '^PowerShell en configmap - ') $s[1]
   Igual 'el siguiente paso de la parte C' 'Siguiente: C2 El push (despues de R1).' (Siguiente $r.Salida)
   $log = Lee $e.Scripts 'resultados/B5-le/C1-rutas-antes-de-r2.txt'
-  Igual 'ultimo-cm.txt es una copia del log' $log (Lee $e.Scripts 'ultimo-cm.txt')
-  Igual 'no hay ultimo-repo.txt: es de un paso R' $false (Existe $e 'ultimo-repo.txt')
+  Igual 'ultimo-cm.txt, en la carpeta de resultados del batch, es una copia del log' $log (Lee $e.Scripts 'resultados/B5-le/ultimo-cm.txt')
+  Igual 'no hay ultimo-repo.txt: es de un paso R' $false (Existe $e 'resultados/B5-le/ultimo-repo.txt')
+  $r2 = Paso $e @('5', 'C2')
+  Igual 'el ultimo paso de la parte C: sale con 0' 0 $r2.Codigo
+  Igual 'y no tiene siguiente' 'Siguiente: nada en esta parte' (Siguiente $r2.Salida)
   Comprueba 'la carpeta del log es la palabra, no la ruta' ($log -match '(?m)^Carpeta: configmap\r?$') $log
 }
 
@@ -466,7 +555,7 @@ $Pruebas['carpetas: cada palabra del Donde y la desconocida'] = {
   Comprueba 'el resumen dice Copilot en configmap' ((Resumen $r.Salida)[1] -match '^Copilot en configmap - ') (Resumen $r.Salida)[1]
   $r = Paso $e @('5', 'R10')
   Igual 'una carpeta que no conoce: sale con 2' 2 $r.Codigo
-  Comprueba 'dice No se que carpeta es (con tildes) y la linea Donde' ($r.Salida.Contains("No s$e_ qu$e_ carpeta es: Donde: PowerShell, en la carpeta que tiene los repos.")) (Cola $r.Salida)
+  Comprueba 'dice No se que carpeta es (con tildes) y la linea Donde' ($r.Salida.Contains("No s$e_ qu$e_ carpeta es: Donde: PowerShell, en la carpeta de nadie.")) (Cola $r.Salida)
   Comprueba 'y no lanza el paso' (-not (Tiene-Linea $r.Salida 'no deberia lanzarse') -and -not (Existe $e 'resultados/B5-le/R10-en-una-carpeta-rara.txt')) (Cola $r.Salida)
   $e2 = Nuevo-Escenario 'carpetas-falta'
   Remove-Item -LiteralPath $e2.Rescate -Recurse -Force
@@ -484,11 +573,11 @@ $Pruebas['Copilot: texto del PROMPT 56, marcadores, flags y add-dir'] = {
   Igual 'una llamada a Copilot' 1 $ll.Count
   $a = @($ll[0].args)
   Igual 'empieza por -p' '-p' $a[0]
-  Igual 'el texto es el del PROMPT 56 (hasta las dos lineas en blanco), con <migrado> cambiado y <batch> sin tocar' ("Solo lees el repo de $($e.Migrado) y dices la rama. Valor sin cambiar: <batch>.`nSegunda linea del 56.") ($a[1] -replace "`r", '')
+  Igual 'el fichero de texto es el del PROMPT 56 (hasta las dos lineas en blanco), con <migrado> cambiado y <batch> sin tocar' ("Solo lees el repo de $($e.Migrado) y dices la rama. Valor sin cambiar: <batch>.`nSegunda linea del 56.") (Texto-Copilot $e 'R3')
   foreach ($f in @('-s', '--allow-all-tools', '--no-ask-user', '--deny-tool=shell(git push)')) { Comprueba "lleva $f (los CopilotArgs)" ($a -ccontains $f) ($a -join ' ') }
   Comprueba 'dice solo lees: --deny-tool=write y --deny-tool=shell(git commit)' (($a -ccontains '--deny-tool=write') -and ($a -ccontains '--deny-tool=shell(git commit)')) ($a -join ' ')
   $dirs = @($a | Where-Object { $_ -like '--add-dir=*' })
-  Igual '--add-dir de original, referencia, migrado, rescate y configmap, en ese orden' (@($e.Original, $e.Referencia, $e.Migrado, $e.Rescate, $e.Configmap | ForEach-Object { "--add-dir=$_" }) -join '|') ($dirs -join '|')
+  Igual '--add-dir de original, referencia, migrado, rescate y configmap, en ese orden, y al final el de la carpeta de resultados del batch' (@($e.Original, $e.Referencia, $e.Migrado, $e.Rescate, $e.Configmap, (Get-Ruta $e.Scripts 'resultados/B5-le') | ForEach-Object { "--add-dir=$_" }) -join '|') ($dirs -join '|')
   $s = Resumen $r.Salida
   Igual 'linea 1 del resumen' '== BATCH 5 (le) - R3 - El PROMPT 56 (arriba; solo lee). ==' $s[0]
   Comprueba 'linea 2: Copilot, carpeta, minutos y acabado' ($s[1] -match '^Copilot en migrado - \d+(\.\d+)? min - acabado$') $s[1]
@@ -496,8 +585,8 @@ $Pruebas['Copilot: texto del PROMPT 56, marcadores, flags y add-dir'] = {
   Igual 'las ultimas 8 lineas de lo que contesta Copilot' ((3..10 | ForEach-Object { "Respuesta de mentira $_" }) -join '|') (($s[4..11]) -join '|')
   Igual 'siguiente' 'Siguiente: R4 Seguimiento con marcadores.' $s[12]
   $log = Lee $e.Scripts 'resultados/B5-le/R3-el-prompt-56-arriba-solo-lee.txt'
-  Comprueba 'el log lleva el tipo, el texto y toda la respuesta' ($log -match '(?m)^Tipo: Copilot\r?$' -and $log.Contains('Segunda linea del 56.') -and $log -match '(?m)^Respuesta de mentira 1\r?$' -and $log -match '(?m)^Codigo: 0\r?$') $log
-  Igual 'ultimo-repo.txt es una copia del log' $log (Lee $e.Scripts 'ultimo-repo.txt')
+  Comprueba 'el log lleva el tipo, el texto entero y toda la respuesta' ($log -match '(?m)^Tipo: Copilot\r?$' -and $log.Contains('Segunda linea del 56.') -and $log -match '(?m)^Respuesta de mentira 1\r?$' -and $log -match '(?m)^Codigo: 0\r?$') $log
+  Igual 'ultimo-repo.txt, en la carpeta de resultados del batch, es una copia del log' $log (Lee $e.Scripts 'resultados/B5-le/ultimo-repo.txt')
 }
 
 $Pruebas['Copilot: marcadores en un texto propio; sin solo lee no hay --deny-tool'] = {
@@ -505,18 +594,34 @@ $Pruebas['Copilot: marcadores en un texto propio; sin solo lee no hay --deny-too
   $r = Paso $e @('5', 'R4')
   Igual 'sale con 0' 0 $r.Codigo
   $a = @((Llamadas $e)[0].args)
-  Igual 'los seis marcadores cambiados y <batch> sin tocar (el C9 de dentro del texto es del texto)' ("Mira $($e.Rescate) y $($e.Configmap) contra $($e.Referencia); el original es $($e.Original) y el migrado $($e.Migrado) o $($e.Migrado). Deja <batch> como esta.`nC9. dentro del texto, no es un paso") ($a[1] -replace "`r", '')
+  Igual 'en el fichero de texto, los seis marcadores cambiados y <batch> sin tocar (el C9 de dentro del texto es del texto)' ("Mira $($e.Rescate) y $($e.Configmap) contra $($e.Referencia); el original es $($e.Original) y el migrado $($e.Migrado) o $($e.Migrado). Deja <batch> como esta.`nC9. dentro del texto, no es un paso") (Texto-Copilot $e 'R4')
   Comprueba 'sin solo lee: ni --deny-tool=write ni --deny-tool=shell(git commit)' (-not ($a -ccontains '--deny-tool=write') -and -not ($a -ccontains '--deny-tool=shell(git commit)')) ($a -join ' ')
   Comprueba 'pero sigue el --deny-tool=shell(git push) de CopilotArgs' ($a -ccontains '--deny-tool=shell(git push)') ($a -join ' ')
 }
 
-$Pruebas['Copilot: el PROMPT lo nombra el cuerpo del paso'] = {
+$Pruebas['Copilot: el PROMPT lo nombra el cuerpo del paso; solo lee con solo escribes'] = {
   $e = Nuevo-Escenario 'copilot-cuerpo'
   $r = Paso $e @('5', 'R5')
   Igual 'sale con 0' 0 $r.Codigo
   $a = @((Llamadas $e)[0].args)
-  Igual 'el texto es el del PROMPT 71, con sus marcadores cambiados' "Escribe la guia con la referencia en $($e.Referencia) y el original en $($e.Original)." ($a[1] -replace "`r", '')
-  Comprueba 'el texto del 71 no lleva solo lee: sin --deny-tool=write' (-not ($a -ccontains '--deny-tool=write')) ($a -join ' ')
+  Igual 'el texto es el del PROMPT 71, con sus marcadores cambiados' "Solo lee el codigo y la referencia en $($e.Referencia); el original esta en $($e.Original). Solo escribes un fichero nuevo: la guia." (Texto-Copilot $e 'R5')
+  Comprueba 'dice solo lee: siempre --deny-tool=shell(git commit)' ($a -ccontains '--deny-tool=shell(git commit)') ($a -join ' ')
+  Comprueba 'pero dice solo escribes: sin --deny-tool=write, para poder dejar su fichero' (-not ($a -ccontains '--deny-tool=write')) ($a -join ' ')
+}
+
+$Pruebas['Copilot: el texto va en un fichero y -p lleva una sola linea'] = {
+  $e = Nuevo-Escenario 'copilot-fichero'
+  $r = Paso $e @('5', 'R4')
+  Igual 'sale con 0' 0 $r.Codigo
+  $a = @((Llamadas $e)[0].args)
+  $ruta = Join-Path (Join-Path (Join-Path $e.Scripts 'resultados') 'B5-le') 'R4-texto.md'
+  Igual '-p manda leer el fichero y seguir sus instrucciones' "Lee el fichero $ruta y sigue sus instrucciones al pie de la letra." $a[1]
+  Comprueba 'el -p no lleva saltos de linea (cmd.exe los cortaria)' ($a[1] -notmatch "[\r\n]") $a[1]
+  Comprueba 'el fichero de texto lleva el texto, con los marcadores cambiados' ((Texto-Copilot $e 'R4').StartsWith("Mira $($e.Rescate) y $($e.Configmap)")) (Texto-Copilot $e 'R4')
+  $bytes = [System.IO.File]::ReadAllBytes($ruta)
+  Comprueba 'en UTF-8, sin marca BOM' (-not ($bytes.Count -ge 3 -and $bytes[0] -eq 0xEF -and $bytes[1] -eq 0xBB -and $bytes[2] -eq 0xBF)) ($bytes[0..2] -join ' ')
+  Comprueba 'el --add-dir de la carpeta de resultados del batch esta' (@($a | Where-Object { $_ -ceq ('--add-dir=' + (Get-Ruta $e.Scripts 'resultados/B5-le')) }).Count -eq 1) ($a -join ' ')
+  Comprueba 'el log sigue llevando el texto entero' ((Lee $e.Scripts 'resultados/B5-le/R4-seguimiento-con-marcadores.txt').Contains('Deja <batch> como esta.')) ''
 }
 
 $Pruebas['Copilot: --add-dir solo de las carpetas que existen'] = {
@@ -526,7 +631,7 @@ $Pruebas['Copilot: --add-dir solo de las carpetas que existen'] = {
   $r = Paso $e @('5', 'R3')
   Igual 'sale con 0' 0 $r.Codigo
   $dirs = @((Llamadas $e)[0].args | Where-Object { $_ -like '--add-dir=*' })
-  Igual 'solo original, migrado y configmap' (@($e.Original, $e.Migrado, $e.Configmap | ForEach-Object { "--add-dir=$_" }) -join '|') ($dirs -join '|')
+  Igual 'solo original, migrado y configmap, y la carpeta de resultados' (@($e.Original, $e.Migrado, $e.Configmap, (Get-Ruta $e.Scripts 'resultados/B5-le') | ForEach-Object { "--add-dir=$_" }) -join '|') ($dirs -join '|')
 }
 
 $Pruebas['Copilot: si falla, sale con 1'] = {
@@ -592,7 +697,7 @@ $Pruebas['-Seguido: sigue con el siguiente paso de PowerShell'] = {
   Comprueba 'cada paso con su resumen' (@($r.Salida -split "\r?\n" | Where-Object { $_ -match '^== BATCH ' }).Count -eq 2) (Cola $r.Salida)
   Comprueba 'y para en R3 porque su titulo nombra C1 (otra parte)' (-not (Existe $e 'resultados/B6-ab/R3-tres-despues-de-c1.txt')) (Cola $r.Salida)
   Comprueba 'dice por que para' ($r.Salida -match '-Seguido: paro antes de R3: .*C1') (Cola $r.Salida)
-  Igual 'ultimo-repo.txt es el de R2' (Lee $e.Scripts 'resultados/B6-ab/R2-dos.txt') (Lee $e.Scripts 'ultimo-repo.txt')
+  Igual 'ultimo-repo.txt del batch 6 es el de R2' (Lee $e.Scripts 'resultados/B6-ab/R2-dos.txt') (Lee $e.Scripts 'resultados/B6-ab/ultimo-repo.txt')
 }
 
 $Pruebas['-Seguido: la parte C, con un R en el titulo, tambien para'] = {
@@ -637,6 +742,32 @@ $Pruebas['-Seguido: si el paso falla, no sigue; tras un paso de Copilot, tampoco
   Comprueba 'ni dice nada de seguir' ($r.Salida -notmatch '(?i)seguido') (Cola $r.Salida)
 }
 
+# Deja $D como un repo git sin commits, en la rama $Rama.
+function Repo-En([string]$D, [string]$Rama) {
+  [void](GitEn $D @('init', '-q'))
+  [void](GitEn $D @('symbolic-ref', 'HEAD', "refs/heads/$Rama"))
+}
+
+$Pruebas['-Configurar: dice la rama de cada carpeta y avisa si es main, master o development'] = {
+  $e = Nuevo-Escenario 'configurar-rama' $false
+  Repo-En $e.Migrado 'main'
+  Repo-En $e.Configmap 'feature/x'
+  $r = Paso $e @('7', '-Configurar') @($e.Migrado, $e.Configmap)
+  Igual 'sale con 0: el aviso no bloquea' 0 $r.Codigo
+  Comprueba 'guarda igual' (Test-Path -LiteralPath (Join-Path $e.Home 'paso.json')) (Cola $r.Salida)
+  Comprueba 'avisa de que el migrado esta en main' ($r.Salida.Contains("$($e.Migrado) est$a_ en main: si es la copia equivocada, vuelve a lanzar -Configurar")) (Cola $r.Salida)
+  Comprueba 'dice la rama del configmap, sin avisar' (($r.Salida -match 'feature/x') -and -not $r.Salida.Contains("$($e.Configmap) est$a_ en")) (Cola $r.Salida)
+  foreach ($rama in @('master', 'development')) {
+    [void](GitEn $e.Migrado @('symbolic-ref', 'HEAD', "refs/heads/$rama"))
+    $r = Paso $e @('7', '-Configurar') @($e.Migrado, $e.Configmap)
+    Comprueba "avisa tambien con $rama" ($r.Salida.Contains("$($e.Migrado) est$a_ en ${rama}: si es la copia equivocada, vuelve a lanzar -Configurar")) (Cola $r.Salida)
+  }
+  $e2 = Nuevo-Escenario 'configurar-sin-git' $false
+  $r2 = Paso $e2 @('7', '-Configurar') @($e2.Migrado, $e2.Configmap)
+  Igual 'dos carpetas que no son repos: sale con 0' 0 $r2.Codigo
+  Comprueba 'dice no es un repo git, dos veces, y no avisa de ninguna rama' (@($r2.Salida -split "\r?\n" | Where-Object { $_ -match 'no es un repo git' }).Count -eq 2 -and $r2.Salida -notmatch "est$a_ en") (Cola $r2.Salida)
+}
+
 $Pruebas['-Configurar: guarda las dos carpetas y rechaza un migrado sin estado.json'] = {
   $e = Nuevo-Escenario 'configurar' $false
   $r = Paso $e @('7', '-Configurar') @($e.Migrado, $e.Configmap)
@@ -676,7 +807,7 @@ $Pruebas['-Configurar: guarda las dos carpetas y rechaza un migrado sin estado.j
 $Pruebas['el repo: .gitignore y ASCII'] = {
   $gi = [System.IO.File]::ReadAllLines((Join-Path $raizRepo '.gitignore'))
   Comprueba '.gitignore lleva resultados/ (datos reales: nunca a git)' ($gi -ccontains 'resultados/') ($gi -join ' ')
-  Comprueba '.gitignore lleva tambien los dos ultimo-*.txt, que son copias de esos logs' (($gi -ccontains 'ultimo-repo.txt') -and ($gi -ccontains 'ultimo-cm.txt')) ($gi -join ' ')
+  Comprueba '.gitignore ya no lleva los ultimo-*.txt: van dentro de resultados/' (-not ($gi -ccontains 'ultimo-repo.txt') -and -not ($gi -ccontains 'ultimo-cm.txt')) ($gi -join ' ')
   foreach ($f in @($Script, $PSCommandPath, $falso)) {
     if (-not (Test-Path -LiteralPath $f)) { Comprueba ((Split-Path $f -Leaf) + ' existe') $false $f; continue }
     $malos = @([System.IO.File]::ReadAllBytes($f) | Where-Object { $_ -gt 127 }).Count
