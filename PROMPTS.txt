@@ -194,7 +194,7 @@ Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un 
 2. Con su foto te digo si hay que arreglar codigo en rescate antes de la prueba completa.
 
 BATCH 5 (le)
-Hecho: el 56, el 66, -Cobertura (77,1 %) y el cierre 3; en el configmap, las rutas del SFTP desde el inventario y con una sola /, y la base de negocio con su propio Secret; la primera version de la guia de PRE; el migrado tiene su PR 2. Configmap: vale la PR 1 (clon bueno, commits sin subir); la 2 se cierra. Copilot nunca en la copia del configmap con sufijo.
+Hecho: el 56, el 66, -Cobertura (77,1 %), el cierre 3 y -Sonar; en el configmap, las rutas del SFTP desde el inventario y con una sola /, y la base de negocio con su propio Secret; la primera version de la guia de PRE; el migrado tiene su PR 2. Configmap: vale la PR 1 (clon bueno, commits sin subir); la 2 se cierra. Copilot nunca en la copia del configmap con sufijo.
 1. Configmap, listo para subir, en la carpeta del clon bueno:
 ---
 git push
@@ -202,7 +202,7 @@ gh pr close 2 --comment "Sustituida por la 1, que sale del clon del remoto."
 git push origin --delete feature/migracion-java21
 ---
    Si GitHub rechaza el push por .github, no deshagas nada y mandame la foto. Despues, el TEXTO DE LA PR en la ventana del clon bueno, para la PR 1. Anade: los Secret nuevos que tiene que crear plataforma (solo su nombre y sus claves: el de la base de negocio y el del SFTP); que CERT usa los valores de PRE; y que el staging y el puerto del SFTP no se ponen porque el original no los tenia (el migrado usa el temporal y el 22).
-2. Migrado: rescate.ps1 -Sonar esta en marcha; no lances ningun cierre hasta que acabe. Al acabar, la foto. Si deja ficheros ATASCADO, la misma linea con -Reintentar. Despues: la prueba completa, el cierre 4 y, en la carpeta del migrado, git push. Despues, en una ventana NUEVA de Copilot en el migrado, el TEXTO DE LA PR (arriba) y pegalo en la PR 2. Anade: un test nuevo fija algo que parece un error (una transformacion pierde la marca de tiempo del cliente): que lo revise el senior. La PR 1 del migrado (la vieja), no la toques esta noche. Con el analisis nuevo de Sonar: la cobertura (umbral 65 %; si no llega, PROMPT 68) y menos de 50 Major.
+2. Migrado: -Sonar hecho (33 arregladas, el Bug tambien; quedan 3 Code Smell Major: no hace falta -Reintentar). Ahora, a la vez que el paso 1: la prueba completa (flecha arriba en la pestana de la prueba). Despues, el cierre 4, cuando no haya ningun Copilot trabajando en la carpeta del migrado (espera a que acabe la guia del paso 3). Despues, en la carpeta del migrado, git push. Despues, en una ventana NUEVA de Copilot en el migrado, el TEXTO DE LA PR (arriba) y pegalo en la PR 2. Anade: un test nuevo fija algo que parece un error (una transformacion pierde la marca de tiempo del cliente): que lo revise el senior. La PR 1 del migrado (la vieja), no la toques esta noche. Con el analisis nuevo de Sonar: la cobertura (umbral 65 %; si no llega, PROMPT 68) y menos de 50 Major.
 3. Guia de prueba en PRE: la primera version esta bien, pero tiene errores. En la MISMA ventana de Copilot de la guia, este seguimiento (solo escribe un fichero fuera de git; puede ir a la vez que -Sonar, pero no con un cierre):
 ---
 Seguimiento. No cambies codigo ni hagas commits: solo escribes un fichero nuevo, <migrado>\migracion-<batch>\guia-prueba-pre.html (esa carpeta no entra en git). Antes, corrige la guia:

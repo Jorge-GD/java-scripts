@@ -754,7 +754,26 @@ window.PLAN = {
    {
     "id": "sonar",
     "tipo": "espera",
-    "texto": "Con la PR del migrado analizada: la cobertura de Sonar (65 %; si no llega, PROMPT 68). git pull y rescate.ps1 -Sonar sin ajustes, con el xlsx del ultimo analisis del migrado. Menos de 50 Major. Despues, prueba completa, cierre y git push."
+    "texto": "Hecho el 01-12: 33 arregladas en rescate, el Bug tambien; quedan 3 Code Smell Major (un DTO con 8 parametros y su Javadoc, y un metodo obsoleto).",
+    "hecho": true
+   },
+   {
+    "id": "prueba-3",
+    "tipo": "comando",
+    "comando": "prueba",
+    "nota": "Ahora, a la vez que el push del configmap.",
+    "aLaVez": true
+   },
+   {
+    "id": "cierre-4",
+    "tipo": "comando",
+    "comando": "cierre",
+    "nota": "Con la prueba en verde y sin Copilot trabajando en la carpeta del migrado."
+   },
+   {
+    "id": "push-migrado",
+    "tipo": "espera",
+    "texto": "git push del migrado (PR 2) y el TEXTO DE LA PR, con la nota para el senior. Con el analisis nuevo de Sonar: cobertura (65 %) y menos de 50 Major."
    }
   ]
  },
