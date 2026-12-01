@@ -1113,6 +1113,11 @@ window.PLAN = {
     "hecho": true
    },
    {
+    "id": "quitar-esqueleto",
+    "tipo": "espera",
+    "texto": "Decidido por el usuario el 01-12: quitar el esqueleto de la plantilla (segundo paquete raiz que no se carga) en rescate; prueba, cierre y push a la misma PR 2 (R16 a R19)."
+   },
+   {
     "id": "p71",
     "tipo": "prompt",
     "prompt": "71",
