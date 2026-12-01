@@ -1,6 +1,6 @@
 QUE TOCA AHORA (se rehace al publicar; los dos primeros son los activos: los demas, solo cuando los activos esperan algo largo)
 1. BATCH 1 (ls) [ACTIVO]: R6 (Copilot, solo lee) y, a la vez, C7 (push del configmap).
-2. BATCH 5 (le) [ACTIVO]: R14 (que clase arranca el jar; segundos, solo lee). R7 (texto de la PR 2) espera a R14.
+2. BATCH 5 (le) [ACTIVO]: R15 (se carga el esqueleto?; segundos, solo lee) y, a la vez, R7 (texto de la PR 2).
 3. BATCH 2 (cl): R4, R5, R10, R12 y R13 a la vez (cada uno en su ventana); a la vez, C2 y luego C3.
 4. BATCH 3 (ba): R10 (la version 2.0.0 de la libreria y las clases de arranque; solo lee; sin IA). El paso anterior se paro con Ctrl+C: su ultima parte (Maven) no hace falta. El push del migrado NO.
 5. BATCH 4 (cs): R2. Listo para push: mvn test en verde, la prueba completa sin diferencias sin explicar y el configmap sin PENDIENTE en pre y pro.
@@ -532,8 +532,8 @@ Donde: Copilot, ventana NUEVA, en la carpeta del configmap.
 Al acabar: pegalo en la descripcion de la PR del configmap.
 
 BATCH 5 (le)
-AHORA: R14 (que clase arranca el jar; segundos, solo lee). R7 (texto de la PR 2) espera a R14.
-Hecho: los checks de la PR 2 en verde (Sonar, Fortify y trivy; lo dice el usuario); R13 (sin commits de la paridad; pero dos @SpringBootApplication, una por paquete raiz); R6 (push del migrado: 0a21dfb..1801557 a la rama de la PR 2; sin rechazo; checks en marcha: 12 bien, 2 saltados, 4 en curso); R12 (hexagonal: ningun hallazgo de capas, estructura ni ficheros antes ni en el cierre 5; las mismas capas y subcarpetas que la referencia, pero en dos paquetes raiz); R11 (trabajo del batch: ninguna fila con FALTA ni menos de la mitad; lineas .java 1219 frente a 2482); R10 (ningun commit sin subir toca .github; la clave sasl-jaas de CERT es Kerberos con fichero de claves, sin password, y el migrado no la lee; la URI documental sale de un Secret en CERT, PRE y PRO); R9 (Dockerfile y technologyVersion en 21, como la referencia; mismo parent, que es Boot 4, y el migrado lee la clave nueva de la URI documental; sasl-jaas sin la palabra password); R5 (el 56: ningun fallo de codigo; lo de plataforma va a la PR); C3 (texto de la PR 1, sin PENDIENTE); C2 (push del configmap); R4 (cierre 5: 3 commits juntados, cobertura 78,4 %; el unico aviso de las comprobaciones del configmap es falso); R3 (9 de 9 iguales); C1 (un commit en el configmap, sin subir, revisado: la URI documental sale del Secret de la base de negocio del batch, con una clave nueva); R2 (en rescate, la URI de la base documental por entorno, sin valor por defecto; lleva credenciales; 88 tests en verde); la limpieza de las carpetas (el migrado y rescate, sin sufijo; respaldo en respaldo-limpieza-*); el 66, -Cobertura, -Sonar, la prueba completa (9 de 9), el cierre 4 (78,4 %) con su 56 y su push a la PR 2; en rescate, la salida local por defecto en una carpeta del contenedor (el codigo la crea) y la descripcion de la CI de este batch (el Java de la CI ya era el de la referencia). Configmap: rutas del SFTP del inventario con una sola /, la base de negocio con su propio Secret y la salida local fuera. Copilot nunca en la copia del configmap con sufijo.
+AHORA: R15 (se carga el esqueleto?; segundos, solo lee) y, a la vez, R7 (texto de la PR 2).
+Hecho: R14 (el jar arranca la clase del paquete del original: mainClass del pom y JarLauncher; el otro paquete es el esqueleto, con un job de ejemplo; ninguno importa del otro); los checks de la PR 2 en verde (Sonar, Fortify y trivy; lo dice el usuario); R13 (sin commits de la paridad; pero dos @SpringBootApplication, una por paquete raiz); R6 (push del migrado: 0a21dfb..1801557 a la rama de la PR 2; sin rechazo; checks en marcha: 12 bien, 2 saltados, 4 en curso); R12 (hexagonal: ningun hallazgo de capas, estructura ni ficheros antes ni en el cierre 5; las mismas capas y subcarpetas que la referencia, pero en dos paquetes raiz); R11 (trabajo del batch: ninguna fila con FALTA ni menos de la mitad; lineas .java 1219 frente a 2482); R10 (ningun commit sin subir toca .github; la clave sasl-jaas de CERT es Kerberos con fichero de claves, sin password, y el migrado no la lee; la URI documental sale de un Secret en CERT, PRE y PRO); R9 (Dockerfile y technologyVersion en 21, como la referencia; mismo parent, que es Boot 4, y el migrado lee la clave nueva de la URI documental; sasl-jaas sin la palabra password); R5 (el 56: ningun fallo de codigo; lo de plataforma va a la PR); C3 (texto de la PR 1, sin PENDIENTE); C2 (push del configmap); R4 (cierre 5: 3 commits juntados, cobertura 78,4 %; el unico aviso de las comprobaciones del configmap es falso); R3 (9 de 9 iguales); C1 (un commit en el configmap, sin subir, revisado: la URI documental sale del Secret de la base de negocio del batch, con una clave nueva); R2 (en rescate, la URI de la base documental por entorno, sin valor por defecto; lleva credenciales; 88 tests en verde); la limpieza de las carpetas (el migrado y rescate, sin sufijo; respaldo en respaldo-limpieza-*); el 66, -Cobertura, -Sonar, la prueba completa (9 de 9), el cierre 4 (78,4 %) con su 56 y su push a la PR 2; en rescate, la salida local por defecto en una carpeta del contenedor (el codigo la crea) y la descripcion de la CI de este batch (el Java de la CI ya era el de la referencia). Configmap: rutas del SFTP del inventario con una sola /, la base de negocio con su propio Secret y la salida local fuera. Copilot nunca en la copia del configmap con sufijo.
 
 == REPO DEL MIGRADO ==
 R2. La URI de la base documental, por entorno (hoy lleva fija la de pre) (despues de R1).
@@ -568,53 +568,38 @@ R5. El PROMPT 56 (arriba; solo lee) (despues de R4).
 Donde: Copilot, ventana NUEVA, en la carpeta del migrado.
 Al acabar: la foto. Su parte del configmap mira la copia con sufijo, no el clon bueno: esa parte no cuenta.
 
-R14. Que clase arranca el jar? (solo lee, sin IA). R13 dice que hay DOS @SpringBootApplication, una en cada paquete raiz, y cada una solo escanea el suyo. La prueba corre por un test, no por el jar: no demuestra cual arranca en el despliegue. Saca la clase de arranque del pom y del jar de target, el ENTRYPOINT del Dockerfile y, por paquete raiz, sus jobs, cuantos pasos tiene y si importa del otro.
+R15. Se carga el esqueleto por otra via? (solo lee, sin IA). R14: el jar arranca la clase del paquete del original (mainClass del pom y JarLauncher en el Dockerfile); el otro paquete es el esqueleto de la referencia (un job de ejemplo). Falta ver si el esqueleto esta registrado como autoconfiguracion: entonces se cargaria igual. Saca los ficheros .imports y spring.factories, las anotaciones de las clases Application y AutoConfig, y los tests de cada paquete raiz.
 Donde: PowerShell, en la carpeta java-scripts.
 ---
 & {
 $m = '<carpeta del migrado>'
-"== Clase de arranque en el pom"
-$x = @(Select-String -LiteralPath (Join-Path $m 'pom.xml') -Pattern 'start-class|mainClass|main\.class')
-if ($x.Count -eq 0) { '  (el pom no la fija)' } else { foreach ($y in $x) { '  pom.xml:' + $y.LineNumber + ': ' + $y.Line.Trim() } }
-"== Clase de arranque en el jar de target"
-Add-Type -AssemblyName System.IO.Compression.FileSystem
-$jars = @(Get-ChildItem -LiteralPath (Join-Path $m 'target') -Filter '*.jar' -File -ErrorAction SilentlyContinue | Where-Object { $_.Name -notmatch '(plain|sources|javadoc|tests)\.jar$' })
-if ($jars.Count -eq 0) { '  (no hay jar en target)' }
-foreach ($j in $jars) {
-  $z = [System.IO.Compression.ZipFile]::OpenRead($j.FullName)
-  try {
-    $e = $z.GetEntry('META-INF/MANIFEST.MF')
-    if (-not $e) { '  ' + $j.Name + ': sin MANIFEST' } else {
-      $r = New-Object System.IO.StreamReader($e.Open())
-      try { $txt = $r.ReadToEnd() } finally { $r.Dispose() }
-      foreach ($l in @($txt -split "`r?`n" | Where-Object { $_ -match '^(Main-Class|Start-Class):' })) { '  ' + $j.Name + ' (' + $j.LastWriteTime.ToString('dd-MM HH:mm') + '): ' + $l }
-    }
-  } finally { $z.Dispose() }
-}
-"== Arranque en el Dockerfile"
-foreach ($y in @(Select-String -LiteralPath (Join-Path $m 'Dockerfile') -Pattern '^\s*(ENTRYPOINT|CMD)\b' -ErrorAction SilentlyContinue)) { '  Dockerfile:' + $y.LineNumber + ': ' + $y.Line.Trim() }
+"== Autoconfiguraciones registradas en src\main\resources (si el esqueleto sale aqui, se carga aunque no se escanee)"
+$res = Join-Path $m 'src\main\resources'
+$fs = @(Get-ChildItem -LiteralPath $res -Recurse -File -ErrorAction SilentlyContinue | Where-Object { $_.Name -like '*.imports' -or $_.Name -eq 'spring.factories' })
+if ($fs.Count -eq 0) { '  ninguna' }
+foreach ($f in $fs) { foreach ($l in @(Get-Content -LiteralPath $f.FullName | Where-Object { $_.Trim() -and -not $_.Trim().StartsWith('#') })) { '  ' + $f.FullName.Substring($res.Length).TrimStart('\', '/') + ': ' + $l.Trim() } }
 $src = Join-Path $m 'src\main\java'
-$fs = @(Get-ChildItem -LiteralPath $src -Recurse -File -Filter '*.java')
-$info = foreach ($f in $fs) { $t = Get-Content -LiteralPath $f.FullName -Raw; $p = [regex]::Match($t, '(?m)^\s*package\s+([\w.]+)\s*;').Groups[1].Value; [pscustomobject]@{ F = $f; Rel = $f.FullName.Substring($src.Length).TrimStart('\', '/'); Pkg = $p; Txt = $t } }
-$raices = @($info | Where-Object { $_.Txt -match '@SpringBootApplication' } | ForEach-Object { $_.Pkg } | Sort-Object -Unique)
+$apps = @(Get-ChildItem -LiteralPath $src -Recurse -File -Filter '*.java' | Where-Object { (Get-Content -LiteralPath $_.FullName -Raw) -match '@SpringBootApplication' })
+$raices = @($apps | ForEach-Object { [regex]::Match((Get-Content -LiteralPath $_.FullName -Raw), '(?m)^\s*package\s+([\w.]+)\s*;').Groups[1].Value })
+"== Anotaciones de las clases de configuracion de cada paquete raiz"
+foreach ($f in @(Get-ChildItem -LiteralPath $src -Recurse -File -Filter '*.java' | Where-Object { $_.BaseName -match 'AutoConfig|Application$' })) {
+  $an = @(Select-String -LiteralPath $f.FullName -Pattern '^\s*@\w+' | ForEach-Object { $_.Line.Trim() }) -join ' '
+  '  ' + $f.FullName.Substring($src.Length).TrimStart('\', '/') + ': ' + $an
+}
+"== Tests por paquete raiz (src\test\java)"
+$tst = Join-Path $m 'src\test\java'
 foreach ($r in $raices) {
-  $mios = @($info | Where-Object { $_.Pkg -eq $r -or $_.Pkg.StartsWith($r + '.') })
-  "== Paquete raiz $r ($($mios.Count) .java)"
-  foreach ($y in @($mios | ForEach-Object { $i = $_; @(Select-String -LiteralPath $i.F.FullName -Pattern 'JobBuilder\s*\(') | ForEach-Object { '  ' + $i.Rel + ':' + $_.LineNumber + ': ' + $_.Line.Trim() } })) { $y }
-  '  pasos (StepBuilder): ' + @($mios | ForEach-Object { [regex]::Matches($_.Txt, 'StepBuilder\s*\(').Count } | Measure-Object -Sum).Sum
-  foreach ($o in @($raices | Where-Object { $_ -ne $r })) {
-    $cruz = @($mios | Where-Object { $_.Txt -match ('(?m)^\s*import\s+(static\s+)?' + [regex]::Escape($o) + '\.') })
-    '  importan del otro paquete raiz: ' + $cruz.Count + $(if ($cruz.Count) { ' (' + (($cruz | ForEach-Object { $_.Rel }) -join ', ') + ')' } else { '' })
-  }
-  if ($mios.Count -le 15) { '  ficheros: ' + (($mios | ForEach-Object { $_.F.BaseName }) -join ', ') }
+  $d = Join-Path $tst ($r.Replace('.', '\'))
+  $n = @(Get-ChildItem -LiteralPath $d -Recurse -File -Filter '*.java' -ErrorAction SilentlyContinue).Count
+  '  ' + $r + ': ' + $n + ' .java de test'
 }
 }
 ---
-Al acabar: la foto.
+Al acabar: la foto. Bien si en las autoconfiguraciones no sale el paquete del esqueleto.
 
 R7. El PROMPT 72 (texto de la PR; solo lee) para la PR 2 (despues de R6).
 Donde: Copilot, ventana NUEVA, en la carpeta del migrado.
-Al acabar: pegalo en la descripcion de la PR 2 y anade a mano: un test nuevo fija algo que parece un error (una transformacion pierde la marca de tiempo del cliente): que lo revise el senior. La PR 1 del migrado (la vieja), no la toques esta noche. Como trabajo pendiente para otra PR: el codigo esta en hexagonal, pero en dos paquetes raiz (el del nombre del original, con la mayor parte, y el del estilo de la referencia); unificarlos en el de la referencia. Como pendiente de plataforma: los nombres genericos de tarea e imagen en la CI; como se lanza cada job, perfil o argumento (si el texto no lo dice, pideselo en la misma ventana); los Secret, sin comprobar en el cluster; y la secuencia de Batch 6 en la base de pre y pro. Cuando Sonar analice la PR 2: la foto de la cobertura (umbral 65 %; si no llega, PROMPT 68) y de los Major (menos de 50).
+Al acabar: pegalo en la descripcion de la PR 2 y anade a mano: un test nuevo fija algo que parece un error (una transformacion pierde la marca de tiempo del cliente): que lo revise el senior. La PR 1 del migrado (la vieja), no la toques esta noche. Como trabajo pendiente para otra PR: el codigo esta en hexagonal, pero hay dos paquetes raiz. El jar arranca el del nombre del original (mainClass del pom). El del estilo de la referencia es el esqueleto de la plantilla, con su propio @SpringBootApplication y un job de ejemplo: no se carga. Quitarlo y pasar el batch al paquete del estilo de la referencia. Como pendiente de plataforma: los nombres genericos de tarea e imagen en la CI; como se lanza cada job, perfil o argumento (si el texto no lo dice, pideselo en la misma ventana); los Secret, sin comprobar en el cluster; y la secuencia de Batch 6 en la base de pre y pro. Cuando Sonar analice la PR 2: la foto de la cobertura (umbral 65 %; si no llega, PROMPT 68) y de los Major (menos de 50).
 
 R8. El PROMPT 71, la guia de prueba en PRE (cuando tengas el despliegue en PRE; no esta noche).
 Donde: Copilot, ventana NUEVA, en la carpeta del migrado.
