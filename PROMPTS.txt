@@ -156,22 +156,19 @@ Y la foto de su final.
 7. Sin prisa: en Sonar, Issues (Major y Code Smell), en Rule, pulsa "@Deprecated code marked for removal" (19) y mandame la foto de la lista.
 
 BATCH 3 (ba)
-Hecho: las dos PR, Sonar (46 de 47), el 70 (Spring Boot 4.0.8, 34 tests en verde), el R1 y el R2 (las rutas del configmap son las del inventario, tambien la de entrada) y en el configmap el CM4 y el CM5 (una sola /; el SFTP de cert, igual que pre).
-Paso CM6. Ahora, en una PowerShell en la carpeta del configmap:
+Hecho: las dos PR, Sonar (46 de 47), el 70 (Spring Boot 4.0.8, 34 tests en verde), R1 y R2, y el configmap entero con su push (CM4, CM5 y CM6).
+Paso D1. La prueba completa paro: el test guardado del migrado no compila con Spring Batch 6 (lo cambiaste antes a mano y la herramienta no lo reescribe). Se arreglan solo sus imports, sin perder tus cambios. Ahora, en una ventana NUEVA de Copilot en la carpeta del migrado (la que no acaba en -rescate), pega esto:
 ---
-git status --short
-git push
+Arregla solo el test guardado del migrado de la prueba local: migracion-*\prueba-local\arnes\migrado. No toques src ni pom.xml del migrado ni la carpeta de rescate; ningun commit en ningun repo. No hagas commits en el repo del original y no deshagas el que hay.
+El migrado ha pasado a Spring Boot 4 y Spring Batch 6 en su rama de rescate, y este test ya no compila: no encuentra Job ni JobExecution en org.springframework.batch.core, y no existe el paquete org.springframework.batch.core.explore. Cambia solo los imports y las llamadas que Spring Batch 6 ha movido o quitado. Copia como lo hacen los tests de la carpeta de rescate (la del migrado acabada en -rescate), que ya compilan con Batch 6. No cambies lo que comprueba el test ni lo que simula.
+Comprobacion final: el diff de cada fichero cambiado (import antes | despues) y la busqueda de imports viejos en arnes\migrado (Select-String "org.springframework.batch.core.(Job|JobExecution|JobParameters|Step[A-Za-z]*|explore)[.;]"), que no debe sacar nada.
+Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
 ---
-La PR del configmap se actualiza sola. Si GitHub lo rechaza, mandame la foto.
-Paso D1. A la vez, en dos PowerShell en la carpeta de los scripts (no escribas nada mas en la ventana de Copilot de rescate). En la primera, la prueba completa:
+Mandame la foto. Despues, relanza la prueba igual que antes (sin -Rehacer):
 ---
 .\prueba-local.ps1 -Legacy "<original>" -Migrado "<migrado>"
 ---
-En la segunda, a la vez, la cobertura:
----
-.\rescate.ps1 -Repo "<migrado>" -Cobertura
----
-Mandame la foto del final de cada una. No uses los git merge que saca rescate.ps1 al final: eso lo hace el cierre.
+Mandame la foto del final, y la de -Cobertura cuando acabe. No uses los git merge que saca rescate.ps1 al final: eso lo hace el cierre.
 Paso D2. Cuando acaben las dos, el cierre, en la carpeta de los scripts:
 ---
 .\migracion.ps1 -Legacy "<original>" -Migrado "<migrado>" -Cierre

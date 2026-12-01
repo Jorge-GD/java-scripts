@@ -459,10 +459,15 @@ window.PLAN = {
     "hecho": true
    },
    {
+    "id": "arnes-batch6",
+    "tipo": "espera",
+    "texto": "Ahora, paso D1: el test guardado del migrado no compila con Batch 6. Arreglar solo sus imports en una ventana NUEVA en la carpeta del migrado (COMANDOS, BATCH 3)."
+   },
+   {
     "id": "prueba-4",
     "tipo": "comando",
     "comando": "prueba",
-    "nota": "Ahora, paso D1, a la vez que el CM6 y que la cobertura: una sola prueba para Sonar y el 70.",
+    "nota": "Despues de arreglar el test guardado: relanzar igual, sin -Rehacer. Una sola prueba para Sonar y el 70.",
     "aLaVez": true
    },
    {
@@ -527,7 +532,8 @@ window.PLAN = {
    {
     "id": "push-cm-3",
     "tipo": "espera",
-    "texto": "Ahora, paso CM6: git push en la carpeta del configmap. La PR se actualiza sola."
+    "texto": "Hecho el 01-12: push del configmap; su PR se actualiza sola.",
+    "hecho": true
    },
    {
     "id": "texto-pr-cm",
