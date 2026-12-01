@@ -260,6 +260,7 @@ git switch -c feature/migracion-java21
 git push -u origin feature/migracion-java21
 El push te da un enlace para crear la PR: abrelo y pon como base main. Su texto: el TEXTO DE LA PR en la ventana de Copilot del configmap.
 5. El PROMPT 67, todavia no: la referencia sube de version mayor y se decide con lo que traiga B3. Nunca mientras corre el -Sonar.
+6. Sin prisa, mientras corre el -Sonar: en Sonar, en la misma pagina de Issues (Major y Code Smell), en Rule, pulsa "@Deprecated code marked for removal" (19) y mandame la foto de la lista: el mensaje y el fichero de cada una.
 
 BATCH 3
 Hecho: la carpeta de rescate esta bien (parent 1.5.0, sin commit foto, sin cambios). -Sonar sigue solo: dejalo acabar.

@@ -292,6 +292,11 @@ window.PLAN = {
     "texto": "Push del configmap a una rama nueva y su PR contra main: COMANDOS, BATCH 2, paso 4."
    },
    {
+    "id": "deprecated-b2",
+    "tipo": "espera",
+    "texto": "Sin prisa: la foto de los 19 @Deprecated marcados para quitar, en Sonar (COMANDOS, BATCH 2, paso 6)."
+   },
+   {
     "id": "p67-espera",
     "tipo": "espera",
     "texto": "El PROMPT 67, cuando avise el organizador y nunca durante el -Sonar (COMANDOS, BATCH 2, paso 5)."
