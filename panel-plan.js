@@ -267,7 +267,13 @@ window.PLAN = {
    {
     "id": "ritmo-b2",
     "tipo": "espera",
-    "texto": "Ahora: la foto del ritmo del -Sonar y la del parent (COMANDOS, BATCH 2, paso 1).",
+    "texto": "Ahora: la foto del ritmo del -Sonar y la del parent (BATCH 2, paso R1).",
+    "aLaVez": true
+   },
+   {
+    "id": "push-app",
+    "tipo": "espera",
+    "texto": "A la vez, el push del migrado a tu rama (su PR se actualiza): BATCH 2, paso R2.",
     "aLaVez": true
    },
    {
@@ -275,34 +281,51 @@ window.PLAN = {
     "tipo": "prompt",
     "prompt": "66",
     "aLaVez": true,
-    "nota": "A la vez, en una ventana nueva en la carpeta del configmap (COMANDOS, BATCH 2, paso 2)."
-   },
-   {
-    "id": "push-app",
-    "tipo": "espera",
-    "texto": "A la vez, el push del migrado a tu rama (su PR se actualiza): COMANDOS, BATCH 2, paso 3.",
-    "aLaVez": true
+    "nota": "A la vez, en una ventana nueva en la carpeta del configmap (BATCH 2, paso C1)."
    },
    {
     "id": "push",
     "tipo": "espera",
-    "texto": "Push del configmap a una rama nueva y su PR contra main: COMANDOS, BATCH 2, paso 4."
+    "texto": "Push del configmap a una rama nueva y su PR contra main (BATCH 2, paso C2)."
    },
    {
     "id": "reintentar-b2",
     "tipo": "espera",
-    "texto": "Cuando acabe el -Sonar: la foto del final, git pull y -Sonar con -Reintentar (COMANDOS, BATCH 2, paso 5)."
+    "texto": "Cuando acabe el -Sonar: la foto del final, git pull y -Sonar con -Reintentar (BATCH 2, paso R3)."
    },
    {
     "id": "p70",
     "tipo": "prompt",
     "prompt": "70",
-    "nota": "Si el parent no es el de la referencia: en rescate, despues del 5; luego prueba con -Cobertura a la vez, cierre y push (COMANDOS, BATCH 2, paso 6)."
+    "nota": "Si el parent no es el de la referencia: en rescate, despues de R3 (BATCH 2, paso R4)."
+   },
+   {
+    "id": "prueba-4",
+    "tipo": "comando",
+    "comando": "prueba",
+    "nota": "La prueba completa y -Cobertura a la vez (BATCH 2, paso R5)."
+   },
+   {
+    "id": "cierre-4",
+    "tipo": "comando",
+    "comando": "cierre",
+    "nota": "Despues de R5 y de C1 (BATCH 2, paso R6)."
+   },
+   {
+    "id": "p56-2",
+    "tipo": "prompt",
+    "prompt": "56",
+    "nota": "Y, si sale limpio, el push del migrado (BATCH 2, paso R7)."
+   },
+   {
+    "id": "push-cm-2",
+    "tipo": "espera",
+    "texto": "Otra vez el push del configmap, despues del cierre (BATCH 2, paso C3)."
    },
    {
     "id": "deprecated-b2",
     "tipo": "espera",
-    "texto": "Sin prisa: la foto de los 19 @Deprecated marcados para quitar, en Sonar (COMANDOS, BATCH 2, paso 7)."
+    "texto": "Sin prisa: la foto de los 19 @Deprecated marcados para quitar, en Sonar (BATCH 2, paso R8)."
    }
   ],
   "3": [
