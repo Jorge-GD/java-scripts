@@ -119,9 +119,12 @@ AHORA: C1 y, a la vez, R1 (la foto del resumen de la prueba).
 Hecho: -Sonar y S3749 (2 commits en rescate); la prueba completa (65 min, falta su resumen); en el configmap, un commit con las rutas y 0 PENDIENTE.
 
 == REPO DEL MIGRADO ==
-R1. El resumen de la prueba completa (ya acabo, 65 min).
-Donde: PowerShell, la misma ventana donde acabo la prueba.
-Al acabar: sube con la rueda hasta el principio de la lista de casos (antes del primer igual:) y mandame la foto de las cuentas: iguales, distintos y sin probar.
+R1. El resumen de la prueba completa (ya acabo, 65 min; la consola se cerro).
+Donde: PowerShell, en la carpeta del migrado.
+---
+start .\migracion-*\index.html
+---
+Al acabar: la foto de la parte de arriba del informe, con las cuentas: iguales, distintos y sin probar.
 
 R2. El cierre (despues de R1 y de C1, con C1 acabado).
 Donde: PowerShell, en la carpeta java-scripts.
