@@ -520,13 +520,26 @@ window.PLAN = {
    {
     "id": "tz",
     "tipo": "espera",
-    "texto": "En la misma ventana del 61 (solo lee): busca tz en los values*.yaml del despliegue del migrado y dime fichero:linea."
+    "texto": "Hecho el 01-12: el migrado tiene la zona horaria igual que los otros.",
+    "hecho": true
    },
    {
     "id": "pasada",
     "tipo": "comando",
     "comando": "pasada",
-    "nota": "Arregla los casos distintos. Cuando acabe, foto."
+    "hecho": true,
+    "nota": "Hecha el 01-12: 88 casos, 0 iguales, 15 distintos. El test del migrado no arranca ningun job."
+   },
+   {
+    "id": "arnes-http",
+    "tipo": "espera",
+    "texto": "Ventana NUEVA de Copilot en la carpeta del migrado y el texto 1 de COMANDOS, BATCH 4: el test del migrado, con el tiempo de conexion del cliente HTTP."
+   },
+   {
+    "id": "prueba-1",
+    "tipo": "comando",
+    "comando": "prueba",
+    "nota": "Cuando los jobs arranquen con el test arreglado. Unos 80 min. Foto del final."
    }
   ],
   "5": [

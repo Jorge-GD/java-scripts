@@ -302,10 +302,20 @@ git pull
 Paso D. Mandame tres fotos: la tabla del paso A, el final del paso B y el final del paso C. Con eso te digo el parent.
 
 BATCH 4
-El 61 ya esta: un commit en rescate (el codigo de salida). No encontro estado.json porque el prompt iba sin rellenar: en este batch cambia <migrado> y <batch> a mano hasta que el panel lo vea.
-1. En la misma ventana del 61 (solo lee): busca tz y TZ en los values*.yaml del despliegue del migrado y dime fichero:linea.
-2. La pasada: arregla los casos distintos.
-.\migracion.ps1 -Legacy "<original>" -Migrado "<migrado>"
+La pasada acabo: 88 casos, 0 iguales, 15 distintos. El migrado no arranca ningun job: su test de la prueba (arnes\migrado) simula HTTP con una clase propia sin setConnectTimeout, y Spring Boot la busca al fijar el tiempo de conexion. Es del test, no del codigo: se arregla a mano en el test (cuatro metodos), sin -RehacerArnes, que lo escribiria entero otra vez con la IA.
+1. Ventana NUEVA de Copilot en la carpeta del migrado (no en rescate):
+---
+La prueba local del migrado no arranca ningun job: "Request factory ...PruebaLocalTest$PruebaLocalRequestFactory does not have a suitable setConnectTimeout method". El fallo es del test de la prueba, no del codigo del batch.
+No toques src ni pom.xml del migrado y no hagas commits en ningun repo. No hagas commits en el repo del original y no deshagas el que hay. Solo cambias la carpeta migracion-*\prueba-local\arnes\migrado de esta carpeta.
+1. La clase PruebaLocalRequestFactory en migracion-*\prueba-local\arnes\migrado (fichero:linea), donde el codigo del migrado fija el tiempo de conexion y de lectura del cliente HTTP (fichero:linea de src/main) y la version de Spring Boot del pom del migrado.
+2. Anade a PruebaLocalRequestFactory los metodos publicos setConnectTimeout y setReadTimeout, con int y con java.time.Duration, que solo guardan el valor. No cambies nada mas de la simulacion: lo que guarda en envios/ sigue igual. Si el arnes del original (arnes\original) tiene una clase parecida, dime fichero:linea y por que alli no falla.
+3. Comprobacion final, desde la carpeta java-scripts (al lado de los batches), con un caso de cada job que salio distinto en migracion-*\datos\prueba-local.json: un lanzamiento por job. La ruta del original es legacy en migracion-*\datos\estado.json; la del migrado, esta carpeta.
+.\prueba-local.ps1 -Legacy "<original>" -Migrado "<migrado>" -Job <job> -Caso <caso>
+Dame la tabla de cada lanzamiento (Casos, Iguales, Distintos, Sin probar) y, de cada caso que no salga igual, la primera diferencia. Si para con "Con -Caso no llamo a la IA", dimelo y no sigas. Y git status de esta carpeta.
+Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
+---
+2. Cuando los jobs arranquen: la prueba completa, en PowerShell desde java-scripts (unos 80 min). Foto del final.
+.\prueba-local.ps1 -Legacy "<original>" -Migrado "<migrado>"
 
 BATCH 5
 Hecho: el cierre 2 (5 commits juntados, cobertura 68 %).
