@@ -103,37 +103,24 @@ Solo lee: sin cambios, sin commits y sin push. Escribe en espanol el texto de la
 ---
 
 BATCH 1 (ls)
-Hecho: -Sonar (88 arregladas; quedan 16, todas Major: 8 Vulnerability, 2 Bug y 6 Code Smell, que el modelo no toca porque cambiarian lo que hace el batch); el push del configmap, rechazado porque su remoto aun no tiene main.
-1. Antes de la prueba, un texto en rescate (asi una sola prueba lo cubre todo; nadie marca falsos positivos, se arregla en el codigo). Si ya lanzaste la prueba completa, parala con Ctrl+C: se repite despues. Abre una ventana NUEVA de Copilot en la carpeta de rescate (la del migrado acabada en -rescate) y pega:
+Hecho: -Sonar y el texto de S3749 y los 2 Bug (2 commits en rescate, 185 tests en verde); el configmap ya esta sobre main, sin cambios en .github, subido y con su PR.
+1. La prueba completa. En PowerShell, en la carpeta java-scripts, con el mismo -Legacy y -Migrado que el cierre:
 ---
-Estas en la carpeta de rescate del batch, en su rama de rescate. Antes de nada: git status --short tiene que salir vacio; si no, para y dimelo. Sin push. No cambies lo que hace el batch. Las listas de Sonar estan en .rescate\sonar-faltan.md y .rescate\decisiones.md.
-1. Las 8 Vulnerability de la regla S3749 ("Annotate this member with @Autowired, @Resource, @Inject, or @Value, or remove it"), con su fichero:linea en sonar-faltan.md. La regla no salta con un campo que se asigna en el unico constructor de la clase o en el constructor marcado con @Autowired. Para cada clase: si tiene un solo constructor, asigna en el los campos marcados, con el mismo valor inicial que tienen hoy; si tiene varios, pon @Autowired en el que usa Spring hoy (dime por que es ese) y asigna ahi los que falten; si no tiene ninguno, anade uno sin argumentos que los asigne. Los campos siguen siendo de instancia, como ahora: no los hagas static ni locales, y no cambies como se crea el bean.
-2. Los 2 Bug de un enum de columnas ("defines fields that are used only as locals"), con su fichero:linea en sonar-faltan.md: dime la clave de la regla, ensena el codigo y explica por que la regla ve esos campos como locales. Arreglalos solo si el resultado es el mismo para cualquier fila (mismas cabeceras, mismo orden y mismos valores) y lo justificas con el codigo. Si arreglarlos cambiaria algo, no los toques y dime que cambiaria.
-3. mvn test en verde. Un commit por punto que cambie algo, en esta rama.
-Comprobacion final: una tabla fichero:linea | regla | que has hecho | por que no cambia lo que hace el batch; el resumen de mvn test; git status limpio y git log --oneline -3.
-Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
+.\prueba-local.ps1 -Legacy "<original>" -Migrado "<migrado>"
 ---
-Mandame la foto del final. Despues: la prueba completa, el cierre, mirar .github en el configmap y git push del migrado.
-2. Hecho el workflow de inicio: ya hay main. Antes de rehacer la rama, solo mirar. En PowerShell, en la carpeta del configmap:
+Mientras corre, nada de Copilot ni de git en la carpeta de rescate. Si sale algun caso distinto, mandame la foto (un Bug cambio el informe a proposito y el enum de columnas se rehizo). Despues: el cierre, con el texto 2 ya acabado.
+2. A la vez que la prueba (es otra carpeta): en una ventana NUEVA de Copilot en la carpeta del configmap, este texto. Tiene que acabar antes del cierre, porque el cierre toca el configmap:
 ---
-git fetch origin
-git status -sb
-git branch -a
-git log --oneline -3 origin/main
-git log --oneline origin/main..HEAD -- .github
-gh pr list --state all
----
-Mandame la foto: con ella te paso los comandos para dejar la rama sobre main sin tocar .github.
-3. Cuando quieras, en la ventana de Copilot del configmap (la del 66), este texto. Sin push hasta que haya main:
----
+Antes de nada: git status -sb limpio y al dia con origin, y git log --oneline origin/main..HEAD -- .github vacio; si no, para y dimelo. No toques nada de .github.
 Primero solo lees. El inventario del original esta en la clave inventario de <migrado>\migracion-<batch>\datos\configmap.json, y sus valores por entorno, en entornos[].variables: saca de ahi los valores, no de la historia de git de este repo. En pre, pro y cert, cada clave de los ficheros de variables cuyo valor es una ruta: una fila clave | entorno | valor | local del contenedor o del SFTP | de donde sale (inventario del original fichero:linea, configmap de referencia fichero:linea, o de ninguno). Mira tambien las dos claves que siguen con <PENDIENTE> y son rutas (la carpeta de log local y la ruta del informe en el SFTP); para la del SFTP, busca en el codigo del original que clave del inventario usaba para esa misma funcion y cita fichero:linea.
 Despues, la regla. Rutas locales del contenedor (las de su propio disco: entrada, salida, copia, log local y similares): como la referencia; si la referencia no las pone, quitalas del configmap en todos los entornos y vale el valor por defecto del migrado. Rutas del SFTP (salida, trabajo o staging, informe): del inventario del original con su valor exacto; son las carpetas que ya usaba y no se piden ni se confirman con el equipo del SFTP; si PENDIENTE.md las da como dato pendiente de plataforma, quitalo. Las carpetas del inventario van solo en las claves del SFTP, y nunca copies rutas del SFTP de la referencia. El resto de claves de negocio: si el inventario del original la tiene en ese entorno, su valor exacto; la referencia, solo para lo que el original no tiene. En cert (no tiene inventario), las claves de negocio van como en pre: si pre no pone una clave, cert tampoco (quita la linea con <PENDIENTE>); lo de la plataforma, como la referencia en cert. Arregla las filas que no la cumplen, en un commit sin PENDIENTE.md y sin tocar nada de .github. Sin push.
 Ademas, la base de negocio: el migrado tiene configuracion de una base documental. Dime de donde saca en cada entorno la URI o el host, la base, el usuario y la contrasena (fichero:linea del migrado, del configmap y del inventario del original). Si la referencia conecta con una base de ese tipo (con las credenciales montadas como volumen), hazlo como la referencia. Si no, usuario y contrasena van a un Secret propio de este batch, nombrado como el del SFTP y con las claves username y password, y si la URI lleva credenciales, la URI entera va en ese Secret (lo crea la plataforma con los valores del original: apuntalo en PENDIENTE.md para la PR); nunca del Secret de Spring Batch. La URL o el host, del inventario.
 Una ruta del inventario que empieza por /// va con una sola / (es la misma carpeta).
-Comprobacion final: la tabla con lo que queda, de donde sale cada dato de la base de negocio por entorno, cuantos <PENDIENTE> quedan por entorno, git status limpio y git log --oneline -3.
+Comprobacion final: git log --oneline origin/main..HEAD -- .github vacio, la tabla con lo que queda, de donde sale cada dato de la base de negocio por entorno, cuantos <PENDIENTE> quedan por entorno, git status limpio y git log --oneline -3.
 Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
 ---
-4. El migrado, si no lo has subido aun. En PowerShell, en la carpeta del migrado:
+Mandame la foto del final: despues, git push en esa carpeta (la PR del configmap se actualiza sola).
+3. Despues de la prueba y del cierre, el push del migrado. En PowerShell, en la carpeta del migrado:
 ---
 git status -sb
 ---

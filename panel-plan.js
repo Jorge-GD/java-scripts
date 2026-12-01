@@ -165,7 +165,8 @@ window.PLAN = {
    {
     "id": "rutas-66",
     "tipo": "espera",
-    "texto": "Cuando quieras: rutas, SFTP y base de negocio, del inventario del original (texto 3 de COMANDOS); sin push hasta que haya main."
+    "texto": "Ahora, a la vez que la prueba: rutas, SFTP y base de negocio (texto 2 de COMANDOS); acabar antes del cierre, despues git push.",
+    "aLaVez": true
    },
    {
     "id": "sonar",
@@ -176,13 +177,14 @@ window.PLAN = {
    {
     "id": "sonar-s3749",
     "tipo": "espera",
-    "texto": "Ahora: un texto en rescate para las 8 Vulnerability S3749 y los 2 Bug del enum (paso 1 de COMANDOS). Si la prueba ya corre, parala."
+    "texto": "Hecho el 01-12: 2 commits en rescate (reader y enum de columnas); el listener ya asignaba en el constructor; 185 tests en verde.",
+    "hecho": true
    },
    {
     "id": "prueba-5",
     "tipo": "comando",
     "comando": "prueba",
-    "nota": "Despues del texto: la prueba completa (-Sonar cambio src/main y un Bug a proposito)."
+    "nota": "Ahora: la prueba completa (-Sonar y el enum de columnas cambiaron src/main)."
    },
    {
     "id": "cierre-5",
