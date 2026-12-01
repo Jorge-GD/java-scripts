@@ -263,15 +263,16 @@ La CI de la PR de esta rama falla por CVE (el analisis SCA y el escaneo de la im
 Comprobacion final: una tabla CVE | severidad | dependencia | version | arreglada en | sin version mayor (si o no, y como); las versiones 1.x del parent que hay; cuantas son si y cuantas no; y git status limpio.
 Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
 ---
-4. Mandame la foto de la tabla y la del final de -Sonar. Con la tabla te paso la decision del parent: quedarse en 1.x o Spring Boot 4 como la referencia (Spring Boot 3.5 ya no tiene soporte publico desde el 30-06-2026).
-5. Solo si en el paso 2 el ultimo commit que toca pom.xml es "rescate: foto del estado antes de empezar": cuando acabe -Sonar, en esa PowerShell, deja el pom.xml como antes del 67, en un commit solo con el:
+4. A la vez tambien, en otra ventana NUEVA de Copilot en la carpeta del migrado: PROMPT 69 (recarga PROMPTS.txt: es nuevo), sin pegar nada debajo. Mide en una copia desechable (la carpeta del migrado acabada en -mayor) cuanto costaria pasar a Spring Boot 4; al final la borra. No toca ni el migrado ni rescate.
+5. Mandame la foto de la tabla, la del final del 69 (el resumen de 5 lineas y sus tablas) y la del final de -Sonar. Con eso te paso la decision del parent: quedarse en 1.x o Spring Boot 4 como la referencia (Spring Boot 3.5 ya no tiene soporte publico desde el 30-06-2026).
+6. Solo si en el paso 2 el ultimo commit que toca pom.xml es "rescate: foto del estado antes de empezar": cuando acabe -Sonar, en esa PowerShell, deja el pom.xml como antes del 67, en un commit solo con el:
 ---
 $f = git log --format=%h --grep="foto del estado" -1
 git checkout "$f~1" -- pom.xml
 git commit -m "rescate: pom.xml as before PROMPT 67" -- pom.xml
 mvn -q test
 ---
-6. Despues, si te digo 1.x: PROMPT 67 (recarga PROMPTS.txt: es nuevo y nunca sube version mayor) en una ventana NUEVA de Copilot en la carpeta de rescate, sin pegar nada debajo. Luego, a la vez, la prueba completa y -Cobertura; el cierre; git push en la carpeta del migrado. El PROMPT 66 en el configmap, cuando quieras (ya mira tambien cert).
+7. Despues, si te digo 1.x: PROMPT 67 (recarga PROMPTS.txt: es nuevo y nunca sube version mayor) en una ventana NUEVA de Copilot en la carpeta de rescate, sin pegar nada debajo. Luego, a la vez, la prueba completa y -Cobertura; el cierre; git push en la carpeta del migrado. El PROMPT 66 en el configmap, cuando quieras (ya mira tambien cert).
 
 BATCH 4
 El 61 ya esta: un commit en rescate (el codigo de salida). No encontro estado.json porque el prompt iba sin rellenar: en este batch cambia <migrado> y <batch> a mano hasta que el panel lo vea.

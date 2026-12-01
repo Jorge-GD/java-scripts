@@ -418,14 +418,21 @@ window.PLAN = {
     "aLaVez": true
    },
    {
+    "id": "p69",
+    "tipo": "prompt",
+    "prompt": "69",
+    "nota": "A la vez, en otra ventana NUEVA de Copilot en la carpeta del migrado: mide el salto a Spring Boot 4 en una copia que luego borra.",
+    "aLaVez": true
+   },
+   {
     "id": "pom-vuelta",
     "tipo": "espera",
-    "texto": "Solo si -Sonar se llevo el pom.xml en su commit foto: cuando acabe, el pom.xml como antes del 67 y mvn test (COMANDOS, BATCH 3, paso 5)."
+    "texto": "Solo si -Sonar se llevo el pom.xml en su commit foto: cuando acabe, el pom.xml como antes del 67 y mvn test (COMANDOS, BATCH 3, paso 6)."
    },
    {
     "id": "parent",
     "tipo": "espera",
-    "texto": "Con la tabla de las CVE te paso la decision del parent: 1.x o Spring Boot 4 como la referencia."
+    "texto": "Con la tabla de las CVE y el 69 te paso la decision del parent: 1.x o Spring Boot 4 como la referencia."
    },
    {
     "id": "p67-2",
