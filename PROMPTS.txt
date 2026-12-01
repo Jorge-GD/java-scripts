@@ -318,8 +318,9 @@ La prueba completa deja 12 casos distintos, todos del mismo job. Solo cambias lo
 1. Los adjuntos del correo: quita de arnes\migrado el ajuste de normalizeText que relee el texto como ISO-8859-1. En los dos arneses, con el mismo metodo, cada adjunto (una parte con nombre de fichero, sea de texto o no) se escribe como su nombre y el SHA-256 de sus bytes (los de getInputStream, sin pasarlos a texto). Las partes de texto que no son adjuntos, como hasta ahora. Dime fichero:linea de los cambios en los dos.
 2. Los casos en que el original escribe el fichero de los pagos rechazados y el migrado el de los que se procesan (y el correo va a otro destinatario): para el primero, el motivo del rechazo en la salida del original (la fila de ese fichero), la linea del original que lo rechaza y la del migrado que deberia rechazarlo (fichero:linea de los dos) y lo que devuelve en ese caso la simulacion HTTP de cada arnes (fichero:linea). Dime si la diferencia es del arnes o del codigo. Si es del arnes (los dos arneses no simulan lo mismo), arreglalo en arnes\migrado igual que lo hace arnes\original. Si cambia lo que hace el batch, es un fallo del codigo del migrado: no lo toques aqui, dime fichero:linea y el cambio que harias.
 3. Sin cambiar nada: el caso vacio del migrado intentaba conectar con la base documental en localhost:27017. Dime la clave con que el migrado da la URI de esa base (fichero:linea), si Spring Boot 4 la lee con ese nombre (las claves de esa base cambian de prefijo en Boot 4) y si su valor es fijo (de que entorno) o sale de una variable. Y, en general, las claves spring.*, management.*, server.* y logging.* de los application* de src/main/resources que no estan en los spring-configuration-metadata.json de los jar de Spring Boot del classpath (fichero:linea): esas Boot 4 ya no las lee.
-4. Comprobacion con la herramienta, desde la carpeta java-scripts: .\prueba-local.ps1 -Legacy "<original>" -Migrado "<migrado>" -Job <job> -Caso <casos>, con el job de los distintos y un caso de cada grupo de prueba-local.json. Dame su tabla y, de lo que no salga igual, la primera diferencia.
-Comprobacion final: una tabla (grupo de casos o clave | causa | arnes o codigo | que has cambiado, fichero:linea), que los dos arneses compilan (mvn -q test-compile en cada uno, si se puede) y git status de esta carpeta.
+4. Sin cambiar nada: la version de Java del Dockerfile del migrado y la de su despliegue (technologyVersion o parecido en los ficheros de CD) frente a las de la referencia (<carpeta de la referencia>) y a la del pom.xml, con fichero:linea de cada una. Si no coinciden, el pod no arranca: dime el cambio que harias.
+5. Comprobacion con la herramienta, desde la carpeta java-scripts: .\prueba-local.ps1 -Legacy "<original>" -Migrado "<migrado>" -Job <job> -Caso <casos>, con el job de los distintos y un caso de cada grupo de prueba-local.json. Dame su tabla y, de lo que no salga igual, la primera diferencia.
+Comprobacion final: una tabla (grupo de casos, clave o version de Java | causa | arnes o codigo | que has cambiado, fichero:linea), que los dos arneses compilan (mvn -q test-compile en cada uno, si se puede) y git status de esta carpeta.
 Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
 ---
 Al acabar: la foto del resumen. Si todo era de los arneses, R2. Si algo es del codigo, te doy el arreglo en rescate.
@@ -362,6 +363,15 @@ Al acabar: la foto.
 R6. El PROMPT 72 del migrado (texto de su PR; solo lee; despues de R5).
 Donde: Copilot, ventana NUEVA, en la carpeta del migrado.
 Al acabar: pegalo en la descripcion de la PR y anade esta linea: "Sin probar en local, se prueban en pre: los casos que necesitan registros en la base documental, dos ejecuciones seguidas (limite de 50 registros), un servicio REST caido o conexiones activas del pool."
+
+R7. Como se lanza cada job, para la PR (solo lee; despues de R6).
+Donde: Copilot, ventana NUEVA, en la carpeta del migrado.
+---
+Solo lee: sin cambios, sin commits y sin push. Escribe en espanol una seccion "Pendiente de plataforma" para la descripcion de la PR, en menos de 12 lineas: como se lanza cada job del migrado (el job y la variable, argumento o propiedad que lo elige, con fichero:linea), si cambia frente al original, y que tiene que crear o configurar la plataforma para lanzarlos. Sin contrasenas, hosts, usuarios ni valores de secretos.
+Comprobacion final: la seccion y, de cada job, el fichero:linea de donde sale.
+Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
+---
+Al acabar: anade la seccion a la descripcion de la PR del migrado.
 
 == CONFIGMAP ==
 C1. El PROMPT 62 (despues de R3: el cierre rehace el configmap).
