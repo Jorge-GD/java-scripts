@@ -212,8 +212,12 @@ Paso D4. Con el 56 limpio: git push en la carpeta del migrado (la PR del migrado
 Configmap: cuando quieras, en la ventana de Copilot del configmap, el TEXTO DE LA PR (arriba, antes de BATCH 1), y pegalo en la descripcion de su PR.
 
 BATCH 4 (cs)
-Hecho: el test del migrado ya arranca los jobs (3 de 6 casos iguales). El parent ya es el de la referencia (Boot 4): el 70 no hace falta. Quedan un job que no llega a ejecutarse (su test intenta una conexion real) y dos casos distintos por el correo.
-1. En la MISMA ventana de Copilot del arreglo del test (carpeta del migrado):
+AHORA: R1.
+Hecho: el test del migrado ya arranca los jobs (3 de 6 casos iguales); el parent ya es el de la referencia (Boot 4), sin 70. Quedan un job que no llega a ejecutarse (su test intenta una conexion real) y dos casos distintos por el correo.
+
+== REPO DEL MIGRADO ==
+R1. El job sin probar y los dos correos (seguimiento del arreglo del test).
+Donde: Copilot, la MISMA ventana del arreglo del test, en la carpeta del migrado.
 ---
 Sigue en esta misma ventana, con las mismas reglas: solo cambias migracion-*\prueba-local\arnes\migrado; no toques src ni pom.xml del migrado; ningun commit en ningun repo. No hagas commits en el repo del original y no deshagas el que hay.
 1. El job que salio sin probar (su caso vacio intento una conexion real): que conexion es (la linea del registro de Maven de ese caso vacio, en migracion-*\registros, y el fichero:linea de src/main que la abre) y como la simula arnes\original (fichero:linea). Simulala igual en arnes\migrado: sustituye la clase de la libreria que abre la conexion, nunca una clase del batch.
@@ -224,7 +228,18 @@ De cada uno: si es del arnes, arreglalo en arnes\migrado; si es del codigo, no l
 3. Comprobacion final: el mismo -Job y -Caso de antes para esos tres casos. Dame la tabla y, de lo que no salga igual, la primera diferencia. Y git status de esta carpeta.
 Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
 ---
-2. Con su foto te digo si hay que arreglar codigo en rescate antes de la prueba completa.
+Al acabar: la foto del final. Con ella te digo si hay que arreglar codigo en rescate antes de R2.
+
+R2. La prueba completa (despues de R1 y, si hace falta, del arreglo en rescate).
+Donde: PowerShell, en la carpeta java-scripts.
+---
+.\prueba-local.ps1 -Legacy "<original>" -Migrado "<migrado>"
+---
+Mientras corre (unos 80 min): nada de Copilot ni de git en la carpeta de rescate.
+Al acabar: la foto del final.
+
+== CONFIGMAP ==
+Nada pendiente.
 
 BATCH 5 (le)
 Hecho: el 56, el 66, -Cobertura (77,1 %), el cierre 3 y -Sonar; en el configmap, las rutas del SFTP desde el inventario y con una sola /, y la base de negocio con su propio Secret; la primera version de la guia de PRE; el migrado tiene su PR 2. Configmap: vale la PR 1 (clon bueno, commits sin subir); la 2 se cierra. Copilot nunca en la copia del configmap con sufijo.
