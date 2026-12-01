@@ -175,6 +175,7 @@ Donde: PowerShell, en la carpeta java-scripts.
 ---
 .\prueba-local.ps1 -Legacy "<original>" -Migrado "<migrado>"
 ---
+Si dice que la carpeta -prueba-local ya existe y no es una copia de la prueba local: muevela (en la carpeta del migrado, Rename-Item de esa carpeta a otro nombre con -ErrorAction Stop y git worktree prune) y vuelve a lanzar R4.
 Al acabar: la foto del final.
 
 R5. La cobertura (a la vez que R4).
