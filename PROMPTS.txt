@@ -344,6 +344,11 @@ git -C "<migrado>-rescate" status --short
 4. Cuando acaben -Cobertura y el 66 (los dos): otro cierre. Despues, los dos push, cada uno a una rama nueva con su PR.
 5. Sonar, despues del push: antes, git pull en la carpeta de java-scripts. Despues, rescate.ps1 -Sonar sin ningun ajuste. El xlsx, del ultimo analisis del codigo migrado: mira la fecha y que Path tenga rutas del migrado (si Sonar no tiene ramas, sale como main y vale).
    Si -Sonar deja ficheros ATASCADO por Javadoc: al acabar, se relanza con -Reintentar (texto comun de COMANDOS).
+6. Solo si copiaste el 66 antes de recargar PROMPTS.txt: cuando acabe, en esa misma ventana:
+---
+Seguimiento del punto 2. Si el inventario del original (inventario en configmap.json) tiene una clave, o la que el original usaba para lo mismo, en un entorno, va su valor exacto, siempre: tambien las rutas de entrada, salida o copia, los puertos, dias, limites, correos y asuntos. Nunca el de la referencia ni uno inventado. La referencia solo para lo que el original no tiene. Revisa cada entorno de este repo (cert, pre, pro y los demas) contra el inventario y corrige lo que no case. No escribas contrasenas ni valores de secretos. Un commit, sin PENDIENTE.md. Sin push. Comprobacion final: una fila por clave cambiada: entorno | clave | antes | ahora | fichero:linea del inventario; git status limpio y git log --oneline -3.
+Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
+---
 
 Para la CI de la PR de cada batch (la misma que la de BATCH 3): antes de -Cobertura, mira el parent del pom en unos segundos (Select-String -Path "<carpeta del migrado>\pom.xml","<carpeta de la referencia>\pom.xml" -Pattern "<parent>" -Context 0,4) o en el 56. Si no es el de la referencia, antes del push: PROMPT 67 en rescate; despues, a la vez, la prueba completa y .\rescate.ps1 -Repo "<carpeta del migrado>" -Cobertura; despues el cierre y el push. Si el parent esta bien pero la cobertura del cierre es menor del 80 %: solo el -Cobertura y otra vez el cierre (sin prueba). Sonar, cuando su PR tenga el analisis: el xlsx y rescate.ps1 -Sonar como en BATCH 3, y despues la prueba completa, el cierre y el push.
 
