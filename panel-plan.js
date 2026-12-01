@@ -511,8 +511,8 @@ window.PLAN = {
     "id": "prueba-4",
     "tipo": "comando",
     "comando": "prueba",
-    "nota": "Ahora, paso R1, a la vez que C1: relanzar igual, sin -Rehacer. Una sola prueba para Sonar y el 70.",
-    "aLaVez": true
+    "nota": "Hecho el 01-12: 38 casos, 31 iguales, 0 distintos, 7 sin probar (fallos externos que no se simulan en local).",
+    "hecho": true
    },
    {
     "id": "cobertura",
@@ -524,13 +524,13 @@ window.PLAN = {
     "id": "cierre-4",
     "tipo": "comando",
     "comando": "cierre",
-    "nota": "Paso R2, cuando acaben R1 y C1. Avisa del e2e: no para el cierre."
+    "nota": "Ahora, paso R2 (antes, git pull en java-scripts). Si avisa del e2e, no para."
    },
    {
     "id": "p56-3",
     "tipo": "prompt",
     "prompt": "56",
-    "nota": "Paso R3: despues del cierre, en una ventana NUEVA en la carpeta del migrado. Solo lee."
+    "nota": "Paso R3: despues del cierre, en una ventana NUEVA en la carpeta del migrado, a la vez que C1. Solo lee."
    },
    {
     "id": "push-app-2",
@@ -540,7 +540,7 @@ window.PLAN = {
    {
     "id": "push-cm-2",
     "tipo": "espera",
-    "texto": "Paso C3, despues del cierre: git push en la carpeta del configmap (lleva C1 y lo que cambie el cierre). Si GitHub lo rechaza, mandame la foto."
+    "texto": "Paso C2: si el cierre cambia el configmap, git push en su carpeta. Si GitHub lo rechaza, mandame la foto."
    },
    {
     "id": "cm-rutas",
@@ -581,14 +581,20 @@ window.PLAN = {
    {
     "id": "cm-locales",
     "tipo": "espera",
-    "texto": "Ahora, paso C1, a la vez que R1: en una ventana NUEVA en la carpeta del configmap, quitar las rutas locales del contenedor (como la referencia). Si pregunta por la referencia, C2.",
+    "texto": "Hecho el 01-12: quitadas las tres rutas locales en pre, pro y cert (push hecho). Su valor por defecto en el migrado es la carpeta actual: lo mira C1.",
+    "hecho": true
+   },
+   {
+    "id": "cm-props",
+    "tipo": "espera",
+    "texto": "Paso C1, despues del cierre y a la vez que el 56: que el configmap da todas las propiedades que lee el migrado, para pre. Solo lee.",
     "aLaVez": true
    },
    {
     "id": "p72-cm",
     "tipo": "prompt",
     "prompt": "72",
-    "nota": "Paso C4, cuando quieras: en una ventana NUEVA en la carpeta del configmap; copia su resultado en la descripcion de su PR."
+    "nota": "Paso C3, cuando quieras: en una ventana NUEVA en la carpeta del configmap; copia su resultado en la descripcion de su PR."
    }
   ],
   "4": [
