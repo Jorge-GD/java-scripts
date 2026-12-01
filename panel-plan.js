@@ -495,7 +495,7 @@ window.PLAN = {
     "id": "p70",
     "tipo": "prompt",
     "prompt": "70",
-    "nota": "Paso C: cuando acabe el paso B, en una ventana NUEVA en la carpeta de rescate, con el texto de COMANDOS debajo. Pasa a Spring Boot 4."
+    "nota": "Paso C: cuando acabe el paso B, en una ventana NUEVA en la carpeta de rescate, sin nada debajo. Pasa a Spring Boot 4."
    },
    {
     "id": "prueba-4",
@@ -537,6 +537,12 @@ window.PLAN = {
     "tipo": "espera",
     "texto": "Hecho el 01-12: push del configmap a una rama nueva y su PR contra main.",
     "hecho": true
+   },
+   {
+    "id": "cm-claves",
+    "tipo": "espera",
+    "texto": "Solo si el 70 renombra una clave que usa el configmap: un seguimiento en el configmap y git push a su PR. Te doy el texto.",
+    "aLaVez": true
    },
    {
     "id": "texto-pr-cm",
