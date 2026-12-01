@@ -362,7 +362,11 @@ git push
       Despues, en una ventana NUEVA de Copilot en el migrado, el TEXTO DE LA PR (arriba) y pegalo en la PR 2. Anade: un test nuevo fija algo que parece un error (una transformacion pierde la marca de tiempo del cliente): que lo revise el senior. La PR 1 del migrado (la vieja), no la toques esta noche.
    b) Configmap, en la MISMA ventana de Copilot del arreglo (clon bueno), este seguimiento:
 ---
-Seguimiento, solo lees: sin cambios ni commits. Del punto 2, la base de negocio: una fila por cada clave que lee el migrado para su URL, su usuario y su contrasena, y por entorno: clave | entorno | Secret y clave de ahora (fichero:linea) | de donde sale en el configmap de referencia (fichero:linea) | de donde la sacaba el original (fichero:linea) | es la misma base que la de Spring Batch? Di si alguna sale del Secret de la base de Spring Batch y por que.
+Seguimiento. No escribas contrasenas ni valores de secretos. Sin push. Cita fichero:linea de todo.
+1. Solo lees, sin cambiar nada de esto: la base de negocio. Una fila por cada clave que lee el migrado para su URL, su usuario y su contrasena, y por entorno: clave | entorno | Secret y clave de ahora | de donde sale en el configmap de referencia | de donde la sacaba el original | es la misma base que la de Spring Batch? Si alguna sale del Secret de la base de Spring Batch, di por que.
+2. java.io.tmpdir es una propiedad de la JVM: quitala de los tres entornos. env.sftp.staging-directory: si el configmap de referencia no la pone en ese entorno, quita la linea (sin ella el migrado usa el temporal del contenedor); si la pone, como la referencia. env.sftp.port: si el configmap de referencia lo pone en ese entorno, igual; si no, y el original no fija puerto, quita la linea (el migrado usa el 22 por defecto) y dilo para la PR. env.sftp.output-path se queda con <PENDIENTE>. Apunta en PENDIENTE.md lo que quitas y por que.
+3. Un commit, sin PENDIENTE.md y sin tocar .github.
+4. Comprobacion final: la tabla del 1; cuantos <PENDIENTE> quedan por entorno, con una fila clave | entorno | quien da el valor; git status -sb y git log --oneline -3.
 Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
 ---
 2. Con la foto del 1b, si la base de negocio esta bien, en la carpeta del clon bueno:

@@ -755,7 +755,7 @@ window.PLAN = {
    {
     "id": "cm-negocio",
     "tipo": "espera",
-    "texto": "A la vez, en la ventana del arreglo del configmap: el seguimiento de la base de negocio (solo lee).",
+    "texto": "A la vez, en la ventana del arreglo del configmap: el seguimiento (base de negocio, solo lee; fuera java.io.tmpdir, el staging y el puerto si la referencia no los pone).",
     "aLaVez": true
    },
    {
