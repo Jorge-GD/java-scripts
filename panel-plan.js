@@ -221,7 +221,13 @@ window.PLAN = {
    {
     "id": "sftp-c5",
     "tipo": "espera",
-    "texto": "Ahora (C5): el SFTP como la referencia (host desde el Secret), el asunto de pro y los ficheros de CI de la plataforma; despues push (C6) y texto de la PR (C7).",
+    "texto": "Hecho el 01-12 (C5, 12,6 min): lanzamiento por job en PENDIENTE.md; el fichero de claves del servidor SFTP queda pendiente (la referencia no lo define). Falta ver su log.",
+    "hecho": true
+   },
+   {
+    "id": "java-r5",
+    "tipo": "espera",
+    "texto": "Ahora (R5): la Java del Dockerfile y del CD frente a la referencia; despues push (R6) y texto de la PR (R7).",
     "aLaVez": true
    },
    {
@@ -233,7 +239,8 @@ window.PLAN = {
    {
     "id": "push-2",
     "tipo": "espera",
-    "texto": "Despues del cierre: git push del migrado (la PR se actualiza sola)."
+    "texto": "R4 hecho el 01-12: ahead 19, sin behind; el log de la prueba es del 30-11 (viejo), el json de hoy. Despues de R5: git push del migrado (R6).",
+    "hecho": false
    }
   ],
   "2": [

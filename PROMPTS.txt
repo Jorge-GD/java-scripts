@@ -1,5 +1,5 @@
 QUE TOCA AHORA (se rehace al publicar; los dos primeros son los activos: los demas, solo cuando los activos esperan algo largo)
-1. BATCH 1 (ls) [ACTIVO]: R4 y R5 y, a la vez, C5.
+1. BATCH 1 (ls) [ACTIVO]: R5 (git pull antes) y la foto del log de C5.
 2. BATCH 5 (le) [ACTIVO]: R9 (comprobar antes del push; solo lee). Despues, R6 y R7.
 3. BATCH 2 (cl): R4, R5 y R10 a la vez (cada uno en su ventana); a la vez, C2 y luego C3.
 4. BATCH 3 (ba): git pull; despues, a la vez, R5 (la base de negocio del original; solo lee), R6 (Java 21 y el CI del migrado) y C1 (la variable del driver). Ningun push todavia.
@@ -115,19 +115,10 @@ Si el cierre para por un conflicto: abre una ventana nueva de Copilot en la carp
 TEXTO DE LA PR: ahora es el PROMPT 72 (arriba).
 
 BATCH 1 (ls)
-AHORA: R4 y R5 y, a la vez, C5.
-Hecho: -Sonar y S3749; la prueba completa (42 iguales, 0 distintos, 13 sin probar); el cierre; el 56 (codigo bien; pendiente de plataforma: perfiles y SFTP); en el configmap, la URI de la base y el correo (C4).
+AHORA: R5 (git pull antes) y la foto del log de C5.
+Hecho: -Sonar y S3749; la prueba completa (42 iguales, 0 distintos, 13 sin probar); el cierre; el 56 (codigo bien; pendiente de plataforma: perfiles y SFTP); R4 (ahead 19; el log de la prueba con 5 diferencias es del 30-11, el resultado bueno es el de hoy); en el configmap, la URI de la base y el correo (C4) y el SFTP y el lanzamiento (C5, falta ver su log).
 
 == REPO DEL MIGRADO ==
-R4. Mirar el migrado antes del push: rama y la prueba que el 56 ve contradictoria.
-Donde: PowerShell, en la carpeta del migrado.
----
-git status -sb
-Get-ChildItem .\migracion-* -Recurse -Include prueba-local.json, prueba-local.log | Select-Object Name, LastWriteTime
-Get-ChildItem .\migracion-* -Recurse -Include prueba-local.log | Select-String -Pattern 'distint|diferenc' | Select-Object -Last 5
----
-Al acabar: la foto. Si dice behind o diverged, para. Si no, R5.
-
 R5. La Java del despliegue, igual que la referencia (antes del push).
 Donde: PowerShell, en la carpeta del migrado.
 ---
