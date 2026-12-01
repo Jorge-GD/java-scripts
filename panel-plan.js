@@ -499,7 +499,7 @@ window.PLAN = {
    {
     "id": "push-cm-2",
     "tipo": "espera",
-    "texto": "Si el cierre cambia el configmap: antes, la comprobacion de .github del texto comun de COMANDOS; despues, git push en su carpeta.",
+    "texto": "Si el cierre cambia el configmap: git push en su carpeta. Si GitHub lo rechaza, mandame la foto.",
     "aLaVez": true
    },
    {
