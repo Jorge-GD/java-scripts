@@ -584,9 +584,10 @@ window.PLAN = {
     "aLaVez": true
    },
    {
-    "id": "texto-pr-cm",
-    "tipo": "espera",
-    "texto": "Paso C4, cuando quieras: el TEXTO DE LA PR en la ventana de Copilot del configmap, y pegalo en la descripcion de su PR."
+    "id": "p72-cm",
+    "tipo": "prompt",
+    "prompt": "72",
+    "nota": "Paso C4, cuando quieras: en una ventana NUEVA en la carpeta del configmap; copia su resultado en la descripcion de su PR."
    }
   ],
   "4": [

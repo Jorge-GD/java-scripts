@@ -345,9 +345,9 @@ git push
 Si GitHub lo rechaza, para y mandame la foto. Su PR se actualiza sola.
 Al acabar: la foto.
 
-C4. El texto de la PR del configmap (cuando quieras).
-Donde: Copilot, la misma ventana del configmap.
-Al acabar: pega el TEXTO DE LA PR (arriba) en esa ventana y copia su resultado en la descripcion de la PR del configmap.
+C4. El PROMPT 72 (texto de la PR del configmap; solo lee; cuando quieras).
+Donde: Copilot, ventana NUEVA, en la carpeta del configmap.
+Al acabar: copia su resultado en la descripcion de la PR del configmap.
 
 BATCH 4 (cs)
 AHORA: R1.
