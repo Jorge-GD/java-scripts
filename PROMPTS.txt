@@ -2,7 +2,7 @@ QUE TOCA AHORA (se rehace al publicar; los dos primeros son los activos: los dem
 1. BATCH 1 (ls) [ACTIVO]: R6 (Copilot, solo lee), C7 (push del configmap), R7 y R8 (solo leen, segundos), a la vez.
 2. BATCH 5 (le) [ACTIVO]: R17 (la prueba) y, a la vez en otra ventana, R23 (solo lee). Al acabar R17: R21 (volver a la rama de la PR 2), R18 (cierre) y R22 (rama nueva del migrado). R24 (configmap) cuando te lo diga, tras R23. Despues, R19 (los dos push), la PR nueva y R7.
 3. BATCH 2 (cl): R4, R5, R10, R12 y R13 a la vez (cada uno en su ventana); a la vez, C2 y luego C3.
-4. BATCH 3 (ba): R11 (como trato la prueba completa la base de negocio; solo lee; sin IA). El push del migrado NO.
+4. BATCH 3 (ba): R12 (por que la prueba completa dio iguales; solo lee; sin IA). El push del migrado NO.
 5. BATCH 4 (cs): R2 y, a la vez, R10. Listo para push: mvn test en verde, la prueba completa sin diferencias sin explicar y el configmap sin PENDIENTE en pre y pro.
 
 
@@ -452,59 +452,56 @@ git push
 Si git status no dice ahead, no hay nada que subir. Al acabar: la foto. Su PR se actualiza sola.
 
 BATCH 3 (ba)
-AHORA: R11 (como trato la prueba completa la base de negocio; solo lee; sin IA). El push del migrado NO.
-Hecho: las dos PR, Sonar, el 70 (Spring Boot 4), -Cobertura, la prueba completa, el cierre, el 56, R4, R5 y R7 (el migrado no procesa: sus pasos de proceso y de correo solo escriben un log; lo puso asi el paso de paridad de rescate), R8 (el plan por piezas), R9 y R10 (la libreria: se usa la 2.0.0, la de Spring Boot 4; rescate tiene una sola clase de arranque), R6 (Java 21 y el CI, commit sin push), C1 y C2 (el driver y el STS, con push).
+AHORA: R12 (por que la prueba completa dio iguales; solo lee; sin IA). El push del migrado NO.
+Hecho: las dos PR, Sonar, el 70 (Spring Boot 4), -Cobertura, la prueba completa, el cierre, el 56, R4, R5 y R7 (el migrado no procesa: sus pasos de proceso y de correo solo escriben un log; lo puso asi el paso de paridad de rescate), R8 (el plan por piezas), R9 y R10 (la libreria: se usa la 2.0.0, la de Spring Boot 4; rescate tiene una sola clase de arranque), R11 (la prueba completa si sembro la base de negocio del original en H2), R6 (Java 21 y el CI, commit sin push), C1 y C2 (el driver y el STS, con push).
 
 == REPO DEL MIGRADO ==
-R11. Como trato la prueba completa la base de negocio en los dos lados, y el Spring Boot real de rescate (solo lee; sin IA; unos segundos).
+R12. Por que la prueba completa dio iguales: el caso con mas semillas, lo que dejo cada lado y los beans de prueba del original (solo lee; sin IA; unos segundos).
 Donde: PowerShell, en la carpeta del original.
 ---
 & {
-  [xml]$p = Get-Content pom.xml -Raw
-  $d = @($p.project.dependencies.dependency | Where-Object { $_.version -eq '1.1.8' })
-  if ($d.Count -ne 1) { throw 'No hay una sola dependencia 1.1.8 en el pom del original. Mandame la foto.' }
-  $a = $d[0].artifactId
-  '== Spring Boot de rescate y de los proyectos con la 1.3.10 de la libreria:'
-  $raiz = Split-Path (Split-Path (Get-Location) -Parent) -Parent
-  $poms = @('<carpeta de rescate>\pom.xml') + @(Get-ChildItem -Path $raiz -Filter pom.xml -Recurse -Depth 4 -ErrorAction SilentlyContinue | Where-Object { $_.FullName -notmatch '\\target\\' -and (Get-Content $_.FullName -Raw) -match ('<artifactId>' + [regex]::Escape($a) + '</artifactId>\s*<version>1\.3\.10<') } | ForEach-Object { $_.FullName })
-  foreach ($pp in $poms) {
-    [xml]$x = Get-Content $pp -Raw
-    $pa = $x.project.parent
-    $l = '  ' + $pp + ': padre ' + $pa.artifactId + ' ' + $pa.version
-    $f = Join-Path $env:USERPROFILE ('.m2\repository\' + ($pa.groupId -replace '\.', '\') + '\' + $pa.artifactId + '\' + $pa.version + '\' + $pa.artifactId + '-' + $pa.version + '.pom')
-    if (Test-Path $f) {
-      [xml]$y = Get-Content $f -Raw
-      if ($y.project.parent) { $l += ' -> ' + $y.project.parent.artifactId + ' ' + $y.project.parent.version }
-      $y.project.properties.ChildNodes | Where-Object { $_.LocalName -match 'boot' } | ForEach-Object { $l += '; ' + $_.LocalName + ' = ' + $_.InnerText }
+  $c = (Get-Location).Path + '-prueba-local'
+  '== Beans @Primary del arnes del original:'
+  Get-ChildItem -Recurse -Path (Join-Path $c 'src\test\java') -Filter PruebaLocalTest.java | Select-String -SimpleMatch -Pattern '@Primary' -Context 0,5 | ForEach-Object { '  ' + $_.LineNumber + ': ' + $_.Line.Trim(); $_.Context.PostContext | ForEach-Object { '      ' + $_.Trim() } }
+  $sql = Get-ChildItem -Recurse -Path (Join-Path $c 'src\test\resources\prueba-local') -Filter datos.sql | Sort-Object Length -Descending | Select-Object -First 1
+  if (-not $sql) { throw 'No hay ningun datos.sql en la copia del original.' }
+  $caso = $sql.Directory.Name; $job = $sql.Directory.Parent.Name
+  '== Caso: ' + $job + '\' + $caso + '. Su datos.sql:'
+  Get-Content $sql.FullName | ForEach-Object { '  ' + $_ }
+  '== Sus entradas:'
+  Get-ChildItem -Recurse -File -Path $sql.Directory.FullName | ForEach-Object { '  ' + $_.FullName.Substring($sql.Directory.FullName.Length) + ' (' + $_.Length + ' bytes)' }
+  $raiz = @('<carpeta del migrado>', '<carpeta de rescate>' | ForEach-Object { Get-ChildItem -Path $_ -Directory -Filter 'migracion-*' } | ForEach-Object { Join-Path $_.FullName 'prueba-local\salidas' } | Where-Object { Test-Path $_ }) | Select-Object -First 1
+  if (-not $raiz) { throw 'No encuentro las salidas de la prueba.' }
+  $lados = @{}
+  foreach ($lado in @(Get-ChildItem $raiz -Directory | Where-Object { $_.Name -ne 'original-2' })) {
+    $d = Join-Path $lado.FullName ($job + '\' + $caso)
+    if (-not (Test-Path $d)) { continue }
+    $m = @{}
+    Get-ChildItem -Recurse -File -Path $d | Where-Object { $_.Extension -ne '.log' } | ForEach-Object { $m[$_.FullName.Substring($d.Length)] = $_ }
+    $lados[$lado.Name] = $m
+  }
+  '== Ficheros de cada lado (lado: fichero, bytes, igual o distinto que el original):'
+  foreach ($n in @($lados.Keys | Sort-Object)) {
+    foreach ($r in @($lados[$n].Keys | Sort-Object)) {
+      $f = $lados[$n][$r]; $e = ''
+      if ($n -ne 'original' -and $lados['original']) {
+        $o = $lados['original'][$r]
+        if (-not $o) { $e = 'no esta en el original' } elseif ((Get-FileHash $o.FullName).Hash -eq (Get-FileHash $f.FullName).Hash) { $e = 'igual' } else { $e = 'DISTINTO' }
+      }
+      '  ' + $n + ': ' + $r + ', ' + $f.Length + ' bytes ' + $e
     }
-    $l
   }
-  foreach ($c in @(((Get-Location).Path + '-prueba-local'), ('<carpeta del migrado>' + '-prueba-local'))) {
-    '== Copia de la prueba: ' + $c
-    if (-not (Test-Path $c)) { '  no esta'; continue }
-    '  -- su arnes (beans de prueba, bases y repositorios):'
-    Get-ChildItem -Recurse -Path (Join-Path $c 'src\test\java') -Filter *.java -ErrorAction SilentlyContinue | Select-String -Pattern 'MockBean|MockitoBean|@Primary|DataSource|JdbcTemplate|jdbc:|Repository|EmbeddedDatabase|@Sql' | ForEach-Object { '  ' + $_.Filename + ':' + $_.LineNumber + ': ' + $_.Line.Trim() }
-    '  -- sus propiedades de test:'
-    Get-ChildItem -Recurse -Path (Join-Path $c 'src\test\resources') -Include *.properties, *.yml, *.yaml -ErrorAction SilentlyContinue | Where-Object { $_.FullName -notmatch '\\prueba-local\\' } | Select-String -Pattern 'datasource|dual|url|driver|mail' | ForEach-Object { '  ' + $_.Filename + ':' + $_.LineNumber + ': ' + $_.Line.Trim() }
-    '  -- casos con datos.sql:'
-    Get-ChildItem -Recurse -Path (Join-Path $c 'src\test\resources\prueba-local') -Filter datos.sql -ErrorAction SilentlyContinue | ForEach-Object { '  ' + $_.Directory.Parent.Name + '\' + $_.Directory.Name + ' (' + $_.Length + ' bytes)' }
-  }
-  '== Lo que dejo el original en cada caso:'
-  $s = @('<carpeta del migrado>', '<carpeta de rescate>' | ForEach-Object { Get-ChildItem -Path $_ -Directory -Filter 'migracion-*' } | ForEach-Object { Join-Path $_.FullName 'prueba-local\salidas\original' } | Where-Object { Test-Path $_ })
-  if ($s.Count -eq 0) { '  no encuentro las salidas del original' }
-  foreach ($job in @($s | Select-Object -First 1 | ForEach-Object { Get-ChildItem $_ -Directory })) {
-    foreach ($caso in Get-ChildItem $job.FullName -Directory) {
-      $e = ''; $f = Join-Path $caso.FullName 'estado.txt'; if (Test-Path $f) { $e = (Get-Content $f -Raw).Trim() }
-      $n = @(Get-ChildItem $caso.FullName -Recurse -File | Where-Object { $_.Name -notmatch '^(estado|error)\.txt$|\.log$' })
-      $l = '  ' + $job.Name + '\' + $caso.Name + ': ' + $e + ', ' + $n.Count + ' ficheros, ' + [int](($n | Measure-Object Length -Sum).Sum) + ' bytes'
-      $f = Join-Path $caso.FullName 'error.txt'
-      if (Test-Path $f) { $t = (Get-Content $f -Raw).Trim(); if ($t.Length -gt 120) { $t = $t.Substring(0, 120) }; $l += '; error: ' + $t }
-      $l
+  if ($lados['original']) {
+    foreach ($n in @($lados.Keys | Where-Object { $_ -ne 'original' })) { foreach ($r in @($lados['original'].Keys | Sort-Object)) { if (-not $lados[$n][$r]) { '  ' + $n + ': FALTA ' + $r } } }
+    '== Lo que escribio el original (8 lineas de cada fichero):'
+    foreach ($r in @($lados['original'].Keys | Sort-Object)) {
+      '  -- ' + $r
+      Get-Content $lados['original'][$r].FullName -TotalCount 8 | ForEach-Object { '     ' + $_ }
     }
   }
 }
 ---
-Al acabar: la foto entera (si no cabe, dos o tres). Con ella preparo la pieza 1.
+Al acabar: la foto entera (dos o tres si no cabe). Con ella sabemos que mira la prueba y que hay que cambiar para que vea el trabajo del batch.
 
 == CONFIGMAP ==
 Nada ahora. El configmap ya tiene el push. Cambiara cuando se porte la base de negocio (sus claves y su Secret).
