@@ -413,7 +413,7 @@ window.PLAN = {
     "tipo": "prompt",
     "prompt": "66",
     "aLaVez": true,
-    "nota": "En su repo de configmap, en una ventana nueva. Recarga PROMPTS.txt antes: el punto 2 ya cubre cert."
+    "nota": "En su repo de configmap, en una ventana nueva. Si ya acabo, mandame la foto del final: sin PENDIENTE en pre, pro ni cert."
    },
    {
     "id": "push-app",
@@ -437,7 +437,7 @@ window.PLAN = {
    {
     "id": "sonar",
     "tipo": "espera",
-    "texto": "En curso: rescate.ps1 -Sonar (47 a 18; atascados dos ficheros por Javadoc). Dejalo acabar."
+    "texto": "En curso: rescate.ps1 -Sonar (47 a 12 en el lote 10; atascados dos ficheros por Javadoc). Dejalo acabar."
    },
    {
     "id": "pom-rescate",
@@ -455,7 +455,7 @@ window.PLAN = {
    {
     "id": "sonar-reintentar",
     "tipo": "espera",
-    "texto": "Paso B: cuando acabe -Sonar, git pull en la carpeta de los scripts y rescate.ps1 -Sonar con -Reintentar (COMANDOS, BATCH 3). Mandame la foto del final."
+    "texto": "Paso B: cuando acabe -Sonar, git pull en la carpeta de los scripts y rescate.ps1 -Sonar con -Reintentar; despues, las claves de propiedades del lote 10 (COMANDOS, BATCH 3). Mandame las fotos."
    },
    {
     "id": "p70",
