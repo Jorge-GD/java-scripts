@@ -935,7 +935,8 @@ window.PLAN = {
     "id": "cierre-5",
     "tipo": "comando",
     "comando": "cierre",
-    "nota": "Con la prueba en verde."
+    "hecho": true,
+    "nota": "Hecho el 01-12: 3 commits juntados, cobertura 78,4 % (381 de 486 lineas), 8 avisos de buenas practicas; 1 aviso de las comprobaciones del configmap, falso."
    },
    {
     "id": "p56-5",
