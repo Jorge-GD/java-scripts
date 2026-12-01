@@ -1,6 +1,6 @@
 QUE TOCA AHORA (se rehace al publicar; los dos primeros son los activos: los demas, solo cuando los activos esperan algo largo)
 1. BATCH 1 (ls) [ACTIVO]: R4 (nuevo), R5 y C6 (git pull antes) y la foto del log de C5.
-2. BATCH 5 (le) [ACTIVO]: R12 (sigue siendo hexagonal?; solo lee). Despues, R6 y R7.
+2. BATCH 5 (le) [ACTIVO]: R6 (push del migrado; lo haces tu). Despues, R7. Si no lo has hecho, pega el texto de C3 en la PR 1 con lo que se anade a mano.
 3. BATCH 2 (cl): R4, R5, R10 y R12 a la vez (cada uno en su ventana); a la vez, C2 y luego C3.
 4. BATCH 3 (ba): R7 (mirar el codigo, 10 s) y C2 (push del configmap); despues R8 (el plan para portar; solo lee). El push del migrado NO: le falta el trabajo principal del batch.
 5. BATCH 4 (cs): R2. Listo para push: mvn test en verde, la prueba completa sin diferencias sin explicar y el configmap sin PENDIENTE en pre y pro.
@@ -560,8 +560,8 @@ Donde: Copilot, ventana NUEVA, en la carpeta del configmap.
 Al acabar: pegalo en la descripcion de la PR del configmap.
 
 BATCH 5 (le)
-AHORA: R12 (sigue siendo hexagonal?; solo lee). Despues, R6 y R7.
-Hecho: R11 (trabajo del batch: ninguna fila con FALTA ni menos de la mitad; lineas .java 1219 frente a 2482); R10 (ningun commit sin subir toca .github; la clave sasl-jaas de CERT es Kerberos con fichero de claves, sin password, y el migrado no la lee; la URI documental sale de un Secret en CERT, PRE y PRO); R9 (Dockerfile y technologyVersion en 21, como la referencia; mismo parent, que es Boot 4, y el migrado lee la clave nueva de la URI documental; sasl-jaas sin la palabra password); R5 (el 56: ningun fallo de codigo; lo de plataforma va a la PR); C3 (texto de la PR 1, sin PENDIENTE); C2 (push del configmap); R4 (cierre 5: 3 commits juntados, cobertura 78,4 %; el unico aviso de las comprobaciones del configmap es falso); R3 (9 de 9 iguales); C1 (un commit en el configmap, sin subir, revisado: la URI documental sale del Secret de la base de negocio del batch, con una clave nueva); R2 (en rescate, la URI de la base documental por entorno, sin valor por defecto; lleva credenciales; 88 tests en verde); la limpieza de las carpetas (el migrado y rescate, sin sufijo; respaldo en respaldo-limpieza-*); el 66, -Cobertura, -Sonar, la prueba completa (9 de 9), el cierre 4 (78,4 %) con su 56 y su push a la PR 2; en rescate, la salida local por defecto en una carpeta del contenedor (el codigo la crea) y la descripcion de la CI de este batch (el Java de la CI ya era el de la referencia). Configmap: rutas del SFTP del inventario con una sola /, la base de negocio con su propio Secret y la salida local fuera. Copilot nunca en la copia del configmap con sufijo.
+AHORA: R6 (push del migrado; lo haces tu). Despues, R7. Si no lo has hecho, pega el texto de C3 en la PR 1 con lo que se anade a mano.
+Hecho: R12 (hexagonal: ningun hallazgo de capas, estructura ni ficheros antes ni en el cierre 5; las mismas capas y subcarpetas que la referencia, pero en dos paquetes raiz); R11 (trabajo del batch: ninguna fila con FALTA ni menos de la mitad; lineas .java 1219 frente a 2482); R10 (ningun commit sin subir toca .github; la clave sasl-jaas de CERT es Kerberos con fichero de claves, sin password, y el migrado no la lee; la URI documental sale de un Secret en CERT, PRE y PRO); R9 (Dockerfile y technologyVersion en 21, como la referencia; mismo parent, que es Boot 4, y el migrado lee la clave nueva de la URI documental; sasl-jaas sin la palabra password); R5 (el 56: ningun fallo de codigo; lo de plataforma va a la PR); C3 (texto de la PR 1, sin PENDIENTE); C2 (push del configmap); R4 (cierre 5: 3 commits juntados, cobertura 78,4 %; el unico aviso de las comprobaciones del configmap es falso); R3 (9 de 9 iguales); C1 (un commit en el configmap, sin subir, revisado: la URI documental sale del Secret de la base de negocio del batch, con una clave nueva); R2 (en rescate, la URI de la base documental por entorno, sin valor por defecto; lleva credenciales; 88 tests en verde); la limpieza de las carpetas (el migrado y rescate, sin sufijo; respaldo en respaldo-limpieza-*); el 66, -Cobertura, -Sonar, la prueba completa (9 de 9), el cierre 4 (78,4 %) con su 56 y su push a la PR 2; en rescate, la salida local por defecto en una carpeta del contenedor (el codigo la crea) y la descripcion de la CI de este batch (el Java de la CI ya era el de la referencia). Configmap: rutas del SFTP del inventario con una sola /, la base de negocio con su propio Secret y la salida local fuera. Copilot nunca en la copia del configmap con sufijo.
 
 == REPO DEL MIGRADO ==
 R2. La URI de la base documental, por entorno (hoy lleva fija la de pre) (despues de R1).
@@ -596,37 +596,6 @@ R5. El PROMPT 56 (arriba; solo lee) (despues de R4).
 Donde: Copilot, ventana NUEVA, en la carpeta del migrado.
 Al acabar: la foto. Su parte del configmap mira la copia con sufijo, no el clon bueno: esa parte no cuenta.
 
-R12. Sigue siendo hexagonal? (antes de R6; solo lee). Los hallazgos de capas, estructura y ficheros del diagnostico (antes) y del cierre 5, con cada error; y las carpetas de capas (domain, application, infrastructure) del migrado frente a la referencia.
-Donde: PowerShell, en la carpeta java-scripts.
----
-& {
-$m = '<carpeta del migrado>'; $ref = '<carpeta de la referencia>'
-$est = @(Get-ChildItem -LiteralPath $m -Directory -Filter 'migracion-*')
-if ($est.Count -ne 1) { throw "Hay $($est.Count) carpetas migracion-* en el migrado" }
-$datos = Join-Path $est[0].FullName 'datos'
-'== Ultimo commit del migrado: ' + (git -C $m log -1 --format='%h %ci %s')
-foreach ($n in 'hallazgos-antes.json', 'hallazgos-cierre.json') {
-  $p = Join-Path $datos $n
-  if (-not (Test-Path -LiteralPath $p)) { "== $n (no existe)"; continue }
-  "== $n, de " + (Get-Item -LiteralPath $p).LastWriteTime.ToString('dd-MM HH:mm') + ' (capas, estructura y ficheros)'
-  $hs = @(Get-Content -LiteralPath $p -Raw | ConvertFrom-Json | Where-Object { $_.Cat -in 'hexagonal', 'estructura', 'ficheros' })
-  if ($hs.Count -eq 0) { '  ninguno' }
-  foreach ($g in @($hs | Group-Object Cat, Sev)) { '  ' + $g.Name + ': ' + $g.Count }
-  foreach ($x in @($hs | Where-Object { $_.Sev -eq 'error' })) { '    ' + $x.Cat + ' ' + $x.Fichero + ':' + $x.Linea + ' ' + $x.Detalle }
-}
-foreach ($par in @(@('migrado', $m), @('referencia', $ref))) {
-  "== Capas en src\main\java, $($par[0])"
-  $raiz = Join-Path $par[1] 'src\main\java'
-  foreach ($d in @(Get-ChildItem -LiteralPath $raiz -Recurse -Directory | Where-Object { $_.Name -in 'domain', 'application', 'infrastructure' } | Sort-Object FullName)) {
-    $hijos = @(Get-ChildItem -LiteralPath $d.FullName -Directory | ForEach-Object { $_.Name }) -join ', '
-    $n = @(Get-ChildItem -LiteralPath $d.FullName -Recurse -File -Filter '*.java').Count
-    '  ' + $d.FullName.Substring($raiz.Length).TrimStart('\', '/') + " ($n .java): " + $hijos
-  }
-}
-}
----
-Al acabar: la foto. Si el cierre no tiene errores de capas y las capas son las de la referencia, R6.
-
 R6. El push del migrado (despues de R12).
 Donde: PowerShell, en la carpeta del migrado.
 ---
@@ -636,7 +605,7 @@ Al acabar: la foto. La PR 2 se actualiza sola.
 
 R7. El PROMPT 72 (texto de la PR; solo lee) para la PR 2 (despues de R6).
 Donde: Copilot, ventana NUEVA, en la carpeta del migrado.
-Al acabar: pegalo en la descripcion de la PR 2 y anade a mano: un test nuevo fija algo que parece un error (una transformacion pierde la marca de tiempo del cliente): que lo revise el senior. La PR 1 del migrado (la vieja), no la toques esta noche. Como pendiente de plataforma: los nombres genericos de tarea e imagen en la CI; como se lanza cada job, perfil o argumento (si el texto no lo dice, pideselo en la misma ventana); los Secret, sin comprobar en el cluster; y la secuencia de Batch 6 en la base de pre y pro. Cuando Sonar analice la PR 2: la foto de la cobertura (umbral 65 %; si no llega, PROMPT 68) y de los Major (menos de 50).
+Al acabar: pegalo en la descripcion de la PR 2 y anade a mano: un test nuevo fija algo que parece un error (una transformacion pierde la marca de tiempo del cliente): que lo revise el senior. La PR 1 del migrado (la vieja), no la toques esta noche. Como trabajo pendiente para otra PR: el codigo esta en hexagonal, pero en dos paquetes raiz (el del nombre del original, con la mayor parte, y el del estilo de la referencia); unificarlos en el de la referencia. Como pendiente de plataforma: los nombres genericos de tarea e imagen en la CI; como se lanza cada job, perfil o argumento (si el texto no lo dice, pideselo en la misma ventana); los Secret, sin comprobar en el cluster; y la secuencia de Batch 6 en la base de pre y pro. Cuando Sonar analice la PR 2: la foto de la cobertura (umbral 65 %; si no llega, PROMPT 68) y de los Major (menos de 50).
 
 R8. El PROMPT 71, la guia de prueba en PRE (cuando tengas el despliegue en PRE; no esta noche).
 Donde: Copilot, ventana NUEVA, en la carpeta del migrado.
