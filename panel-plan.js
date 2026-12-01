@@ -749,7 +749,7 @@ window.PLAN = {
    {
     "id": "push-configmap",
     "tipo": "espera",
-    "texto": "Configmap: git push en el clon bueno (PR 1) y cerrar la PR 2, la de la copia. Despues, el TEXTO DE LA PR con los <PENDIENTE> y quien los da."
+    "texto": "Configmap: git push en el clon bueno (PR 1) y cerrar la PR 2, la de la copia, borrando su rama del remoto. Despues, el TEXTO DE LA PR con los <PENDIENTE> y quien los da."
    },
    {
     "id": "sonar",

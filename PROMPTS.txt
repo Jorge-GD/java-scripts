@@ -351,7 +351,8 @@ Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un 
 
 BATCH 5
 Hecho: el 56 y el 66; -Cobertura (77,1 % de lineas). El migrado ya tiene su PR (la 2, en una rama nueva). El configmap tiene dos PR: la 1 (clon bueno, con 4 commits sin subir) y la 2 (salio de la copia con sufijo).
-Decision: el migrado sigue en su PR 2. El configmap se queda con la PR 1 (la del clon bueno) y la 2 se cierra.
+Decision: el migrado sigue en su PR 2. El configmap se queda con la PR 1 (la del clon bueno) y la 2 se cierra, borrando su rama del remoto.
+Regla desde ahora: Copilot nunca en la copia del configmap con sufijo, solo en el clon bueno.
 1. Ahora, a la vez:
    a) Migrado: el cierre 3, en PowerShell en java-scripts (la misma linea del cierre anterior, con -Cierre). Junta los tests nuevos de -Cobertura.
    b) Configmap: en el clon bueno (la carpeta sin sufijo, rama feature), en una ventana NUEVA de Copilot, el texto de abajo.
@@ -364,6 +365,7 @@ git push
 ---
 git push
 gh pr close 2 --comment "Sustituida por la 1, que sale del clon del remoto."
+git push origin --delete feature/migracion-java21
 ---
    Si GitHub rechaza el push por .github, no deshagas nada y mandame la foto. Despues, el TEXTO DE LA PR en la ventana del clon bueno, para la PR 1: los <PENDIENTE> que quedan como datos que faltan y quien los da, y que CERT usa los valores de PRE.
 4. Sonar, con la PR 2 del migrado ya analizada: mira la cobertura (umbral 65 %; si no llega, PROMPT 68). Despues git pull en java-scripts y rescate.ps1 -Sonar sin ajustes, con el xlsx del ultimo analisis del migrado (fecha, y Path con rutas del migrado). Al final, menos de 50 Major. Como cambia src/main: la prueba completa, el cierre y git push.
