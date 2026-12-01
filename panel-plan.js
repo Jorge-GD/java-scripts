@@ -215,14 +215,20 @@ window.PLAN = {
    {
     "id": "lanzamiento-c4",
     "tipo": "espera",
-    "texto": "Ahora (C4): los 4 avisos del cierre, los 10 hallazgos y PENDIENTE.md con el lanzamiento; despues push (C5) y texto de la PR (C6).",
+    "texto": "Hecho el 01-12 (C4): la URI de la base con el nombre de Boot 4, el correo y PENDIENTE.md con el lanzamiento.",
+    "hecho": true
+   },
+   {
+    "id": "sftp-c5",
+    "tipo": "espera",
+    "texto": "Ahora (C5): el SFTP como la referencia (host desde el Secret), el asunto de pro y los ficheros de CI de la plataforma; despues push (C6) y texto de la PR (C7).",
     "aLaVez": true
    },
    {
     "id": "p56-2",
     "tipo": "espera",
-    "texto": "Ahora (R3), a la vez que C4: el PROMPT 56 otra vez en el migrado (solo lee).",
-    "aLaVez": true
+    "texto": "Hecho el 01-12 (R3): codigo bien (parent, Java, sin Jackson 2); lo pendiente es de plataforma y del configmap.",
+    "hecho": true
    },
    {
     "id": "push-2",

@@ -1,6 +1,6 @@
 QUE TOCA AHORA (se rehace al publicar; los dos primeros son los activos: los demas, solo cuando los activos esperan algo largo)
 1. BATCH 3 (ba) [ACTIVO]: R4 (la lista de arreglos; solo lee). No hagas ningun push todavia.
-2. BATCH 1 (ls) [ACTIVO]: C4 y, a la vez, R3.
+2. BATCH 1 (ls) [ACTIVO]: R4 y, a la vez, C5.
 3. BATCH 5 (le): R5 (el 56) y, a la vez, C3 (texto de la PR 1). Despues, R6 y R7.
 4. BATCH 2 (cl): R4 y R5 a la vez (cada uno en su ventana); a la vez, C2.
 5. BATCH 4 (cs): R1.
@@ -115,57 +115,53 @@ Si el cierre para por un conflicto: abre una ventana nueva de Copilot en la carp
 TEXTO DE LA PR: ahora es el PROMPT 72 (arriba).
 
 BATCH 1 (ls)
-AHORA: C4 y, a la vez, R3.
-Hecho: -Sonar y S3749 (2 commits en rescate); la prueba completa (42 iguales, 0 distintos, 13 sin probar); el cierre (rescate juntado; respeto el configmap); el configmap subido.
+AHORA: R4 y, a la vez, C5.
+Hecho: -Sonar y S3749; la prueba completa (42 iguales, 0 distintos, 13 sin probar); el cierre; el 56 (codigo bien; pendiente de plataforma: perfiles y SFTP); en el configmap, la URI de la base y el correo (C4).
 
 == REPO DEL MIGRADO ==
-R3. El PROMPT 56 otra vez (arriba; solo lee), a la vez que C4.
-Donde: Copilot, ventana NUEVA, en la carpeta del migrado.
-Al acabar: la foto. Si sale limpio, R4.
-
-R4. Mirar el migrado antes del push (despues de R3, si salio limpio).
+R4. Mirar el migrado antes del push: rama y la prueba que el 56 ve contradictoria.
 Donde: PowerShell, en la carpeta del migrado.
 ---
 git status -sb
+Get-ChildItem .\migracion-* -Recurse -Include prueba-local.json, prueba-local.log | Select-Object Name, LastWriteTime
+Get-ChildItem .\migracion-* -Recurse -Include prueba-local.log | Select-String -Pattern 'distint|diferenc' | Select-Object -Last 5
 ---
-Al acabar: si dice behind o diverged, para y mandame la foto. Si no, R5.
+Al acabar: la foto. Si dice behind o diverged, para. Si no, R5.
 
-R5. El push del migrado y su PR.
+R5. El push del migrado (su PR ya existe y se actualiza sola).
 Donde: PowerShell, en la carpeta del migrado.
 ---
-git push -u origin HEAD
-gh pr create --base development --fill
+git push
 ---
-Al acabar: la foto. Si gh dice que ya hay una PR, vale. Despues, R6.
+Al acabar: la foto. Despues, R6.
 
 R6. El PROMPT 72 (texto de la PR; solo lee), despues de R5.
 Donde: Copilot, ventana NUEVA, en la carpeta del migrado.
 Al acabar: pegalo en la descripcion de la PR y anade, si no sale, que el test nuevo del mapper de persistencia fija dos comportamientos que parecen un error (un null sin comprobar y unas fechas que se pierden al pasar a dominio) y que los revise el senior; y tambien, si no sale, que 13 casos quedan sin probar en local (perfiles, varios pasos y una ejecucion que no acaba bien) y se prueban en pre; y como se lanza cada job: una ejecucion por job con SPRING_PROFILES_ACTIVE=<entorno>,<perfil del job> (la lista, en la PR del configmap). Mandame la foto.
 
 == CONFIGMAP ==
-C4. Los 4 avisos del cierre, sus hallazgos y PENDIENTE.md (despues de R2).
+C5. Seguimiento del configmap: el SFTP como la referencia, el asunto de pro y los ficheros de CI de la plataforma.
 Donde: Copilot, ventana NUEVA, en la carpeta del configmap.
 ---
-Estas en el repo de configmap del batch, en la rama de su PR. Sin push. Antes de nada: git status -sb limpio y git log --oneline origin/main..HEAD -- .github vacio; si no, para y dimelo. No toques nada de .github. No hagas commits en el repo del original y no deshagas el que hay. El inventario del original esta en la clave inventario del fichero datos\configmap.json que esta en la carpeta migracion-* dentro de <carpeta del migrado>, y sus valores por entorno, en entornos[].variables.
-El cierre acaba de reescribir PENDIENTE.md con 4 avisos y 10 hallazgos de la revision. Arregla en el configmap, en pre, pro y cert (cert como pre):
-1. Aviso codigo-sin-valor: el migrado lee una propiedad con la URI de la base documental (el aviso dice cual y su fichero:linea) que el configmap no pone; y el aviso inventario-sin-destino dice que la clave del inventario tiene otro nombre (en Spring Boot 4 esas propiedades cambiaron de prefijo, de spring.data.* a spring.*). Haz que la URI llegue a la propiedad que lee el codigo, desde el Secret propio de la base (el que ya hay, no el del SFTP), con el mismo patron que las otras claves que salen de un Secret (fichero:linea). Quita lo que quede con el nombre viejo si ya no lo lee nadie.
-2. Avisos inventario-sin-destino del correo (host y puerto, en pre y pro): mira como envia el correo el migrado (JavaMailSender con spring.mail, otra propiedad o un servicio, fichero:linea). Si los lee, directo o por la autoconfiguracion de Spring Boot, ponlos con el valor exacto del inventario, cert como pre. Si usa otra cosa, dime cual y que valor le llega en cada entorno.
-3. Los 10 hallazgos de la revision: para cada uno, si es de este repo y se arregla con un dato del inventario o de la referencia, arreglalo; si no, dime por que queda.
-4. PENDIENTE.md: comprueba que sigue diciendo, para la plataforma, el Secret propio de la base (nombre y claves username, password y uri) y, del SFTP, el host, el fichero de claves del servidor, el puerto y si sigue activo; si falta, anadelo. Anade una seccion Lanzamiento: el batch elige el job por perfil de Spring (el original lo lanzaba con un script por job que exporta el perfil y ejecuta el JAR sin argumentos; el migrado, sin perfil de negocio, no arranca ningun job, y con dos a la vez no arranca). Una fila por job: perfil | script del original (en <original>, fichero:linea) | donde lo define el migrado (fichero:linea). Cada ejecucion arranca con SPRING_PROFILES_ACTIVE=<entorno>,<perfil del job>, con un solo perfil de negocio; si este repo ya pone el perfil de entorno (fichero:linea), la ejecucion le suma el del job. Y cuando corre cada job, si el original lo dice (crontab, script o documentacion, fichero:linea).
-Un commit con 1, 2 y 3; PENDIENTE.md esta fuera de git y no va en el commit. Sin push.
-Comprobacion final: una tabla aviso o hallazgo | que has hecho | fichero:linea; PENDIENTE.md tal cual; git log --oneline origin/main..HEAD -- .github vacio, git status limpio y git log --oneline -3.
+Estas en el repo de configmap del batch, en la rama de su PR. Sin push. Antes de nada: git status -sb limpio y git log --oneline origin/main..HEAD -- .github vacio; si no, para y dimelo. No toques nada de .github. No hagas commits en el repo del original y no deshagas el que hay. El inventario del original esta en la clave inventario del fichero datos\configmap.json que esta en la carpeta migracion-* dentro de <carpeta del migrado>, y sus valores por entorno, en entornos[].variables. La referencia esta en <carpeta de la referencia>.
+1. SFTP: el migrado no arranca sin el host del SFTP y sin un fichero legible con las claves del servidor (cita fichero:linea en <carpeta del migrado>). La referencia saca el host del SFTP de un Secret (cita fichero:linea). Haz lo mismo aqui en pre, pro y cert: el host, desde el Secret propio del SFTP de este batch, con la clave que use la referencia; y el fichero de claves del servidor, como lo haga la referencia (Secret, volumen o variable, fichero:linea). Si la referencia no lo resuelve, no inventes nada: dimelo.
+2. El asunto del correo que falta en pro: si el inventario lo tiene en pro, ponlo con su valor exacto; si no, deja el valor por defecto y dimelo.
+3. Los ficheros de las carpetas de punto de este repo (menos .git y .github) que no estan en el configmap de referencia: para cada uno, dime si viene de origin/main (git log --oneline origin/main -- <fichero>) o de nuestros commits. Si viene de main, no lo toques. Si es nuestro y la referencia no lo tiene, quitalo.
+4. PENDIENTE.md (fuera de git): pon al dia lo del SFTP (que clave del Secret tiene que traer el host y como va el fichero de claves del servidor) y quita los hallazgos que ya no son verdad con los ficheros de ahora. Deja la seccion Lanzamiento como esta.
+Un commit con 1, 2 y 3; PENDIENTE.md no va en el commit. Sin push.
+Comprobacion final: una tabla punto | que has hecho | fichero:linea; PENDIENTE.md entero; git log --oneline origin/main..HEAD -- .github vacio, git status limpio y git log --oneline -3.
 Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
 ---
-Al acabar: la foto del final y la del resumen de PENDIENTE.md. Despues, C5.
+Al acabar: la foto del final. Despues, en la carpeta java-scripts, Get-Content .\resultados\B1-ls\C5-*.txt -Tail 90 y la foto (o dos). Despues, C6.
 
-C5. El push del configmap (despues de C4).
+C6. El push del configmap (despues de C5).
 Donde: PowerShell, en la carpeta del configmap.
 ---
 git push
 ---
-Al acabar: la foto (su PR se actualiza sola). Despues, C6.
+Al acabar: la foto (su PR se actualiza sola). Despues, C7.
 
-C6. El PROMPT 72 (texto de la PR; solo lee), despues de C5.
+C7. El PROMPT 72 (texto de la PR; solo lee), despues de C6.
 Donde: Copilot, ventana NUEVA, en la carpeta del configmap.
 Al acabar: pegalo en la descripcion de la PR del configmap y mandame la foto.
 
