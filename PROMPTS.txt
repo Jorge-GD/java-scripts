@@ -274,17 +274,13 @@ Dejalo correr. Mientras corre, nada de Copilot en la carpeta de rescate.
 git pull
 .\rescate.ps1 -Repo "<carpeta del migrado>" -Sonar "<ruta del .xlsx>" -Reintentar
 Y la foto de su final.
-2. A la vez, en la ventana de Copilot del configmap (la del texto 2), este texto:
----
-La lista de claves del servidor SFTP ha quedado con <PENDIENTE> en los tres entornos: asi el despliegue le daria ese texto como valor. Mira en el codigo del migrado que hace con ese valor vacio (su valor por defecto) y cita fichero:linea. Si con el vacio no comprueba la clave del servidor, como el original, que no tenia esa clave: quita esas tres lineas para que use el vacio por defecto, en un commit sin PENDIENTE.md, y apuntalo en PENDIENTE.md para la PR. Si con el vacio falla, no cambies nada y dimelo. No hagas push.
-Comprobacion final: cuantos <PENDIENTE> quedan en cada entorno del repo, todos y no solo pre y pro (sin contar PENDIENTE.md), git status limpio y git log --oneline -3.
----
+2. A la vez, el PROMPT 66 en una ventana NUEVA de Copilot, en la carpeta del repo de configmap. Ya trae la regla nueva: si el inventario del original tiene la clave en ese entorno, va su valor exacto (tambien rutas y puertos); lo que el original no tiene, como la lista de claves del servidor SFTP, queda con el valor por defecto del migrado y sin <PENDIENTE>. Sustituye al texto de las claves SFTP: si ya lo pegaste, deja que acabe y lanza el 66 igual.
 3. A la vez, el push del migrado: su rama ya esta en el remoto y tiene una PR abierta. En PowerShell, en la carpeta del migrado:
 git status -sb
 Si dice behind o diverged, para y mandame la foto. Si solo dice ahead:
 git push
 La PR que ya tienes se actualiza sola. Despues, el TEXTO DE LA PR (arriba, antes de BATCH 1) en la ventana de Copilot del migrado, y pegalo en la descripcion de la PR.
-4. Cuando acabe el 2 y con 0 <PENDIENTE> en todos los entornos, el push del configmap a una rama nueva (nunca a main). En PowerShell, en la carpeta de su repo de configmap:
+4. Cuando acabe el 66 y con 0 <PENDIENTE> en todos los entornos (su tabla del punto 2), el push del configmap a una rama nueva (nunca a main). En PowerShell, en la carpeta de su repo de configmap:
 git status -sb
 git switch -c feature/migracion-java21
 git push -u origin feature/migracion-java21

@@ -300,10 +300,11 @@ window.PLAN = {
     "texto": "Cuando acabe el -Sonar: la foto del final, git pull y -Sonar con -Reintentar (COMANDOS, BATCH 2, paso 1)."
    },
    {
-    "id": "claves-sftp",
-    "tipo": "espera",
-    "texto": "A la vez, en la ventana del configmap: el texto del paso 2 (COMANDOS, BATCH 2): quitar los <PENDIENTE> de las claves del servidor SFTP.",
-    "aLaVez": true
+    "id": "p66",
+    "tipo": "prompt",
+    "prompt": "66",
+    "aLaVez": true,
+    "nota": "A la vez, en una ventana nueva en la carpeta del configmap: valores exactos del original y sin <PENDIENTE> (COMANDOS, BATCH 2, paso 2)."
    },
    {
     "id": "push-app",
