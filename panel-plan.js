@@ -257,7 +257,7 @@ window.PLAN = {
    {
     "id": "quality",
     "tipo": "espera",
-    "texto": "Ahora (R16): el log del check Quality que falla en la PR del migrado.",
+    "texto": "Ahora (R17): por que falla Quality en la PR del migrado (R16 guardo el log; la referencia lo pasa).",
     "aLaVez": true
    },
    {

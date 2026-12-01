@@ -1,5 +1,5 @@
 QUE TOCA AHORA (se rehace al publicar; los dos primeros son los activos: los demas, solo cuando los activos esperan algo largo)
-1. BATCH 1 (ls) [ACTIVO]: R16 (el log del check que falla en la PR del migrado; solo lee; segundos).
+1. BATCH 1 (ls) [ACTIVO]: R17 (las lineas que dicen por que falla Quality, del log ya guardado; solo lee; segundos).
 2. BATCH 5 (le) [ACTIVO]: R28 (push y checks de las dos PR; segundos) y R31 (datos para la peticion a plataforma; segundos); R30 (Copilot, que repone entre el viejo y el nuevo) cuando puedas. Las fotos.
 3. BATCH 2 (cl): git pull y R12 otra vez (segundos; ya separa EntityManagerFactory); si EntityManager sigue en FALTA, R18; despues, R6. A la vez, R10, R13, C2 y luego C3. R5 va despues del push.
 4. BATCH 3 (ba): R15 (arreglar la prueba; Copilot; 30 a 60 minutos, va sola) y, en otra ventana, R18 (si el padre de la empresa fija la version de la libreria; segundos). Despues R16 (el caso 20 en rojo). El push del migrado NO.
@@ -115,51 +115,31 @@ Si el cierre para por un conflicto: abre una ventana nueva de Copilot en la carp
 TEXTO DE LA PR: ahora es el PROMPT 72 (arriba).
 
 BATCH 1 (ls)
-AHORA: R16 (el log del check que falla en la PR del migrado; solo lee; segundos).
-Hecho: el texto de las dos PR puesto con gh (R15 y C10); los textos de las dos PR (R14 y C9); los ID de CI del migrado como la referencia (R12, un commit; el configmap ya los tenia) y su push (R13); el trabajo del batch (R4 y R6: la logica esta); la prueba ve el trabajo (R9: 27 casos del original con envios); la Java del despliegue y .github (R5); el properties.env del migrado como la referencia (R10, un commit); la base de Batch en pre, pro y cert como la referencia (R11); los nombres entre configmap y migrado (R8); el push del configmap (C7); -Sonar, S3749, la prueba completa (0 distintos), el cierre y el 56.
+AHORA: R17 (las lineas que dicen por que falla Quality, del log ya guardado; solo lee; segundos).
+Hecho: R16 (el log de Quality guardado; la referencia pasa Quality en development); el texto de las dos PR puesto con gh (R15 y C10); los textos de las dos PR (R14 y C9); los ID de CI del migrado como la referencia (R12, un commit; el configmap ya los tenia) y su push (R13); el trabajo del batch (R4 y R6: la logica esta); la prueba ve el trabajo (R9: 27 casos del original con envios); la Java del despliegue y .github (R5); el properties.env del migrado como la referencia (R10, un commit); la base de Batch en pre, pro y cert como la referencia (R11); los nombres entre configmap y migrado (R8); el push del configmap (C7); -Sonar, S3749, la prueba completa (0 distintos), el cierre y el 56.
 
 == REPO DEL MIGRADO ==
-R16. (Arreglado el 02-12: Windows PowerShell no separaba la lista de runs.) El log del check que falla en la PR del migrado (Quality, Maven build and Sonar scan) y como le va a la referencia en ese mismo check (solo lee; segundos). Guarda el log entero en resultados.
+R17. Por que falla el check Quality del migrado: los pasos del job y las lineas que cuentan, del log que guardo R16 (solo lee; segundos; no llama a GitHub).
 Donde: PowerShell, en la carpeta java-scripts.
 ---
 & {
-$res = Join-Path (Get-Location) 'resultados\B1-ls'
-try { [Console]::OutputEncoding = [Text.Encoding]::UTF8 } catch { }
-$corta = { param($x) if ($x.Length -gt 220) { $x.Substring(0, 220) } else { $x } }
-Set-Location -LiteralPath '<carpeta del migrado>'
-$rama = "$(git branch --show-current)".Trim()
-if ($LASTEXITCODE -ne 0 -or -not $rama) { throw 'git fallo' }
-$sha = "$(git rev-parse HEAD)".Trim()
-if ($LASTEXITCODE -ne 0) { throw 'git fallo' }
-$raw = gh run list --branch $rama --limit 30 --json 'databaseId,workflowName,conclusion,status,headSha'
-if ($LASTEXITCODE -ne 0) { throw 'gh run list fallo: mandame la foto' }
-$todos = ($raw -join "`n") | ConvertFrom-Json
-$runs = @($todos | Where-Object { $_.headSha -eq $sha })
-"== Runs del ultimo commit de $rama"
-$runs | ForEach-Object { '{0,-35} {1,-10} {2}' -f $_.workflowName, $_.status, $_.conclusion }
-$malos = @($runs | Where-Object { $_.conclusion -eq 'failure' })
-if ($malos.Count -eq 0) { 'Ningun run de este commit ha fallado' }
-foreach ($r in $malos) {
-  $log = @(gh run view $r.databaseId --log-failed)
-  if ($LASTEXITCODE -ne 0) { throw 'gh run view fallo: mandame la foto' }
-  $ruta = Join-Path $res ('R16-log-' + ($r.workflowName -replace '\W', '_') + '.txt')
-  [IO.File]::WriteAllLines($ruta, [string[]]$log, (New-Object Text.UTF8Encoding $false))
-  $limpio = @($log | ForEach-Object { (("$_" -split "`t")[-1]) -replace '^\S*\d{4}-\d\d-\d\dT[\d:.]+Z\s?', '' })
-  "== $($r.workflowName): $($log.Count) lineas (entero en resultados\B1-ls\$(Split-Path -Leaf $ruta))"
-  '-- lineas clave:'
-  $limpio | Where-Object { $_ -match '(?i)quality ?gate|\[ERROR\]|BUILD FAILURE|Tests run:.*(Failures|Errors): [1-9]|coverage|cobertura|error:|failed|exit code' } | Select-Object -Unique -First 40 | ForEach-Object { & $corta $_ }
-  '-- final:'
-  $limpio | Select-Object -Last 25 | ForEach-Object { & $corta $_ }
+$f = Join-Path (Get-Location) 'resultados\B1-ls\R16-log-Quality.txt'
+if (-not (Test-Path -LiteralPath $f)) { throw 'No esta el log que guardo R16: mandame la foto' }
+$log = [IO.File]::ReadAllLines($f, [Text.Encoding]::UTF8)
+$corta = { param($x) if ($x.Length -gt 200) { $x.Substring(0, 200) } else { $x } }
+'== Pasos del job (lineas de cada uno)'
+$log | ForEach-Object { $p = "$_" -split "`t"; if ($p.Count -ge 3) { $p[1] } else { '(sin paso)' } } | Group-Object | ForEach-Object { '{0,6}  {1}' -f $_.Count, $_.Name }
+$limpio = @($log | ForEach-Object { (("$_" -split "`t")[-1]) -replace '^\S*\d{4}-\d\d-\d\dT[\d:.]+Z\s?', '' })
+'== Lineas que cuentan (numero de linea: texto)'
+$n = 0
+for ($k = 0; $k -lt $limpio.Count -and $n -lt 60; $k++) {
+  $x = $limpio[$k]
+  if ($x -match '##\[error\]|(?i)quality.?gate|sonar-status|waiver|ANALYSIS SUCCESSFUL|dashboard\?id=|BUILD (SUCCESS|FAILURE)|Tests run: \d+, Failures: \d+, Errors: \d+, Skipped: \d+\s*$' -and $x -notmatch 'echo "::|MergedAnnotation') { '{0,5}: {1}' -f ($k + 1), (& $corta $x); $n++ }
 }
-Set-Location -LiteralPath '<carpeta de la referencia>'
-'== La referencia: sus ultimos runs de Quality'
-$raw = gh run list --limit 40 --json 'workflowName,conclusion,headBranch,createdAt'
-if ($LASTEXITCODE -ne 0) { throw 'gh run list fallo en la referencia: mandame la foto' }
-$todos = ($raw -join "`n") | ConvertFrom-Json
-@($todos | Where-Object { $_.workflowName -match 'Quality' } | Select-Object -First 5) | ForEach-Object { '{0} {1,-10} {2}' -f $_.createdAt, $_.conclusion, $_.headBranch }
+"== $n lineas (como mucho 60)"
 }
 ---
-Al acabar: la foto de todo lo que sale (puede ser mas de una pantalla).
+Al acabar: la foto de todo lo que sale.
 
 == CONFIGMAP ==
 C10. (Hecho: no hace falta repetirlo; su PR no tiene checks, como es normal en el configmap.) Pone en la PR del configmap el texto de C9 con lo que faltaba (sin el numero de tests si lo trae) y ensena sus checks (un cambio en la PR; segundos). Guarda el texto anterior en resultados.
