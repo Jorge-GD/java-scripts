@@ -3,7 +3,7 @@ QUE TOCA AHORA (se rehace al publicar; los dos primeros son los activos: los dem
 2. BATCH 1 (ls) [ACTIVO]: C4 y, a la vez, R3.
 3. BATCH 5 (le): R5 (el 56) y, a la vez, C3 (texto de la PR 1). Despues, R6 y R7.
 4. BATCH 2 (cl): git pull y R2 (una vez); despues, R3. A la vez, C2.
-5. BATCH 4 (cs): R2 (con -Seguido sigue solo con R3 y R4).
+5. BATCH 4 (cs): R1.
 
 
 PROMPT 56 (antes del push; abre Copilot en la carpeta del migrado; solo lee)
@@ -321,33 +321,40 @@ Donde: Copilot, ventana NUEVA, en la carpeta del configmap.
 Al acabar: copia su resultado en la descripcion de la PR del configmap.
 
 BATCH 4 (cs)
-AHORA: R2 (con -Seguido sigue solo con R3 y R4).
-Hecho: R1, Jackson 3 en 4 adaptadores REST y sus tests, el pom sin Jackson 2 fijado, mvn test en verde. El correo raro es como lee el adjunto cada arnes, no un cambio del batch.
+AHORA: R1.
+Hecho: la prueba completa (61 min): 53 iguales, 12 distintos (todos de un job) y 23 sin probar por limites de la prueba local. El cierre espera a que no quede ningun distinto.
 
 == REPO DEL MIGRADO ==
-R2. Que R1 dejo su commit y rescate esta limpio (segundos).
-Donde: PowerShell, en la carpeta de rescate.
+R1. Los 12 casos distintos: el texto del correo y un pago que el original rechaza.
+Donde: Copilot, ventana NUEVA, en la carpeta del migrado.
 ---
-& {
-  git log -3 --oneline
-  if ($LASTEXITCODE -ne 0) { throw 'git fallo' }
-  $sucio = git status --porcelain --untracked-files=no
-  if ($LASTEXITCODE -ne 0) { throw 'git fallo' }
-  if ($sucio) { $sucio; throw 'Hay cambios sin commit en rescate: para y mandame la foto' }
-  'Rescate limpio.'
-}
+La prueba completa deja 12 casos distintos, todos del mismo job. Solo cambias el arnes del migrado (<migrado>\migracion-*\prueba-local\arnes\migrado); lo demas, sin cambiar nada. No toques src ni pom.xml del migrado y ningun commit en ningun repo. No hagas commits en el repo del original y no deshagas el que hay. Los casos distintos y sus diferencias estan en <migrado>\migracion-*\datos\prueba-local.json (resultado distinto), y sus salidas en migracion-*\salidas.
+1. El texto del correo: normalizeText del arnes del migrado relee como ISO-8859-1 todas las partes de texto, y ahora estropea los cuerpos con tildes que el original lee bien. Dejalo solo para las partes que el arnes del original descodifica sin juego de caracteres declarado (los adjuntos sin charset), con el mismo juego de caracteres con que las lee el original (compruebalo con los bytes de un caso). Las partes que declaran su charset no se tocan. Dime fichero:linea del cambio.
+2. Los casos en que el original escribe el fichero de los pagos rechazados y el migrado el de los que se procesan (y el correo va a otro destinatario): para el primero, el motivo del rechazo en la salida del original (la fila de ese fichero), el codigo que decide rechazar o procesar en el original y en el migrado (fichero:linea de los dos) y lo que devuelve en ese caso la simulacion HTTP de cada arnes (fichero:linea). Dime si la diferencia es del arnes o del codigo. Si es del arnes, arreglalo en arnes\migrado igual que lo hace arnes\original. Si es del codigo, no lo toques: dime fichero:linea y el cambio que harias.
+Comprobacion final: una tabla (grupo de casos | causa | arnes o codigo | que has cambiado, fichero:linea) y git status de esta carpeta.
+Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
 ---
-Al acabar: si para, la foto. Si no, sigue con R3. Para lanzar los tres seguidos: .\paso.ps1 4 R2 -Seguido
+Al acabar: la foto del resumen. Si todo era del arnes, R2. Si algo es del codigo, te doy el arreglo en rescate.
 
-R3. La prueba completa (despues de R2).
+R2. Otra vez los jobs con casos distintos (despues de R1, si todo era del arnes).
 Donde: PowerShell, en la carpeta java-scripts.
 ---
-.\prueba-local.ps1 -Legacy "<original>" -Migrado "<migrado>"
+& {
+  $d = @(Get-ChildItem -Directory -Path "<migrado>" -Filter 'migracion-*')
+  if ($d.Count -ne 1) { throw 'No encuentro una sola carpeta migracion-* en el migrado' }
+  $pl = Get-Content -Raw -Path (Join-Path $d[0].FullName 'datos\prueba-local.json') | ConvertFrom-Json
+  $jobs = @($pl.jobs | Where-Object { [int]$_.distintos -gt 0 } | ForEach-Object { [string]$_.job })
+  if ($jobs.Count -eq 0) { throw 'No hay jobs con casos distintos en prueba-local.json' }
+  foreach ($j in $jobs) {
+    .\prueba-local.ps1 -Legacy "<original>" -Migrado "<migrado>" -Job $j
+    if ($LASTEXITCODE -eq 1) { throw "La prueba del job $j no ha podido" }
+  }
+}
 ---
-Mientras corre (unos 80 min): nada de Copilot ni de git en la carpeta de rescate.
+Mientras corre (unos 15 min): nada de Copilot ni de git en la carpeta de rescate.
 Al acabar: la foto del final.
 
-R4. El cierre (despues de R3; se para solo si hay distintos).
+R3. El cierre (despues de R2; se para solo si hay distintos).
 Donde: PowerShell, en la carpeta java-scripts.
 ---
 .\migracion.ps1 -Legacy "<original>" -Migrado "<migrado>" -Cierre -ConfigMapSinInventario pre

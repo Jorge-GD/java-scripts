@@ -695,19 +695,32 @@ window.PLAN = {
    {
     "id": "commit-r1",
     "tipo": "espera",
-    "texto": "R2: .\\paso.ps1 4 R2 -Seguido. Mira que R1 dejo su commit y sigue solo con la prueba y el cierre."
+    "texto": "Hecho el 01-12: rescate limpio con el commit de Jackson 3.",
+    "hecho": true
    },
    {
     "id": "prueba-1",
     "tipo": "comando",
     "comando": "prueba",
-    "nota": "R3, despues de R2. Unos 80 min. Foto del final."
+    "hecho": true,
+    "nota": "Hecha el 01-12 (61 min): 53 iguales, 12 distintos de un job, 23 sin probar."
+   },
+   {
+    "id": "distintos-1",
+    "tipo": "espera",
+    "texto": "R1: .\\paso.ps1 4 R1. Copilot en el migrado: el texto del correo y un pago que el original rechaza. Foto del resumen."
+   },
+   {
+    "id": "prueba-2",
+    "tipo": "comando",
+    "comando": "prueba",
+    "nota": "R2: .\\paso.ps1 4 R2 -Seguido, si R1 era todo del arnes: solo los jobs con distintos (unos 15 min) y sigue con el cierre."
    },
    {
     "id": "cierre-1",
     "tipo": "comando",
     "comando": "cierre",
-    "nota": "R4, si la prueba sale sin distintos. Lleva -ConfigMapSinInventario pre: cert toma los valores de negocio de pre."
+    "nota": "R3, si la prueba sale sin distintos. Lleva -ConfigMapSinInventario pre: cert toma los valores de negocio de pre."
    }
   ],
   "5": [
