@@ -567,6 +567,12 @@ window.PLAN = {
     "nota": "Hecha el 01-12: 88 casos, 0 iguales, 15 distintos. El test del migrado no arranca ningun job."
    },
    {
+    "id": "parent",
+    "tipo": "espera",
+    "texto": "Ahora, en una PowerShell, el comando 0 de COMANDOS, BATCH 4: el parent del migrado y el de la referencia. Foto.",
+    "aLaVez": true
+   },
+   {
     "id": "arnes-http",
     "tipo": "espera",
     "texto": "Ventana NUEVA de Copilot en la carpeta del migrado y el texto 1 de COMANDOS, BATCH 4: el test del migrado, con el tiempo de conexion del cliente HTTP."
