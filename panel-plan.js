@@ -83,15 +83,15 @@ window.PLAN = {
   },
   {
    "n": "67",
-   "titulo": "Dependencias con CVE y bugs de Sonar",
+   "titulo": "El parent como la referencia (CVE) y los bugs de Sonar",
    "donde": "rescate",
-   "texto": "PROMPT 67 (dependencias con CVE y bugs de Sonar que paran la CI de la PR; abre Copilot en la carpeta de rescate del batch: la del migrado acabada en -rescate)\n\nLa CI de la PR del migrado falla por dependencias con CVE (el analisis SCA y el de la imagen) y por los bugs de Sonar. Arreglalo aqui, en la rama de rescate, no en la carpeta del migrado. Sin push. No hagas commits en el repo del original ni en el de referencia, y no deshagas los commits que hay. El repo de aplicacion de referencia es plantilla en <migrado>\\migracion-<batch>\\datos\\estado.json, y su CI pasa.\n1. El pom.xml de aqui frente al de la referencia: el parent, la version de Spring Boot y las versiones de las dependencias que tienen los dos. Pon el parent como en la referencia y quita las versiones fijadas a mano que el parent nuevo ya gestiona. No anadas ni quites dependencias.\n2. Las CVE criticas y altas que queden: estan en el log del ultimo run de la PR (en la carpeta del migrado: gh run list --limit 3 y gh run view <id> --log-failed). Sube cada dependencia a la version mas baja que la arregla, sin cambiar de version mayor. Si no se puede sin cambiar de version mayor, no la toques y apuntala.\n3. Sonar, con la lista que pego debajo de este texto: arregla todos los Bug y Vulnerability y todos los Critical; de los Major, los que se arreglan en pocas lineas sin cambiar lo que hace el batch (Javadoc que falta, numeros magicos a constantes, codigo sin usar). No toques los que piden partir metodos o clases (complejidad, longitud, demasiados parametros): apuntalos para despues. Con un solo Bug abierto el Quality Gate no pasa: si arreglar uno cambiaria lo que hace el batch, no lo toques y dimelo con fichero:linea.\n4. mvn test en verde. Si algo falla por el parent nuevo, arreglalo sin cambiar lo que hace el batch; si no puedes, vuelve al parent de antes, dime por que y sigue con el 2 y el 3.\n5. Un commit por punto, en la rama de rescate.\nComprobacion final: git log --oneline -4, el resumen de mvn test, el parent y la version de Spring Boot antes y despues, y una tabla: CVE o bug | dependencia o fichero:linea | que has hecho.\nAl final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte."
+   "texto": "PROMPT 67 (el parent del pom como la referencia, por las CVE que paran la CI de la PR, y los bugs de Sonar; abre Copilot en la carpeta de rescate del batch: la del migrado acabada en -rescate)\n\nLa CI de la PR del migrado falla, o fallara, por dependencias con CVE (el analisis SCA y el de la imagen): el parent del pom.xml es mas viejo que el de la referencia y fija versiones antiguas. Arreglalo aqui, en la rama de rescate, no en la carpeta del migrado. Sin push. No hagas commits en el repo del original ni en el de referencia, y no deshagas los commits que hay. El repo de aplicacion de referencia es plantilla en <migrado>\\migracion-<batch>\\datos\\estado.json; su CI pasa con su parent.\n1. Antes de tocar nada: mvn -q dependency:list -DoutputFile=.rescate\\deps-antes.txt. Compara el pom.xml de aqui con el de la referencia: el parent, la version de Spring Boot y las versiones de las dependencias que tienen los dos.\n2. Pon el parent exactamente como en la referencia, ni mas viejo ni mas nuevo, y quita las versiones fijadas a mano que el parent nuevo ya gestiona. No anadas ni quites dependencias. Despues: mvn -q dependency:list -DoutputFile=.rescate\\deps-despues.txt y una tabla con las dependencias que cambian de version (antes | despues). Si cambia la version mayor de Spring Boot, de Spring Batch o de Spring Framework, para aqui sin commit y dimelo.\n3. mvn test en verde. Si algo falla por el parent nuevo, arreglalo sin cambiar lo que hace el batch; si no puedes, vuelve al parent de antes, dime por que y sigue con el 4.\n4. Las CVE criticas y altas que queden, si la PR ya tiene un run de la CI: estan en su log (en la carpeta del migrado: gh run list --limit 3 y gh run view <id> --log-failed). Sube cada dependencia a la version mas baja que la arregla, sin cambiar de version mayor. Si no se puede, no la toques y apuntala.\n5. Sonar, si pego debajo de este texto sus listas: arregla todos los Bug y Vulnerability, de cualquier severidad, y todos los Critical; de los Major, solo los que se arreglan en pocas lineas sin cambiar lo que hace el batch (Javadoc que falta, numeros magicos a constantes, codigo sin usar). No toques los que piden partir metodos o clases. Con un solo Bug abierto el Quality Gate no pasa: si arreglar uno cambiaria lo que hace el batch, no lo toques y dimelo con fichero:linea. Si no pego nada, salta este punto.\n6. Un commit por punto que cambie algo, en la rama de rescate.\nComprobacion final: git log --oneline -5, el resumen de mvn test, el parent y la version de Spring Boot antes y despues, la tabla del punto 2 y otra: CVE o incidencia de Sonar | dependencia o fichero:linea | que has hecho.\nAl final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte."
   },
   {
    "n": "68",
    "titulo": "Cobertura para el Quality Gate de Sonar",
    "donde": "rescate",
-   "texto": "PROMPT 68 (cobertura para el Quality Gate de Sonar; abre Copilot en la carpeta de rescate del batch: la del migrado acabada en -rescate)\n\nEl Quality Gate de Sonar pide una cobertura minima: el umbral sale en el mensaje de la CI o de Sonar; si no lo encuentras, 65 %. Sonar cuenta lineas y ramas juntas: (lineas cubiertas + ramas cubiertas) / (lineas + ramas). Sube la cobertura con tests nuevos en src/test, aqui en la rama de rescate. No cambies src/main ni pom.xml. Sin push. No hagas commits en el repo del original y no deshagas los commits que hay.\n1. Mide sin tocar el pom: mvn org.jacoco:jacoco-maven-plugin:prepare-agent test org.jacoco:jacoco-maven-plugin:report, y calcula la cobertura como Sonar con target/site/jacoco/jacoco.csv (columnas LINE y BRANCH).\n2. Ordena las clases por lineas y ramas sin cubrir y escribe tests para las primeras hasta pasar el umbral con 5 puntos de margen. Cada test comprueba lo que hace el codigo hoy (salidas y casos de error), con los mocks que ya usan los tests de aqui. Nada de tests que llaman a un metodo sin comprobar nada.\n3. mvn test en verde. Un commit con los tests.\nComprobacion final: la cobertura como Sonar antes y despues, las clases que has cubierto, git log --oneline -2 y git status limpio.\nAl final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte."
+   "texto": "PROMPT 68 (solo si rescate.ps1 -Cobertura no puede: cobertura para el Quality Gate de Sonar; abre Copilot en la carpeta de rescate del batch: la del migrado acabada en -rescate)\n\nEl Quality Gate de Sonar pide una cobertura minima: el umbral sale en el mensaje de la CI o de Sonar; si no lo encuentras, 65 %. Sonar cuenta lineas y ramas juntas: (lineas cubiertas + ramas cubiertas) / (lineas + ramas). Sube la cobertura con tests nuevos en src/test, aqui en la rama de rescate. No cambies src/main ni pom.xml. Sin push. No hagas commits en el repo del original y no deshagas los commits que hay.\n1. Mide sin tocar el pom: mvn org.jacoco:jacoco-maven-plugin:prepare-agent test org.jacoco:jacoco-maven-plugin:report, y calcula la cobertura como Sonar con target/site/jacoco/jacoco.csv (columnas LINE y BRANCH).\n2. Ordena las clases por lineas y ramas sin cubrir y escribe tests para las primeras hasta pasar el umbral con 5 puntos de margen. Cada test comprueba lo que hace el codigo hoy (salidas y casos de error), con los mocks que ya usan los tests de aqui. Nada de tests que llaman a un metodo sin comprobar nada.\n3. mvn test en verde. Un commit con los tests.\nComprobacion final: la cobertura como Sonar antes y despues, las clases que has cubierto, git log --oneline -2 y git status limpio.\nAl final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte."
   }
  ],
  "pasos": {
@@ -367,26 +367,25 @@ window.PLAN = {
     "id": "p67",
     "tipo": "prompt",
     "prompt": "67",
-    "nota": "En la carpeta de rescate, con los bugs de Sonar pegados debajo."
+    "nota": "En la carpeta de rescate, con las dos listas de Sonar pegadas debajo."
    },
    {
     "id": "prueba-4",
     "tipo": "comando",
     "comando": "prueba",
-    "nota": "Cuando acabe el 67: cambia el pom."
+    "nota": "Cuando acabe el 67: cambia el pom y el codigo."
    },
    {
-    "id": "p68",
-    "tipo": "prompt",
-    "prompt": "68",
-    "nota": "A la vez que la prueba, en otra ventana en la carpeta de rescate.",
+    "id": "cobertura",
+    "tipo": "espera",
+    "texto": "A la vez que la prueba, en otra PowerShell: rescate.ps1 -Cobertura (PROMPTS.txt, COMANDOS, BATCH 3, paso 3). Solo escribe tests.",
     "aLaVez": true
    },
    {
     "id": "cierre-4",
     "tipo": "comando",
     "comando": "cierre",
-    "nota": "Cuando acaben la prueba y el 68."
+    "nota": "Cuando acaben la prueba y la cobertura."
    },
    {
     "id": "push-app-2",
