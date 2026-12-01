@@ -356,7 +356,7 @@ window.PLAN = {
     "tipo": "prompt",
     "prompt": "66",
     "aLaVez": true,
-    "nota": "En su repo de configmap, en una ventana nueva."
+    "nota": "En su repo de configmap, en una ventana nueva. Recarga PROMPTS.txt antes: el punto 2 ya cubre cert."
    },
    {
     "id": "push-app",
@@ -395,7 +395,7 @@ window.PLAN = {
    {
     "id": "cobertura",
     "tipo": "espera",
-    "texto": "A la vez que la prueba, en otra PowerShell: rescate.ps1 -Cobertura (PROMPTS.txt, COMANDOS, BATCH 3, paso 3). Solo escribe tests.",
+    "texto": "A la vez que la prueba, en otra PowerShell: rescate.ps1 -Cobertura (PROMPTS.txt, COMANDOS, BATCH 3, paso 5). Solo escribe tests.",
     "aLaVez": true
    },
    {
