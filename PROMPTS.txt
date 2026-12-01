@@ -90,55 +90,26 @@ Solo lee: sin cambios, sin commits y sin push. Escribe en espanol el texto de la
 ---
 
 BATCH 1 (ls)
-Hecho: el cierre 4 (cobertura 84,3 %). -Sonar corriendo (96 Major; al final, menos de 50). El push del configmap lo rechaza una regla de la organizacion (.github): su remoto aun no tiene main.
-1. Sonar, YA CORRIENDO: dejalo acabar y mandame la foto del final. Lo que habia que hacer antes:
-- En Sonar, mira que el ultimo analisis es de hoy y que Path tiene rutas del migrado (application, usecases). Si Sonar no tiene ramas, sale como main y vale.
-- Baja el xlsx, el de siempre (hoja Issues Breakdown), y guardalo fuera de las carpetas de los repos.
-- En PowerShell, en la carpeta java-scripts:
----
-git pull
-git -C "<migrado>-rescate" status --short
----
-El status tiene que salir vacio. Si solo sale pom.xml: git -C "<migrado>-rescate" restore pom.xml. Si sale otra cosa, para y mandame la foto. Si sale vacio:
----
-.\rescate.ps1 -Repo "<migrado>" -Sonar "<ruta del .xlsx>"
----
-Dejalo correr. Mientras corre, nada de Copilot en la carpeta de rescate. Despues iran la prueba completa, el cierre y el push.
-2. A la vez, el configmap: NO deshagas nada. Ya se ve que su remoto solo tiene la rama inicial (sin main) y que las reglas son de la empresa y de la organizacion, no de este repo. Falta, solo leer:
-a) En la carpeta del configmap de este batch:
----
-git show origin/HEAD:.github/workflows/init-workflow.yml
-gh run list --workflow init-workflow.yml --limit 5
----
-b) En la carpeta del configmap de BATCH 3 (OJO: la de ese batch, no la de este; el que subiste a las 05:00 con su PR contra main):
----
-git ls-tree -r --name-only origin/main -- .github
-git log --oneline -3 origin/main -- .github
----
-Mandame la foto de los dos.
-3. El migrado, si no lo has subido aun. En PowerShell, en la carpeta del migrado:
----
-git status -sb
----
-Si dice behind o diverged, para y mandame la foto. Si ya hiciste antes el push y la PR:
----
-git push
----
-Si no:
----
-git push -u origin HEAD
-gh pr create --base development --fill
----
-4. El texto de cada PR: en una ventana de Copilot de cada carpeta, el TEXTO DE LA PR (arriba, antes de BATCH 1), y pegalo en la descripcion de su PR. En la del migrado, anade si no sale: el test nuevo del mapper de persistencia fija dos comportamientos que parecen un error (un null sin comprobar y unas fechas que se pierden al pasar a dominio): que los revise el senior.
-5. Cuando quieras, en la ventana de Copilot del configmap (la del 66), este texto:
+Hecho: el cierre 4 (cobertura 84,3 %); -Sonar corriendo (96 Major; al final, menos de 50); el push del configmap, rechazado porque su remoto aun no tiene main.
+1. -Sonar: dejalo acabar y mandame la foto del final. Mientras corre, nada de Copilot en la carpeta de rescate. Despues: la prueba completa, el cierre y el push.
+2. El configmap: no toques su rama. Dime si en otro batch el init-workflow del configmap lo lanzaste tu o plataforma. Si fuiste tu, lo lanzas aqui y despues rehacemos la rama sobre main.
+3. Cuando quieras, en la ventana de Copilot del configmap (la del 66), este texto. Sin push hasta que haya main:
 ---
 Primero solo lees. En pre, pro y cert, cada clave de los ficheros de variables cuyo valor es una ruta: una fila clave | entorno | valor | de donde sale (inventario del original fichero:linea, configmap de referencia fichero:linea, o de ninguno). Mira tambien las dos claves que siguen con <PENDIENTE> y son rutas (la carpeta de log local y la ruta del informe en el SFTP): busca en el codigo del original que clave del inventario usaba para esa misma funcion y cita fichero:linea.
 Despues, la regla: si el inventario del original tiene la clave en ese entorno, va su valor exacto, tambien las rutas de entrada, salida y copia; la referencia, solo para lo que el original no tiene. Nunca copies rutas del SFTP de la referencia. En cert (no tiene inventario), las claves de negocio van como en pre: si pre no pone una clave porque vale el valor por defecto, cert tampoco (quita la linea con <PENDIENTE>); lo de la plataforma, como la referencia en cert. Arregla las filas que no la cumplen, en un commit sin PENDIENTE.md y sin tocar nada de .github. Sin push.
 Comprobacion final: la tabla con lo que queda, cuantos <PENDIENTE> quedan por entorno, git status limpio y git log --oneline -3.
 Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
 ---
-Si hace un commit, no hagas push hasta que se decida lo de .github.
-6. Mandame las fotos: el arranque de -Sonar, la comprobacion del 2, el push del migrado y el texto 5.
+4. El migrado, si no lo has subido aun. En PowerShell, en la carpeta del migrado:
+---
+git status -sb
+---
+Si dice behind o diverged, para y mandame la foto. Si no:
+---
+git push -u origin HEAD
+gh pr create --base development --fill
+---
+Si gh dice que ya hay una PR, vale. Despues, en una ventana de Copilot de la carpeta del migrado, el TEXTO DE LA PR (arriba, antes de BATCH 1), y pegalo en la descripcion de la PR. Anade si no sale: el test nuevo del mapper de persistencia fija dos comportamientos que parecen un error (un null sin comprobar y unas fechas que se pierden al pasar a dominio): que los revise el senior.
 
 BATCH 2 (cl)
 Hecho: el cierre, el PROMPT 56 y los dos textos (el fichero de salida fuera de git en el migrado; en el configmap, la base de Spring Batch desde el Secret, las claves y la descripcion).
