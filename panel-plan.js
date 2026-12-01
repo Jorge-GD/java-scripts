@@ -233,7 +233,13 @@ window.PLAN = {
    {
     "id": "falta-r6",
     "tipo": "espera",
-    "texto": "Ahora (R6): un Copilot que solo lee mira los dos FALTA; a la vez, el push del configmap (C7).",
+    "texto": "Hecho el 01-12: R6 (la logica esta), R7 a R11 (prueba ve el trabajo, properties.env, base de Batch) y el push del configmap.",
+    "hecho": true
+   },
+   {
+    "id": "ids-r12",
+    "tipo": "espera",
+    "texto": "Ahora (R12): los ID de CI del migrado como la referencia; despues el push (R13) y los textos de las PR (R14, C9).",
     "aLaVez": true
    },
    {

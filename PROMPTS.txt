@@ -1,5 +1,5 @@
 QUE TOCA AHORA (se rehace al publicar; los dos primeros son los activos: los demas, solo cuando los activos esperan algo largo)
-1. BATCH 1 (ls) [ACTIVO]: R7, R9 y R11 (solo leen, segundos) y R10 (un commit).
+1. BATCH 1 (ls) [ACTIVO]: R12 (los ID de CI del migrado) y despues R13 (push).
 2. BATCH 5 (le) [ACTIVO]: R26 (limpiar target de rescate; segundos). Despues, R18 (el cierre) otra vez y, si sale bien, R22 (rama nueva del migrado). R24 (configmap) ya se puede lanzar. Despues, las fotos y R19 (los dos push) cuando te lo diga; la PR nueva y R7.
 3. BATCH 2 (cl): R4, R5, R10, R12 y R13 a la vez (cada uno en su ventana); a la vez, C2 y luego C3.
 4. BATCH 3 (ba): R14 (pieza 1: la base de negocio y su repositorio; Copilot; 30 a 60 minutos, va sola). Despues R15 (arreglar la prueba) y R16 (el caso 20 en rojo). El push del migrado NO.
@@ -115,157 +115,11 @@ Si el cierre para por un conflicto: abre una ventana nueva de Copilot en la carp
 TEXTO DE LA PR: ahora es el PROMPT 72 (arriba).
 
 BATCH 1 (ls)
-AHORA: R7, R9 y R11 (solo leen, segundos) y R10 (un commit).
-Hecho: R6 (la logica esta: el acceso a la base documental con otra anotacion, las consultas iguales y ningun tasklet solo con log); R8 (nombres); el push del configmap (C7); -Sonar y S3749; la prueba completa (42 iguales, 0 distintos, 13 sin probar); el cierre; el 56; la Java del despliegue (21 como la referencia); nada de .github en los commits nuevos; en el configmap, la base, el correo y el host del SFTP desde su Secret, sin PENDIENTE en pre y pro.
+AHORA: R12 (los ID de CI del migrado) y despues R13 (push).
+Hecho: el trabajo del batch (R4 y R6: la logica esta); la prueba ve el trabajo (R9: 27 casos del original con envios); la Java del despliegue y .github (R5); el properties.env del migrado como la referencia (R10, un commit); la base de Batch en pre, pro y cert como la referencia (R11); los nombres entre configmap y migrado (R8); el push del configmap (C7); -Sonar, S3749, la prueba completa (0 distintos), el cierre y el 56.
 
 == REPO DEL MIGRADO ==
-R6. Los dos FALTA del trabajo del batch (solo lee).
-Donde: Copilot, ventana NUEVA, en la carpeta del migrado.
----
-Solo lee: no cambies ningun fichero y no hagas commits, stash ni push. No hagas commits en el repo del original y no deshagas el que hay. El original esta en <original> y el migrado en <migrado>. Un conteo en src\main de los dos dice que en el migrado faltan dos cosas que el original tiene: la anotacion @Repository (1 en el original, 0 en el migrado) y DataSource (2 en el original, 0 en el migrado). No hay commits de paridad.
-1. Para cada aparicion en el original (fichero:linea): que hace esa clase o ese uso (que lee o escribe, en que base o almacen y desde que paso o tasklet se llama).
-2. Para cada una, donde esta esa misma logica en el migrado (fichero:linea): la clase que lee o escribe lo mismo, con que anotacion o mecanismo, y desde que paso. Si en el original es una consulta, ensena la misma consulta en el migrado (filtro, campos y orden), con fichero:linea en los dos lados. Si no esta, dilo claro: FALTA.
-3. Si el DataSource del original solo sirve para el repositorio de jobs de Spring Batch (por ejemplo, para trabajar sin base relacional), dime como lo resuelve el migrado (fichero:linea) y si arranca sin base relacional.
-4. Lista los pasos o tasklets del migrado cuyo metodo principal solo escribe un log y no lee, escribe, envia ni llama a nada (fichero:linea). Si no hay ninguno, dilo.
-Comprobacion final: una tabla original fichero:linea | que hace | migrado fichero:linea | esta (si / no / no hace falta, y por que); la lista del punto 4; y git status -sb en <migrado> y en <original>, para ver que no has cambiado nada.
-Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
----
-Al acabar: la foto del final. Si todo esta (o no hace falta, con su motivo) y el punto 4 sale vacio, R9. Si sale algun FALTA, para: no hay push y se porta en rescate.
-
-R7. Los marcadores del ID de CI de la plantilla, las lineas de los CD con el ID de CI y los clusters, y el properties.env de la CI: en el migrado, en el configmap y en la referencia (solo lee; segundos; cuando quieras, antes de R12).
-Donde: PowerShell, en la carpeta java-scripts.
----
-& {
-foreach ($d in @('<carpeta del migrado>', '<carpeta del configmap>', '<carpeta de la referencia>')) {
-  "== $(Split-Path -Leaf $d)"
-  $fs = @(Get-ChildItem -LiteralPath $d -Recurse -Force -File | Where-Object { $_.FullName -notmatch '\\(\.git|target|src)\\' })
-  $fs | Select-String -Pattern '[A-Z]+-CI-ID' -CaseSensitive | ForEach-Object { 'MARCADOR {0}:{1}: {2}' -f $_.Path.Substring($d.Length), $_.LineNumber, $_.Line.Trim() }
-  $fs | Where-Object { $_.Extension -in '.yml', '.yaml' } | Select-String -Pattern '(?i)ci[-_]?id|cluster' -Context 0,2 | Where-Object { $_.Line -cnotmatch '[A-Z]+-CI-ID' } | ForEach-Object { '{0}:{1}: {2}' -f $_.Path.Substring($d.Length), $_.LineNumber, $_.Line.Trim(); $_.Context.PostContext | ForEach-Object { '      ' + $_.Trim() } }
-  $fs | Where-Object Name -eq 'properties.env' | ForEach-Object { "-- $($_.FullName.Substring($d.Length))"; Get-Content -LiteralPath $_.FullName }
-}
-}
----
-Al acabar: la foto (si no cabe, la del log). Ten a mano los ID de CI reales del batch en Release Management, por entorno (cert, pre y pro) y por repo: R12 los pide fichero a fichero. Si la referencia tiene en un entorno una estructura que el migrado o el configmap no tienen (por ejemplo, dos clusters en pro frente a uno), cambiar el marcador no basta: mandame la foto y el arreglo va aparte.
-
-R8. Como se nombran el migrado y el configmap en su CI y su CD (solo lee; segundos; a la vez que R7). Con la referencia los nombres quedaron mal: aqui tienen que ser los reales de los dos repos.
-Donde: PowerShell, en la carpeta java-scripts.
----
-& {
-  $repos = [ordered]@{ 'migrado' = '<carpeta del migrado>'; 'configmap' = '<carpeta del configmap>'; 'referencia' = '<carpeta de la referencia>'; 'configmap de referencia' = '<carpeta del configmap de referencia>' }
-  $nombres = [ordered]@{}
-  foreach ($k in $repos.Keys) {
-    if (-not (Test-Path -LiteralPath $repos[$k] -PathType Container)) { throw "No existe la carpeta de ${k}: $($repos[$k])" }
-    $u = "$(git -C $repos[$k] remote get-url origin)"
-    if ($LASTEXITCODE -ne 0) { throw "git fallo en $k" }
-    $nombres[$k] = ($u -split '[/\\:]')[-1] -replace '\.git$', ''
-    '{0,-24} repo {1}' -f $k, $nombres[$k]
-  }
-  $cortos = @($nombres.Values | ForEach-Object { (($_ -split '-')[-1]) -replace '^(cm)?batch', '' } | Where-Object { $_.Length -ge 4 } | Sort-Object -Unique)
-  $pat = '(?i)(cm-?batch|config-?map|' + (@($cortos | ForEach-Object { [regex]::Escape($_) }) -join '|') + ')'
-  foreach ($k in $repos.Keys) {
-    "== $k ($($nombres[$k])): lineas de la CI y del CD que nombran un repo, un batch o un configmap"
-    $fs = @(git -C $repos[$k] ls-files | Where-Object { $_ -match '^\.[^/]+/' -and $_ -notmatch '^\.github/' })
-    if ($LASTEXITCODE -ne 0) { throw "git fallo en $k" }
-    foreach ($f in $fs) {
-      Select-String -LiteralPath (Join-Path $repos[$k] $f) -Pattern $pat | Where-Object { $_.Line -notmatch '^\s*#' } | ForEach-Object { '{0}:{1}: {2}' -f $f, $_.LineNumber, $_.Line.Trim() }
-    }
-  }
-}
----
-Al acabar: la foto (si no cabe, la del log). Si el migrado o el configmap nombran a la referencia, o el nombre del otro repo no es el real, para: te doy el arreglo antes del push.
-
-R9. Que la prueba completa vio el trabajo del batch: envios y ficheros por caso (solo lee; segundos).
-Donde: PowerShell, en la carpeta java-scripts.
----
-& {
-  # Solo lee. Cuenta, por lado, job y caso de la ultima prueba completa, los envios simulados (correo, SFTP, HTTP) y los ficheros que quedaron.
-  # Si en el lado del original ningun caso tiene envios ni mas ficheros que sus entradas, la prueba no ve el trabajo del batch: "iguales" no prueba nada (B3, 01-12).
-  # La carpeta de salidas es la de la ultima migracion-* del migrado (la que usa prueba-local.ps1). Marcador de paso.ps1: <carpeta del migrado> (B5, 01-12).
-  $mig = @(Get-ChildItem -LiteralPath '<carpeta del migrado>' -Directory -Filter 'migracion-*' | Where-Object { Test-Path -LiteralPath (Join-Path $_.FullName 'prueba-local\salidas') } | Sort-Object LastWriteTimeUtc -Descending)
-  if ($mig.Count -eq 0) { throw 'No encuentro <carpeta del migrado>\migracion-*\prueba-local\salidas: mandame la foto' }
-  $salidas = Join-Path $mig[0].FullName 'prueba-local\salidas'
-  "salidas: $salidas"
-  $conEnvios = 0
-  foreach ($lado in @(Get-ChildItem -LiteralPath $salidas -Directory | Where-Object { $_.Name -notlike 'vacio*' })) {
-    foreach ($job in @(Get-ChildItem -LiteralPath $lado.FullName -Directory)) {
-      foreach ($caso in @(Get-ChildItem -LiteralPath $job.FullName -Directory)) {
-        $env = @(Get-ChildItem -LiteralPath (Join-Path $caso.FullName 'envios') -File -ErrorAction SilentlyContinue)
-        $fic = @(Get-ChildItem -LiteralPath (Join-Path $caso.FullName 'ficheros') -File -Recurse -ErrorAction SilentlyContinue)
-        $tipos = (@($env | ForEach-Object { ($_.BaseName -split '-', 2)[-1] }) | Group-Object | ForEach-Object { "$($_.Name)=$($_.Count)" }) -join ' '
-        if ($lado.Name -eq 'original' -and $env.Count -gt 0) { $conEnvios++ }
-        '{0,-9} {1,-30} {2,-30} envios={3,-3} ficheros={4,-3} {5}' -f $lado.Name, $job.Name, $caso.Name, $env.Count, $fic.Count, $tipos
-      }
-    }
-  }
-  "Casos del original con envios: $conEnvios (si es 0 y ningun caso deja mas ficheros que sus entradas, la prueba no ve el trabajo)"
-}
----
-Al acabar: la foto. En el lado del original, algun caso tiene que tener envios mayor que 0, o mas ficheros que sus entradas. Si ninguno, para y mandame la foto.
-
-R10. El properties.env de la CI del migrado como el de la referencia: Java igual, y tarea, descripcion e imagen con el nombre de este repo (un commit; segundos; despues de R7).
-Donde: PowerShell, en la carpeta java-scripts.
----
-& {
-  $ref = '<carpeta de la referencia>'
-  $mio = '<carpeta del migrado>'
-  $nombre = { param($d) $u = "$(git -C $d remote get-url origin)"; if ($LASTEXITCODE -ne 0) { throw "git fallo en $d" }; (($u -split '[/\\:]')[-1]) -replace '\.git$', '' }
-  $nr = & $nombre $ref
-  $nm = & $nombre $mio
-  $cr = (($nr -split '-')[-1]) -replace '^(cm)?batch', ''
-  $cm = (($nm -split '-')[-1]) -replace '^(cm)?batch', ''
-  if (-not $cr -or -not $cm) { throw 'No saco el nombre corto de los repos' }
-  $fr = @(Get-ChildItem -LiteralPath $ref -Recurse -Force -File -Filter properties.env | Where-Object { $_.FullName -notmatch '\\(\.git|target|src|bin)\\' })
-  $fm = @(Get-ChildItem -LiteralPath $mio -Recurse -Force -File -Filter properties.env | Where-Object { $_.FullName -notmatch '\\(\.git|target|src|bin)\\' })
-  if ($fr.Count -ne 1 -or $fm.Count -ne 1) { throw "Esperaba un properties.env en cada repo: referencia $($fr.Count), migrado $($fm.Count)" }
-  if (git -C $mio status --porcelain) { throw 'El migrado tiene cambios sin commit: mandame la foto' }
-  $nuevas = [ordered]@{}
-  foreach ($l in @(Get-Content -LiteralPath $fr[0].FullName | Where-Object { $_ -match '^(JAVA_\w+|TASK_NAME|TASK_DESCRIPTION|IMAGE_NAME)=' })) {
-    $nuevas[($l -split '=', 2)[0]] = $l.Replace($nr, $nm).Replace($cr, $cm)
-  }
-  if ($nuevas.Count -eq 0) { throw 'La referencia no tiene esas claves: mandame la foto' }
-  $p = $fm[0].FullName
-  $b = [IO.File]::ReadAllBytes($p)
-  $bom = $b.Length -ge 3 -and $b[0] -eq 0xEF -and $b[1] -eq 0xBB -and $b[2] -eq 0xBF
-  $t = [IO.File]::ReadAllText($p)
-  $nl = "`n"; if ($t.Contains("`r`n")) { $nl = "`r`n" }
-  $lineas = @($t -split "\r?\n")
-  foreach ($k in $nuevas.Keys) {
-    $i = -1
-    for ($j = 0; $j -lt $lineas.Count; $j++) { if ($lineas[$j].StartsWith("$k=")) { $i = $j; break } }
-    if ($i -lt 0) { throw "El migrado no tiene la clave ${k}: mandame la foto" }
-    $lineas[$i] = $nuevas[$k]
-  }
-  $n = $lineas -join $nl
-  if ($n -eq $t) { 'properties.env ya estaba como la referencia: nada que cambiar'; return }
-  [IO.File]::WriteAllText($p, $n, (New-Object Text.UTF8Encoding $bom))
-  git -C $mio --no-pager diff
-  git -C $mio add -- $p
-  if ($LASTEXITCODE -ne 0) { throw 'git fallo' }
-  git -C $mio commit -m 'fix(ci): properties.env like the reference'
-  if ($LASTEXITCODE -ne 0) { throw 'git fallo' }
-  git -C $mio log --oneline -1
-}
----
-Al acabar: la foto. Despues, R11.
-
-R11. La base de Batch: que lee el migrado y que tienen el configmap y el de la referencia en cada entorno (solo lee; segundos).
-Donde: PowerShell, en la carpeta java-scripts.
----
-& {
-  $mig = '<carpeta del migrado>'
-  "== el migrado lee (src\main\resources)"
-  Get-ChildItem -LiteralPath (Join-Path $mig 'src\main\resources') -Recurse -File -Include application*.yml, application*.yaml, application*.properties | Select-String -Pattern '(?i)datasource' -Context 0,4 | ForEach-Object { '{0}:{1}: {2}' -f $_.Filename, $_.LineNumber, $_.Line.Trim(); $_.Context.PostContext | ForEach-Object { '      ' + $_.Trim() } }
-  foreach ($d in @('<carpeta del configmap>', '<carpeta del configmap de referencia>')) {
-    $c = Join-Path $d 'config'
-    if (-not (Test-Path -LiteralPath $c -PathType Container)) { throw "No existe $c" }
-    "== $(Split-Path -Leaf $d)"
-    Get-ChildItem -LiteralPath $c -Recurse -File | Select-String -Pattern '(?i)batch[-_.]?datasource|batch-arch' | ForEach-Object { '{0}:{1}: {2}' -f $_.Path.Substring($c.Length), $_.LineNumber, $_.Line.Trim() }
-  }
-}
----
-Al acabar: la foto. En pre y pro, el configmap tiene que tener las mismas claves de la base de Batch que el de la referencia (la URL, el usuario y la contrasena desde su Secret). Si falta alguna, para y mandame la foto: no hay push.
-
-R12. Los ID de CI reales en lugar del marcador de la plantilla, fichero a fichero (se ve el entorno en la ruta), con un commit en cada repo (despues de R7 a R11, sin ningun Copilot trabajando en el migrado ni en el configmap; antes de R13 y de C8). Son los mismos que los de la referencia en cada entorno: copialos de lo que sale de la referencia en R7. Los ID los escribes tu cuando los pide: no van a ningun fichero de java-scripts. Si dos ficheros son del mismo entorno, repite el valor.
+R12. Los ID de CI reales en lugar del marcador de la plantilla, fichero a fichero (se ve el entorno en la ruta), con un commit en cada repo (ya puedes: R6 a R11 salieron bien; antes de R13). Son los mismos que los de la referencia en cada entorno (te los doy en el chat). El configmap ya tiene los suyos: no pedira nada alli. Los ID los escribes tu cuando los pide: no van a ningun fichero de java-scripts. Si dos ficheros son del mismo entorno, repite el valor.
 Donde: PowerShell, en la carpeta java-scripts.
 ---
 & {
@@ -312,17 +166,17 @@ Al acabar: la foto. Despues, R14.
 
 R14. El PROMPT 72 (texto de la PR; solo lee), despues de R13.
 Donde: Copilot, ventana NUEVA, en la carpeta del migrado.
-Al acabar: pegalo en la descripcion de la PR y anade, si no sale, que el test nuevo del mapper de persistencia fija dos comportamientos que parecen un error (un null sin comprobar y unas fechas que se pierden al pasar a dominio) y que los revise el senior; y tambien, si no sale, que 13 casos quedan sin probar en local (perfiles, varios pasos y una ejecucion que no acaba bien) y se prueban en pre; y como se lanza cada job: una ejecucion por job con SPRING_PROFILES_ACTIVE=<entorno>,<perfil del job> (la lista, en la PR del configmap); y un apartado Pendiente de plataforma: el perfil de cada job al lanzarlo, el SFTP (host y fichero de claves del servidor) y los Secret, todo en la PR del configmap. Mandame la foto.
+Al acabar: pegalo en la descripcion de la PR y anade, si no sale, que el test nuevo del mapper de persistencia fija dos comportamientos que parecen un error (un null sin comprobar y unas fechas que se pierden al pasar a dominio) y que los revise el senior; y tambien, si no sale, que 13 casos quedan sin probar en local (perfiles, varios pasos y una ejecucion que no acaba bien) y se prueban en pre; y como se lanza cada job: una ejecucion por job con SPRING_PROFILES_ACTIVE=<entorno>,<perfil del job> (la lista, en la PR del configmap); y un apartado Pendiente de plataforma: el perfil de cada job al lanzarlo, el SFTP (host y fichero de claves del servidor) y los Secret, todo en la PR del configmap. Anade tambien, si no sale: que el migrado guarda el estado de Batch en la base de Batch de la plataforma (Secret de arquitectura de Batch, como la referencia), y el original lo tenia en memoria; que los ID de CI y el properties.env de la CI son los de la referencia con el nombre de este repo; y, para el senior, que uno de los informes anade dos busquedas en otras colecciones que el lector del original no tiene. Mandame la foto.
 
 == CONFIGMAP ==
-C7. El push del configmap (C6 salio limpio: ya puedes).
+C7. El push del configmap (hecho).
 Donde: PowerShell, en la carpeta del configmap.
 ---
 git push
 ---
 Al acabar: la foto (su PR se actualiza sola). Despues, R7 a R12 (los ID de CI van en los dos repos) y C8.
 
-C8. El push del configmap otra vez (despues de R12, que tambien hace su commit; sin commits que toquen .github).
+C8. El push del configmap otra vez, solo si dice ahead (despues de R12; R12 no deberia tocarlo: ya tiene sus ID).
 Donde: PowerShell, en la carpeta del configmap.
 ---
 git status -sb
