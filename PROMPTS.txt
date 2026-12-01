@@ -3,7 +3,7 @@ QUE TOCA AHORA (se rehace al publicar; los dos primeros son los activos: los dem
 2. BATCH 5 (le) [ACTIVO]: R5 (el 56) y, a la vez, C3 (texto de la PR 1). Despues, R6 y R7.
 3. BATCH 2 (cl): R4 y R5 a la vez (cada uno en su ventana); a la vez, C2.
 4. BATCH 3 (ba): R4 (la lista de arreglos; solo lee). No hagas ningun push todavia.
-5. BATCH 4 (cs): R1.
+5. BATCH 4 (cs): R1. Listo para push: mvn test en verde, la prueba completa sin diferencias sin explicar y el configmap sin PENDIENTE en pre y pro.
 
 
 PROMPT 56 (antes del push; abre Copilot en la carpeta del migrado; solo lee)
@@ -287,24 +287,25 @@ Donde: Copilot, ventana NUEVA, en la carpeta del configmap.
 Al acabar: copia su resultado en la descripcion de la PR del configmap.
 
 BATCH 4 (cs)
-AHORA: R1.
+AHORA: R1. Listo para push: mvn test en verde, la prueba completa sin diferencias sin explicar y el configmap sin PENDIENTE en pre y pro.
 Hecho: la prueba completa (61 min): 53 iguales, 12 distintos (todos de un job) y 23 sin probar por limites de la prueba local. El cierre espera a que no quede ningun distinto. Los adjuntos se comparan por sus bytes (decision del organizador).
 
 == REPO DEL MIGRADO ==
-R1. Los 12 casos distintos: los adjuntos del correo y un pago que el original rechaza.
+R1. Los 12 casos distintos (los adjuntos del correo y un pago que el original rechaza) y las claves que Boot 4 no lee.
 Donde: Copilot, ventana NUEVA, en la carpeta del migrado.
 Antes, una vez: git pull en la carpeta java-scripts (asi este Copilot puede lanzar la comprobacion).
 ---
 La prueba completa deja 12 casos distintos, todos del mismo job. Solo cambias los dos arneses de la prueba (<migrado>\migracion-*\prueba-local\arnes\original y arnes\migrado); lo demas, sin cambiar nada. No toques src ni pom.xml del migrado y ningun commit en ningun repo. No hagas commits en el repo del original y no deshagas el que hay. Los casos distintos y sus diferencias estan en <migrado>\migracion-*\datos\prueba-local.json (resultado distinto), y sus salidas en migracion-*\salidas.
 1. Los adjuntos del correo: quita de arnes\migrado el ajuste de normalizeText que relee el texto como ISO-8859-1. En los dos arneses, con el mismo metodo, cada adjunto (una parte con nombre de fichero, sea de texto o no) se escribe como su nombre y el SHA-256 de sus bytes (los de getInputStream, sin pasarlos a texto). Las partes de texto que no son adjuntos, como hasta ahora. Dime fichero:linea de los cambios en los dos.
 2. Los casos en que el original escribe el fichero de los pagos rechazados y el migrado el de los que se procesan (y el correo va a otro destinatario): para el primero, el motivo del rechazo en la salida del original (la fila de ese fichero), la linea del original que lo rechaza y la del migrado que deberia rechazarlo (fichero:linea de los dos) y lo que devuelve en ese caso la simulacion HTTP de cada arnes (fichero:linea). Dime si la diferencia es del arnes o del codigo. Si es del arnes (los dos arneses no simulan lo mismo), arreglalo en arnes\migrado igual que lo hace arnes\original. Si cambia lo que hace el batch, es un fallo del codigo del migrado: no lo toques aqui, dime fichero:linea y el cambio que harias.
-3. Comprobacion con la herramienta, desde la carpeta java-scripts: .\prueba-local.ps1 -Legacy "<original>" -Migrado "<migrado>" -Job <job> -Caso <casos>, con el job de los distintos y un caso de cada grupo de prueba-local.json. Dame su tabla y, de lo que no salga igual, la primera diferencia.
-Comprobacion final: una tabla (grupo de casos | causa | arnes o codigo | que has cambiado, fichero:linea), que los dos arneses compilan (mvn -q test-compile en cada uno, si se puede) y git status de esta carpeta.
+3. Sin cambiar nada: el caso vacio del migrado intentaba conectar con la base documental en localhost:27017. Dime la clave con que el migrado da la URI de esa base (fichero:linea), si Spring Boot 4 la lee con ese nombre (las claves de esa base cambian de prefijo en Boot 4) y si su valor es fijo (de que entorno) o sale de una variable. Y, en general, las claves spring.*, management.*, server.* y logging.* de los application* de src/main/resources que no estan en los spring-configuration-metadata.json de los jar de Spring Boot del classpath (fichero:linea): esas Boot 4 ya no las lee.
+4. Comprobacion con la herramienta, desde la carpeta java-scripts: .\prueba-local.ps1 -Legacy "<original>" -Migrado "<migrado>" -Job <job> -Caso <casos>, con el job de los distintos y un caso de cada grupo de prueba-local.json. Dame su tabla y, de lo que no salga igual, la primera diferencia.
+Comprobacion final: una tabla (grupo de casos o clave | causa | arnes o codigo | que has cambiado, fichero:linea), que los dos arneses compilan (mvn -q test-compile en cada uno, si se puede) y git status de esta carpeta.
 Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
 ---
 Al acabar: la foto del resumen. Si todo era de los arneses, R2. Si algo es del codigo, te doy el arreglo en rescate.
 
-R2. La prueba completa (despues de R1, si todo era de los arneses).
+R2. La prueba completa (despues de R1 y, si R1 encuentra codigo, de su arreglo en rescate).
 Donde: PowerShell, en la carpeta java-scripts.
 ---
 .\prueba-local.ps1 -Legacy "<original>" -Migrado "<migrado>"
@@ -317,10 +318,60 @@ Donde: PowerShell, en la carpeta java-scripts.
 ---
 .\migracion.ps1 -Legacy "<original>" -Migrado "<migrado>" -Cierre -ConfigMapSinInventario pre
 ---
-Al acabar: la foto del final.
+Al acabar: la foto del final. Despues van a la vez R4 y C1.
+
+R4. El PROMPT 56 (arriba; solo lee; despues de R3). Uno solo: se repite solo si arreglamos un fallo real del codigo.
+Donde: Copilot, ventana NUEVA, en la carpeta del migrado.
+Al acabar: la foto. Lo que no sea codigo del migrado va al texto de la PR.
+
+R5. El push del migrado (despues de R4, si no hay fallo de codigo).
+Donde: PowerShell, en la carpeta del migrado.
+---
+& {
+  $b = git branch --show-current
+  if ($LASTEXITCODE -ne 0) { throw 'git fallo' }
+  if ($b -in @('main', 'master', 'development', 'develop')) { throw "Estas en $b: el push va a una rama nueva, no a esta" }
+  git status -sb
+  git push -u origin HEAD
+  if ($LASTEXITCODE -ne 0) { throw 'git fallo' }
+  gh pr create --base development --fill
+}
+---
+Si el push lo rechaza (behind o diverged), o el 56 da otra rama base, para y mandame la foto. Si la rama ya tiene PR, gh dira que ya existe: vale, se actualiza sola.
+Al acabar: la foto.
+
+R6. El PROMPT 72 del migrado (texto de su PR; solo lee; despues de R5).
+Donde: Copilot, ventana NUEVA, en la carpeta del migrado.
+Al acabar: pegalo en la descripcion de la PR y anade esta linea: "Sin probar en local, se prueban en pre: los casos que necesitan registros en la base documental, dos ejecuciones seguidas (limite de 50 registros), un servicio REST caido o conexiones activas del pool."
 
 == CONFIGMAP ==
-Nada pendiente.
+C1. El PROMPT 62 (despues de R3: el cierre rehace el configmap).
+Donde: Copilot, ventana NUEVA, en la carpeta del configmap.
+Al acabar: la foto.
+
+C2. El PROMPT 66 (despues de C1).
+Donde: Copilot, ventana NUEVA, en la carpeta del configmap.
+Al acabar: la foto. Hace falta 0 PENDIENTE en pre y en pro.
+
+C3. El push del configmap (despues de C2).
+Donde: PowerShell, en la carpeta del configmap.
+---
+& {
+  $b = git branch --show-current
+  if ($LASTEXITCODE -ne 0) { throw 'git fallo' }
+  if ($b -in @('main', 'master', 'development', 'develop')) { throw "Estas en $b: el push va a una rama nueva, no a esta" }
+  git status -sb
+  git push -u origin HEAD
+  if ($LASTEXITCODE -ne 0) { throw 'git fallo' }
+  gh pr create --base development --fill
+}
+---
+Si GitHub lo rechaza (por ejemplo por .github), no deshagas nada y mandame la foto. Si la rama ya tiene PR, gh dira que ya existe: vale.
+Al acabar: la foto.
+
+C4. El PROMPT 72 del configmap (texto de su PR; solo lee; despues de C3).
+Donde: Copilot, ventana NUEVA, en la carpeta del configmap.
+Al acabar: pegalo en la descripcion de la PR del configmap.
 
 BATCH 5 (le)
 AHORA: R5 (el 56) y, a la vez, C3 (texto de la PR 1). Despues, R6 y R7.

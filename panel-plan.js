@@ -729,6 +729,36 @@ window.PLAN = {
     "tipo": "comando",
     "comando": "cierre",
     "nota": "R3, si la prueba sale sin distintos. Lleva -ConfigMapSinInventario pre: cert toma los valores de negocio de pre."
+   },
+   {
+    "id": "p56",
+    "tipo": "prompt",
+    "prompt": "56",
+    "nota": "R4, despues del cierre. Uno solo. Lo que no sea codigo del migrado, al texto de la PR."
+   },
+   {
+    "id": "push-migrado",
+    "tipo": "espera",
+    "texto": "R5 lo lanzas tu (paso.ps1 no hace push): rama nueva, push y PR. R6: el 72 para su texto."
+   },
+   {
+    "id": "p62",
+    "tipo": "prompt",
+    "prompt": "62",
+    "aLaVez": true,
+    "nota": "C1, despues del cierre (rehace el configmap)."
+   },
+   {
+    "id": "p66",
+    "tipo": "prompt",
+    "prompt": "66",
+    "aLaVez": true,
+    "nota": "C2. Hace falta 0 PENDIENTE en pre y pro."
+   },
+   {
+    "id": "push-configmap",
+    "tipo": "espera",
+    "texto": "C3 lo lanzas tu: rama nueva, push y PR. C4: el 72 para su texto."
    }
   ],
   "5": [
