@@ -1,5 +1,5 @@
 QUE TOCA AHORA (se rehace al publicar; los dos primeros son los activos: los demas, solo cuando los activos esperan algo largo)
-1. BATCH 1 (ls) [ACTIVO]: R7 y R9 (solo leen, segundos) y R10 (un commit).
+1. BATCH 1 (ls) [ACTIVO]: R7, R9 y R11 (solo leen, segundos) y R10 (un commit).
 2. BATCH 5 (le) [ACTIVO]: R17 (la prueba) y, a la vez en otra ventana, R23 (solo lee). Al acabar R17: R25 (solo lee, segundos), R21 y R18 (cierre). R22 (rama nueva del migrado) cuando haya visto R25. R24 (configmap) cuando te lo diga, tras R23. Despues, R19 (los dos push), la PR nueva y R7.
 3. BATCH 2 (cl): R4, R5, R10, R12 y R13 a la vez (cada uno en su ventana); a la vez, C2 y luego C3.
 4. BATCH 3 (ba): R13 (que hizo el original en el caso con mas semillas, segun su log; solo lee; sin IA). Despues, parar por hoy. El push del migrado NO.
@@ -115,7 +115,7 @@ Si el cierre para por un conflicto: abre una ventana nueva de Copilot en la carp
 TEXTO DE LA PR: ahora es el PROMPT 72 (arriba).
 
 BATCH 1 (ls)
-AHORA: R7 y R9 (solo leen, segundos) y R10 (un commit).
+AHORA: R7, R9 y R11 (solo leen, segundos) y R10 (un commit).
 Hecho: R6 (la logica esta: el acceso a la base documental con otra anotacion, las consultas iguales y ningun tasklet solo con log); R8 (nombres); el push del configmap (C7); -Sonar y S3749; la prueba completa (42 iguales, 0 distintos, 13 sin probar); el cierre; el 56; la Java del despliegue (21 como la referencia); nada de .github en los commits nuevos; en el configmap, la base, el correo y el host del SFTP desde su Secret, sin PENDIENTE en pre y pro.
 
 == REPO DEL MIGRADO ==
@@ -132,7 +132,7 @@ Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un 
 ---
 Al acabar: la foto del final. Si todo esta (o no hace falta, con su motivo) y el punto 4 sale vacio, R9. Si sale algun FALTA, para: no hay push y se porta en rescate.
 
-R7. Los marcadores del ID de CI de la plantilla, las lineas de los CD con el ID de CI y los clusters, y el properties.env de la CI: en el migrado, en el configmap y en la referencia (solo lee; segundos; cuando quieras, antes de R11).
+R7. Los marcadores del ID de CI de la plantilla, las lineas de los CD con el ID de CI y los clusters, y el properties.env de la CI: en el migrado, en el configmap y en la referencia (solo lee; segundos; cuando quieras, antes de R12).
 Donde: PowerShell, en la carpeta java-scripts.
 ---
 & {
@@ -145,7 +145,7 @@ foreach ($d in @('<carpeta del migrado>', '<carpeta del configmap>', '<carpeta d
 }
 }
 ---
-Al acabar: la foto (si no cabe, la del log). Ten a mano los ID de CI reales del batch en Release Management, por entorno (cert, pre y pro) y por repo: R11 los pide fichero a fichero. Si la referencia tiene en un entorno una estructura que el migrado o el configmap no tienen (por ejemplo, dos clusters en pro frente a uno), cambiar el marcador no basta: mandame la foto y el arreglo va aparte.
+Al acabar: la foto (si no cabe, la del log). Ten a mano los ID de CI reales del batch en Release Management, por entorno (cert, pre y pro) y por repo: R12 los pide fichero a fichero. Si la referencia tiene en un entorno una estructura que el migrado o el configmap no tienen (por ejemplo, dos clusters en pro frente a uno), cambiar el marcador no basta: mandame la foto y el arreglo va aparte.
 
 R8. Como se nombran el migrado y el configmap en su CI y su CD (solo lee; segundos; a la vez que R7). Con la referencia los nombres quedaron mal: aqui tienen que ser los reales de los dos repos.
 Donde: PowerShell, en la carpeta java-scripts.
@@ -248,7 +248,24 @@ Donde: PowerShell, en la carpeta java-scripts.
 ---
 Al acabar: la foto. Despues, R11.
 
-R11. Los ID de CI reales en lugar del marcador de la plantilla, fichero a fichero (se ve el entorno en la ruta), con un commit en cada repo (despues de R7 a R10, sin ningun Copilot trabajando en el migrado ni en el configmap; antes de R12 y de C8). Son los mismos que los de la referencia en cada entorno: copialos de lo que sale de la referencia en R7. Los ID los escribes tu cuando los pide: no van a ningun fichero de java-scripts. Si dos ficheros son del mismo entorno, repite el valor.
+R11. La base de Batch: que lee el migrado y que tienen el configmap y el de la referencia en cada entorno (solo lee; segundos).
+Donde: PowerShell, en la carpeta java-scripts.
+---
+& {
+  $mig = '<carpeta del migrado>'
+  "== el migrado lee (src\main\resources)"
+  Get-ChildItem -LiteralPath (Join-Path $mig 'src\main\resources') -Recurse -File -Include application*.yml, application*.yaml, application*.properties | Select-String -Pattern '(?i)datasource' -Context 0,4 | ForEach-Object { '{0}:{1}: {2}' -f $_.Filename, $_.LineNumber, $_.Line.Trim(); $_.Context.PostContext | ForEach-Object { '      ' + $_.Trim() } }
+  foreach ($d in @('<carpeta del configmap>', '<carpeta del configmap de referencia>')) {
+    $c = Join-Path $d 'config'
+    if (-not (Test-Path -LiteralPath $c -PathType Container)) { throw "No existe $c" }
+    "== $(Split-Path -Leaf $d)"
+    Get-ChildItem -LiteralPath $c -Recurse -File | Select-String -Pattern '(?i)batch[-_.]?datasource|batch-arch' | ForEach-Object { '{0}:{1}: {2}' -f $_.Path.Substring($c.Length), $_.LineNumber, $_.Line.Trim() }
+  }
+}
+---
+Al acabar: la foto. En pre y pro, el configmap tiene que tener las mismas claves de la base de Batch que el de la referencia (la URL, el usuario y la contrasena desde su Secret). Si falta alguna, para y mandame la foto: no hay push.
+
+R12. Los ID de CI reales en lugar del marcador de la plantilla, fichero a fichero (se ve el entorno en la ruta), con un commit en cada repo (despues de R7 a R11, sin ningun Copilot trabajando en el migrado ni en el configmap; antes de R13 y de C8). Son los mismos que los de la referencia en cada entorno: copialos de lo que sale de la referencia en R7. Los ID los escribes tu cuando los pide: no van a ningun fichero de java-scripts. Si dos ficheros son del mismo entorno, repite el valor.
 Donde: PowerShell, en la carpeta java-scripts.
 ---
 & {
@@ -286,14 +303,14 @@ foreach ($d in @('<carpeta del migrado>', '<carpeta del configmap>')) {
 ---
 Al acabar: la foto. Si en R15 el properties.env no tenia Java 21 como la referencia, o la tarea, la descripcion o la imagen no llevaban el nombre real del repo, dimelo con la foto de R15 y te doy el arreglo.
 
-R12. El push del migrado (despues de R11; un solo push; su PR ya existe y se actualiza sola).
+R13. El push del migrado (despues de R12; un solo push; su PR ya existe y se actualiza sola).
 Donde: PowerShell, en la carpeta del migrado.
 ---
 git push
 ---
-Al acabar: la foto. Despues, R13.
+Al acabar: la foto. Despues, R14.
 
-R13. El PROMPT 72 (texto de la PR; solo lee), despues de R12.
+R14. El PROMPT 72 (texto de la PR; solo lee), despues de R13.
 Donde: Copilot, ventana NUEVA, en la carpeta del migrado.
 Al acabar: pegalo en la descripcion de la PR y anade, si no sale, que el test nuevo del mapper de persistencia fija dos comportamientos que parecen un error (un null sin comprobar y unas fechas que se pierden al pasar a dominio) y que los revise el senior; y tambien, si no sale, que 13 casos quedan sin probar en local (perfiles, varios pasos y una ejecucion que no acaba bien) y se prueban en pre; y como se lanza cada job: una ejecucion por job con SPRING_PROFILES_ACTIVE=<entorno>,<perfil del job> (la lista, en la PR del configmap); y un apartado Pendiente de plataforma: el perfil de cada job al lanzarlo, el SFTP (host y fichero de claves del servidor) y los Secret, todo en la PR del configmap. Mandame la foto.
 
@@ -303,9 +320,9 @@ Donde: PowerShell, en la carpeta del configmap.
 ---
 git push
 ---
-Al acabar: la foto (su PR se actualiza sola). Despues, R7 a R11 (los ID de CI van en los dos repos) y C8.
+Al acabar: la foto (su PR se actualiza sola). Despues, R7 a R12 (los ID de CI van en los dos repos) y C8.
 
-C8. El push del configmap otra vez (despues de R11, que tambien hace su commit; sin commits que toquen .github).
+C8. El push del configmap otra vez (despues de R12, que tambien hace su commit; sin commits que toquen .github).
 Donde: PowerShell, en la carpeta del configmap.
 ---
 git status -sb
