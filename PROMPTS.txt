@@ -124,13 +124,13 @@ Donde: Copilot, ventana NUEVA, en la carpeta del migrado.
 ---
 Solo lee: no cambies ningun fichero y no hagas commits, stash ni push. No hagas commits en el repo del original y no deshagas el que hay. El original esta en <original> y el migrado en <migrado>. Un conteo en src\main de los dos dice que en el migrado faltan dos cosas que el original tiene: la anotacion @Repository (1 en el original, 0 en el migrado) y DataSource (2 en el original, 0 en el migrado). No hay commits de paridad.
 1. Para cada aparicion en el original (fichero:linea): que hace esa clase o ese uso (que lee o escribe, en que base o almacen y desde que paso o tasklet se llama).
-2. Para cada una, donde esta esa misma logica en el migrado (fichero:linea): la clase que lee o escribe lo mismo, con que anotacion o mecanismo, y desde que paso. Si no esta, dilo claro: FALTA.
+2. Para cada una, donde esta esa misma logica en el migrado (fichero:linea): la clase que lee o escribe lo mismo, con que anotacion o mecanismo, y desde que paso. Si en el original es una consulta, ensena la misma consulta en el migrado (filtro, campos y orden), con fichero:linea en los dos lados. Si no esta, dilo claro: FALTA.
 3. Si el DataSource del original solo sirve para el repositorio de jobs de Spring Batch (por ejemplo, para trabajar sin base relacional), dime como lo resuelve el migrado (fichero:linea) y si arranca sin base relacional.
 4. Lista los pasos o tasklets del migrado cuyo metodo principal solo escribe un log y no lee, escribe, envia ni llama a nada (fichero:linea). Si no hay ninguno, dilo.
 Comprobacion final: una tabla original fichero:linea | que hace | migrado fichero:linea | esta (si / no / no hace falta, y por que); la lista del punto 4; y git status -sb en <migrado> y en <original>, para ver que no has cambiado nada.
 Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
 ---
-Al acabar: la foto del final. Si todo esta (o no hace falta, con su motivo) y el punto 4 sale vacio, R7. Si sale algun FALTA, para: no hay push.
+Al acabar: la foto del final. Si todo esta (o no hace falta, con su motivo) y el punto 4 sale vacio, R7. Si sale algun FALTA, para: no hay push y se porta en rescate.
 
 R7. El push del migrado (despues de R6, si salio bien; su PR ya existe y se actualiza sola).
 Donde: PowerShell, en la carpeta del migrado.
