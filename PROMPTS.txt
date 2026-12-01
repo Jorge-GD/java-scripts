@@ -1,8 +1,8 @@
 QUE TOCA AHORA (se rehace al publicar; los dos primeros son los activos: los demas, solo cuando los activos esperan algo largo)
-1. BATCH 3 (ba) [ACTIVO]: R4 (la lista de arreglos; solo lee). No hagas ningun push todavia.
-2. BATCH 1 (ls) [ACTIVO]: R4 y, a la vez, C5.
-3. BATCH 5 (le): R5 (el 56) y, a la vez, C3 (texto de la PR 1). Despues, R6 y R7.
-4. BATCH 2 (cl): R4 y R5 a la vez (cada uno en su ventana); a la vez, C2.
+1. BATCH 1 (ls) [ACTIVO]: R4 y, a la vez, C5.
+2. BATCH 5 (le) [ACTIVO]: R5 (el 56) y, a la vez, C3 (texto de la PR 1). Despues, R6 y R7.
+3. BATCH 2 (cl): R4 y R5 a la vez (cada uno en su ventana); a la vez, C2.
+4. BATCH 3 (ba): R4 (la lista de arreglos; solo lee). No hagas ningun push todavia.
 5. BATCH 4 (cs): R1.
 
 
@@ -137,7 +137,7 @@ Al acabar: la foto. Despues, R6.
 
 R6. El PROMPT 72 (texto de la PR; solo lee), despues de R5.
 Donde: Copilot, ventana NUEVA, en la carpeta del migrado.
-Al acabar: pegalo en la descripcion de la PR y anade, si no sale, que el test nuevo del mapper de persistencia fija dos comportamientos que parecen un error (un null sin comprobar y unas fechas que se pierden al pasar a dominio) y que los revise el senior; y tambien, si no sale, que 13 casos quedan sin probar en local (perfiles, varios pasos y una ejecucion que no acaba bien) y se prueban en pre; y como se lanza cada job: una ejecucion por job con SPRING_PROFILES_ACTIVE=<entorno>,<perfil del job> (la lista, en la PR del configmap). Mandame la foto.
+Al acabar: pegalo en la descripcion de la PR y anade, si no sale, que el test nuevo del mapper de persistencia fija dos comportamientos que parecen un error (un null sin comprobar y unas fechas que se pierden al pasar a dominio) y que los revise el senior; y tambien, si no sale, que 13 casos quedan sin probar en local (perfiles, varios pasos y una ejecucion que no acaba bien) y se prueban en pre; y como se lanza cada job: una ejecucion por job con SPRING_PROFILES_ACTIVE=<entorno>,<perfil del job> (la lista, en la PR del configmap); y un apartado Pendiente de plataforma: el perfil de cada job al lanzarlo, el SFTP (host y fichero de claves del servidor) y los Secret, todo en la PR del configmap. Mandame la foto.
 
 == CONFIGMAP ==
 C5. Seguimiento del configmap: el SFTP como la referencia, el asunto de pro y los ficheros de CI de la plataforma.
@@ -163,7 +163,7 @@ Al acabar: la foto (su PR se actualiza sola). Despues, C7.
 
 C7. El PROMPT 72 (texto de la PR; solo lee), despues de C6.
 Donde: Copilot, ventana NUEVA, en la carpeta del configmap.
-Al acabar: pegalo en la descripcion de la PR del configmap y mandame la foto.
+Al acabar: pegalo en la descripcion de la PR del configmap. Anade, si no sale, un apartado Pendiente de plataforma: los Secret de la base y del SFTP (solo nombres y claves), el host del SFTP y su fichero de claves del servidor si C5 no lo cierra, y el lanzamiento de cada job con su perfil (de PENDIENTE.md). Mandame la foto.
 
 BATCH 2 (cl)
 AHORA: R4 y R5 a la vez (cada uno en su ventana); a la vez, C2.
