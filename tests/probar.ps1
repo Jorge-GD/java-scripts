@@ -3353,7 +3353,7 @@ function Hallazgos-Sonar([string]$Raiz, [string]$Sev = '') {
 
 # Las funciones del lector y del filtro, para probarlas sin lanzar el script entero.
 $FnLectorSonar = @('Get-SonarPlegado', 'Get-SonarTextoRico', 'Read-SonarXml', 'Get-SonarCeldasHoja', 'Get-SonarCabecera', 'Get-SonarNumeroLinea', 'Read-SonarXlsx', 'Get-SonarFiltradas',
-  'Get-Limpio', 'Get-SonarNormal', 'Get-SonarUnidad', 'Test-SonarSigueAhi', 'Get-SonarProhibidas')
+  'Get-Limpio', 'Get-SonarNormal', 'Get-SonarUnidad', 'Test-SonarSigueAhi', 'Get-SonarDocPide', 'Test-SonarDocHecho', 'Get-SonarProhibidas')
 
 # El texto para cargar esas funciones sin lanzar el script: antes, el regex de comentarios y cadenas del que cuelgan (una variable de script).
 function Texto-Sonar {
@@ -4116,6 +4116,51 @@ class B {
   Igual 'con un comentario normal encima: sigue ahi' $true (Test-SonarSigueAhi $ub.Unidad $ub.SinDoc (Get-SonarNormal ($b.Replace('    @Override', "    /* nota */`n    @Override"))))
   Igual 'un metodo que ya tenia Javadoc: sigue ahi aunque lleve Javadoc encima' $true (Test-SonarSigueAhi $u.Unidad $u.SinDoc (Get-SonarNormal $java))
   Igual 'con el Javadoc cambiado: ya no' $false (Test-SonarSigueAhi $u.Unidad $u.SinDoc (Get-SonarNormal ($java.Replace('Doc.', 'Otro texto.'))))
+}
+
+$Pruebas['m10 sonar: aviso de Javadoc en una linea suelta (firma en varias lineas, constructor o campo de una linea) - hecho por lo que pide el mensaje'] = {
+  . ([scriptblock]::Create((Texto-Sonar)))
+  Igual 'un mensaje que no es de Javadoc: nada' $true ($null -eq (Get-SonarDocPide 'Assign this magic number 5 to a well-named constant, and use the constant instead.'))
+  Igual 'Document this public ...: un Javadoc' 1 @(Get-SonarDocPide 'Document this public constructor.').Count
+  Igual 'los parametros: uno por nombre' 2 @(Get-SonarDocPide 'Document the parameter(s): a, b').Count
+  $c = @'
+class C {
+    public C() { }
+
+    /**
+     * Hace algo.
+     */
+    @Bean(name = "h")
+    public String h(String a,
+                    String b) throws java.io.IOException {
+        return a + b;
+    }
+
+    public static final String K = "k";
+}
+'@
+  $tal = Get-SonarNormal $c
+  $doc = { param($Que) Get-SonarNormal ($c.Replace('     * Hace algo.', "     * Hace algo.`n" + $Que)) }
+  $u1 = Get-SonarUnidad $c 2
+  $p1 = Get-SonarDocPide 'Document this public constructor.'
+  Igual 'constructor de una linea sin Javadoc: no esta hecho' $false (Test-SonarDocHecho $p1 $u1.Unidad $tal)
+  Igual 'con un Javadoc encima: hecho' $true (Test-SonarDocHecho $p1 $u1.Unidad (Get-SonarNormal ($c.Replace('    public C() { }', "    /** Crea. */`n    public C() { }"))))
+  Igual 'con un comentario normal encima: no' $false (Test-SonarDocHecho $p1 $u1.Unidad (Get-SonarNormal ($c.Replace('    public C() { }', "    /* nota */`n    public C() { }"))))
+  $u2 = Get-SonarUnidad $c 8
+  Igual 'la firma en varias lineas: la unidad es su primera linea' 'publicStringh(Stringa,' $u2.Unidad
+  $p2 = Get-SonarDocPide 'Document the parameter(s): a, b'
+  Igual 'sin los @param: no' $false (Test-SonarDocHecho $p2 $u2.Unidad $tal)
+  Igual 'con uno solo: no' $false (Test-SonarDocHecho $p2 $u2.Unidad (& $doc '     * @param a uno'))
+  Igual 'con los dos, por encima de una anotacion con parentesis: hecho' $true (Test-SonarDocHecho $p2 $u2.Unidad (& $doc "     * @param a uno`n     * @param b otro"))
+  $p3 = Get-SonarDocPide 'Document this method return value.'
+  Igual 'sin @return: no' $false (Test-SonarDocHecho $p3 $u2.Unidad $tal)
+  Igual 'con @return: hecho' $true (Test-SonarDocHecho $p3 $u2.Unidad (& $doc '     * @return el texto'))
+  $p4 = Get-SonarDocPide 'Document this method thrown exception(s): IOException'
+  Igual 'con @throws y el nombre largo: hecho' $true (Test-SonarDocHecho $p4 $u2.Unidad (& $doc '     * @throws java.io.IOException si falla'))
+  Igual 'con @throws de otra: no' $false (Test-SonarDocHecho $p4 $u2.Unidad (& $doc '     * @throws IllegalStateException si falla'))
+  $u3 = Get-SonarUnidad $c 13
+  Igual 'campo de una linea sin Javadoc: no' $false (Test-SonarDocHecho $p1 $u3.Unidad $tal)
+  Igual 'campo con un Javadoc encima: hecho' $true (Test-SonarDocHecho $p1 $u3.Unidad (Get-SonarNormal ($c.Replace('    public static final String K', "    /** La clave. */`n    public static final String K"))))
 }
 
 $Pruebas['m10 sonar: puertas del diff - anadida, neto+, neto-, neto0, sumando todo el diff, y las condiciones Si y Salvo'] = {
