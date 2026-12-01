@@ -302,7 +302,7 @@ Si GitHub lo rechaza ("File path is restricted" u otro motivo), no deshagas nada
 El push te da un enlace para crear la PR: abrelo y pon como base main. Su texto: el TEXTO DE LA PR en la ventana de Copilot del configmap.
 5. Ahora, en unos segundos (solo lee; no molesta al -Sonar): el parent del pom. En PowerShell:
 Select-String -Path "<carpeta del migrado>\pom.xml","<carpeta de la referencia>\pom.xml" -Pattern "<parent>" -Context 0,4
-Mandame la foto. Si el migrado no tiene el mismo parent que la referencia, al acabar el -Sonar va el PROMPT 70 en rescate (te lo dire). El 67, no.
+Mandame la foto. Si el migrado no tiene el mismo parent que la referencia: el PROMPT 70 en una ventana NUEVA de Copilot en la carpeta de rescate, despues del -Sonar y del -Reintentar, nunca a la vez. Despues, una sola prueba completa para todo, el cierre y el push. El 67, no.
 6. Sin prisa, mientras corre el -Sonar: en Sonar, en la misma pagina de Issues (Major y Code Smell), en Rule, pulsa "@Deprecated code marked for removal" (19) y mandame la foto de la lista: el mensaje y el fichero de cada una.
 
 BATCH 3
