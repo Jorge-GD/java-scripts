@@ -223,6 +223,11 @@ window.PLAN = {
     "aLaVez": true
    },
    {
+    "id": "rutas-66",
+    "tipo": "espera",
+    "texto": "Despues del push del configmap: las rutas, del inventario del original (texto 4 de COMANDOS); si hay commit, git push."
+   },
+   {
     "id": "sonar",
     "tipo": "espera",
     "texto": "Cuando la PR tenga el analisis: git pull en la carpeta java-scripts, el xlsx y rescate.ps1 -Sonar, sin ajustes."
