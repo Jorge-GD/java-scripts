@@ -243,20 +243,21 @@ window.PLAN = {
    {
     "id": "sonar-b2",
     "tipo": "espera",
-    "texto": "Primero, en la carpeta de rescate: la foto de Rule en Sonar, el xlsx y rescate.ps1 -Sonar. Es lo largo (COMANDOS, BATCH 2, paso 1).",
+    "texto": "Corriendo desde las 4:13 en la carpeta de rescate: rescate.ps1 -Sonar con el filtro por defecto.",
     "aLaVez": true
    },
    {
-    "id": "reintentar-b2",
+    "id": "ritmo-b2",
     "tipo": "espera",
-    "texto": "Cuando acabe el -Sonar: la foto del final, git pull y -Sonar con -Reintentar (COMANDOS, BATCH 2, paso 1)."
+    "texto": "Ahora: la foto del ritmo del -Sonar y la del parent (COMANDOS, BATCH 2, paso 1).",
+    "aLaVez": true
    },
    {
     "id": "p66",
     "tipo": "prompt",
     "prompt": "66",
     "aLaVez": true,
-    "nota": "A la vez, en una ventana nueva en la carpeta del configmap: valores exactos del original y sin <PENDIENTE> (COMANDOS, BATCH 2, paso 2)."
+    "nota": "A la vez, en una ventana nueva en la carpeta del configmap (COMANDOS, BATCH 2, paso 2)."
    },
    {
     "id": "push-app",
@@ -270,19 +271,20 @@ window.PLAN = {
     "texto": "Push del configmap a una rama nueva y su PR contra main: COMANDOS, BATCH 2, paso 4."
    },
    {
+    "id": "reintentar-b2",
+    "tipo": "espera",
+    "texto": "Cuando acabe el -Sonar: la foto del final, git pull y -Sonar con -Reintentar (COMANDOS, BATCH 2, paso 5)."
+   },
+   {
+    "id": "p70",
+    "tipo": "prompt",
+    "prompt": "70",
+    "nota": "Si el parent no es el de la referencia: en rescate, despues del 5; luego prueba con -Cobertura a la vez, cierre y push (COMANDOS, BATCH 2, paso 6)."
+   },
+   {
     "id": "deprecated-b2",
     "tipo": "espera",
-    "texto": "Sin prisa: la foto de los 19 @Deprecated marcados para quitar, en Sonar (COMANDOS, BATCH 2, paso 6)."
-   },
-   {
-    "id": "parent-b2",
-    "tipo": "espera",
-    "texto": "Ahora, en unos segundos: el parent del pom con Select-String y la foto. Si no es el de la referencia, el PROMPT 70 al acabar el -Sonar (COMANDOS, BATCH 2, paso 5)."
-   },
-   {
-    "id": "ritmo-b2",
-    "tipo": "espera",
-    "texto": "Ahora: la foto del ritmo del -Sonar desde intentos.tsv (COMANDOS, BATCH 2, paso 7)."
+    "texto": "Sin prisa: la foto de los 19 @Deprecated marcados para quitar, en Sonar (COMANDOS, BATCH 2, paso 7)."
    }
   ],
   "3": [

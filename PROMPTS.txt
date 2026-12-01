@@ -112,38 +112,28 @@ gh pr create --base development --fill
 Si gh dice que ya hay una PR, vale. Despues, en una ventana de Copilot de la carpeta del migrado, el TEXTO DE LA PR (arriba, antes de BATCH 1), y pegalo en la descripcion de la PR. Anade si no sale: el test nuevo del mapper de persistencia fija dos comportamientos que parecen un error (un null sin comprobar y unas fechas que se pierden al pasar a dominio): que los revise el senior.
 
 BATCH 2 (cl)
-Hecho: el cierre, el PROMPT 56 y los dos textos (el fichero de salida fuera de git en el migrado; en el configmap, la base de Spring Batch desde el Secret, las claves y la descripcion).
-Sonar (decision del usuario, texto comun del final): el filtro por defecto, sin ajustes, y al final menos de 50 Major (con margen: 40). Aqui hay 447 Major: la pasada es larga, asi que va la primera.
-En el Sonar de este batch solo hay la rama main, y si es el codigo migrado: lo dicen sus rutas (application/ports, usecases) y la fecha del analisis, hoy. Su xlsx vale.
-1. Primero, Sonar (lo largo):
-- En la misma pagina de Issues (Major y Code Smell), abre Rule, abajo a la izquierda, y mandame la foto: cuantas hay de cada regla.
-- Baja el xlsx, el de siempre (hoja Issues Breakdown), y guardalo fuera de las carpetas de los repos.
-- En PowerShell, en la carpeta de rescate: git status --short. Tiene que salir vacio. Si solo sale pom.xml: git restore pom.xml. Si sale otra cosa, para y mandame la foto.
-- En PowerShell, en la carpeta java-scripts:
-.\rescate.ps1 -Repo "<carpeta del migrado>" -Sonar "<ruta del .xlsx>"
-Dejalo correr. Mientras corre, nada de Copilot en la carpeta de rescate.
-- Cuando acabe, mandame la foto del final ("Faltan N de Sonar"). No hagas git pull mientras corre. Despues, en PowerShell, en la carpeta java-scripts (repite solo los ficheros atascados con el Javadoc):
-git pull
-.\rescate.ps1 -Repo "<carpeta del migrado>" -Sonar "<ruta del .xlsx>" -Reintentar
-Y la foto de su final.
-2. A la vez, el PROMPT 66 en una ventana NUEVA de Copilot, en la carpeta del repo de configmap. Ya trae la regla nueva: si el inventario del original tiene la clave en ese entorno, va su valor exacto (tambien rutas y puertos); lo que el original no tiene, como la lista de claves del servidor SFTP, queda con el valor por defecto del migrado y sin <PENDIENTE>. Sustituye al texto de las claves SFTP: si ya lo pegaste, deja que acabe y lanza el 66 igual.
-3. A la vez, el push del migrado: su rama ya esta en el remoto y tiene una PR abierta. En PowerShell, en la carpeta del migrado:
+Hecho: el cierre, el 56 y sus arreglos; -Sonar corriendo en rescate desde las 4:13 (filtro por defecto; objetivo: menos de 50 Major).
+1. Ahora, en otra PowerShell (solo leen; no molestan al -Sonar). Mandame la foto de cada una. El ritmo del -Sonar:
+$t = @(Import-Csv -Delimiter "`t" "<carpeta de rescate>\.rescate\intentos.tsv" | ? paso -eq 'sonar'); $ok = @($t | ? resultado -eq 'pasa'); "intentos: $($t.Count) | pasan: $($ok.Count) | incidencias en lotes que pasan: $(($ok | Measure-Object hallazgos -Sum).Sum) | primero: $($t[0].fecha) | ultimo: $($t[-1].fecha)"; $t | Select-Object -Last 5 fecha,lote,intento,hallazgos,reglas,resultado | Format-Table -AutoSize
+El parent del pom:
+Select-String -Path "<carpeta del migrado>\pom.xml","<carpeta de la referencia>\pom.xml" -Pattern "<parent>" -Context 0,4
+2. A la vez, el PROMPT 66 en una ventana NUEVA de Copilot, en la carpeta del repo de configmap.
+3. A la vez, el push del migrado. En PowerShell, en la carpeta del migrado:
 git status -sb
 Si dice behind o diverged, para y mandame la foto. Si solo dice ahead:
 git push
-La PR que ya tienes se actualiza sola. Despues, el TEXTO DE LA PR (arriba, antes de BATCH 1) en la ventana de Copilot del migrado, y pegalo en la descripcion de la PR.
-4. Cuando acabe el 66 y con 0 <PENDIENTE> en todos los entornos (su tabla del punto 2), el push del configmap a una rama nueva (nunca a main). En PowerShell, en la carpeta de su repo de configmap:
+Su PR ya abierta se actualiza sola. Despues, el TEXTO DE LA PR en la ventana de Copilot del migrado, y pegalo en la descripcion de la PR.
+4. Cuando acabe el 66 y con 0 <PENDIENTE> en todos los entornos, el push del configmap a una rama nueva (nunca a main). En PowerShell, en la carpeta del configmap:
 git status -sb
 git switch -c feature/migracion-java21
 git push -u origin feature/migracion-java21
-Si GitHub lo rechaza ("File path is restricted" u otro motivo), no deshagas nada y mandame la foto.
-El push te da un enlace para crear la PR: abrelo y pon como base main. Su texto: el TEXTO DE LA PR en la ventana de Copilot del configmap.
-5. Ahora, en unos segundos (solo lee; no molesta al -Sonar): el parent del pom. En PowerShell:
-Select-String -Path "<carpeta del migrado>\pom.xml","<carpeta de la referencia>\pom.xml" -Pattern "<parent>" -Context 0,4
-Mandame la foto. Si el migrado no tiene el mismo parent que la referencia: el PROMPT 70 en una ventana NUEVA de Copilot en la carpeta de rescate, despues del -Sonar y del -Reintentar, nunca a la vez. Despues, una sola prueba completa para todo, el cierre y el push. El 67, no.
-6. Sin prisa, mientras corre el -Sonar: en Sonar, en la misma pagina de Issues (Major y Code Smell), en Rule, pulsa "@Deprecated code marked for removal" (19) y mandame la foto de la lista: el mensaje y el fichero de cada una.
-7. Ahora, en otra PowerShell (solo lee; no molesta al -Sonar): a que ritmo va. Mandame la foto de esto:
-$t = @(Import-Csv -Delimiter "`t" "<carpeta de rescate>\.rescate\intentos.tsv" | ? paso -eq 'sonar'); $ok = @($t | ? resultado -eq 'pasa'); "intentos: $($t.Count) | pasan: $($ok.Count) | incidencias en lotes que pasan: $(($ok | Measure-Object hallazgos -Sum).Sum) | primero: $($t[0].fecha) | ultimo: $($t[-1].fecha)"; $t | Select-Object -Last 5 fecha,lote,intento,hallazgos,reglas,resultado | Format-Table -AutoSize
+Si GitHub lo rechaza, no deshagas nada y mandame la foto. Abre el enlace del push y crea la PR con base main. Su texto: el TEXTO DE LA PR en la ventana de Copilot del configmap.
+5. Cuando acabe el -Sonar: la foto del final ("Faltan N de Sonar"). Despues, en PowerShell, en la carpeta java-scripts (nunca mientras corre el -Sonar):
+git pull
+.\rescate.ps1 -Repo "<carpeta del migrado>" -Sonar "<ruta del .xlsx>" -Reintentar
+Y la foto de su final.
+6. Si el parent del 1 no es el de la referencia: el PROMPT 70 en una ventana NUEVA de Copilot en la carpeta de rescate, despues del 5 y nunca a la vez. Despues, una sola prueba completa con -Cobertura a la vez, el cierre y el push.
+7. Sin prisa: en Sonar, Issues (Major y Code Smell), en Rule, pulsa "@Deprecated code marked for removal" (19) y mandame la foto de la lista.
 
 BATCH 3 (ba)
 Hecho: las dos PR, Sonar (46 de 47), el 70 (Spring Boot 4.0.8, 34 tests en verde) y cert del configmap con las rutas de pre (sin push).
