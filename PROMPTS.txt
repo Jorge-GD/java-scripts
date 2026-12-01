@@ -1,6 +1,6 @@
 QUE TOCA AHORA (se rehace al publicar; los dos primeros son los activos: los demas, solo cuando los activos esperan algo largo)
 1. BATCH 1 (ls) [ACTIVO]: R6 (Copilot, solo lee), C7 (push del configmap), R7 y R8 (solo leen, segundos), a la vez.
-2. BATCH 5 (le) [ACTIVO]: R20 (solo lee; la PR 2 ya esta fusionada) y, si sale bien, R17 (prueba) sin esperarme. Despues: R18 (cierre), una rama nueva desde development con el esqueleto y los arreglos del Copilot, R19 (push), PR nueva y R7.
+2. BATCH 5 (le) [ACTIVO]: R17 (la prueba) y, a la vez en otra ventana, R23 (solo lee). Al acabar R17: R21 (volver a la rama de la PR 2) y R18 (cierre). Despues: la rama nueva desde development (cuando te lo diga), el configmap, R19 (push) y R7.
 3. BATCH 2 (cl): R4, R5, R10, R12 y R13 a la vez (cada uno en su ventana); a la vez, C2 y luego C3.
 4. BATCH 3 (ba): R11 (como trato la prueba completa la base de negocio; solo lee; sin IA). El push del migrado NO.
 5. BATCH 4 (cs): R2 y, a la vez, R10. Listo para push: mvn test en verde, la prueba completa sin diferencias sin explicar y el configmap sin PENDIENTE en pre y pro.
@@ -722,8 +722,8 @@ Donde: Copilot, ventana NUEVA, en la carpeta del configmap.
 Al acabar: pegalo en la descripcion de la PR del configmap.
 
 BATCH 5 (le)
-AHORA: R20 (solo lee; la PR 2 ya esta fusionada) y, si sale bien, R17 (prueba) sin esperarme. Despues: R18 (cierre), una rama nueva desde development con el esqueleto y los arreglos del Copilot, R19 (push), PR nueva y R7.
-Hecho: R16 (2.a version: commit en rescate que quita el esqueleto, 13 ficheros de main y 9 de test, y pasa 3 claves de log al paquete del batch; queda 1 @SpringBootApplication; el configmap no lo nombra); el usuario fusiono la PR 2 en development (por la historia, con squash); decidido por el usuario: el esqueleto de la plantilla se quita en esta PR (R15 ya no hace falta); R14 (el jar arranca la clase del paquete del original: mainClass del pom y JarLauncher; el otro paquete es el esqueleto, con un job de ejemplo; ninguno importa del otro); los checks de la PR 2 en verde (Sonar, Fortify y trivy; lo dice el usuario); R13 (sin commits de la paridad; pero dos @SpringBootApplication, una por paquete raiz); R6 (push del migrado: 0a21dfb..1801557 a la rama de la PR 2; sin rechazo; checks en marcha: 12 bien, 2 saltados, 4 en curso); R12 (hexagonal: ningun hallazgo de capas, estructura ni ficheros antes ni en el cierre 5; las mismas capas y subcarpetas que la referencia, pero en dos paquetes raiz); R11 (trabajo del batch: ninguna fila con FALTA ni menos de la mitad; lineas .java 1219 frente a 2482); R10 (ningun commit sin subir toca .github; la clave sasl-jaas de CERT es Kerberos con fichero de claves, sin password, y el migrado no la lee; la URI documental sale de un Secret en CERT, PRE y PRO); R9 (Dockerfile y technologyVersion en 21, como la referencia; mismo parent, que es Boot 4, y el migrado lee la clave nueva de la URI documental; sasl-jaas sin la palabra password); R5 (el 56: ningun fallo de codigo; lo de plataforma va a la PR); C3 (texto de la PR 1, sin PENDIENTE); C2 (push del configmap); R4 (cierre 5: 3 commits juntados, cobertura 78,4 %; el unico aviso de las comprobaciones del configmap es falso); R3 (9 de 9 iguales); C1 (un commit en el configmap, sin subir, revisado: la URI documental sale del Secret de la base de negocio del batch, con una clave nueva); R2 (en rescate, la URI de la base documental por entorno, sin valor por defecto; lleva credenciales; 88 tests en verde); la limpieza de las carpetas (el migrado y rescate, sin sufijo; respaldo en respaldo-limpieza-*); el 66, -Cobertura, -Sonar, la prueba completa (9 de 9), el cierre 4 (78,4 %) con su 56 y su push a la PR 2; en rescate, la salida local por defecto en una carpeta del contenedor (el codigo la crea) y la descripcion de la CI de este batch (el Java de la CI ya era el de la referencia). Configmap: rutas del SFTP del inventario con una sola /, la base de negocio con su propio Secret y la salida local fuera. Copilot nunca en la copia del configmap con sufijo.
+AHORA: R17 (la prueba) y, a la vez en otra ventana, R23 (solo lee). Al acabar R17: R21 (volver a la rama de la PR 2) y R18 (cierre). Despues: la rama nueva desde development (cuando te lo diga), el configmap, R19 (push) y R7.
+Hecho: R20 (development tiene la PR 2 entera; la PR 3 no ha entrado en main; la PR 1 del configmap sigue sin juntar; los commits del Copilot solo tocan la carpeta del CD y la CI, sin marcadores); R16 (2.a version: commit en rescate que quita el esqueleto, 13 ficheros de main y 9 de test, y pasa 3 claves de log al paquete del batch; queda 1 @SpringBootApplication; el configmap no lo nombra); el usuario fusiono la PR 2 en development (por la historia, con squash); decidido por el usuario: el esqueleto de la plantilla se quita en esta PR (R15 ya no hace falta); R14 (el jar arranca la clase del paquete del original: mainClass del pom y JarLauncher; el otro paquete es el esqueleto, con un job de ejemplo; ninguno importa del otro); los checks de la PR 2 en verde (Sonar, Fortify y trivy; lo dice el usuario); R13 (sin commits de la paridad; pero dos @SpringBootApplication, una por paquete raiz); R6 (push del migrado: 0a21dfb..1801557 a la rama de la PR 2; sin rechazo; checks en marcha: 12 bien, 2 saltados, 4 en curso); R12 (hexagonal: ningun hallazgo de capas, estructura ni ficheros antes ni en el cierre 5; las mismas capas y subcarpetas que la referencia, pero en dos paquetes raiz); R11 (trabajo del batch: ninguna fila con FALTA ni menos de la mitad; lineas .java 1219 frente a 2482); R10 (ningun commit sin subir toca .github; la clave sasl-jaas de CERT es Kerberos con fichero de claves, sin password, y el migrado no la lee; la URI documental sale de un Secret en CERT, PRE y PRO); R9 (Dockerfile y technologyVersion en 21, como la referencia; mismo parent, que es Boot 4, y el migrado lee la clave nueva de la URI documental; sasl-jaas sin la palabra password); R5 (el 56: ningun fallo de codigo; lo de plataforma va a la PR); C3 (texto de la PR 1, sin PENDIENTE); C2 (push del configmap); R4 (cierre 5: 3 commits juntados, cobertura 78,4 %; el unico aviso de las comprobaciones del configmap es falso); R3 (9 de 9 iguales); C1 (un commit en el configmap, sin subir, revisado: la URI documental sale del Secret de la base de negocio del batch, con una clave nueva); R2 (en rescate, la URI de la base documental por entorno, sin valor por defecto; lleva credenciales; 88 tests en verde); la limpieza de las carpetas (el migrado y rescate, sin sufijo; respaldo en respaldo-limpieza-*); el 66, -Cobertura, -Sonar, la prueba completa (9 de 9), el cierre 4 (78,4 %) con su 56 y su push a la PR 2; en rescate, la salida local por defecto en una carpeta del contenedor (el codigo la crea) y la descripcion de la CI de este batch (el Java de la CI ya era el de la referencia). Configmap: rutas del SFTP del inventario con una sola /, la base de negocio con su propio Secret y la salida local fuera. Copilot nunca en la copia del configmap con sufijo.
 
 == REPO DEL MIGRADO ==
 R2. La URI de la base documental, por entorno (hoy lleva fija la de pre) (despues de R1).
@@ -757,6 +757,65 @@ Al acabar: la foto del final. Su parte del configmap saldra en rojo ("Ya existe.
 R5. El PROMPT 56 (arriba; solo lee) (despues de R4).
 Donde: Copilot, ventana NUEVA, en la carpeta del migrado.
 Al acabar: la foto. Su parte del configmap mira la copia con sufijo, no el clon bueno: esa parte no cuenta.
+
+R23. Java y clusters de pro de la referencia, en su remoto (solo lee; segundos; puede ir a la vez que R17). El Copilot puso en la CI del migrado otra version de Java que la de la copia local de la referencia: miro las ramas del remoto de la referencia, por si la copia esta vieja. Tambien ensena el pro/cd.yml del configmap de la referencia y si existen los ficheros que nombran los cd.yml de nuestro configmap.
+Donde: PowerShell, en la carpeta java-scripts (otra ventana, si R17 esta corriendo).
+---
+& {
+$ref = '<carpeta de la referencia>'; $cm = '<carpeta del configmap>'
+function CdDir([string]$d) { @(Get-ChildItem -LiteralPath $d -Directory -Force | Where-Object { $_.Name -like '.*' -and (Test-Path -LiteralPath (Join-Path $_.FullName 'cd')) } | Select-Object -First 1 -ExpandProperty Name) -join '' }
+$gr = CdDir $ref; $gc = CdDir $cm
+if (-not $gr -or -not $gc) { throw 'No encuentro la carpeta del CD en la referencia o en el configmap' }
+"== Referencia: properties.env de la CI en sus ramas del remoto (la copia local puede estar vieja)"
+git -C $ref fetch -q 2>&1 | Out-Null
+foreach ($rb in 'main', 'development', 'master') {
+  if (-not (git -C $ref rev-parse --verify -q ('origin/' + $rb))) { continue }
+  '  origin/' + $rb + ' (ultimo commit ' + ((@(git -C $ref log -1 --format='%h %cd' --date=format:'%d-%m-%Y' ('origin/' + $rb))) -join '') + '; el fichero cambio el ' + ((@(git -C $ref log -1 --format='%cd' --date=format:'%d-%m-%Y' ('origin/' + $rb) '--' ($gr + '/ci/properties.env'))) -join '') + '):'
+  @(git -C $ref show ('origin/' + $rb + ':' + $gr + '/ci/properties.env') 2>$null | Where-Object { $_ -match '^(JAVA_\w+|TASK_NAME|IMAGE_NAME)=' }) | ForEach-Object { '    ' + $_ }
+}
+$sufijo = (Split-Path -Leaf $ref) -replace '^.*-batch', ''
+$hermanos = @(Get-ChildItem -LiteralPath (Split-Path $ref) -Directory | Where-Object { $_.FullName -ne (Get-Item -LiteralPath $ref).FullName -and $_.Name -like ('*' + $sufijo) -and (CdDir $_.FullName) })
+"== Configmap de la referencia (carpetas hermanas con la carpeta del CD): " + $hermanos.Count
+foreach ($h in $hermanos) {
+  $hg = CdDir $h.FullName
+  git -C $h.FullName fetch -q 2>&1 | Out-Null
+  '  ' + $h.Name + ' (' + ((@(git -C $h.FullName status -sb) | Select-Object -First 1) -join '') + ')'
+  foreach ($rb in 'main', 'development', 'master') {
+    if (-not (git -C $h.FullName rev-parse --verify -q ('origin/' + $rb))) { continue }
+    '  -- origin/' + $rb + ': ' + $hg + '/cd/pro/cd.yml'
+    @(git -C $h.FullName show ('origin/' + $rb + ':' + $hg + '/cd/pro/cd.yml') 2>$null) | ForEach-Object { '    ' + $_ }
+    '  -- origin/' + $rb + ': ficheros de ' + $hg + '/cd/pro: ' + ((@(git -C $h.FullName ls-tree --name-only ('origin/' + $rb + ':' + $hg + '/cd/pro') 2>$null)) -join ', ')
+  }
+}
+"== Nuestro configmap, tal como esta (" + ((@(git -C $cm branch --show-current)) -join '') + "): los configuration_files que nombra cada cd.yml existen?"
+foreach ($f in @(Get-ChildItem -LiteralPath (Join-Path $cm ($gc + '\cd')) -Recurse -File -Filter 'cd.yml')) {
+  foreach ($l in @(Get-Content -LiteralPath $f.FullName | Where-Object { $_ -match '^\s*-\s*(\.[\w-]+/\S+)\s*$' })) {
+    $p = [regex]::Match($l, '(\.[\w-]+/\S+)').Groups[1].Value
+    '  ' + $f.FullName.Substring($cm.Length) + ' -> ' + $p + ': ' + $(if (Test-Path -LiteralPath (Join-Path $cm $p)) { 'existe' } else { 'NO EXISTE' })
+  }
+}
+}
+---
+Al acabar: la foto.
+
+R21. Volver la carpeta del migrado a la rama de la PR 2, que es la que exige el cierre (despues de R17; segundos). La rama del Copilot se queda igual, de respaldo. Para si hay cambios sin commit.
+Donde: PowerShell, en la carpeta java-scripts.
+---
+& {
+$m = '<carpeta del migrado>'
+$est = @(Get-ChildItem -LiteralPath $m -Directory -Filter 'migracion-*'); if ($est.Count -ne 1) { throw 'No encuentro la carpeta migracion-* del migrado' }
+$ramaO = [string](Get-Content -LiteralPath (Join-Path $est[0].FullName 'datos\estado.json') -Raw | ConvertFrom-Json).ramaOrigen
+if (-not $ramaO) { throw 'estado.json no dice la rama del migrado' }
+$ahora = (@(git -C $m branch --show-current)) -join ''
+'  Ahora: ' + $ahora + '. El cierre necesita: ' + $ramaO
+if ($ahora -eq $ramaO) { '  Ya esta en esa rama: nada que hacer'; return }
+if (@(git -C $m status --porcelain --untracked-files=no).Count) { @(git -C $m status --short --untracked-files=no) | ForEach-Object { '    ' + $_ }; throw 'El migrado tiene cambios sin commit: no toco nada' }
+$o = @(git -C $m switch -q $ramaO 2>&1); if ($LASTEXITCODE -ne 0) { throw ('git switch: ' + ($o -join ' ')) }
+'  Ahora: ' + ((@(git -C $m status -sb) | Select-Object -First 1) -join '')
+'  La rama ' + $ahora + ' sigue igual, de respaldo: ' + ((@(git -C $m log -1 --format='%h %s' $ahora)) -join '')
+}
+---
+Al acabar: lanza R18 (el cierre) sin esperarme.
 
 R20. Donde esta cada cosa y que cambiaron los commits del Copilot (solo lee; hace git fetch). En el migrado y en el configmap: la rama de cada carpeta; si cada rama local fix/, migration/ o feature/ ya esta en development, main o master del remoto (un squash no sale aqui: por eso ensena tambien los ultimos commits de esas ramas); y, por cada rama fix/, de que commit sale, que ficheros toca (marca lo que toque src, pom o .github) y sus lineas cambiadas. Despues, la comprobacion R15 de B2 (marcadores, ID de CI, clusters y properties.env) en las dos carpetas, tal como estan, y en la referencia.
 Donde: PowerShell, en la carpeta java-scripts.
