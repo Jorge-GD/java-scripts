@@ -424,9 +424,10 @@ $j = Get-Content -LiteralPath (Join-Path $est[0].FullName 'datos\estado.json') -
 if (-not (Igual ([string]$j.migrado) $m)) { throw "Ese estado.json es de otra carpeta ($($j.migrado)). No he tocado nada." }
 if ($j.ramaOrigen -and $j.ramaOrigen -ne $rama) { throw "La rama de $m ($rama) no es la de estado.json ($($j.ramaOrigen)). No he tocado nada." }
 $lineas = @(git -C $main worktree list --porcelain); if ($LASTEXITCODE -ne 0) { throw "Fallo: git worktree list. No he tocado nada." }
-$wts = @(); foreach ($l in $lineas) { if ($l -like 'worktree *') { $w = [pscustomobject]@{ Ruta = (Ruta $l.Substring(9)); Head = ''; Suelto = $false }; $wts += $w } elseif ($l -like 'HEAD *') { $w.Head = $l.Substring(5) } elseif ($l -eq 'detached') { $w.Suelto = $true } }
+$wts = @(); foreach ($l in $lineas) { if ($l -like 'worktree *') { $w = [pscustomobject]@{ Ruta = (Ruta $l.Substring(9)); Head = ''; Suelto = $false; Bloqueado = $false }; $wts += $w } elseif ($l -like 'HEAD *') { $w.Head = $l.Substring(5) } elseif ($l -eq 'detached') { $w.Suelto = $true } elseif ($l -like 'locked*') { $w.Bloqueado = $true } }
 $quitar = @($wts | Where-Object { -not (Igual $_.Ruta $main) -and -not (Igual $_.Ruta $r) })
 if (@($wts | Where-Object { Igual $_.Ruta $r }).Count -ne 1 -or @($quitar | Where-Object { Igual $_.Ruta $m }).Count -ne 1) { throw "El migrado o rescate no son worktrees de $main. No he tocado nada." }
+foreach ($q in @($wts | Where-Object { $_.Bloqueado })) { throw "El worktree $($q.Ruta) esta bloqueado (git worktree lock). No he tocado nada." }
 foreach ($q in @($quitar | Where-Object { Test-Path -LiteralPath $_.Ruta })) { $null = git -C $q.Ruta status --porcelain; if ($LASTEXITCODE -ne 0) { throw "git no puede leer $($q.Ruta). No he tocado nada." } }
 $libreM = '^!! (.+/)?target/$|^!! (migracion-[^/]+|\.rescate)/$'
 if (@(Ignorado $m $libreM).Count -gt 0) { Ignorado $m $libreM | Out-Host; throw "$m tiene ignorados que no son target ni el estado (arriba). No he tocado nada." }
@@ -442,6 +443,8 @@ New-Item -ItemType Directory -Path $bk -ErrorAction Stop | Out-Null
 foreach ($q in @($quitar | Where-Object { $_.Suelto -and -not (Igual $_.Ruta $prueba) })) { G -C $main branch -f ('respaldo-limpieza-' + (Split-Path $q.Ruta -Leaf)) $q.Head }
 G -C $main bundle create (Join-Path $bk 'repo.bundle') --all; G -C $main bundle verify (Join-Path $bk 'repo.bundle')
 if ($hayCm) { G -C $cm bundle create (Join-Path $bk 'configmap-copia.bundle') --all; G -C $cm bundle verify (Join-Path $bk 'configmap-copia.bundle') }
+Rename-Item -LiteralPath $r -NewName (Split-Path $rNueva -Leaf) -ErrorAction Stop
+G -C $main worktree repair $rNueva
 if (@(git -C $main status --porcelain).Count -gt 0) { G -C $main stash push -u -m 'limpieza: la carpeta sin sufijo, antes de pasar a ser el migrado' }
 G -C $main checkout --ignore-other-worktrees $rama
 foreach ($e in (Estado $main)) { if (-not (Test-Path -LiteralPath (Join-Path $bk 'principal-antes'))) { New-Item -ItemType Directory -Path (Join-Path $bk 'principal-antes') -ErrorAction Stop | Out-Null }; Move-Item -LiteralPath $e.FullName -Destination (Join-Path $bk 'principal-antes') -ErrorAction Stop }
@@ -454,8 +457,6 @@ foreach ($q in $quitar) {
   }
   G -C $main worktree remove --force $q.Ruta
 }
-Rename-Item -LiteralPath $r -NewName (Split-Path $rNueva -Leaf) -ErrorAction Stop
-G -C $main worktree repair $rNueva
 G -C $main worktree prune
 if ($hayCm) { Remove-Item -LiteralPath $cm -Recurse -Force -ErrorAction Stop }
 "--- Comprobacion final ---"
