@@ -165,7 +165,7 @@ window.PLAN = {
    {
     "id": "rutas-66",
     "tipo": "espera",
-    "texto": "Ahora, a la vez que la prueba: rutas, SFTP y base de negocio (texto 2 de COMANDOS); acabar antes del cierre, despues git push.",
+    "texto": "Ahora, a la vez que la prueba: rutas, SFTP y base de negocio (paso C1); acabar antes del cierre, despues git push.",
     "aLaVez": true
    },
    {
@@ -195,7 +195,7 @@ window.PLAN = {
    {
     "id": "p56-2",
     "tipo": "espera",
-    "texto": "Despues del cierre: el PROMPT 56 otra vez en el migrado (solo lee)."
+    "texto": "Despues del cierre: paso R3, el PROMPT 56 otra vez en el migrado (solo lee)."
    },
    {
     "id": "push-2",

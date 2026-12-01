@@ -103,13 +103,45 @@ Solo lee: sin cambios, sin commits y sin push. Escribe en espanol el texto de la
 ---
 
 BATCH 1 (ls)
+AHORA: R1 y, a la vez, C1.
 Hecho: -Sonar y el texto de S3749 y los 2 Bug (2 commits en rescate, 185 tests en verde); el configmap ya esta sobre main, sin cambios en .github, subido y con su PR.
-1. La prueba completa. En PowerShell, en la carpeta java-scripts, con el mismo -Legacy y -Migrado que el cierre:
+
+== REPO DEL MIGRADO ==
+R1. La prueba completa.
+Donde: PowerShell, en la carpeta java-scripts (el mismo -Legacy y -Migrado que el cierre).
 ---
 .\prueba-local.ps1 -Legacy "<original>" -Migrado "<migrado>"
 ---
-Mientras corre, nada de Copilot ni de git en la carpeta de rescate. Si sale algun caso distinto, mandame la foto (un Bug cambio el informe a proposito y el enum de columnas se rehizo). Despues: el cierre, con el texto 2 ya acabado.
-2. A la vez que la prueba (es otra carpeta): en una ventana NUEVA de Copilot en la carpeta del configmap, este texto. Tiene que acabar antes del cierre, porque el cierre toca el configmap:
+Mientras corre: nada de Copilot ni de git en la carpeta de rescate.
+Al acabar: la foto del final. Si sale algun caso distinto, tambien (un Bug cambio el informe a proposito y el enum de columnas se rehizo).
+
+R2. El cierre (despues de R1 y de C1).
+Donde: PowerShell, en la carpeta java-scripts.
+---
+.\migracion.ps1 -Legacy "<original>" -Migrado "<migrado>" -Cierre
+---
+Al acabar: la foto del final.
+
+R3. El PROMPT 56 otra vez (arriba; solo lee).
+Donde: Copilot, ventana NUEVA, en la carpeta del migrado.
+Al acabar: la foto. Si sale limpio, R4.
+
+R4. El push del migrado.
+Donde: PowerShell, en la carpeta del migrado.
+---
+git status -sb
+---
+Si dice behind o diverged, para y mandame la foto. Si no:
+---
+git push -u origin HEAD
+gh pr create --base development --fill
+---
+Si gh dice que ya hay una PR, vale.
+Al acabar: el TEXTO DE LA PR (arriba) en Copilot de la carpeta del migrado, y pegalo en la descripcion de la PR. Anade si no sale: el test nuevo del mapper de persistencia fija dos comportamientos que parecen un error (un null sin comprobar y unas fechas que se pierden al pasar a dominio): que los revise el senior.
+
+== CONFIGMAP ==
+C1. Rutas, SFTP y base de negocio (antes de R2: el cierre toca el configmap).
+Donde: Copilot, ventana NUEVA, en la carpeta del configmap.
 ---
 Antes de nada: git status -sb limpio y al dia con origin, y git log --oneline origin/main..HEAD -- .github vacio; si no, para y dimelo. No toques nada de .github.
 Primero solo lees. El inventario del original esta en la clave inventario de <migrado>\migracion-<batch>\datos\configmap.json, y sus valores por entorno, en entornos[].variables: saca de ahi los valores, no de la historia de git de este repo. En pre, pro y cert, cada clave de los ficheros de variables cuyo valor es una ruta: una fila clave | entorno | valor | local del contenedor o del SFTP | de donde sale (inventario del original fichero:linea, configmap de referencia fichero:linea, o de ninguno). Mira tambien las dos claves que siguen con <PENDIENTE> y son rutas (la carpeta de log local y la ruta del informe en el SFTP); para la del SFTP, busca en el codigo del original que clave del inventario usaba para esa misma funcion y cita fichero:linea.
@@ -119,17 +151,7 @@ Una ruta del inventario que empieza por /// va con una sola / (es la misma carpe
 Comprobacion final: git log --oneline origin/main..HEAD -- .github vacio, la tabla con lo que queda, de donde sale cada dato de la base de negocio por entorno, cuantos <PENDIENTE> quedan por entorno, git status limpio y git log --oneline -3.
 Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
 ---
-Mandame la foto del final: despues, git push en esa carpeta (la PR del configmap se actualiza sola). La rama local acabada en -source no es nuestra: no la toques.
-3. Despues de la prueba y del cierre, el PROMPT 56 otra vez (arriba; solo lee), en una ventana NUEVA de Copilot en la carpeta del migrado. Si sale limpio, el push del migrado. En PowerShell, en la carpeta del migrado:
----
-git status -sb
----
-Si dice behind o diverged, para y mandame la foto. Si no:
----
-git push -u origin HEAD
-gh pr create --base development --fill
----
-Si gh dice que ya hay una PR, vale. Despues, en una ventana de Copilot de la carpeta del migrado, el TEXTO DE LA PR (arriba, antes de BATCH 1), y pegalo en la descripcion de la PR. Anade si no sale: el test nuevo del mapper de persistencia fija dos comportamientos que parecen un error (un null sin comprobar y unas fechas que se pierden al pasar a dominio): que los revise el senior.
+Al acabar: la foto del final y, despues, git push en esa carpeta (su PR se actualiza sola). La rama local acabada en -source no es nuestra: no la toques.
 
 BATCH 2 (cl)
 Hecho: el cierre, el 56 y sus arreglos; -Sonar corriendo en rescate desde las 4:13 (filtro por defecto; objetivo: menos de 50 Major).
