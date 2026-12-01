@@ -303,12 +303,13 @@ function Read-Pendientes([string]$Texto) {
 function Get-CarpetaResultados { return (Join-Path (Join-Path $PSScriptRoot 'resultados') ("B$($Ctx.N)-$($Ctx.Xx)")) }
 
 # Los argumentos de Copilot, como en rescate.ps1: el texto no va en -p (cmd.exe corta los saltos de linea y la linea tiene tope de 32K), va en un fichero
-# y -p solo dice que lo lea. Lleva --add-dir de las carpetas del batch que existen y de la carpeta de resultados (donde esta el fichero).
+# y -p solo dice que lo lea. Lleva --add-dir de las carpetas del batch que existen y de la carpeta de la herramienta (el fichero esta en sus
+# resultados; asi tambien corre prueba-local.ps1 -Caso y lee los resultados de otros pasos, B4 01-12).
 # Si el texto dice 'solo lee': nunca git commit, y no escribe, salvo que diga tambien 'solo escribes' (un fichero nuevo, como el PROMPT 71).
-function Get-ArgsPasoCopilot([string]$Texto, [string]$RutaTexto, [string]$Resultados) {
+function Get-ArgsPasoCopilot([string]$Texto, [string]$RutaTexto) {
   $c = $Ctx.Carpetas
   $a = Get-ArgsCopilot "Lee el fichero $RutaTexto y sigue sus instrucciones al pie de la letra." '' '' (@($c.original, $c.referencia, $c.migrado, $c.rescate, $c.configmap, $c['configmap-referencia'], $c.inventario) + @($Cfg.PasoCarpetas)) $false
-  $a += "--add-dir=$Resultados"
+  $a += "--add-dir=$PSScriptRoot"
   if ($Texto -match '(?i)solo lee') {
     $a += '--deny-tool=shell(git commit)'
     if ($Texto -notmatch '(?i)solo escribes') { $a += '--deny-tool=write' }
@@ -474,7 +475,7 @@ function Invoke-Paso($Paso) {
   $resultados = Get-CarpetaResultados
   $rutaTexto = Join-Path $resultados ($Paso.Id + '-texto.md')
   $argsCopilot = @()
-  if ($plan.Tipo -eq 'Copilot') { $argsCopilot = Get-ArgsPasoCopilot $texto $rutaTexto $resultados }
+  if ($plan.Tipo -eq 'Copilot') { $argsCopilot = Get-ArgsPasoCopilot $texto $rutaTexto }
   if ($Ver) { Show-Ver $Paso $plan $dir $texto $argsCopilot; return 0 }
   if ($plan.Tipo -eq 'Copilot') {
     Save-TextoCopilot $rutaTexto $texto

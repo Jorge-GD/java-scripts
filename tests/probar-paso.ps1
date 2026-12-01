@@ -594,7 +594,7 @@ $Pruebas['Copilot: texto del PROMPT 56, marcadores, flags y add-dir'] = {
   foreach ($f in @('-s', '--allow-all-tools', '--no-ask-user', '--deny-tool=shell(git push)')) { Comprueba "lleva $f (los CopilotArgs)" ($a -ccontains $f) ($a -join ' ') }
   Comprueba 'dice solo lees: --deny-tool=write y --deny-tool=shell(git commit)' (($a -ccontains '--deny-tool=write') -and ($a -ccontains '--deny-tool=shell(git commit)')) ($a -join ' ')
   $dirs = @($a | Where-Object { $_ -like '--add-dir=*' })
-  Igual '--add-dir de original, referencia, migrado, rescate, configmap, configmap de referencia e inventario (de configmap.json), en ese orden, y al final el de la carpeta de resultados del batch' (@($e.Original, $e.Referencia, $e.Migrado, $e.Rescate, $e.Configmap, $e.RefCm, $e.Inventario, (Get-Ruta $e.Scripts 'resultados/B5-le') | ForEach-Object { "--add-dir=$_" }) -join '|') ($dirs -join '|')
+  Igual '--add-dir de original, referencia, migrado, rescate, configmap, configmap de referencia e inventario (de configmap.json), en ese orden, y al final el de la carpeta de la herramienta (con sus resultados)' (@($e.Original, $e.Referencia, $e.Migrado, $e.Rescate, $e.Configmap, $e.RefCm, $e.Inventario, $e.Scripts | ForEach-Object { "--add-dir=$_" }) -join '|') ($dirs -join '|')
   $s = Resumen $r.Salida
   Igual 'linea 1 del resumen' '== BATCH 5 (le) - R3 - El PROMPT 56 (arriba; solo lee). ==' $s[0]
   Comprueba 'linea 2: Copilot, carpeta, minutos y acabado' ($s[1] -match '^Copilot en migrado - \d+(\.\d+)? min - acabado$') $s[1]
@@ -638,7 +638,7 @@ $Pruebas['Copilot: el texto va en un fichero y -p lleva una sola linea'] = {
   Comprueba 'el fichero de texto lleva el texto, con los marcadores cambiados' ((Texto-Copilot $e 'R4').StartsWith("Mira $($e.Rescate) y $($e.Configmap)")) (Texto-Copilot $e 'R4')
   $bytes = [System.IO.File]::ReadAllBytes($ruta)
   Comprueba 'en UTF-8, sin marca BOM' (-not ($bytes.Count -ge 3 -and $bytes[0] -eq 0xEF -and $bytes[1] -eq 0xBB -and $bytes[2] -eq 0xBF)) ($bytes[0..2] -join ' ')
-  Comprueba 'el --add-dir de la carpeta de resultados del batch esta' (@($a | Where-Object { $_ -ceq ('--add-dir=' + (Get-Ruta $e.Scripts 'resultados/B5-le')) }).Count -eq 1) ($a -join ' ')
+  Comprueba 'el fichero del texto esta dentro del --add-dir de la carpeta de la herramienta' ($ruta.StartsWith($e.Scripts) -and @($a | Where-Object { $_ -ceq ('--add-dir=' + $e.Scripts) }).Count -eq 1) ($a -join ' ')
   Comprueba 'el log sigue llevando el texto entero' ((Lee $e.Scripts 'resultados/B5-le/R4-seguimiento-con-marcadores.txt').Contains('Deja <batch> como esta.')) ''
 }
 
@@ -664,7 +664,7 @@ $Pruebas['Copilot: --add-dir de PasoCarpetas de ajustes.json (las que existen), 
   $r = Paso $e @('5', 'R3')
   Igual 'sale con 0' 0 $r.Codigo
   $dirs = @((Llamadas $e)[0].args | Where-Object { $_ -like '--add-dir=*' })
-  Igual 'las del batch, la extra que existe y la de resultados' (@($e.Original, $e.Referencia, $e.Migrado, $e.Rescate, $e.Configmap, $e.RefCm, $e.Inventario, $extra, (Get-Ruta $e.Scripts 'resultados/B5-le') | ForEach-Object { "--add-dir=$_" }) -join '|') ($dirs -join '|')
+  Igual 'las del batch, la extra que existe y la de la herramienta' (@($e.Original, $e.Referencia, $e.Migrado, $e.Rescate, $e.Configmap, $e.RefCm, $e.Inventario, $extra, $e.Scripts | ForEach-Object { "--add-dir=$_" }) -join '|') ($dirs -join '|')
 }
 
 $Pruebas['Copilot: si su respuesta dice que le negaron un permiso, el resumen dice que hacer; si no, nada'] = {
@@ -709,7 +709,7 @@ $Pruebas['Copilot: --add-dir solo de las carpetas que existen'] = {
   $r = Paso $e @('5', 'R3')
   Igual 'sale con 0' 0 $r.Codigo
   $dirs = @((Llamadas $e)[0].args | Where-Object { $_ -like '--add-dir=*' })
-  Igual 'solo original, migrado y configmap, y la carpeta de resultados' (@($e.Original, $e.Migrado, $e.Configmap, (Get-Ruta $e.Scripts 'resultados/B5-le') | ForEach-Object { "--add-dir=$_" }) -join '|') ($dirs -join '|')
+  Igual 'solo original, migrado y configmap, y la carpeta de la herramienta (para prueba-local.ps1 -Caso y los resultados de otros pasos, B4 01-12)' (@($e.Original, $e.Migrado, $e.Configmap, $e.Scripts | ForEach-Object { "--add-dir=$_" }) -join '|') ($dirs -join '|')
 }
 
 $Pruebas['Copilot: si falla, sale con 1'] = {
