@@ -477,19 +477,25 @@ window.PLAN = {
     "id": "p69",
     "tipo": "prompt",
     "prompt": "69",
-    "nota": "Paso A, puede ir ya: ventana NUEVA de Copilot en la carpeta del migrado. Mide Spring Boot 4 en una copia que luego borra.",
-    "aLaVez": true
+    "hecho": true,
+    "nota": "Hecho el 01-12: sobre todo mecanico (el pom y 27 ficheros de imports); queda un writer propio con 4 lineas."
+   },
+   {
+    "id": "pom-migrado",
+    "tipo": "espera",
+    "texto": "Paso A: en la carpeta del migrado, deshacer el pom.xml que cambio Copilot antes (COMANDOS, BATCH 3). Mandame la foto."
    },
    {
     "id": "sonar-reintentar",
     "tipo": "espera",
-    "texto": "Paso B: cuando acabe -Sonar, git pull en la carpeta de los scripts y rescate.ps1 -Sonar con -Reintentar; despues, las claves de propiedades del lote 10 (COMANDOS, BATCH 3). Mandame las fotos."
+    "texto": "Paso B: cuando acabe -Sonar, git pull en la carpeta de los scripts y rescate.ps1 -Sonar con -Reintentar; despues, las claves de propiedades del lote 10 (COMANDOS, BATCH 3). Mandame las fotos.",
+    "aLaVez": true
    },
    {
     "id": "p70",
     "tipo": "prompt",
     "prompt": "70",
-    "nota": "Paso C: cuando acabe el paso B y te lo confirme con el 69, en una ventana NUEVA en la carpeta de rescate. Pasa a Spring Boot 4."
+    "nota": "Paso C: cuando acabe el paso B, en una ventana NUEVA en la carpeta de rescate, con el texto de COMANDOS debajo. Pasa a Spring Boot 4."
    },
    {
     "id": "prueba-4",
