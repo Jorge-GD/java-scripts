@@ -1,6 +1,6 @@
 QUE TOCA AHORA (se rehace al publicar; los dos primeros son los activos: los demas, solo cuando los activos esperan algo largo)
 1. BATCH 1 (ls) [ACTIVO]: R5 y C6 (git pull antes) y la foto del log de C5.
-2. BATCH 5 (le) [ACTIVO]: R6 (push del migrado; lo haces tu). Despues, R7. Si no lo has hecho, pega el texto de C3 en la PR 1 con lo que se anade a mano.
+2. BATCH 5 (le) [ACTIVO]: R11 (el trabajo del batch, original frente a migrado; solo lee). NO hagas R6 todavia. Despues, R6 y R7.
 3. BATCH 2 (cl): R4, R5 y R10 a la vez (cada uno en su ventana); a la vez, C2 y luego C3.
 4. BATCH 3 (ba): R7 (mirar el codigo, 10 s) y C2 (push del configmap). El push del migrado NO: le falta el trabajo principal del batch.
 5. BATCH 4 (cs): R2. Listo para push: mvn test en verde, la prueba completa sin diferencias sin explicar y el configmap sin PENDIENTE en pre y pro.
@@ -463,7 +463,7 @@ Donde: Copilot, ventana NUEVA, en la carpeta del configmap.
 Al acabar: pegalo en la descripcion de la PR del configmap.
 
 BATCH 5 (le)
-AHORA: R6 (push del migrado; lo haces tu). Despues, R7. Si no lo has hecho, pega el texto de C3 en la PR 1 con lo que se anade a mano.
+AHORA: R11 (el trabajo del batch, original frente a migrado; solo lee). NO hagas R6 todavia. Despues, R6 y R7.
 Hecho: R10 (ningun commit sin subir toca .github; la clave sasl-jaas de CERT es Kerberos con fichero de claves, sin password, y el migrado no la lee; la URI documental sale de un Secret en CERT, PRE y PRO); R9 (Dockerfile y technologyVersion en 21, como la referencia; mismo parent, que es Boot 4, y el migrado lee la clave nueva de la URI documental; sasl-jaas sin la palabra password); R5 (el 56: ningun fallo de codigo; lo de plataforma va a la PR); C3 (texto de la PR 1, sin PENDIENTE); C2 (push del configmap); R4 (cierre 5: 3 commits juntados, cobertura 78,4 %; el unico aviso de las comprobaciones del configmap es falso); R3 (9 de 9 iguales); C1 (un commit en el configmap, sin subir, revisado: la URI documental sale del Secret de la base de negocio del batch, con una clave nueva); R2 (en rescate, la URI de la base documental por entorno, sin valor por defecto; lleva credenciales; 88 tests en verde); la limpieza de las carpetas (el migrado y rescate, sin sufijo; respaldo en respaldo-limpieza-*); el 66, -Cobertura, -Sonar, la prueba completa (9 de 9), el cierre 4 (78,4 %) con su 56 y su push a la PR 2; en rescate, la salida local por defecto en una carpeta del contenedor (el codigo la crea) y la descripcion de la CI de este batch (el Java de la CI ya era el de la referencia). Configmap: rutas del SFTP del inventario con una sola /, la base de negocio con su propio Secret y la salida local fuera. Copilot nunca en la copia del configmap con sufijo.
 
 == REPO DEL MIGRADO ==
@@ -499,7 +499,35 @@ R5. El PROMPT 56 (arriba; solo lee) (despues de R4).
 Donde: Copilot, ventana NUEVA, en la carpeta del migrado.
 Al acabar: la foto. Su parte del configmap mira la copia con sufijo, no el clon bueno: esa parte no cuenta.
 
-R6. El push del migrado (despues de R10 limpio).
+R11. El trabajo del batch, original frente a migrado (antes de R6; solo lee). Cuenta en src\main de los dos el SQL, los repositorios, lectores, escritores, correo, SFTP y REST, y las lineas .java (aviso de B3: el migrado solo escribia un log y la prueba daba iguales con la base vacia).
+Donde: PowerShell, en la carpeta java-scripts.
+---
+& {
+  # Solo lee. Cuenta, en src\main del original y del migrado, lo que hace trabajo de verdad (acceso a datos, lectores, escritores).
+  # Si el migrado tiene mucho menos que el original, puede faltar logica: no se hace push hasta mirarlo (B3, 01-12).
+  $lados = [ordered]@{ original = '<original>'; migrado = '<migrado>' }
+  $pat = 'JdbcTemplate|NamedParameterJdbcTemplate|@Repository|JpaRepository|CrudRepository|EntityManager|@Query|DataSource|ItemReader|ItemProcessor|ItemWriter|\bSELECT\b|\bINSERT\b|\bUPDATE\b|\bDELETE\b|MERGE INTO|JavaMailSender|MimeMessage|ChannelSftp|RestTemplate|WebClient|RestClient'
+  $tabla = @{}
+  foreach ($l in $lados.Keys) {
+    $raiz = Join-Path $lados[$l] 'src\main'
+    if (-not (Test-Path -LiteralPath $raiz)) { throw "No existe $raiz" }
+    $fs = @(Get-ChildItem -LiteralPath $raiz -Recurse -File | Where-Object { $_.Extension -in '.java', '.xml', '.sql' })
+    $lineas = 0; foreach ($f in $fs) { if ($f.Extension -eq '.java') { $lineas += @(Get-Content -LiteralPath $f.FullName).Count } }
+    $tabla["(lineas .java)|$l"] = $lineas
+    foreach ($m in @($fs | Select-String -Pattern $pat -AllMatches -CaseSensitive | ForEach-Object { $_.Matches })) { $k = "$($m.Value)|$l"; $tabla[$k] = 1 + [int]$tabla[$k] }
+  }
+  $nombres = @($tabla.Keys | ForEach-Object { $_.Split('|')[0] } | Sort-Object -Unique)
+  '{0,-28} {1,9} {2,9}' -f 'que', 'original', 'migrado'
+  foreach ($n in $nombres) {
+    $o = [int]$tabla["$n|original"]; $g = [int]$tabla["$n|migrado"]
+    $marca = ''; if ($o -gt 0 -and $g -eq 0) { $marca = '  <- FALTA en el migrado' } elseif ($o -ge 4 -and $g * 2 -lt $o) { $marca = '  <- menos de la mitad' }
+    '{0,-28} {1,9} {2,9}{3}' -f $n, $o, $g, $marca
+  }
+}
+---
+Al acabar: la foto. Si sale FALTA o "menos de la mitad" en algo que hace trabajo, no hay push hasta mirarlo.
+
+R6. El push del migrado (despues de R11 sin FALTA).
 Donde: PowerShell, en la carpeta del migrado.
 ---
 git push
