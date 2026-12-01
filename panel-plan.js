@@ -384,7 +384,8 @@ window.PLAN = {
     "id": "p67",
     "tipo": "prompt",
     "prompt": "67",
-    "nota": "Parado en el punto 2, sin commit: el parent de la referencia sube Spring Boot 3 a 4, Batch 5 a 6 y Framework 6 a 7."
+    "hecho": true,
+    "nota": "Hecho el 01-12: parado en el punto 2, sin commit. El parent de la referencia sube Spring Boot 3 a 4, Batch 5 a 6 y Framework 6 a 7."
    },
    {
     "id": "sonar-xlsx",
@@ -400,7 +401,7 @@ window.PLAN = {
    {
     "id": "pom-rescate",
     "tipo": "espera",
-    "texto": "Ahora, en una PowerShell nueva en la carpeta de rescate: git log y el parent del pom (COMANDOS, BATCH 3, paso 2). Solo lee.",
+    "texto": "Ahora, en una PowerShell nueva en la carpeta de rescate: git log y el parent del pom (COMANDOS, BATCH 3, paso 2). Solo lee. No pares -Sonar.",
     "aLaVez": true
    },
    {
@@ -410,9 +411,20 @@ window.PLAN = {
     "aLaVez": true
    },
    {
+    "id": "pom-vuelta",
+    "tipo": "espera",
+    "texto": "Solo si -Sonar se llevo el pom.xml en su commit foto: cuando acabe, el pom.xml como antes del 67 y mvn test (COMANDOS, BATCH 3, paso 5)."
+   },
+   {
     "id": "parent",
     "tipo": "espera",
-    "texto": "Con la tabla de las CVE decido el parent: un 1.x con el punto 4 del 67, o Spring Boot 4 como la referencia."
+    "texto": "Con la tabla de las CVE te paso la decision del parent: 1.x o Spring Boot 4 como la referencia."
+   },
+   {
+    "id": "p67-2",
+    "tipo": "prompt",
+    "prompt": "67",
+    "nota": "Si te digo 1.x: el 67 nuevo, en una ventana NUEVA en la carpeta de rescate. Recarga PROMPTS.txt antes."
    },
    {
     "id": "prueba-4",
