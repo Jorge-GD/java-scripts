@@ -821,10 +821,16 @@ window.PLAN = {
     "nota": "Hecho el 01-12: 3 commits juntados, cobertura 78,4 %."
    },
    {
+    "id": "p56-4",
+    "tipo": "prompt",
+    "prompt": "56",
+    "nota": "Ahora, antes del push del cierre 4.",
+    "aLaVez": true
+   },
+   {
     "id": "push-4",
     "tipo": "espera",
-    "texto": "Ahora: git push del cierre 4, para que Sonar analice la PR 2.",
-    "aLaVez": true
+    "texto": "Con el 56 limpio: git push del cierre 4, para que Sonar analice la PR 2."
    },
    {
     "id": "salida-local",
@@ -843,6 +849,12 @@ window.PLAN = {
     "tipo": "comando",
     "comando": "cierre",
     "nota": "Con la prueba en verde."
+   },
+   {
+    "id": "p56-5",
+    "tipo": "prompt",
+    "prompt": "56",
+    "nota": "Despues del cierre 5, antes del push."
    },
    {
     "id": "push-migrado",

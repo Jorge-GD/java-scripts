@@ -362,12 +362,12 @@ AHORA: R1, R2 y, a la vez, C1.
 Hecho: el 56, el 66, -Cobertura, -Sonar, la prueba completa (9 casos, 9 iguales) y el cierre 4 (cobertura 78,4 %); el migrado tiene su PR 2. Configmap: rutas del SFTP desde el inventario y con una sola /, la base de negocio con su propio Secret, la ruta de salida local fuera (la referencia no la pone) y push a la PR 1 (la 2 se cierra). Copilot nunca en la copia del configmap con sufijo.
 
 == REPO DEL MIGRADO ==
-R1. El push del cierre 4 (para que Sonar analice ya la PR 2).
-Donde: PowerShell, en la carpeta del migrado.
+R1. El PROMPT 56 (arriba; solo lee) y, si sale limpio, el push del cierre 4 (para que Sonar analice ya la PR 2).
+Donde: Copilot, ventana NUEVA, en la carpeta del migrado; despues, PowerShell en la misma carpeta:
 ---
 git push
 ---
-Al acabar: nada mas; el TEXTO DE LA PR va en R5.
+Al acabar: la foto del 56 y la del push. El TEXTO DE LA PR va en R5.
 
 R2. El valor por defecto de la salida local: "." no es una carpeta del contenedor (decision del usuario: tiene que serlo, como en la referencia).
 Donde: Copilot, ventana NUEVA, en la carpeta de rescate (la del migrado con -rescate al final).
@@ -396,8 +396,8 @@ Donde: PowerShell, en la carpeta java-scripts.
 ---
 Al acabar: la foto del final.
 
-R5. El push del migrado y el texto de la PR 2 (despues de R4).
-Donde: PowerShell, en la carpeta del migrado.
+R5. El PROMPT 56 otra vez y, si sale limpio, el push del migrado y el texto de la PR 2 (despues de R4).
+Donde: Copilot, ventana NUEVA, en la carpeta del migrado, para el 56; despues, PowerShell en la misma carpeta:
 ---
 git push
 ---
