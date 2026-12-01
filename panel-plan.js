@@ -707,7 +707,7 @@ window.PLAN = {
    {
     "id": "push-configmap",
     "tipo": "espera",
-    "texto": "Configmap: git push en el clon bueno (PR 1), cerrar la PR 2 de la copia y borrar su rama del remoto. Despues, el TEXTO DE LA PR con los <PENDIENTE> y quien los da."
+    "texto": "Configmap: git push en el clon bueno (PR 1), cerrar la PR 2 de la copia y borrar su rama del remoto. Despues, el TEXTO DE LA PR con los Secret nuevos que crea plataforma (nombre y claves)."
    },
    {
     "id": "sonar",
