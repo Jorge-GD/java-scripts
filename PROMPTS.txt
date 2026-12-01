@@ -568,7 +568,7 @@ R5. El PROMPT 56 (arriba; solo lee) (despues de R4).
 Donde: Copilot, ventana NUEVA, en la carpeta del migrado.
 Al acabar: la foto. Su parte del configmap mira la copia con sufijo, no el clon bueno: esa parte no cuenta.
 
-R16. Quitar el esqueleto de la plantilla, en rescate (sin IA; con Copilot cerrado en esa carpeta). Deja la clase de arranque del pom y quita el otro paquete raiz (main y test) y su linea en los .imports, si la tiene. Hace un commit. Antes comprueba: rescate sin cambios y en una rama, dos @SpringBootApplication, la del pom es una de ellas y nada fuera del esqueleto lo nombra. Si algo falla, para sin tocar nada.
+R16. Quitar el esqueleto de la plantilla, en rescate (sin IA; con Copilot cerrado en esa carpeta). Deja la clase de arranque del pom y quita el otro paquete raiz (main y test) y su linea en los .imports, si la tiene. Hace un commit. Antes comprueba: rescate sin cambios y en una rama, dos @SpringBootApplication, la del pom es una de ellas y nada fuera del esqueleto lo nombra (en todo el repo, tambien la carpeta del CD y la CI; con puntos o como ruta). Si algo falla, para sin tocar nada.
 Donde: PowerShell, en la carpeta java-scripts.
 ---
 & {
@@ -590,8 +590,8 @@ if ($b.StartsWith($k + '.') -or $k.StartsWith($b + '.')) { throw "Un paquete est
 'Se quita (esqueleto que no se carga): ' + $k
 $dirs = @(@('src/main/java/', 'src/test/java/') | ForEach-Object { $_ + $k.Replace('.', '/') } | Where-Object { Test-Path -LiteralPath (Join-Path $r $_) })
 $dentro = @($dirs | ForEach-Object { N (Join-Path $r $_) })
-$fs = @(Get-ChildItem -LiteralPath $r -Recurse -File -Force | Where-Object { $n = N $_.FullName; ($n -notmatch '/(\.git|target|\.rescate|migracion-[^/]+)/') -and (@($dentro | Where-Object { $n.StartsWith($_ + '/') }).Count -eq 0) -and (($_.Extension -in '.java', '.xml', '.yml', '.yaml', '.properties', '.imports', '.factories', '.json', '.sql', '.kt', '.gradle') -or ($_.Name -eq 'Dockerfile')) })
-$refs = @(if ($fs.Count) { Select-String -LiteralPath $fs.FullName -Pattern $k -SimpleMatch })
+$fs = @(Get-ChildItem -LiteralPath $r -Recurse -File -Force | Where-Object { $n = N $_.FullName; ($n -notmatch '/(\.git|target|node_modules|\.rescate|migracion-[^/]+)/') -and (@($dentro | Where-Object { $n.StartsWith($_ + '/') }).Count -eq 0) -and ($_.Extension -notin '.jar', '.class', '.zip', '.gz', '.tgz', '.png', '.jpg', '.jpeg', '.gif', '.ico', '.pdf', '.xlsx', '.xls', '.docx', '.doc', '.exe', '.dll', '.so', '.keystore', '.jks', '.p12') })
+$refs = @(if ($fs.Count) { Select-String -LiteralPath $fs.FullName -Pattern @($k, $k.Replace('.', '/'), $k.Replace('.', '\')) -SimpleMatch })
 $imp = @($refs | Where-Object { $_.Path -like '*.imports' })
 $otras = @($refs | Where-Object { $_.Path -notlike '*.imports' })
 if ($otras.Count) { 'Referencias al esqueleto fuera de su paquete:'; $otras | ForEach-Object { '  ' + (N $_.Path).Substring((N $r).Length + 1) + ':' + $_.LineNumber + ': ' + $_.Line.Trim() }; throw 'Hay referencias al esqueleto fuera de su paquete: no toco nada. Mandame la foto.' }
