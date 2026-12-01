@@ -695,20 +695,24 @@ Donde: PowerShell, en la carpeta java-scripts.
 & {
   # Solo lee. Cuenta, por lado, job y caso de la ultima prueba completa, los envios simulados (correo, SFTP, HTTP) y los ficheros que quedaron.
   # Si en el lado del original ningun caso tiene envios ni mas ficheros que sus entradas, la prueba no ve el trabajo del batch: "iguales" no prueba nada (B3, 01-12).
-  $d = @(Get-ChildItem -Directory -Path "<migrado>" -Filter 'migracion-*')
-  if ($d.Count -ne 1) { throw 'No encuentro una sola carpeta migracion-* en el migrado' }
-  $salidas = Join-Path $d[0].FullName 'prueba-local\salidas'
-  if (-not (Test-Path -LiteralPath $salidas)) { throw "No existe $salidas" }
+  # La carpeta de salidas es la de la ultima migracion-* del migrado (la que usa prueba-local.ps1). Marcador de paso.ps1: <carpeta del migrado> (B5, 01-12).
+  $mig = @(Get-ChildItem -LiteralPath '<carpeta del migrado>' -Directory -Filter 'migracion-*' | Where-Object { Test-Path -LiteralPath (Join-Path $_.FullName 'prueba-local\salidas') } | Sort-Object LastWriteTimeUtc -Descending)
+  if ($mig.Count -eq 0) { throw 'No encuentro <carpeta del migrado>\migracion-*\prueba-local\salidas: mandame la foto' }
+  $salidas = Join-Path $mig[0].FullName 'prueba-local\salidas'
+  "salidas: $salidas"
+  $conEnvios = 0
   foreach ($lado in @(Get-ChildItem -LiteralPath $salidas -Directory | Where-Object { $_.Name -notlike 'vacio*' })) {
     foreach ($job in @(Get-ChildItem -LiteralPath $lado.FullName -Directory)) {
       foreach ($caso in @(Get-ChildItem -LiteralPath $job.FullName -Directory)) {
         $env = @(Get-ChildItem -LiteralPath (Join-Path $caso.FullName 'envios') -File -ErrorAction SilentlyContinue)
         $fic = @(Get-ChildItem -LiteralPath (Join-Path $caso.FullName 'ficheros') -File -Recurse -ErrorAction SilentlyContinue)
         $tipos = (@($env | ForEach-Object { ($_.BaseName -split '-', 2)[-1] }) | Group-Object | ForEach-Object { "$($_.Name)=$($_.Count)" }) -join ' '
+        if ($lado.Name -eq 'original' -and $env.Count -gt 0) { $conEnvios++ }
         '{0,-9} {1,-30} {2,-30} envios={3,-3} ficheros={4,-3} {5}' -f $lado.Name, $job.Name, $caso.Name, $env.Count, $fic.Count, $tipos
       }
     }
   }
+  "Casos del original con envios: $conEnvios (si es 0 y ningun caso deja mas ficheros que sus entradas, la prueba no ve el trabajo)"
 }
 ---
 Al acabar: la foto (si no cabe, la del log). Si el batch sube ficheros por SFTP y no sale ningun envio de SFTP en el original, la prueba no lo ve: se mira antes del push.
