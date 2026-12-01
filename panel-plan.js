@@ -225,12 +225,30 @@ window.PLAN = {
    {
     "id": "rutas-66",
     "tipo": "espera",
-    "texto": "Despues del push del configmap: las rutas, del inventario del original (texto 4 de COMANDOS); si hay commit, git push."
+    "texto": "Cuando quieras: las rutas, del inventario del original (texto 5 de COMANDOS); sin push hasta decidir lo de .github."
    },
    {
     "id": "sonar",
     "tipo": "espera",
-    "texto": "Cuando la PR tenga el analisis: git pull en la carpeta java-scripts, el xlsx y rescate.ps1 -Sonar, sin ajustes."
+    "texto": "Ahora: el xlsx del ultimo analisis, git pull en java-scripts, git status en rescate y rescate.ps1 -Sonar, sin ajustes (96 Major; al final, menos de 50).",
+    "aLaVez": true
+   },
+   {
+    "id": "prueba-5",
+    "tipo": "comando",
+    "comando": "prueba",
+    "nota": "Despues de -Sonar: la prueba completa (cambia src/main)."
+   },
+   {
+    "id": "cierre-5",
+    "tipo": "comando",
+    "comando": "cierre",
+    "nota": "Despues de la prueba: otro cierre; mirar que ningun commit toque .github en el configmap."
+   },
+   {
+    "id": "push-2",
+    "tipo": "espera",
+    "texto": "Despues del cierre: git push del migrado (la PR se actualiza sola)."
    }
   ],
   "2": [

@@ -223,8 +223,21 @@ Solo lee: sin cambios, sin commits y sin push. Escribe en espanol el texto de la
 ---
 
 BATCH 1
-Hecho: el cierre 4 (cobertura 84,3 %). El push del configmap lo rechaza una regla del repo: no deja subir cambios en .github. En otros batch paso: hay que ver si la regla es solo de este repo.
-1. El configmap: NO deshagas nada hasta decidir. Primero, solo leer, para ver si la regla es solo de este repo. En PowerShell:
+Hecho: el cierre 4 (cobertura 84,3 %). Sonar del migrado: 6 Bug, 8 Vulnerability, 8 Critical y 96 Major; al final, menos de 50 Major (con margen: 40). El push del configmap lo rechaza una regla del repo (.github): se investiga, sin deshacer nada.
+1. Sonar (lo largo, va primero):
+- En Sonar, mira que el ultimo analisis es de hoy y que Path tiene rutas del migrado (application, usecases). Si Sonar no tiene ramas, sale como main y vale.
+- Baja el xlsx, el de siempre (hoja Issues Breakdown), y guardalo fuera de las carpetas de los repos.
+- En PowerShell, en la carpeta java-scripts:
+---
+git pull
+git -C "<migrado>-rescate" status --short
+---
+El status tiene que salir vacio. Si solo sale pom.xml: git -C "<migrado>-rescate" restore pom.xml. Si sale otra cosa, para y mandame la foto. Si sale vacio:
+---
+.\rescate.ps1 -Repo "<migrado>" -Sonar "<ruta del .xlsx>"
+---
+Dejalo correr. Mientras corre, nada de Copilot en la carpeta de rescate. Despues iran la prueba completa, el cierre y el push.
+2. A la vez, el configmap: NO deshagas nada hasta decidir. Primero, solo leer, para ver si la regla es solo de este repo. En PowerShell:
 a) En la carpeta del configmap de este batch:
 ---
 git ls-remote --heads origin
@@ -239,7 +252,7 @@ git ls-tree -r --name-only HEAD -- .github
 gh api "repos/{owner}/{repo}/rulesets?includes_parents=true" --jq '.[] | [.name, .target, .source_type, .enforcement] | @tsv'
 ---
 Mandame la foto de los dos. Con eso se decide: pedir la excepcion a plataforma o subir sin .github.
-2. El migrado, si no lo has subido aun. En PowerShell, en la carpeta del migrado:
+3. El migrado, si no lo has subido aun. En PowerShell, en la carpeta del migrado:
 ---
 git status -sb
 ---
@@ -252,8 +265,8 @@ Si no:
 git push -u origin HEAD
 gh pr create --base development --fill
 ---
-3. El texto de cada PR: en una ventana de Copilot de cada carpeta, el TEXTO DE LA PR (arriba, antes de BATCH 1), y pegalo en la descripcion de su PR. En la del migrado, anade si no sale: el test nuevo del mapper de persistencia fija dos comportamientos que parecen un error (un null sin comprobar y unas fechas que se pierden al pasar a dominio): que los revise el senior.
-4. Despues del push del configmap, en su ventana de Copilot (la del 66), este texto:
+4. El texto de cada PR: en una ventana de Copilot de cada carpeta, el TEXTO DE LA PR (arriba, antes de BATCH 1), y pegalo en la descripcion de su PR. En la del migrado, anade si no sale: el test nuevo del mapper de persistencia fija dos comportamientos que parecen un error (un null sin comprobar y unas fechas que se pierden al pasar a dominio): que los revise el senior.
+5. Cuando quieras, en la ventana de Copilot del configmap (la del 66), este texto:
 ---
 Primero solo lees. En pre, pro y cert, cada clave de los ficheros de variables cuyo valor es una ruta: una fila clave | entorno | valor | de donde sale (inventario del original fichero:linea, configmap de referencia fichero:linea, o de ninguno). Mira tambien las dos claves que siguen con <PENDIENTE> y son rutas (la carpeta de log local y la ruta del informe en el SFTP): busca en el codigo del original que clave del inventario usaba para esa misma funcion y cita fichero:linea.
 Despues, la regla: si el inventario del original tiene la clave en ese entorno, va su valor exacto, tambien las rutas de entrada, salida y copia; la referencia, solo para lo que el original no tiene. Nunca copies rutas del SFTP de la referencia. Arregla las filas que no la cumplen, en un commit sin PENDIENTE.md y sin tocar nada de .github. Sin push.
@@ -261,7 +274,7 @@ Comprobacion final: la tabla con lo que queda, cuantos <PENDIENTE> quedan por en
 Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
 ---
 Si hace un commit, no hagas push hasta que se decida lo de .github.
-5. Mandame las fotos de los dos push y la del texto 4.
+6. Mandame las fotos: el arranque de -Sonar, la comprobacion del 2, el push del migrado y el texto 5.
 
 BATCH 2
 Hecho: el cierre, el PROMPT 56 y los dos textos (el fichero de salida fuera de git en el migrado; en el configmap, la base de Spring Batch desde el Secret, las claves y la descripcion).
