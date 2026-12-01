@@ -1,5 +1,5 @@
 QUE TOCA AHORA (se rehace al publicar; los dos primeros son los activos: los demas, solo cuando los activos esperan algo largo)
-1. BATCH 3 (ba) [ACTIVO]: R1 y, a la vez, C1.
+1. BATCH 3 (ba) [ACTIVO]: R1 y, a la vez, C1 (y C2 si Copilot pregunta por la referencia).
 2. BATCH 1 (ls) [ACTIVO]: R1 y, a la vez, C1.
 3. BATCH 5 (le): R1 y, a la vez, R2 (solo lee). Despues, R3 y, a la vez, C1.
 4. BATCH 2 (cl): R1 y R2 y, a la vez, C1.
@@ -271,7 +271,7 @@ git push
 Al acabar: la foto. Su PR se actualiza sola.
 
 BATCH 3 (ba)
-AHORA: R1 y, a la vez, C1.
+AHORA: R1 y, a la vez, C1 (y C2 si Copilot pregunta por la referencia).
 Hecho: las dos PR, Sonar (46 de 47), el 70 (Spring Boot 4), el configmap con su push, el test guardado arreglado (solo imports) y -Cobertura (86,1 %; su e2e con 2 errores era una falsa alarma, ya arreglada en la herramienta: no lances -Modo fix ni -Paso e2e).
 
 == REPO DEL MIGRADO ==
@@ -290,21 +290,19 @@ git pull
 .\migracion.ps1 -Legacy "<original>" -Migrado "<migrado>" -Cierre
 ---
 El git pull trae el arreglo del falso e2e; hazlo solo cuando no corra ningun .ps1. Si aun asi avisa del e2e, no para el cierre y no hay que arreglarlo.
-Al acabar: la foto del final. Si cambia el configmap, C2.
+Al acabar: la foto del final.
 
-R3. El PROMPT 56 (arriba; solo lee).
+R3. El PROMPT 56 (arriba; solo lee; despues de R2).
 Donde: Copilot, ventana NUEVA, en la carpeta del migrado.
 Al acabar: la foto. Si sale limpio, R4.
 
-R4. El push del migrado (su PR ya existe y se actualiza sola).
+R4. El push del migrado (despues de R3; su PR ya existe y se actualiza sola).
 Donde: PowerShell, en la carpeta del migrado.
 ---
 git status -sb
----
-Si dice behind o diverged, para y mandame la foto. Si no:
----
 git push
 ---
+Si el push lo rechaza (behind o diverged), para y mandame la foto.
 Al acabar: la foto.
 
 == CONFIGMAP ==
@@ -315,27 +313,30 @@ Seguimiento de la PR del configmap. Decision del usuario: las rutas del disco lo
 1. Quita file.input, file.output y file.backup de pre, pro y cert, y cualquier otra ruta del disco local del contenedor, si la referencia no las pone. Para la otra ruta de salida que tiene el configmap (la que no empieza por file. ni por sftp.), mira antes en el codigo del migrado si es una ruta local o del SFTP (fichero:linea).
 2. Las carpetas del inventario se quedan solo en las claves del SFTP (sftp.input-path, sftp.output-path y sftp.backup-path): no las toques. Tampoco los dias de copia ni los Secrets.
 3. Solo lees: el valor por defecto de cada clave que quitas, en el application.yml del migrado (el de la carpeta acabada en -rescate, que es el mas nuevo), tiene que ser una carpeta del contenedor, como en la referencia. Si no lo es, no quites esa clave y dimelo.
-Un commit y git push (la PR del configmap se actualiza sola).
-Comprobacion final: una tabla clave | entorno | quitada o se queda | valor por defecto del migrado (fichero:linea) | la referencia; git status limpio, git log --oneline -3 y la salida del push.
+Un commit, sin push (el push va en otro paso).
+Comprobacion final: una tabla clave | entorno | quitada o se queda | valor por defecto del migrado (fichero:linea) | la referencia; git status limpio y git log --oneline -3.
 Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
 ---
-Al acabar: la foto del final (Copilot ya hace el push). Ojo: la ventana de Copilot que tienes abierta en la carpeta del configmap hizo el texto del test guardado, no este; abre una NUEVA.
+Al acabar: la foto del final. Si el texto que pegaste ya pedia el push y Copilot lo hizo, vale igual.
 
-Si Copilot pregunta donde esta el configmap de referencia, contestale esto:
+C2. Solo si Copilot pregunta en C1 donde esta el configmap de referencia: su respuesta.
+Donde: Copilot, la misma ventana de C1, en la carpeta del configmap.
 ---
 La carpeta del configmap de referencia esta en la clave "referencia" de <carpeta del migrado>\migracion-<batch>\datos\configmap.json: lee alli su fichero de variables de cada entorno (en config, una carpeta por entorno). El commit y el push van en el repo del configmap de este batch (el de la PR del configmap), no en el del migrado.
 ---
+Al acabar: la foto del final de C1.
 
-C2. El push del configmap, solo si el cierre (R2) lo cambia.
+C3. El push del configmap (despues de R2: lleva C1 y lo que cambie el cierre).
 Donde: PowerShell, en la carpeta del configmap.
 ---
 git status -sb
 git push
 ---
-Al acabar: la foto. Si GitHub lo rechaza, mandamela.
+Si GitHub lo rechaza, para y mandame la foto. Su PR se actualiza sola.
+Al acabar: la foto.
 
-C3. El texto de la PR del configmap (cuando quieras).
-Donde: Copilot, la ventana del configmap.
+C4. El texto de la PR del configmap (cuando quieras).
+Donde: Copilot, la misma ventana del configmap.
 Al acabar: pega el TEXTO DE LA PR (arriba) en esa ventana y copia su resultado en la descripcion de la PR del configmap.
 
 BATCH 4 (cs)

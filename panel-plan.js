@@ -533,8 +533,7 @@ window.PLAN = {
    {
     "id": "push-cm-2",
     "tipo": "espera",
-    "texto": "Paso C2: si el cierre cambia el configmap, git push en su carpeta. Si GitHub lo rechaza, mandame la foto.",
-    "aLaVez": true
+    "texto": "Paso C3, despues del cierre: git push en la carpeta del configmap (lleva C1 y lo que cambie el cierre). Si GitHub lo rechaza, mandame la foto."
    },
    {
     "id": "cm-rutas",
@@ -575,13 +574,13 @@ window.PLAN = {
    {
     "id": "cm-locales",
     "tipo": "espera",
-    "texto": "Ahora, paso C1, a la vez que R1: en una ventana NUEVA en la carpeta del configmap, quitar las rutas locales del contenedor (como la referencia); Copilot hace el push.",
+    "texto": "Ahora, paso C1, a la vez que R1: en una ventana NUEVA en la carpeta del configmap, quitar las rutas locales del contenedor (como la referencia). Si pregunta por la referencia, C2.",
     "aLaVez": true
    },
    {
     "id": "texto-pr-cm",
     "tipo": "espera",
-    "texto": "Paso C3, cuando quieras: el TEXTO DE LA PR en la ventana de Copilot del configmap, y pegalo en la descripcion de su PR."
+    "texto": "Paso C4, cuando quieras: el TEXTO DE LA PR en la ventana de Copilot del configmap, y pegalo en la descripcion de su PR."
    }
   ],
   "4": [
