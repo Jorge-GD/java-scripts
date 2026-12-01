@@ -3,7 +3,7 @@ QUE TOCA AHORA (se rehace al publicar; los dos primeros son los activos: los dem
 2. BATCH 5 (le) [ACTIVO]: R9 (comprobar antes del push; solo lee). Despues, R6 y R7.
 3. BATCH 2 (cl): R4, R5 y R10 a la vez (cada uno en su ventana); a la vez, C2 y luego C3.
 4. BATCH 3 (ba): git pull; despues, a la vez, R5 (la base de negocio del original; solo lee), R6 (Java 21 y el CI del migrado) y C1 (la variable del driver). Ningun push todavia.
-5. BATCH 4 (cs): R1. Listo para push: mvn test en verde, la prueba completa sin diferencias sin explicar y el configmap sin PENDIENTE en pre y pro.
+5. BATCH 4 (cs): R2. Listo para push: mvn test en verde, la prueba completa sin diferencias sin explicar y el configmap sin PENDIENTE en pre y pro.
 
 
 PROMPT 56 (antes del push; abre Copilot en la carpeta del migrado; solo lee)
@@ -387,26 +387,43 @@ Donde: Copilot, ventana NUEVA, en la carpeta del configmap.
 Al acabar: copia su resultado en la descripcion de la PR del configmap.
 
 BATCH 4 (cs)
-AHORA: R1. Listo para push: mvn test en verde, la prueba completa sin diferencias sin explicar y el configmap sin PENDIENTE en pre y pro.
-Hecho: la prueba completa (61 min): 53 iguales, 12 distintos (todos de un job) y 23 sin probar por limites de la prueba local. El cierre espera a que no quede ningun distinto. Los adjuntos se comparan por sus bytes (decision del organizador).
+AHORA: R2. Listo para push: mvn test en verde, la prueba completa sin diferencias sin explicar y el configmap sin PENDIENTE en pre y pro.
+Hecho: R1 (36 min, en los arneses): los adjuntos se comparan por sus bytes y el reintento HTTP del migrado va como en el original. Quedan 2 diferencias de codigo: tabuladores cambiados por espacios en una plantilla del correo y el texto del motivo de rechazo con una respuesta vacia. Antes, la prueba completa: 53 iguales, 12 distintos de un job y 23 sin probar.
 
 == REPO DEL MIGRADO ==
-R1. Los 12 casos distintos (los adjuntos del correo y un pago que el original rechaza) y las claves que Boot 4 no lee.
-Donde: Copilot, ventana NUEVA, en la carpeta del migrado.
-Antes, una vez: git pull en la carpeta java-scripts (asi este Copilot puede lanzar la comprobacion).
+R2. Los dos arreglos de codigo de R1 y dos comprobaciones de Boot 4.
+Donde: Copilot, ventana NUEVA, en la carpeta de rescate.
 ---
-La prueba completa deja 12 casos distintos, todos del mismo job. Solo cambias los dos arneses de la prueba (<migrado>\migracion-*\prueba-local\arnes\original y arnes\migrado); lo demas, sin cambiar nada. No toques src ni pom.xml del migrado y ningun commit en ningun repo. No hagas commits en el repo del original y no deshagas el que hay. Los casos distintos y sus diferencias estan en <migrado>\migracion-*\datos\prueba-local.json (resultado distinto), y sus salidas en migracion-*\salidas.
-1. Los adjuntos del correo: quita de arnes\migrado el ajuste de normalizeText que relee el texto como ISO-8859-1. En los dos arneses, con el mismo metodo, cada adjunto (una parte con nombre de fichero, sea de texto o no) se escribe como su nombre y el SHA-256 de sus bytes (los de getInputStream, sin pasarlos a texto). Las partes de texto que no son adjuntos, como hasta ahora. Dime fichero:linea de los cambios en los dos.
-2. Los casos en que el original escribe el fichero de los pagos rechazados y el migrado el de los que se procesan (y el correo va a otro destinatario): para el primero, el motivo del rechazo en la salida del original (la fila de ese fichero), la linea del original que lo rechaza y la del migrado que deberia rechazarlo (fichero:linea de los dos) y lo que devuelve en ese caso la simulacion HTTP de cada arnes (fichero:linea). Dime si la diferencia es del arnes o del codigo. Si es del arnes (los dos arneses no simulan lo mismo), arreglalo en arnes\migrado igual que lo hace arnes\original. Si cambia lo que hace el batch, es un fallo del codigo del migrado: no lo toques aqui, dime fichero:linea y el cambio que harias.
-3. Sin cambiar nada: el caso vacio del migrado intentaba conectar con la base documental en localhost:27017. Dime la clave con que el migrado da la URI de esa base (fichero:linea), si Spring Boot 4 la lee con ese nombre (las claves de esa base cambian de prefijo en Boot 4) y si su valor es fijo (de que entorno) o sale de una variable. Y, en general, las claves spring.*, management.*, server.* y logging.* de los application* de src/main/resources que no estan en los spring-configuration-metadata.json de los jar de Spring Boot del classpath (fichero:linea): esas Boot 4 ya no las lee.
-4. Sin cambiar nada: la version de Java del Dockerfile del migrado y la de su despliegue (technologyVersion o parecido en los ficheros de CD) frente a las de la referencia (<carpeta de la referencia>) y a la del pom.xml, con fichero:linea de cada una. Si no coinciden, el pod no arranca: dime el cambio que harias.
-5. Comprobacion con la herramienta, desde la carpeta java-scripts: .\prueba-local.ps1 -Legacy "<original>" -Migrado "<migrado>" -Job <job> -Caso <casos>, con el job de los distintos y un caso de cada grupo de prueba-local.json. Dame su tabla y, de lo que no salga igual, la primera diferencia.
-Comprobacion final: una tabla (grupo de casos, clave o version de Java | causa | arnes o codigo | que has cambiado, fichero:linea), que los dos arneses compilan (mvn -q test-compile en cada uno, si se puede) y git status de esta carpeta.
+En este repo, la carpeta de rescate del migrado, en su rama de ahora. No hagas commits en el repo del original ni en los de referencia, y no deshagas los commits que hay. Sin push. No escribas contrasenas ni valores de secretos. Cita fichero:linea de todo. La prueba en local la lanzo yo despues: no la lances. La prueba deja casos distintos en un job; las salidas estan en <migrado>\migracion-*\salidas y los casos en <migrado>\migracion-*\datos\prueba-local.json.
+1. Las plantillas del correo: una plantilla de texto del cuerpo, en src/main/resources (hacia las lineas 2-3), lleva espacios donde la del original (<original>) lleva tabuladores, y el correo sale distinto. Compara todas las plantillas de src/main/resources (no los application*) con las del original: las que solo cambian en espacios, tabuladores o finales de linea, dejalas con los mismos bytes que las del original.
+2. El motivo del rechazo de un pago cuando la respuesta del servicio de agrupacion no trae ni estado ni error: el original escribe en la fila del fichero de rechazados la descripcion y despues "null null" (lo arma su servicio abstracto de consultas, hacia las lineas 130-142); el migrado escribe un mensaje propio (su adaptador REST con reintentos, hacia las lineas 109-113 y 143-150). Mira la fila del caso 01 en las salidas de los dos lados. Primero un test en rojo que fije el texto del original; despues el arreglo, para que el migrado escriba lo mismo. Lo demas del rechazo, igual.
+3. La version de Java del Dockerfile y la del despliegue (technologyVersion o parecido en los ficheros de CD) frente a las de la referencia (<carpeta de la referencia>) y a la del pom.xml. Si no coinciden, el pod no arranca: dejalas como en la referencia.
+4. Las claves spring.*, management.*, server.* y logging.* de los application* de src/main/resources que Spring Boot 4 ya no lee: las que no estan en los spring-configuration-metadata.json de los jar de Spring Boot del classpath o estan ahi como deprecated con replacement. Fijate en la URI de la base documental: el caso vacio intentaba conectar con localhost. Cambia cada una por la clave que la sustituye, con el mismo valor. Si el valor es fijo de un entorno y no sale de una variable, dilo sin cambiarlo. Si el configmap o las variables de entorno usan el nombre viejo, dilo.
+5. No cambies lo que hace el batch. mvn test en verde. Un commit.
+Comprobacion final: una tabla (arreglo | antes | ahora, fichero:linea | test que lo fija); de cada plantilla tocada, el hash de sus bytes y el del original (Get-FileHash); mvn test; git status -sb y git log --oneline -3.
 Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
 ---
-Al acabar: la foto del resumen. Si todo era de los arneses, R2. Si algo es del codigo, te doy el arreglo en rescate.
+Al acabar: la foto del final. Si mvn test esta en verde y hay commit, R3 -Seguido.
 
-R2. La prueba completa (despues de R1 y, si R1 encuentra codigo, de su arreglo en rescate).
+R3. Los casos distintos, solos (despues de R2; unos 15 min). Con -Seguido sigue con R4 y R5.
+Donde: PowerShell, en la carpeta java-scripts.
+---
+& {
+  $d = @(Get-ChildItem -Directory -Path "<migrado>" -Filter 'migracion-*')
+  if ($d.Count -ne 1) { throw 'No encuentro una sola carpeta migracion-* en el migrado' }
+  $pl = Get-Content -Raw -Path (Join-Path $d[0].FullName 'datos\prueba-local.json') | ConvertFrom-Json
+  $dist = @($pl.casos | Where-Object { [string]$_.resultado -eq 'distinto' })
+  $jobs = @($dist | ForEach-Object { [string]$_.job } | Sort-Object -Unique)
+  if ($jobs.Count -ne 1) { throw "Espero un job con casos distintos y hay $($jobs.Count)" }
+  $casos = @($dist | ForEach-Object { [string]$_.caso })
+  .\prueba-local.ps1 -Legacy "<original>" -Migrado "<migrado>" -Job $jobs[0] -Caso $casos
+  if ($LASTEXITCODE -ne 0) { throw "Quedan casos distintos o la prueba no ha podido (codigo $LASTEXITCODE)" }
+}
+---
+Mientras corre: nada de Copilot ni de git en la carpeta de rescate.
+Al acabar: la foto del final.
+
+R4. La prueba completa (despues de R3 sin distintos).
 Donde: PowerShell, en la carpeta java-scripts.
 ---
 .\prueba-local.ps1 -Legacy "<original>" -Migrado "<migrado>"
@@ -414,18 +431,18 @@ Donde: PowerShell, en la carpeta java-scripts.
 Mientras corre (unos 80 min: el arnes del original cambia y el original se ejecuta otra vez): nada de Copilot ni de git en la carpeta de rescate.
 Al acabar: la foto del final.
 
-R3. El cierre (despues de R2; se para solo si hay distintos).
+R5. El cierre (despues de R4; se para solo si hay distintos).
 Donde: PowerShell, en la carpeta java-scripts.
 ---
 .\migracion.ps1 -Legacy "<original>" -Migrado "<migrado>" -Cierre -ConfigMapSinInventario pre
 ---
-Al acabar: la foto del final. Despues van a la vez R4 y C1.
+Al acabar: la foto del final. Despues van a la vez R6 y C1.
 
-R4. El PROMPT 56 (arriba; solo lee; despues de R3). Uno solo: se repite solo si arreglamos un fallo real del codigo.
+R6. El PROMPT 56 (arriba; solo lee; despues de R5). Uno solo: se repite solo si arreglamos un fallo real del codigo.
 Donde: Copilot, ventana NUEVA, en la carpeta del migrado.
 Al acabar: la foto. Lo que no sea codigo del migrado va al texto de la PR.
 
-R5. El push del migrado (despues de R4, si no hay fallo de codigo).
+R7. El push del migrado (despues de R6, si no hay fallo de codigo).
 Donde: PowerShell, en la carpeta del migrado.
 ---
 & {
@@ -446,7 +463,7 @@ Donde: PowerShell, en la carpeta del migrado.
 Si para por .github, si el push lo rechaza (behind o diverged) o si el 56 da otra rama base, para y mandame la foto. Si la rama ya tiene PR, gh dira que ya existe: vale, se actualiza sola.
 Al acabar: la foto.
 
-R6. El texto de la PR del migrado (el del 72 con como se lanza cada job; solo lee; despues de R5).
+R8. El texto de la PR del migrado (el del 72 con como se lanza cada job; solo lee; despues de R7).
 Donde: Copilot, ventana NUEVA, en la carpeta del migrado.
 ---
 Solo lee: sin cambios, sin commits y sin push. Escribe en espanol el texto de la PR de la rama de ahora contra su rama base, para el revisor, en menos de 40 lineas:
@@ -463,7 +480,7 @@ Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un 
 Al acabar: pegalo en la descripcion de la PR del migrado y anade al final lo del 56 que te dare.
 
 == CONFIGMAP ==
-C1. El PROMPT 62 (despues de R3: el cierre rehace el configmap).
+C1. El PROMPT 62 (despues de R5: el cierre rehace el configmap).
 Donde: Copilot, ventana NUEVA, en la carpeta del configmap.
 Al acabar: la foto.
 

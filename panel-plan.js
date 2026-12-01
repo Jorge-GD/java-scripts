@@ -748,30 +748,41 @@ window.PLAN = {
    {
     "id": "distintos-1",
     "tipo": "espera",
-    "texto": "R1: .\\paso.ps1 4 R1. Copilot en el migrado: los adjuntos por sus bytes en los dos arneses y un pago que el original rechaza. Foto del resumen."
+    "texto": "Hecho el 01-12 (36 min): arneses arreglados (adjuntos por bytes, reintento HTTP). Quedan 2 diferencias de codigo.",
+    "hecho": true
+   },
+   {
+    "id": "rescate-2",
+    "tipo": "espera",
+    "texto": "R2: .\\paso.ps1 4 R2. Copilot en rescate: plantilla del correo, motivo del rechazo, Java de la imagen y claves de Boot 4. Un commit."
+   },
+   {
+    "id": "casos-1",
+    "tipo": "espera",
+    "texto": "R3: .\\paso.ps1 4 R3 -Seguido: los 12 casos distintos solos (unos 15 min); sigue con R4 y R5."
    },
    {
     "id": "prueba-2",
     "tipo": "comando",
     "comando": "prueba",
-    "nota": "R2: .\\paso.ps1 4 R2 -Seguido, si R1 era todo de los arneses: la prueba completa (unos 80 min) y sigue con el cierre."
+    "nota": "R4: la prueba completa (unos 80 min: el original se ejecuta otra vez)."
    },
    {
     "id": "cierre-1",
     "tipo": "comando",
     "comando": "cierre",
-    "nota": "R3, si la prueba sale sin distintos. Lleva -ConfigMapSinInventario pre: cert toma los valores de negocio de pre."
+    "nota": "R5, si la prueba sale sin distintos. Lleva -ConfigMapSinInventario pre: cert toma los valores de negocio de pre."
    },
    {
     "id": "p56",
     "tipo": "prompt",
     "prompt": "56",
-    "nota": "R4, despues del cierre. Uno solo. Lo que no sea codigo del migrado, al texto de la PR."
+    "nota": "R6, despues del cierre. Uno solo. Lo que no sea codigo del migrado, al texto de la PR."
    },
    {
     "id": "push-migrado",
     "tipo": "espera",
-    "texto": "R5 lo lanzas tu (paso.ps1 no hace push): rama nueva, push y PR. R6: el texto de la PR (el 72 con como se lanza cada job)."
+    "texto": "R7 lo lanzas tu (paso.ps1 no hace push): rama nueva, push y PR. R8: el texto de la PR (el 72 con como se lanza cada job)."
    },
    {
     "id": "p62",
