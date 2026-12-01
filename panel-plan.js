@@ -378,35 +378,52 @@ window.PLAN = {
    {
     "id": "parar-pom",
     "tipo": "espera",
-    "texto": "En la ventana de Copilot del migrado: ctrl+c y el texto de PROMPTS.txt (COMANDOS, BATCH 3, paso 1): deshacer el pom.xml."
+    "texto": "Sin foto aun: lo comprueba al empezar el texto de las CVE (COMANDOS, BATCH 3, paso 3)."
    },
    {
     "id": "p67",
     "tipo": "prompt",
     "prompt": "67",
-    "nota": "En la carpeta de rescate, sin pegar nada debajo: solo el parent y las CVE."
+    "nota": "Parado en el punto 2, sin commit: el parent de la referencia sube Spring Boot 3 a 4, Batch 5 a 6 y Framework 6 a 7."
    },
    {
     "id": "sonar-xlsx",
     "tipo": "espera",
-    "texto": "Mientras tanto, el informe de Sonar en .xlsx de la rama de la PR: PROMPTS.txt, COMANDOS, BATCH 3, paso 3.",
-    "aLaVez": true
+    "texto": "Hecho el 01-12: el xlsx de la rama de la PR.",
+    "hecho": true
    },
    {
     "id": "sonar",
     "tipo": "espera",
-    "texto": "Cuando acabe el 67: rescate.ps1 -Sonar con el xlsx (COMANDOS, BATCH 3, paso 4). Mandame la foto del final."
+    "texto": "En curso: rescate.ps1 -Sonar (47 hallazgos a 20 en el lote 3). Dejalo acabar y mandame la foto del final."
+   },
+   {
+    "id": "pom-rescate",
+    "tipo": "espera",
+    "texto": "Ahora, en una PowerShell nueva en la carpeta de rescate: git log y el parent del pom (COMANDOS, BATCH 3, paso 2). Solo lee.",
+    "aLaVez": true
+   },
+   {
+    "id": "cve-tabla",
+    "tipo": "espera",
+    "texto": "A la vez, en una ventana NUEVA de Copilot en la carpeta del migrado: el texto de las CVE (COMANDOS, BATCH 3, paso 3). Solo lee.",
+    "aLaVez": true
+   },
+   {
+    "id": "parent",
+    "tipo": "espera",
+    "texto": "Con la tabla de las CVE decido el parent: un 1.x con el punto 4 del 67, o Spring Boot 4 como la referencia."
    },
    {
     "id": "prueba-4",
     "tipo": "comando",
     "comando": "prueba",
-    "nota": "Cuando acabe Sonar: el 67 y Sonar cambian el codigo."
+    "nota": "Cuando este el parent: el 67 y Sonar cambian el codigo."
    },
    {
     "id": "cobertura",
     "tipo": "espera",
-    "texto": "A la vez que la prueba, en otra PowerShell: rescate.ps1 -Cobertura (PROMPTS.txt, COMANDOS, BATCH 3, paso 5). Solo escribe tests.",
+    "texto": "A la vez que la prueba, en otra PowerShell: rescate.ps1 -Cobertura. Solo escribe tests.",
     "aLaVez": true
    },
    {

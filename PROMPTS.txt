@@ -226,29 +226,26 @@ El push te da un enlace para crear la PR: abrelo y pon como base main. Su texto:
 .\rescate.ps1 -Repo "<carpeta del migrado>" -Sonar "<ruta del .xlsx>"
 
 BATCH 3
-Hecho: el push del migrado y su PR. En la CI, Java 21 ya se instala, pero fallan las CVE de las dependencias (SCA y la imagen) y el Quality Gate de Sonar (bugs y cobertura).
-1. En la ventana de Copilot del migrado: para lo que este haciendo (ctrl+c) y pega este texto:
+Hecho: el 67 se paro en el punto 2, como debe, sin commit. El parent de la referencia sube Spring Boot 3.5 a 4.0, Spring Batch 5 a 6 y Spring Framework 6 a 7. rescate.ps1 -Sonar va por el lote 3 (47 hallazgos a 20).
+1. Deja que -Sonar acabe: en este batch son 47 hallazgos, pocos, asi que no hace falta pararlo para el filtro nuevo de SonarSeveridades. No escribas en la ventana del 67: va en la misma carpeta de rescate que -Sonar.
+2. Ahora, en una PowerShell nueva, en la carpeta de rescate (solo lee):
 ---
-Para: el pom.xml no se cambia en esta carpeta, sino en la de rescate, y despues pasa la prueba y el cierre. Deshaz tu cambio (git checkout -- pom.xml), deja git status limpio y no hagas commit ni push. Dime en 5 lineas que fallo en mvn clean verify con el parent nuevo.
+git --no-optional-locks log --oneline -6
+Select-String -Path pom.xml -Pattern "<parent>" -Context 0,4
 ---
-2. PROMPT 67 en una ventana NUEVA de Copilot, en la carpeta de rescate (la del migrado acabada en -rescate), sin pegar nada debajo. Si ya lo lanzaste con las listas de Sonar, pega en esa ventana:
+Mandame la foto. Si sale el commit "rescate: foto del estado antes de empezar" o el parent 2.2.0, para -Sonar con ctrl+c y espera.
+3. A la vez, en una ventana NUEVA de Copilot en la carpeta del migrado (si la ventana vieja del migrado sigue trabajando, antes ctrl+c en ella):
 ---
-No arregles nada de Sonar: solo el parent y las CVE. Si ya has cambiado algo de Sonar, deshazlo antes del commit y dime que ficheros eran.
+Solo lees: no cambies ficheros, sin commit ni push. Antes de nada: git status; si pom.xml sale cambiado, deshazlo con git checkout -- pom.xml y dimelo.
+La CI de la PR de esta rama falla por CVE (el analisis SCA y el escaneo de la imagen). El parent del pom.xml es el 1.5.0 (Spring Boot 3.5, Spring Batch 5, Spring Framework 6.2) y el de la referencia es el 2.2.0 (Spring Boot 4, Spring Batch 6, Spring Framework 7). Las dependencias de los dos estan en la carpeta de rescate (la de este repo acabada en -rescate): .rescate\deps-antes.txt y .rescate\deps-referencia.txt.
+1. Saca las CVE criticas y altas del ultimo run de la CI de la PR: gh run list --limit 5 y gh run view <id> --log-failed (si no salen ahi, el log entero del job de SCA y el de la imagen).
+2. Para cada una: la dependencia y su version, la version que la arregla y si se llega a ella sin cambiar la version mayor de Spring Boot, Spring Batch ni Spring Framework: con un parent 1.x mas nuevo que el 1.5.0 (mira que versiones del parent hay en el repositorio de Maven) o subiendo solo esa dependencia.
+3. Si alguna CVE de la imagen no es de un jar sino del sistema, compara la imagen base del Dockerfile con la de la referencia.
+Comprobacion final: una tabla CVE | severidad | dependencia | version | arreglada en | sin version mayor (si o no, y como); las versiones 1.x del parent que hay; cuantas son si y cuantas no; y git status limpio.
+Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
 ---
-3. Mientras tanto, el informe de Sonar en .xlsx: el de siempre (con la hoja Issues Breakdown), del proyecto de este batch y del analisis de la rama de la PR, no del de development. Guardalo fuera de las carpetas de los repos. Abrelo y mira la columna Path: tienen que salir ficheros del migrado.
-4. Cuando acabe el 67, en PowerShell, en la carpeta de los scripts:
----
-.\rescate.ps1 -Repo "<carpeta del migrado>" -Sonar "<ruta del .xlsx>"
----
-Trabaja solo en la carpeta de rescate. Arregla los Bug y Vulnerability (sin Minor ni Info) y los Blocker, Critical y Major de Java, fichero a fichero, y compila y pasa los tests en cada lote. Lo que no puede arreglar sale al final y queda en <carpeta de rescate>\.rescate\sonar-faltan.md: mandame la foto del final.
-5. Cuando acabe, a la vez:
-   - la prueba completa (el 67 y Sonar cambian el codigo);
-   - en otra PowerShell, en la carpeta de los scripts, la cobertura (solo escribe tests, clase a clase, hasta el 80 % de lineas, que da mas del 65 % que pide Sonar con lineas y ramas):
----
-.\rescate.ps1 -Repo "<carpeta del migrado>" -Cobertura
----
-6. Cuando acaben los dos: el cierre y despues git push en la carpeta del migrado (la PR se actualiza sola). Mandame la foto de la CI.
-7. A la vez, en su repo de configmap: PROMPT 66, si no lo has lanzado.
+4. Mandame la foto de la tabla y la del final de -Sonar. Con la tabla decido el parent: o un 1.x con el punto 4 del 67, o Spring Boot 4 como la referencia (cambia codigo: luego prueba completa y cierre).
+5. Despues, como estaba: a la vez la prueba completa y -Cobertura; el cierre; git push en la carpeta del migrado. El PROMPT 66 en el configmap, cuando quieras (recarga PROMPTS.txt antes: ya mira tambien cert).
 
 BATCH 4
 El 61 ya esta: un commit en rescate (el codigo de salida). No encontro estado.json porque el prompt iba sin rellenar: en este batch cambia <migrado> y <batch> a mano hasta que el panel lo vea.
