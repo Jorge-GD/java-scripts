@@ -590,10 +590,22 @@ window.PLAN = {
     "texto": "Ventana NUEVA de Copilot en la carpeta del migrado y el texto 1 de COMANDOS, BATCH 4: el test del migrado, con el tiempo de conexion del cliente HTTP."
    },
    {
+    "id": "p70",
+    "tipo": "prompt",
+    "prompt": "70",
+    "nota": "Solo si el parent de rescate es el 1.5.0: ventana NUEVA de Copilot en la carpeta de rescate, cuando acabe el texto 1. Foto."
+   },
+   {
     "id": "prueba-1",
     "tipo": "comando",
     "comando": "prueba",
-    "nota": "Cuando los jobs arranquen con el test arreglado. Unos 80 min. Foto del final."
+    "nota": "Con el test arreglado y, si tocaba, el 70. Unos 80 min. Foto del final."
+   },
+   {
+    "id": "cierre-1",
+    "tipo": "comando",
+    "comando": "cierre",
+    "nota": "Cuando la prueba salga sin distintos o con los que te diga."
    }
   ],
   "5": [

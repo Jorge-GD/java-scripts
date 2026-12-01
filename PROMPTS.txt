@@ -345,7 +345,8 @@ No toques src ni pom.xml del migrado y no hagas commits en ningun repo. No hagas
 Dame la tabla de cada lanzamiento (Casos, Iguales, Distintos, Sin probar) y, de cada caso que no salga igual, la primera diferencia. Si para con "Con -Caso no llamo a la IA", dimelo y no sigas. Y git status de esta carpeta.
 Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
 ---
-2. Cuando los jobs arranquen: la prueba completa, en PowerShell desde java-scripts (unos 80 min). Foto del final.
+2. Si el comando 0 da en rescate el parent 1.5.0 (no el de la referencia) y el texto 1 ya ha acabado: el PROMPT 70 en una ventana NUEVA de Copilot en la carpeta de rescate. Nunca a la vez que una prueba de este batch. Foto del final.
+3. Despues, la prueba completa, en PowerShell desde java-scripts (unos 80 min). Foto del final.
 .\prueba-local.ps1 -Legacy "<original>" -Migrado "<migrado>"
 
 BATCH 5
