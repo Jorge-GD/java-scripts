@@ -1,3 +1,11 @@
+QUE TOCA AHORA (se rehace al publicar; los dos primeros son los activos: los demas, solo cuando los activos esperan algo largo)
+1. BATCH 3 (ba) [ACTIVO]: R1 y, a la vez, C1.
+2. BATCH 1 (ls) [ACTIVO]: R1 y, a la vez, C1.
+3. BATCH 5 (le): R1 y, a la vez, R2 (solo lee). Despues, R3 y, a la vez, C1.
+4. BATCH 2 (cl): R1 y R2 y, a la vez, C1.
+5. BATCH 4 (cs): R1.
+
+
 PROMPT 56 (antes del push; abre Copilot en la carpeta del migrado; solo lee)
 
 El cierre ya ha juntado la carpeta de rescate en la rama del migrado. Antes del push, comprueba esto. Solo lees: no hagas commits, push, stash ni cambios en ningun repo. No escribas contrasenas ni valores de secretos: de un secreto, solo su nombre y fichero:linea. Los datos del batch estan en migracion-<batch>\datos.
