@@ -193,6 +193,11 @@ window.PLAN = {
     "nota": "Despues de la prueba: otro cierre; mirar que ningun commit toque .github en el configmap."
    },
    {
+    "id": "p56-2",
+    "tipo": "espera",
+    "texto": "Despues del cierre: el PROMPT 56 otra vez en el migrado (solo lee)."
+   },
+   {
     "id": "push-2",
     "tipo": "espera",
     "texto": "Despues del cierre: git push del migrado (la PR se actualiza sola)."

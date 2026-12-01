@@ -119,8 +119,8 @@ Una ruta del inventario que empieza por /// va con una sola / (es la misma carpe
 Comprobacion final: git log --oneline origin/main..HEAD -- .github vacio, la tabla con lo que queda, de donde sale cada dato de la base de negocio por entorno, cuantos <PENDIENTE> quedan por entorno, git status limpio y git log --oneline -3.
 Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
 ---
-Mandame la foto del final: despues, git push en esa carpeta (la PR del configmap se actualiza sola).
-3. Despues de la prueba y del cierre, el push del migrado. En PowerShell, en la carpeta del migrado:
+Mandame la foto del final: despues, git push en esa carpeta (la PR del configmap se actualiza sola). La rama local acabada en -source no es nuestra: no la toques.
+3. Despues de la prueba y del cierre, el PROMPT 56 otra vez (arriba; solo lee), en una ventana NUEVA de Copilot en la carpeta del migrado. Si sale limpio, el push del migrado. En PowerShell, en la carpeta del migrado:
 ---
 git status -sb
 ---
