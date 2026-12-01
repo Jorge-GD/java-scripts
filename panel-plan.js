@@ -547,26 +547,28 @@ window.PLAN = {
     "id": "cierre-2",
     "tipo": "comando",
     "comando": "cierre",
-    "nota": "Ahora."
+    "hecho": true,
+    "nota": "Hecho el 01-12: 5 commits juntados, cobertura 68 % (327 de 481 lineas), 8 avisos de buenas practicas."
    },
    {
     "id": "parent",
     "tipo": "espera",
-    "texto": "Ya, mientras acaba el cierre: Select-String del parent en el pom de rescate y en el de la referencia (comando en COMANDOS)."
+    "texto": "Ahora: Select-String del parent en el pom de rescate y en el de la referencia (comando en COMANDOS). Tarda segundos.",
+    "aLaVez": true
    },
    {
     "id": "p56",
     "tipo": "prompt",
     "prompt": "56",
     "aLaVez": true,
-    "nota": "Despues del cierre, en la carpeta del migrado y en una ventana nueva. Solo lee."
+    "nota": "Ahora, en la carpeta del migrado y en una ventana nueva. Solo lee."
    },
    {
     "id": "p66",
     "tipo": "prompt",
     "prompt": "66",
     "aLaVez": true,
-    "nota": "A la vez, en el clon bueno del configmap y en otra ventana nueva. Cubre CERT y saca PENDIENTE.md de git."
+    "nota": "Ahora, en la carpeta del configmap que dice el cierre y en otra ventana nueva. Cubre CERT y saca PENDIENTE.md de git."
    },
    {
     "id": "cobertura",
