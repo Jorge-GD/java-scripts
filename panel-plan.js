@@ -1085,7 +1085,8 @@ window.PLAN = {
    {
     "id": "push-migrado",
     "tipo": "espera",
-    "texto": "git push del migrado (PR 2) y el TEXTO DE LA PR, con la nota para el senior. Con el analisis nuevo de Sonar: cobertura (65 %) y menos de 50 Major."
+    "texto": "Push hecho el 01-12 (1801557, PR 2). Falta el TEXTO DE LA PR, con la nota para el senior, y el analisis nuevo de Sonar: cobertura (65 %) y menos de 50 Major.",
+    "hecho": true
    },
    {
     "id": "p71",
