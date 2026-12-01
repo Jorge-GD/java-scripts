@@ -279,7 +279,12 @@ Comprobacion final: una tabla CVE | severidad | dependencia | version | arreglad
 Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
 ---
 Paso B. Abre otra ventana NUEVA de Copilot, tambien en la carpeta del migrado. Pega el PROMPT 69, sin nada debajo. Mide cuanto costaria Spring Boot 4 en una copia que luego borra.
-Paso C. Cuando acaben, mandame tres fotos: la tabla del paso A, el final del paso B y el final de -Sonar. Con eso te digo el parent.
+Paso C. Cuando acabe -Sonar (al final saca los ficheros ATASCADO): la herramienta ya arregla los avisos de Javadoc. En esa misma PowerShell, en la carpeta de los scripts, actualizala y relanza solo los atascados, con el mismo xlsx de antes:
+---
+git pull
+.\rescate.ps1 -Repo "<carpeta del migrado>" -Sonar "<ruta del .xlsx>" -Reintentar
+---
+Paso D. Mandame tres fotos: la tabla del paso A, el final del paso B y el final del paso C. Con eso te digo el parent.
 
 BATCH 4
 El 61 ya esta: un commit en rescate (el codigo de salida). No encontro estado.json porque el prompt iba sin rellenar: en este batch cambia <migrado> y <batch> a mano hasta que el panel lo vea.

@@ -430,7 +430,7 @@ window.PLAN = {
    {
     "id": "sonar",
     "tipo": "espera",
-    "texto": "En curso: rescate.ps1 -Sonar (47 hallazgos a 18 en el lote 3). Dejalo acabar y mandame la foto del final."
+    "texto": "En curso: rescate.ps1 -Sonar (47 a 18; atascados dos ficheros por Javadoc). Dejalo acabar."
    },
    {
     "id": "pom-rescate",
@@ -450,6 +450,11 @@ window.PLAN = {
     "prompt": "69",
     "nota": "Paso B: otra ventana NUEVA de Copilot en la carpeta del migrado. Mide Spring Boot 4 en una copia que luego borra.",
     "aLaVez": true
+   },
+   {
+    "id": "sonar-reintentar",
+    "tipo": "espera",
+    "texto": "Paso C: cuando acabe -Sonar, git pull en la carpeta de los scripts y rescate.ps1 -Sonar con -Reintentar (COMANDOS, BATCH 3). Mandame la foto del final."
    },
    {
     "id": "parent",
