@@ -777,7 +777,7 @@ window.PLAN = {
    {
     "id": "casos-1",
     "tipo": "espera",
-    "texto": "R3: .\\paso.ps1 4 R3 -Seguido: los 12 casos distintos solos (unos 15 min); sigue con R4 y R5."
+    "texto": "R3: .\\paso.ps1 4 R3 -Seguido: los 12 casos distintos solos (unos 15 min); sigue con R4, R5 y R6."
    },
    {
     "id": "prueba-2",
@@ -792,15 +792,20 @@ window.PLAN = {
     "nota": "R5, si la prueba sale sin distintos. Lleva -ConfigMapSinInventario pre: cert toma los valores de negocio de pre."
    },
    {
+    "id": "trabajo",
+    "tipo": "espera",
+    "texto": "R6, despues del cierre (va con -Seguido): lo que hace trabajo en el original y en el migrado. FALTA o menos de la mitad se mira antes del push."
+   },
+   {
     "id": "p56",
     "tipo": "prompt",
     "prompt": "56",
-    "nota": "R6, despues del cierre. Uno solo. Lo que no sea codigo del migrado, al texto de la PR."
+    "nota": "R7, despues del cierre. Uno solo. Lo que no sea codigo del migrado, al texto de la PR."
    },
    {
     "id": "push-migrado",
     "tipo": "espera",
-    "texto": "R7 lo lanzas tu (paso.ps1 no hace push): rama nueva, push y PR. R8: el texto de la PR (el 72 con como se lanza cada job)."
+    "texto": "R8 lo lanzas tu (paso.ps1 no hace push): rama nueva, push y PR. R9: el texto de la PR (el 72 con como se lanza cada job)."
    },
    {
     "id": "p62",

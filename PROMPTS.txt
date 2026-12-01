@@ -2,7 +2,7 @@ QUE TOCA AHORA (se rehace al publicar; los dos primeros son los activos: los dem
 1. BATCH 1 (ls) [ACTIVO]: R4 (nuevo), R5 y C6 (git pull antes) y la foto del log de C5.
 2. BATCH 5 (le) [ACTIVO]: R11 (el trabajo del batch, original frente a migrado; solo lee). NO hagas R6 todavia. Despues, R6 y R7.
 3. BATCH 2 (cl): R4, R5, R10 y R12 a la vez (cada uno en su ventana); a la vez, C2 y luego C3.
-4. BATCH 3 (ba): R7 (mirar el codigo, 10 s) y C2 (push del configmap). El push del migrado NO: le falta el trabajo principal del batch.
+4. BATCH 3 (ba): R7 (mirar el codigo, 10 s) y C2 (push del configmap); despues R8 (el plan para portar; solo lee). El push del migrado NO: le falta el trabajo principal del batch.
 5. BATCH 4 (cs): R2. Listo para push: mvn test en verde, la prueba completa sin diferencias sin explicar y el configmap sin PENDIENTE en pre y pro.
 
 
@@ -359,7 +359,7 @@ git push
 Si git status no dice ahead, no hay nada que subir. Al acabar: la foto. Su PR se actualiza sola.
 
 BATCH 3 (ba)
-AHORA: R7 (mirar el codigo, 10 s) y C2 (push del configmap). El push del migrado NO: le falta el trabajo principal del batch.
+AHORA: R7 (mirar el codigo, 10 s) y C2 (push del configmap); despues R8 (el plan para portar; solo lee). El push del migrado NO: le falta el trabajo principal del batch.
 Hecho: las dos PR, Sonar, el 70 (Spring Boot 4), -Cobertura, la prueba completa, el cierre, el 56, R4, R5 (el migrado no procesa: sus pasos de proceso y de correo solo escriben un log), R6 (Java 21 y el CI, commit sin push) y C1 (el driver y el STS, commit sin push).
 
 == REPO DEL MIGRADO ==
@@ -373,6 +373,19 @@ Donde: PowerShell, en la carpeta de rescate.
 }
 ---
 Al acabar: la foto. Con ella el organizador y yo decidimos como se porta lo que falta.
+
+R8. El plan para portar lo que falta, pieza a pieza (solo lee; despues de R7).
+Donde: Copilot, ventana NUEVA, en la carpeta de rescate.
+---
+Solo lees: no cambies nada en ningun repo (no hagas commits en el repo del original y no deshagas el que hay).
+El migrado (esta carpeta) no hace el trabajo del batch: en sus dos tasklets, el paso de proceso y el de envio de correo solo escriben un log. El original (<original>) lee los ficheros en un chunk de lector, procesador y escritor. El escritor llama a un servicio que consulta la base de negocio por un DataSource de doble ejecucion (con su libreria del pom) para generar los asientos. El envio de correo lee de otra base la configuracion de destinatarios. Hay que portarlo tal cual (las mismas consultas, el mismo orden y los mismos textos, sin reescribir), con la forma de <carpeta de la referencia> (puertos, adaptadores y paquetes).
+1. La libreria del DataSource de doble ejecucion: su groupId, artifactId y version en el pom del original (fichero:linea); si esta en el pom de <carpeta de la referencia>; que versiones hay en el repositorio local de Maven (la carpeta .m2 del usuario) y de que version de Spring Boot y de Java depende cada una (su pom). Di si alguna vale con Java 21 y Spring Boot 4. Si no hay ninguna, dilo claro y no propongas otra cosa.
+2. Las piezas, en este orden: (1) la configuracion de la base de negocio (DataSource, libreria y propiedades) y el repositorio con sus consultas; (2) el servicio, el lector, el procesador y el escritor en los dos jobs, en lugar del paso que solo escribe un log; (3) el envio de correo, con la lectura de destinatarios de la otra base. De cada pieza: las clases del original (fichero:linea); los ficheros nuevos o cambiados en esta carpeta (ruta y paquete, segun la referencia); las dependencias del pom; las propiedades que lee, con su prefijo; y el test que la fija (copiado o adaptado de los tests del original si los hay, fichero:linea).
+3. La prueba completa: como crean las tablas los arneses de los dos lados (fichero:linea del esquema) y si algun caso siembra filas que devuelvan las tres consultas y la de destinatarios (el datos.sql de cada caso). Propon las semillas: que casos de cada job (los del camino normal), que tablas y que filas, para que el original genere asientos distintos de los del caso vacio. Las mismas semillas valen para los dos lados.
+Comprobacion final: la libreria (si vale o no, y con que version); una tabla pieza | ficheros del original | ficheros en rescate | pom | propiedades | test; y la lista de semillas por caso. Sin cambiar nada.
+Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
+---
+Al acabar: la foto del final. Con ella te doy la primera pieza.
 
 == CONFIGMAP ==
 C2. El push del configmap (ya; lleva el driver y el STS).
@@ -410,7 +423,7 @@ Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un 
 ---
 Al acabar: la foto del final. Si mvn test esta en verde y hay commit, R3 -Seguido.
 
-R3. Los casos distintos, solos (despues de R2; unos 15 min). Con -Seguido sigue con R4 y R5.
+R3. Los casos distintos, solos (despues de R2; unos 15 min). Con -Seguido sigue con R4, R5 y R6.
 Donde: PowerShell, en la carpeta java-scripts.
 ---
 & {
@@ -441,13 +454,41 @@ Donde: PowerShell, en la carpeta java-scripts.
 ---
 .\migracion.ps1 -Legacy "<original>" -Migrado "<migrado>" -Cierre -ConfigMapSinInventario pre
 ---
-Al acabar: la foto del final. Despues van a la vez R6 y C1.
+Al acabar: la foto del final. Con -Seguido sigue sola con R6. Despues van a la vez R7 y C1.
 
-R6. El PROMPT 56 (arriba; solo lee; despues de R5). Uno solo: se repite solo si arreglamos un fallo real del codigo.
+R6. Lo que hace trabajo en el original y en el migrado (solo lee; despues de R5; un minuto).
+Donde: PowerShell, en la carpeta java-scripts.
+---
+& {
+  # Solo lee. Cuenta, en src\main del original y del migrado, lo que hace trabajo de verdad (acceso a datos, lectores, escritores).
+  # Si el migrado tiene mucho menos que el original, puede faltar logica: no se hace push hasta mirarlo (B3, 01-12).
+  $lados = [ordered]@{ original = '<original>'; migrado = '<migrado>' }
+  $pat = 'JdbcTemplate|NamedParameterJdbcTemplate|@Repository|JpaRepository|CrudRepository|EntityManager|@Query|DataSource|ItemReader|ItemProcessor|ItemWriter|\bSELECT\b|\bINSERT\b|\bUPDATE\b|\bDELETE\b|MERGE INTO|JavaMailSender|MimeMessage|ChannelSftp|RestTemplate|WebClient|RestClient'
+  $tabla = @{}
+  foreach ($l in $lados.Keys) {
+    $raiz = Join-Path $lados[$l] 'src\main'
+    if (-not (Test-Path -LiteralPath $raiz)) { throw "No existe $raiz" }
+    $fs = @(Get-ChildItem -LiteralPath $raiz -Recurse -File | Where-Object { $_.Extension -in '.java', '.xml', '.sql' })
+    $lineas = 0; foreach ($f in $fs) { if ($f.Extension -eq '.java') { $lineas += @(Get-Content -LiteralPath $f.FullName).Count } }
+    $tabla["(lineas .java)|$l"] = $lineas
+    foreach ($m in @($fs | Select-String -Pattern $pat -AllMatches -CaseSensitive | ForEach-Object { $_.Matches })) { $k = "$($m.Value)|$l"; $tabla[$k] = 1 + [int]$tabla[$k] }
+  }
+  $nombres = @($tabla.Keys | ForEach-Object { $_.Split('|')[0] } | Sort-Object -Unique)
+  '{0,-28} {1,9} {2,9}' -f 'que', 'original', 'migrado'
+  foreach ($n in $nombres) {
+    $o = [int]$tabla["$n|original"]; $g = [int]$tabla["$n|migrado"]
+    $marca = ''; if ($o -gt 0 -and $g -eq 0) { $marca = '  <- FALTA en el migrado' } elseif ($o -ge 4 -and $g * 2 -lt $o) { $marca = '  <- menos de la mitad' }
+    '{0,-28} {1,9} {2,9}{3}' -f $n, $o, $g, $marca
+  }
+}
+---
+Al acabar: la foto de la tabla. Una fila con FALTA o menos de la mitad en algo que hace trabajo se mira antes del push.
+
+R7. El PROMPT 56 (arriba; solo lee; despues de R5). Uno solo: se repite solo si arreglamos un fallo real del codigo.
 Donde: Copilot, ventana NUEVA, en la carpeta del migrado.
 Al acabar: la foto. Lo que no sea codigo del migrado va al texto de la PR.
 
-R7. El push del migrado (despues de R6, si no hay fallo de codigo).
+R8. El push del migrado (despues de R7, si no hay fallo de codigo, y de R6 sin nada que mirar).
 Donde: PowerShell, en la carpeta del migrado.
 ---
 & {
@@ -468,7 +509,7 @@ Donde: PowerShell, en la carpeta del migrado.
 Si para por .github, si el push lo rechaza (behind o diverged) o si el 56 da otra rama base, para y mandame la foto. Si la rama ya tiene PR, gh dira que ya existe: vale, se actualiza sola.
 Al acabar: la foto.
 
-R8. El texto de la PR del migrado (el del 72 con como se lanza cada job; solo lee; despues de R7).
+R9. El texto de la PR del migrado (el del 72 con como se lanza cada job; solo lee; despues de R8).
 Donde: Copilot, ventana NUEVA, en la carpeta del migrado.
 ---
 Solo lee: sin cambios, sin commits y sin push. Escribe en espanol el texto de la PR de la rama de ahora contra su rama base, para el revisor, en menos de 40 lineas:
