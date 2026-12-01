@@ -649,19 +649,25 @@ window.PLAN = {
    {
     "id": "jackson",
     "tipo": "espera",
-    "texto": "R1: .\\paso.ps1 4 R1. Copilot en rescate: Jackson 3 en el codigo, un commit. Foto del resumen."
+    "texto": "Hecho el 01-12: Jackson 3 en 4 adaptadores REST y sus tests; mvn test en verde.",
+    "hecho": true
+   },
+   {
+    "id": "commit-r1",
+    "tipo": "espera",
+    "texto": "R2: .\\paso.ps1 4 R2 -Seguido. Mira que R1 dejo su commit y sigue solo con la prueba y el cierre."
    },
    {
     "id": "prueba-1",
     "tipo": "comando",
     "comando": "prueba",
-    "nota": "R2: .\\paso.ps1 4 R2, despues de R1. Unos 80 min. Foto del final."
+    "nota": "R3, despues de R2. Unos 80 min. Foto del final."
    },
    {
     "id": "cierre-1",
     "tipo": "comando",
     "comando": "cierre",
-    "nota": "R3: .\\paso.ps1 4 R3, si la prueba sale sin distintos. Lleva -ConfigMapSinInventario pre: cert toma los valores de negocio de pre."
+    "nota": "R4, si la prueba sale sin distintos. Lleva -ConfigMapSinInventario pre: cert toma los valores de negocio de pre."
    }
   ],
   "5": [

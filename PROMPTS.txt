@@ -3,7 +3,7 @@ QUE TOCA AHORA (se rehace al publicar; los dos primeros son los activos: los dem
 2. BATCH 1 (ls) [ACTIVO]: C1; cuando acabe, C2 y R2.
 3. BATCH 5 (le): R3 (la prueba) y, a la vez, C1 en otra ventana. Despues, R4.
 4. BATCH 2 (cl): R1 (segundos) y R2; a la vez, C1.
-5. BATCH 4 (cs): R1.
+5. BATCH 4 (cs): R2 (con -Seguido sigue solo con R3 y R4).
 
 
 PROMPT 56 (antes del push; abre Copilot en la carpeta del migrado; solo lee)
@@ -336,25 +336,25 @@ Donde: Copilot, ventana NUEVA, en la carpeta del configmap.
 Al acabar: copia su resultado en la descripcion de la PR del configmap.
 
 BATCH 4 (cs)
-AHORA: R1.
-Hecho: el test del migrado ya arranca todos los jobs (5 de 6 casos iguales, sin cambios en src). Queda un fallo de codigo: un adaptador REST con Jackson 2 en Spring Boot 4.
+AHORA: R2 (con -Seguido sigue solo con R3 y R4).
+Hecho: R1, Jackson 3 en 4 adaptadores REST y sus tests, el pom sin Jackson 2 fijado, mvn test en verde. El correo raro es como lee el adjunto cada arnes, no un cambio del batch.
 
 == REPO DEL MIGRADO ==
-R1. Jackson 3 en el codigo (y la duda del correo, sin cambiar nada).
-Donde: Copilot, ventana NUEVA, en la carpeta de rescate.
+R2. Que R1 dejo su commit y rescate esta limpio (segundos).
+Donde: PowerShell, en la carpeta de rescate.
 ---
-El migrado esta en Spring Boot 4, que trae Jackson 3 (paquete tools.jackson). Un adaptador REST del batch sigue con com.fasterxml.jackson.databind.JsonNode (Jackson 2) y su job acaba FAILED con un error InvalidDefinition de Jackson al leer la respuesta. Arreglalo aqui, en la rama de rescate, sin cambiar lo que hace el batch. Sin push. No hagas commits en el repo del original ni en el de referencia, y no deshagas los commits que hay. No toques la carpeta del migrado (<migrado>).
-1. Antes de tocar nada: git status limpio (si no, para y dimelo).
-2. Todos los usos de Jackson 2 en src/main y src/test (com.fasterxml.jackson.databind, com.fasterxml.jackson.core y com.fasterxml.jackson.datatype; fichero:linea) y las dependencias de Jackson del pom. Las anotaciones com.fasterxml.jackson.annotation siguen igual en Jackson 3: no las cambies.
-3. Pasa cada uso a Jackson 3 como lo hace la referencia (<carpeta de la referencia>, fichero:linea). Si la referencia no lo usa, sigue la guia de migracion a Jackson 3 de Spring Boot 4. Quita del pom las versiones de Jackson 2 fijadas a mano, si las hay. No cambies lo que lee ni lo que escribe el batch, y no borres ni desactives tests.
-4. mvn -B test en verde y un solo commit: git add de cada fichero que has cambiado, por su ruta.
-5. Sin cambiar nada mas: en la prueba local, un correo del original lleva dos caracteres raros donde el migrado escribe una i con tilde, y el arnes del migrado (<migrado>\migracion-*\prueba-local\arnes\migrado, metodo normalizeText) se ajusto para imitar al original. Dime de donde sale ese texto (fichero:linea en el original y aqui), con que juego de caracteres lo lee cada uno, si el original en el servidor lo enviaria igual de mal, y que transforma exactamente normalizeText (fichero:linea) y si puede tapar otra diferencia.
-Comprobacion final: primero, en una linea, cuantos ficheros has cambiado y si mvn test esta en verde. Despues: git log -3 --oneline, git status y una tabla de los cambios (fichero | que cambia | como lo hace la referencia, fichero:linea).
-Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
+& {
+  git log -3 --oneline
+  if ($LASTEXITCODE -ne 0) { throw 'git fallo' }
+  $sucio = git status --porcelain --untracked-files=no
+  if ($LASTEXITCODE -ne 0) { throw 'git fallo' }
+  if ($sucio) { $sucio; throw 'Hay cambios sin commit en rescate: para y mandame la foto' }
+  'Rescate limpio.'
+}
 ---
-Al acabar: la foto del resumen.
+Al acabar: si para, la foto. Si no, sigue con R3. Para lanzar los tres seguidos: .\paso.ps1 4 R2 -Seguido
 
-R2. La prueba completa (despues de R1).
+R3. La prueba completa (despues de R2).
 Donde: PowerShell, en la carpeta java-scripts.
 ---
 .\prueba-local.ps1 -Legacy "<original>" -Migrado "<migrado>"
@@ -362,7 +362,7 @@ Donde: PowerShell, en la carpeta java-scripts.
 Mientras corre (unos 80 min): nada de Copilot ni de git en la carpeta de rescate.
 Al acabar: la foto del final.
 
-R3. El cierre (despues de R2, si sale sin distintos).
+R4. El cierre (despues de R3; se para solo si hay distintos).
 Donde: PowerShell, en la carpeta java-scripts.
 ---
 .\migracion.ps1 -Legacy "<original>" -Migrado "<migrado>" -Cierre -ConfigMapSinInventario pre
