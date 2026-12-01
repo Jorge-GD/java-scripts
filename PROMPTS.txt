@@ -1,6 +1,6 @@
 QUE TOCA AHORA (se rehace al publicar; los dos primeros son los activos: los demas, solo cuando los activos esperan algo largo)
 1. BATCH 3 (ba) [ACTIVO]: git pull; despues, a la vez, R3 (el PROMPT 56) y C1 (todas las propiedades para pre; solo lee).
-2. BATCH 1 (ls) [ACTIVO]: R2; despues, C4.
+2. BATCH 1 (ls) [ACTIVO]: C4 y, a la vez, R3.
 3. BATCH 5 (le): R5 (el 56) y, a la vez, C3 (texto de la PR 1). Despues, R6 y R7.
 4. BATCH 2 (cl): git pull y R1 (segundos); despues, R2 (una vez) y C1.
 5. BATCH 4 (cs): R2 (con -Seguido sigue solo con R3 y R4).
@@ -115,18 +115,11 @@ Si el cierre para por un conflicto: abre una ventana nueva de Copilot en la carp
 TEXTO DE LA PR: ahora es el PROMPT 72 (arriba).
 
 BATCH 1 (ls)
-AHORA: R2; despues, C4.
-Hecho: -Sonar y S3749 (2 commits en rescate); la prueba completa (42 iguales, 0 distintos, 13 sin probar); el configmap, revisado y subido (su PR se actualiza sola).
+AHORA: C4 y, a la vez, R3.
+Hecho: -Sonar y S3749 (2 commits en rescate); la prueba completa (42 iguales, 0 distintos, 13 sin probar); el cierre (rescate juntado; respeto el configmap); el configmap subido.
 
 == REPO DEL MIGRADO ==
-R2. El cierre.
-Donde: PowerShell, en la carpeta java-scripts.
----
-.\migracion.ps1 -Legacy "<original>" -Migrado "<migrado>" -Cierre
----
-Al acabar: la foto del final.
-
-R3. El PROMPT 56 otra vez (arriba; solo lee).
+R3. El PROMPT 56 otra vez (arriba; solo lee), a la vez que C4.
 Donde: Copilot, ventana NUEVA, en la carpeta del migrado.
 Al acabar: la foto. Si sale limpio, R4.
 
@@ -150,21 +143,29 @@ Donde: Copilot, ventana NUEVA, en la carpeta del migrado.
 Al acabar: pegalo en la descripcion de la PR y anade, si no sale, que el test nuevo del mapper de persistencia fija dos comportamientos que parecen un error (un null sin comprobar y unas fechas que se pierden al pasar a dominio) y que los revise el senior; y tambien, si no sale, que 13 casos quedan sin probar en local (perfiles, varios pasos y una ejecucion que no acaba bien) y se prueban en pre; y como se lanza cada job: una ejecucion por job con SPRING_PROFILES_ACTIVE=<entorno>,<perfil del job> (la lista, en la PR del configmap). Mandame la foto.
 
 == CONFIGMAP ==
-C4. Como se lanza cada job, en PENDIENTE.md (despues de R2: el cierre toca el configmap).
+C4. Los 4 avisos del cierre, sus hallazgos y PENDIENTE.md (despues de R2).
 Donde: Copilot, ventana NUEVA, en la carpeta del configmap.
 ---
-Solo lee el repo y el codigo; solo escribes PENDIENTE.md, que esta fuera de git: no lo anadas a ningun commit. Sin commits y sin push. No hagas commits en el repo del original y no deshagas el que hay.
-El batch elige el job por perfil de Spring. El original lo lanzaba con un script por job que exporta el perfil y ejecuta el JAR sin argumentos. El migrado, sin perfil de negocio, no arranca ningun job, y con dos perfiles de negocio a la vez el contexto no arranca.
-Anade a PENDIENTE.md una seccion Lanzamiento, para la plataforma:
-1. Una fila por job: perfil | script del original que lo lanzaba (en <original>, fichero:linea) | donde lo define el migrado (en <carpeta del migrado>, fichero:linea).
-2. Cada ejecucion arranca con SPRING_PROFILES_ACTIVE=<entorno>,<perfil del job>, con un solo perfil de negocio. Si este repo ya pone spring.profiles.active o SPRING_PROFILES_ACTIVE (fichero:linea), di que la ejecucion suma el perfil del job a ese valor, sin quitarlo.
-3. Cuando corre cada job (dia y hora), si el original lo dice en algun sitio (crontab, script o documentacion, fichero:linea); si no, que lo diga la plataforma.
-Comprobacion final: la seccion tal cual, git status limpio (PENDIENTE.md no sale) y git log --oneline -3.
+Estas en el repo de configmap del batch, en la rama de su PR. Sin push. Antes de nada: git status -sb limpio y git log --oneline origin/main..HEAD -- .github vacio; si no, para y dimelo. No toques nada de .github. No hagas commits en el repo del original y no deshagas el que hay. El inventario del original esta en la clave inventario del fichero datos\configmap.json que esta en la carpeta migracion-* dentro de <carpeta del migrado>, y sus valores por entorno, en entornos[].variables.
+El cierre acaba de reescribir PENDIENTE.md con 4 avisos y 10 hallazgos de la revision. Arregla en el configmap, en pre, pro y cert (cert como pre):
+1. Aviso codigo-sin-valor: el migrado lee una propiedad con la URI de la base documental (el aviso dice cual y su fichero:linea) que el configmap no pone; y el aviso inventario-sin-destino dice que la clave del inventario tiene otro nombre (en Spring Boot 4 esas propiedades cambiaron de prefijo, de spring.data.* a spring.*). Haz que la URI llegue a la propiedad que lee el codigo, desde el Secret propio de la base (el que ya hay, no el del SFTP), con el mismo patron que las otras claves que salen de un Secret (fichero:linea). Quita lo que quede con el nombre viejo si ya no lo lee nadie.
+2. Avisos inventario-sin-destino del correo (host y puerto, en pre y pro): mira como envia el correo el migrado (JavaMailSender con spring.mail, otra propiedad o un servicio, fichero:linea). Si los lee, directo o por la autoconfiguracion de Spring Boot, ponlos con el valor exacto del inventario, cert como pre. Si usa otra cosa, dime cual y que valor le llega en cada entorno.
+3. Los 10 hallazgos de la revision: para cada uno, si es de este repo y se arregla con un dato del inventario o de la referencia, arreglalo; si no, dime por que queda.
+4. PENDIENTE.md: comprueba que sigue diciendo, para la plataforma, el Secret propio de la base (nombre y claves username, password y uri) y, del SFTP, el host, el fichero de claves del servidor, el puerto y si sigue activo; si falta, anadelo. Anade una seccion Lanzamiento: el batch elige el job por perfil de Spring (el original lo lanzaba con un script por job que exporta el perfil y ejecuta el JAR sin argumentos; el migrado, sin perfil de negocio, no arranca ningun job, y con dos a la vez no arranca). Una fila por job: perfil | script del original (en <original>, fichero:linea) | donde lo define el migrado (fichero:linea). Cada ejecucion arranca con SPRING_PROFILES_ACTIVE=<entorno>,<perfil del job>, con un solo perfil de negocio; si este repo ya pone el perfil de entorno (fichero:linea), la ejecucion le suma el del job. Y cuando corre cada job, si el original lo dice (crontab, script o documentacion, fichero:linea).
+Un commit con 1, 2 y 3; PENDIENTE.md esta fuera de git y no va en el commit. Sin push.
+Comprobacion final: una tabla aviso o hallazgo | que has hecho | fichero:linea; PENDIENTE.md tal cual; git log --oneline origin/main..HEAD -- .github vacio, git status limpio y git log --oneline -3.
 Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
 ---
-Al acabar: la foto de la seccion. Despues, C5.
+Al acabar: la foto del final y la del resumen de PENDIENTE.md. Despues, C5.
 
-C5. El PROMPT 72 (texto de la PR; solo lee), despues de C4.
+C5. El push del configmap (despues de C4).
+Donde: PowerShell, en la carpeta del configmap.
+---
+git push
+---
+Al acabar: la foto (su PR se actualiza sola). Despues, C6.
+
+C6. El PROMPT 72 (texto de la PR; solo lee), despues de C5.
 Donde: Copilot, ventana NUEVA, en la carpeta del configmap.
 Al acabar: pegalo en la descripcion de la PR del configmap y mandame la foto.
 

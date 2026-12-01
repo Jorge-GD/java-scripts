@@ -203,7 +203,8 @@ window.PLAN = {
     "id": "cierre-5",
     "tipo": "comando",
     "comando": "cierre",
-    "nota": "Despues de la prueba: otro cierre; mirar que ningun commit toque .github en el configmap."
+    "hecho": true,
+    "nota": "Hecho el 01-12: rescate juntado; respeto el configmap; 4 avisos (URI de la base con el prefijo de Boot 4 y el correo sin valor)."
    },
    {
     "id": "como-se-elige",
@@ -214,12 +215,14 @@ window.PLAN = {
    {
     "id": "lanzamiento-c4",
     "tipo": "espera",
-    "texto": "Despues del cierre: la seccion Lanzamiento en PENDIENTE.md (C4) y el texto de la PR del configmap (C5)."
+    "texto": "Ahora (C4): los 4 avisos del cierre, los 10 hallazgos y PENDIENTE.md con el lanzamiento; despues push (C5) y texto de la PR (C6).",
+    "aLaVez": true
    },
    {
     "id": "p56-2",
     "tipo": "espera",
-    "texto": "Despues del cierre: paso R3, el PROMPT 56 otra vez en el migrado (solo lee)."
+    "texto": "Ahora (R3), a la vez que C4: el PROMPT 56 otra vez en el migrado (solo lee).",
+    "aLaVez": true
    },
    {
     "id": "push-2",
