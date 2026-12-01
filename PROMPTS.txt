@@ -230,7 +230,7 @@ El push te da un enlace para crear la PR: abrelo y pon como base main. Su texto:
 
 BATCH 3
 Hecho: el 67 se paro en el punto 2, como debe, sin commit. El parent de la referencia sube Spring Boot 3.5 a 4.0, Spring Batch 5 a 6 y Spring Framework 6 a 7. rescate.ps1 -Sonar va por el lote 3 (47 hallazgos a 20).
-1. Deja que -Sonar acabe: en este batch son 47 hallazgos, pocos, asi que no hace falta pararlo para el filtro nuevo de SonarSeveridades. No escribas en la ventana del 67: va en la misma carpeta de rescate que -Sonar.
+1. Deja que -Sonar acabe: va con el filtro por defecto, que es el que vale (Bug, Vulnerability, Blocker, Critical y Major). No escribas en la ventana del 67: va en la misma carpeta de rescate que -Sonar.
 2. Ahora, en una PowerShell nueva, en la carpeta de rescate (solo lee):
 ---
 git --no-optional-locks log --oneline -6
