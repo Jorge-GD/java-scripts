@@ -275,6 +275,11 @@ window.PLAN = {
     "aLaVez": true
    },
    {
+    "id": "reintentar-b2",
+    "tipo": "espera",
+    "texto": "Cuando acabe el -Sonar: la foto del final, git pull y -Sonar con -Reintentar (COMANDOS, BATCH 2, paso 1)."
+   },
+   {
     "id": "claves-sftp",
     "tipo": "espera",
     "texto": "A la vez, en la ventana del configmap: el texto del paso 2 (COMANDOS, BATCH 2): quitar los <PENDIENTE> de las claves del servidor SFTP.",

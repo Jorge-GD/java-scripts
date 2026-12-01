@@ -244,6 +244,10 @@ En el Sonar de este batch solo hay la rama main, y si es el codigo migrado: lo d
 - En PowerShell, en la carpeta java-scripts:
 .\rescate.ps1 -Repo "<carpeta del migrado>" -Sonar "<ruta del .xlsx>"
 Dejalo correr. Mientras corre, nada de Copilot en la carpeta de rescate.
+- Cuando acabe, mandame la foto del final ("Faltan N de Sonar"). No hagas git pull mientras corre. Despues, en PowerShell, en la carpeta java-scripts (repite solo los ficheros atascados con el Javadoc):
+git pull
+.\rescate.ps1 -Repo "<carpeta del migrado>" -Sonar "<ruta del .xlsx>" -Reintentar
+Y la foto de su final.
 2. A la vez, en la ventana de Copilot del configmap (la del texto 2), este texto:
 ---
 La lista de claves del servidor SFTP ha quedado con <PENDIENTE> en los tres entornos: asi el despliegue le daria ese texto como valor. Mira en el codigo del migrado que hace con ese valor vacio (su valor por defecto) y cita fichero:linea. Si con el vacio no comprueba la clave del servidor, como el original, que no tenia esa clave: quita esas tres lineas para que use el vacio por defecto, en un commit sin PENDIENTE.md, y apuntalo en PENDIENTE.md para la PR. Si con el vacio falla, no cambies nada y dimelo. No hagas push.
