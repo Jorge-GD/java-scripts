@@ -138,34 +138,24 @@ Y la foto de su final.
 7. Sin prisa: en Sonar, Issues (Major y Code Smell), en Rule, pulsa "@Deprecated code marked for removal" (19) y mandame la foto de la lista.
 
 BATCH 3 (ba)
-Hecho: las dos PR, Sonar (46 de 47), el 70 (Spring Boot 4.0.8, 34 tests en verde) y cert del configmap con las rutas de pre (sin push).
-Paso R1. Ahora, en la ventana de Copilot del 70 (carpeta de rescate), pega esto. Mira si el codigo depende de las tres barras (///) de las rutas; si no, el CM5 las deja en una sola /:
+Hecho: las dos PR, Sonar (46 de 47), el 70 (Spring Boot 4.0.8, 34 tests en verde), el R1 (el codigo lee igual /// que /; el lote 10 no cambia claves) y el CM4 (clave del driver renombrada; no hay otra base de datos). Configmap: 3 commits sin push.
+Paso R2. Ahora, en la ventana de Copilot del 70 (carpeta de rescate), pega esto. El configmap dice que el inventario no usa la carpeta de entrada que tiene ahora; hay que ver el valor de verdad:
 ---
-Dos comprobaciones mas. Solo lees: no cambies nada.
-1. Si no la hiciste: la tabla del punto 2 de antes (commit "rescate(sonar): lote 10"; prefijo de cada @ConfigurationProperties y nombre de cada clave, antes y despues).
-2. En el configmap, las rutas de fichero (file.input, file.output, file.backup) y las del SFTP empiezan por tres barras (///), como en el inventario del original. Dime donde lee el migrado cada una (fichero:linea) y que hace con el valor: Path o File, Resource o URL, ruta remota del SFTP, o lo compara o concatena como texto. Dime si con /// funciona igual que con una sola barra en Linux. Mira tambien como las usaba el original (solo lees; no hagas commits en el repo del original y no deshagas el que hay). Si alguna no funciona igual, dime el cambio minimo en el codigo, sin hacerlo.
-Comprobacion final: la tabla del 1 (clave | antes | despues) y la del 2 (clave | fichero:linea | uso | con /// funciona igual: si o no) y git status limpio.
+Solo lees, no cambies nada (no hagas commits en el repo del original y no deshagas el que hay). Las rutas del configmap tienen que ser las del inventario del original. Copia tal cual el valor de cada ruta en el inventario del original (el application.properties que citaste, lineas 70-73, y donde esten las del SFTP), en pre y en pro: la de entrada (file.input o la clave que usaba el original para lo mismo), la de salida, la de copia y las tres del SFTP. Si el inventario no tiene alguna, dilo.
+Comprobacion final: una tabla ruta | pre | pro | fichero:linea y git status limpio.
 Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
 ---
 Mandame la foto.
-Paso CM4. A la vez, en la ventana de Copilot del configmap: borra lo que tenias escrito abajo (el SFTP no necesita las ///; el CM5 las quita) y pega esto:
+Paso CM5. A la vez, en la ventana de Copilot del configmap, pega esto:
 ---
-Tres cosas:
-1. El migrado renombra una clave al pasar a Spring Boot 4: spring.batch.datasource.driver-class pasa a ser spring.batch.datasource.driver-class-name. Mira si este repo la pone en algun entorno: git grep -n -i -E "driver.?class". Si la pone, renombrala en todos los entornos con el mismo valor: un commit, sin push. Si no, no cambies nada. Las tres barras (///) de las rutas, por ahora, como estan.
-2. Solo lees: el file.input de pre (y ahora de cert) apunta a una carpeta con el nombre de otro proceso. Dime si el inventario del original lo tiene igual (fichero:linea).
-3. Solo lees: el migrado usa alguna base de datos ademas de la de Spring Batch (otro DataSource, spring.datasource, JdbcTemplate o repositorios)? Si la usa, dime de donde saca este repo su URL, su usuario y su contrasena en cada entorno (fichero:linea).
-Comprobacion final: la salida del git grep, la linea del inventario del file.input, la respuesta del 3 con fichero:linea, git status limpio y git log --oneline -3.
+Dos cosas:
+1. Cambio acordado para todos los batch: las rutas que empiezan por /// pasan a empezar por una sola /, en pre, pro y cert, en las rutas de fichero y en las del SFTP. Es la misma carpeta: en Linux, ///x es lo mismo que /x. No cambies nada mas: ni el resto de la ruta ni los Secrets. Un commit, sin push.
+2. Solo lees: las rutas del SFTP (entrada, salida y copia) en cert y en pre, para ver si coinciden.
+Comprobacion final: una tabla clave | entorno | antes | ahora, git grep -n "///" (no debe salir ninguna ruta), la tabla del 2 (clave | cert | pre), git status limpio y git log --oneline -3.
 Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
 ---
-Mandame la foto. Todavia no hagas git push del configmap: va despues del CM5.
-Paso CM5. Cuando te diga que el R1 esta bien (el codigo no depende de las tres barras), en la misma ventana del configmap, pega esto:
----
-Cambio acordado para todos los batch: las rutas que empiezan por /// pasan a empezar por una sola /, en pre, pro y cert, en las rutas de fichero y en las del SFTP. Es la misma carpeta: en Linux, ///x es lo mismo que /x. No cambies nada mas: ni el resto de la ruta ni los Secrets. Un commit, sin push.
-Comprobacion final: una tabla clave | entorno | antes | ahora, git grep -n "///" (no debe salir ninguna ruta), git status limpio y git log --oneline -3.
-Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
----
-Mandame la foto. Despues, si no hay otra base de datos: en una PowerShell en la carpeta del configmap, git push (la PR del configmap se actualiza sola).
-Paso D. Cuando acabe el R1 (Copilot y rescate.ps1 nunca a la vez en la carpeta de rescate): a la vez, la prueba completa y -Cobertura; despues el cierre y git push en la carpeta del migrado (la PR se actualiza sola). Si el cierre cambia el configmap: git push en su carpeta; si GitHub lo rechaza, mandame la foto. No uses los git merge que saca rescate.ps1 al final: eso lo hace el cierre.
+Mandame la foto. Todavia no hagas git push del configmap: te digo cuando, al ver la foto del R2.
+Paso D. Cuando acabe el R2 (Copilot y rescate.ps1 nunca a la vez en la carpeta de rescate): a la vez, la prueba completa y -Cobertura; despues el cierre y git push en la carpeta del migrado (la PR se actualiza sola). Si el cierre cambia el configmap: git push en su carpeta; si GitHub lo rechaza, mandame la foto. No uses los git merge que saca rescate.ps1 al final: eso lo hace el cierre.
 Configmap: cuando quieras, en la ventana de Copilot del configmap, el TEXTO DE LA PR (arriba, antes de BATCH 1), y pegalo en la descripcion de su PR.
 
 BATCH 4 (cs)

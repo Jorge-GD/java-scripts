@@ -444,13 +444,19 @@ window.PLAN = {
    {
     "id": "r1",
     "tipo": "espera",
-    "texto": "Ahora, paso R1: en la ventana del 70, las claves del lote 10 y como lee el codigo las rutas con tres barras. Solo lee."
+    "texto": "Hecho el 01-12: el codigo lee igual /// que / (Path y SFTP); el lote 10 no cambia claves ni prefijos.",
+    "hecho": true
+   },
+   {
+    "id": "r2",
+    "tipo": "espera",
+    "texto": "Ahora, paso R2: en la ventana del 70, el valor exacto de cada ruta en el inventario del original. Solo lee."
    },
    {
     "id": "prueba-4",
     "tipo": "comando",
     "comando": "prueba",
-    "nota": "Cuando acabe el R1: una sola prueba para Sonar y el 70. Mira que los jobs lean las propiedades de la clase que partio el lote 10: un prefijo mal puesto da un valor vacio sin error."
+    "nota": "Cuando acabe el R2: una sola prueba para Sonar y el 70. Mira que los jobs lean las propiedades de la clase que partio el lote 10: un prefijo mal puesto da un valor vacio sin error."
    },
    {
     "id": "cobertura",
@@ -496,13 +502,14 @@ window.PLAN = {
    {
     "id": "cm-claves",
     "tipo": "espera",
-    "texto": "A la vez que el R1, paso CM4: en la ventana del configmap, la clave del datasource que renombra el 70 y si hay otra base de datos. Sin push.",
-    "aLaVez": true
+    "texto": "Hecho el 01-12: el configmap ponia la clave del driver; renombrada en los tres entornos. No hay otra base de datos.",
+    "hecho": true
    },
    {
     "id": "cm-barras",
     "tipo": "espera",
-    "texto": "Paso CM5, cuando te lo diga tras el R1: las rutas con /// pasan a una sola / en el configmap; despues git push en su carpeta."
+    "texto": "A la vez que el R2, paso CM5: las rutas con /// pasan a una sola / en el configmap. Sin push hasta ver el R2.",
+    "aLaVez": true
    },
    {
     "id": "texto-pr-cm",
