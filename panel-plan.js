@@ -577,23 +577,36 @@ window.PLAN = {
    {
     "id": "arreglos-lista",
     "tipo": "espera",
-    "texto": "Ahora, paso R4 (solo lee, en la carpeta java-scripts): de cada aviso del 56 y de la tabla, si es real, su prueba y su arreglo. Sin push todavia."
+    "texto": "Hecho el 01-12 (26 min): reales: Java 17 en el despliegue, marcadores en el CI, el nombre de la variable del driver; por ver: la base de negocio del original y la clave del STS; el resto, falsa alarma o para el texto de la PR.",
+    "hecho": true
+   },
+   {
+    "id": "base-negocio",
+    "tipo": "espera",
+    "texto": "Ahora, paso R5 (solo lee, en rescate), a la vez que R6 y C1: si los jobs del original usan su base de negocio y si el migrado lo hace igual.",
+    "aLaVez": true
+   },
+   {
+    "id": "java21-ci",
+    "tipo": "espera",
+    "texto": "Ahora, paso R6 (en la carpeta del migrado, sin tocar el codigo), a la vez que R5 y C1: Java 21 en el Dockerfile y el CD, y los marcadores del CI. Commit sin push.",
+    "aLaVez": true
    },
    {
     "id": "push-app-2",
     "tipo": "espera",
-    "texto": "Paso R5: despues de los arreglos (otro 56 solo si hay arreglo de codigo), git push en la carpeta del migrado: la PR se actualiza sola."
+    "texto": "Paso R7: despues de R5 y R6 (si R5 pide arreglo de codigo: arreglo, otro cierre y otro 56), git push en la carpeta del migrado: la PR se actualiza sola."
    },
    {
     "id": "p72-app",
     "tipo": "prompt",
     "prompt": "72",
-    "nota": "Paso R6, despues del push: en una ventana NUEVA en la carpeta del migrado; copia su resultado en la descripcion de su PR."
+    "nota": "Paso R8, despues del push: en una ventana NUEVA en la carpeta del migrado; copia su resultado en la descripcion de su PR."
    },
    {
     "id": "push-cm-2",
     "tipo": "espera",
-    "texto": "Paso C2: despues de los arreglos del configmap, git push en su carpeta. Si GitHub lo rechaza, mandame la foto."
+    "texto": "Paso C2: despues de C1, git push en la carpeta del configmap. Si GitHub lo rechaza, mandame la foto."
    },
    {
     "id": "cm-rutas",
@@ -642,6 +655,12 @@ window.PLAN = {
     "tipo": "espera",
     "texto": "Hecho el 01-12 (13,4 min): 4 secretos por pedir; las claves sin destino no las lee el original; para pre: el driver, el perfil, el Secret del SFTP y otra clave de la plataforma (por ver en R4).",
     "hecho": true
+   },
+   {
+    "id": "cm-driver",
+    "tipo": "espera",
+    "texto": "Ahora, paso C1, a la vez que R5 y R6: renombrar la variable del driver a la que lee el migrado, y la del STS en pre y pro si es de la plataforma. Commit sin push.",
+    "aLaVez": true
    },
    {
     "id": "p72-cm",
