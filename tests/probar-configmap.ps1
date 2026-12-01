@@ -2110,6 +2110,34 @@ $Pruebas['cierre (b3) inventario-sin-destino: una clave que el migrado lee como 
   Igual 'solo avisa de otra.huerfana' 'otra.huerfana' (Claves-De @(Avisos-De $e 'inventario-sin-destino'))
 }
 
+$Pruebas['cierre (b4) inventario-sin-destino: solo avisa una a una de las claves que el original lee (codigo, sus propiedades, getenv, prefijos y las de Spring); las demas van en un aviso con cuantas son'] = {
+  $e = Nuevo-Escenario 'cierre-b4'
+  Planes-Buenos $e
+  Escribe $e.Original 'src/main/java/acme/Viejo.java' "package acme;`n@ConfigurationProperties(prefix = `"leida.prefijo`")`npublic class Viejo {`n  @Value(`"`${leida.valor}`") String a;`n  String b = System.getenv(`"LEIDA_ENV_VAR`");`n}`n"
+  Escribe $e.Original 'src/main/resources/application.properties' "del.original=7`nnegocio.url=`${url.negocio}`n"
+  $relleno = (1..10 | ForEach-Object { 'relleno.k{0:d2}=1' -f $_ }) -join "`n"
+  Anade-Inventario $e 'PRE' ("huerfana.clave=1`nleida.valor=2`nleida.prefijo.x=3`nspring.data.base.uri=4`nleida.env.var=5`ndel.original=6`nurl.negocio=8`nmas.huerfana=9`n" + $relleno)
+  Anade-Inventario $e 'PRO' 'otra.huerfana=zz'
+  $x = Corre $e
+  Igual 'sale con 0' 0 $x.R.Codigo
+  $a = @(Avisos-De $e 'inventario-sin-destino')
+  Igual 'una a una, las que lee el original' 'del.original,leida.env.var,leida.prefijo.x,leida.valor,spring.data.base.uri,url.negocio' (Claves-De @($a | Where-Object { $_.clave }))
+  $resto = @($a | Where-Object { -not $_.clave })
+  Igual 'y un solo aviso con las demas' 1 $resto.Count
+  Igual 'con cuantas son y las diez primeras' '13 claves del inventario que el original no lee (ni su codigo ni sus propiedades): no se comprueban una a una (huerfana.clave, mas.huerfana, otra.huerfana, relleno.k01, relleno.k02, relleno.k03, relleno.k04, relleno.k05, relleno.k06, relleno.k07 y 3 mas)' $resto[0].mensaje
+}
+
+$Pruebas['cierre (b5) inventario-sin-destino: si el original no tiene codigo en src/main/java no se filtra nada'] = {
+  $e = Nuevo-Escenario 'cierre-b5'
+  Planes-Buenos $e
+  Escribe $e.Original 'pom.xml' "<project/>`n"
+  Escribe $e.Original 'src/main/resources/application.properties' "otra.cosa=1`n"
+  Anade-Inventario $e 'PRE' "huerfana.clave=1`notra.huerfana=2"
+  $x = Corre $e
+  Igual 'sale con 0' 0 $x.R.Codigo
+  Igual 'avisa de las dos, una a una' 'huerfana.clave,otra.huerfana' (Claves-De @(Avisos-De $e 'inventario-sin-destino'))
+}
+
 $Pruebas['cierre (b2) inventario-sin-destino: si la IA no empareja ninguna variable no se comprueba y sale un solo aviso'] = {
   $e = Nuevo-Escenario 'cierre-b2'
   $sinSecreta = @('env.cliente', 'env.lote-pedidos-endpoint', 'env.reintentos', 'env.ruta-entrada', 'env.url-auth')

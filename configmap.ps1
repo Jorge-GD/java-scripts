@@ -30,7 +30,7 @@ y para PowerShell 7.
       script sin IA ni en un comentario) sale 'a mano' (configmap.json: estado 'a mano'; PENDIENTE.md: puesto a mano, compruebalo).
       PENDIENTE.md dice ademas que variables con ${X:defecto} siguen pendientes y ninguna referencia pone (Get-ConDefectoConfigMap): solo informa, no cambia ningun fichero.
       Comprobaciones sin IA (Get-ComprobacionesConfigMap): al final, avisos (nunca cambian el codigo de salida ni hacen fallar la fase) en datos\comprobaciones-configmap.json, en
-      PENDIENTE.md y en pantalla (con 'Ya existe', solo leen la carpeta que hay y dejan su fichero en datos): codigo-sin-valor, inventario-sin-destino, ruta-sftp, fijo-pre-pro, sobra y ruta-local. Un nombre de variable del configmap sale de una linea
+      PENDIENTE.md y en pantalla (con 'Ya existe', solo leen la carpeta que hay y dejan su fichero en datos): codigo-sin-valor, inventario-sin-destino (una a una, solo las claves que lee el original; las demas, en un aviso con cuantas son), ruta-sftp, fijo-pre-pro, sobra y ruta-local. Un nombre de variable del configmap sale de una linea
       'algo.variables.<nombre>=valor' o de un '"variable":"<nombre>"' (Read-VariablesEntornoConfigMap).
 
   Guardas (las comprueba el script, siempre)
@@ -1326,9 +1326,33 @@ function Get-AvisosCodigoSinValorConfigMap($Lecturas, $Conocidas, $Config) {
   return $res.ToArray()
 }
 
+# Lo que lee el original, en claves canonicas sin [n]: ${...}, getProperty, @ConfigurationProperties y @ConditionalOnProperty de
+# src/main/java y src/main/resources, System.getenv y las claves de sus propiedades. $null si no hay original o no tiene ningun .java
+# en src/main/java: entonces no se filtra nada (B3, 01-12: 102 avisos de claves que el original no lee).
+function Get-LecturasOriginalConfigMap([string]$Original) {
+  if (-not $Original -or -not (Test-Path -LiteralPath $Original -PathType Container)) { return $null }
+  $fallos = New-Object 'System.Collections.Generic.List[string]'
+  $codigo = @(Get-FicherosCodigo $Original $fallos)
+  if (@($codigo | Where-Object { $_.Rel -clike 'src/main/java/*.java' }).Count -eq 0) { return $null }
+  $lee = Get-LecturasCodigo $codigo
+  foreach ($f in $codigo) { foreach ($m in [regex]::Matches([string]$f.Texto, 'System\.getenv\(\s*"([^"]+)"\s*\)')) { Add-Lectura $lee $m.Groups[1].Value } }
+  foreach ($p in @(Read-PropiedadesLado @(Get-FicherosPropiedades $Original $true $fallos) $fallos)) { Add-Lectura $lee $p.clave }
+  return , $lee
+}
+# Si el original lee la clave del inventario: ella o uno de sus prefijos esta en $Lee, es la misma sin puntos (getenv("A_B") = a.b)
+# o es de Spring Boot (spring., server., logging., management.: las lee el framework sin que el codigo las nombre).
+function Test-LeidaOriginalConfigMap($Lee, $SinPuntos, [string]$Clave) {
+  $c = Get-ClaveSinIndices (ConvertTo-ClaveCanonica $Clave)
+  if ($c -cmatch '^(spring|server|logging|management)\.') { return $true }
+  if ($SinPuntos.Contains(($c -replace '\.', ''))) { return $true }
+  $trozos = $c.Split('.')
+  for ($i = $trozos.Count; $i -ge 1; $i--) { if ($Lee.Contains(($trozos[0..($i - 1)] -join '.'))) { return $true } }
+  return $false
+}
 # 2. inventario-sin-destino: una clave del inventario que ninguna variable tiene por pareja, que el migrado no lee como variable (env.<clave>), que no es una propiedad
 # del migrado y que no esta exenta. Sin parejas no se comprueba. En 'Ya existe' las parejas son las del configmap.json anterior, y el aviso lo dice.
-function Get-AvisosInventarioSinDestinoConfigMap($Inv, $Pares, $Conocidas, $Vars, [string[]]$Exentos) {
+# Si hay original con codigo, solo avisa una a una de las claves que el original lee: las demas van en un solo aviso con cuantas son.
+function Get-AvisosInventarioSinDestinoConfigMap($Inv, $Pares, $Conocidas, $Vars, [string[]]$Exentos, $LeeOriginal = $null) {
   $claves = @(Get-ClavesInventarioConfigMap $Inv)
   if ($claves.Count -eq 0) { return @() }
   $leidas = New-Object 'System.Collections.Generic.HashSet[string]'   # las variables del migrado sin env.: env.<clave> ya es su destino (B5, 01-12)
@@ -1336,11 +1360,20 @@ function Get-AvisosInventarioSinDestinoConfigMap($Inv, $Pares, $Conocidas, $Vars
   if ($Pares.Count -eq 0) { return @(New-ComprobacionConfigMap 'inventario-sin-destino' 'sin emparejar: no se comprueba') }
   $res = New-Object 'System.Collections.Generic.List[object]'
   $emparejadas = @($Pares.Values)
+  $noLeidas = New-Object 'System.Collections.Generic.List[string]'
+  $sinPuntos = New-Object 'System.Collections.Generic.HashSet[string]'
+  if ($null -ne $LeeOriginal) { foreach ($l in $LeeOriginal) { [void]$sinPuntos.Add(($l -replace '\.', '')) } }
   foreach ($k in $claves) {
     $canonica = ConvertTo-ClaveCanonica $k
     if (($emparejadas -ccontains $k) -or $Conocidas.Contains($canonica) -or $leidas.Contains($canonica) -or ($Exentos -ccontains $k)) { continue }
+    if ($null -ne $LeeOriginal -and -not (Test-LeidaOriginalConfigMap $LeeOriginal $sinPuntos $k)) { $noLeidas.Add($k); continue }
     $en = @($Inv.Values | Where-Object { $_.Claves.ContainsKey($k) } | ForEach-Object { $_.Entorno })
     $res.Add((New-ComprobacionConfigMap 'inventario-sin-destino' "la clave $k del inventario (en $(Join-EntornosConfigMap $en)) no tiene variable ni es una propiedad del migrado" $k '' $en))
+  }
+  if ($noLeidas.Count -gt 0) {
+    $lista = @($noLeidas | Select-Object -First 10) -join ', '
+    if ($noLeidas.Count -gt 10) { $lista += " y $($noLeidas.Count - 10) mas" }
+    $res.Add((New-ComprobacionConfigMap 'inventario-sin-destino' "$($noLeidas.Count) claves del inventario que el original no lee (ni su codigo ni sus propiedades): no se comprueban una a una ($lista)"))
   }
   return $res.ToArray()
 }
@@ -1437,7 +1470,7 @@ function Get-AvisosRutaLocalConfigMap($Props, $Config, [string]$TextoRef) {
 }
 
 # Las seis comprobaciones, en este orden. $Tablas: entorno -> su tabla; $Pares: variable -> clave del inventario; $Exentos: lo de Get-ExentosConfigMap.
-function Get-ComprobacionesConfigMap([string]$Migrado, [string]$Destino, [string]$Referencia, [string[]]$Entornos, $Vars, $Inv, $Pares, $Tablas, [string[]]$Exentos) {
+function Get-ComprobacionesConfigMap([string]$Migrado, [string]$Destino, [string]$Referencia, [string[]]$Entornos, $Vars, $Inv, $Pares, $Tablas, [string[]]$Exentos, [string]$Original = '') {
   $d = Read-PropiedadesMigradoConfigMap $Migrado
   $props = @($d.Props | Where-Object { $_.perfil -ceq 'default' })
   $lecturas = @(Get-LecturasCodigoConfigMap $Migrado)
@@ -1446,7 +1479,7 @@ function Get-ComprobacionesConfigMap([string]$Migrado, [string]$Destino, [string
   $textoRef = Get-TextoReposConfigMap @($Referencia)
   return @(
     Get-AvisosCodigoSinValorConfigMap $lecturas $d.Conocidas $config
-    Get-AvisosInventarioSinDestinoConfigMap $Inv $Pares $d.Conocidas $Vars $Exentos
+    Get-AvisosInventarioSinDestinoConfigMap $Inv $Pares $d.Conocidas $Vars $Exentos (Get-LecturasOriginalConfigMap $Original)
     Get-AvisosRutaSftpConfigMap $Tablas $config
     Get-AvisosFijoPreProConfigMap $Inv $props
     Get-AvisosSobraConfigMap $config $Vars $lecturas $textoRef
@@ -1479,7 +1512,7 @@ function Invoke-ComprobacionesYaExisteConfigMap([string]$Plantilla, [string]$Mig
     Add-SecretasConfigMap $en.Vars $pares $secretas $en.Inv
     $tablas = [ordered]@{}
     foreach ($e in $en.Entornos) { $tablas[$e] = @(Get-TablaEntornoConfigMap $en.Vars $pares $secretas $en.Inv[$e]) }
-    $lista = @(Get-ComprobacionesConfigMap $Migrado $destino $Referencia $en.Entornos $en.Vars $en.Inv $pares $tablas $script:CmExentos)
+    $lista = @(Get-ComprobacionesConfigMap $Migrado $destino $Referencia $en.Entornos $en.Vars $en.Inv $pares $tablas $script:CmExentos $LegacyRoot)
     foreach ($c in $lista) { if ($c.tipo -ceq 'inventario-sin-destino' -and $c.clave) { $c.mensaje += ' (parejas de la pasada anterior de configmap.json)' } }
     Save-ComprobacionesConfigMap $destino $lista
     Write-ComprobacionesConfigMap $lista
@@ -1792,7 +1825,7 @@ function Invoke-PasosConfigMap([string]$Plantilla, [string]$Migrado, [string]$Re
   $fuenteSin = $fuenteHoy
   if (-not $fuenteSin -and $sinInvFinal.Count -gt 0) { $fuenteSin = [string]$sinInvFinal[0].fuente }   # sin -ConfigMapSinInventario en esta pasada, la fuente con que se pusieron los de antes
   $conDefecto = @(Get-ConDefectoConfigMap @(Get-DefectosConfigMap $Migrado) $pendientes (@($Referencia) + $comparar))
-  try { $comprobaciones = @(Get-ComprobacionesConfigMap $Migrado $destino $Referencia $entornos $vars $inv $pares $tablas $script:CmExentos) }
+  try { $comprobaciones = @(Get-ComprobacionesConfigMap $Migrado $destino $Referencia $entornos $vars $inv $pares $tablas $script:CmExentos $LegacyRoot) }
   catch { $comprobaciones = @(); Aviso "No he podido hacer las comprobaciones sin IA: $($_.Exception.Message)" }   # son avisos: si fallan, la fase sigue
   $nRefs = $comparar.Count + 1   # sin -ConfigMapComparar en esta pasada, los repos con que se pusieron los de antes
   if ($comparar.Count -eq 0 -and $comunesFinal.Count -gt 0) { $nRefs = [int](@($comunesFinal | ForEach-Object { $_.referencias }) | Measure-Object -Maximum).Maximum }
