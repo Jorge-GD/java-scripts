@@ -638,19 +638,25 @@ window.PLAN = {
    {
     "id": "arnes-2",
     "tipo": "espera",
-    "texto": "En la MISMA ventana de Copilot del arreglo del test, el texto 1 de COMANDOS, BATCH 4: el job sin probar y los dos correos. Foto."
+    "texto": "Hecho el 01-12: 5 de 6 casos iguales. Queda Jackson 2 en un adaptador REST (codigo).",
+    "hecho": true
+   },
+   {
+    "id": "jackson",
+    "tipo": "espera",
+    "texto": "R1: .\\paso.ps1 4 R1. Copilot en rescate: Jackson 3 en el codigo, un commit. Foto del resumen."
    },
    {
     "id": "prueba-1",
     "tipo": "comando",
     "comando": "prueba",
-    "nota": "Cuando el texto 1 acabe y, si hace falta, el arreglo en rescate. Unos 80 min. Foto del final."
+    "nota": "R2: .\\paso.ps1 4 R2, despues de R1. Unos 80 min. Foto del final."
    },
    {
     "id": "cierre-1",
     "tipo": "comando",
     "comando": "cierre",
-    "nota": "Cuando la prueba salga sin distintos o con los que te diga. Anade -ConfigMapSinInventario pre al comando del cierre: cert toma los valores de negocio de pre."
+    "nota": "R3: .\\paso.ps1 4 R3, si la prueba sale sin distintos. Lleva -ConfigMapSinInventario pre: cert toma los valores de negocio de pre."
    }
   ],
   "5": [
