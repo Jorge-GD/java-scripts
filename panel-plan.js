@@ -436,13 +436,19 @@ window.PLAN = {
     "id": "p70",
     "tipo": "prompt",
     "prompt": "70",
-    "nota": "Ahora, paso C: en una ventana NUEVA en la carpeta de rescate, con el texto de COMANDOS debajo (la vulnerabilidad y las claves del lote 10). Pasa a Spring Boot 4."
+    "hecho": true,
+    "nota": "Hecho el 01-12: Spring Boot 4.0.8, Batch 6.0.5 y Framework 7.0.9, como la referencia; vulnerabilidad arreglada; 34 tests en verde. Renombra una clave del datasource."
+   },
+   {
+    "id": "r1",
+    "tipo": "espera",
+    "texto": "Ahora, paso R1: en la ventana del 70, las claves del lote 10 y como lee el codigo las rutas con tres barras. Solo lee."
    },
    {
     "id": "prueba-4",
     "tipo": "comando",
     "comando": "prueba",
-    "nota": "Cuando acabe el 70: una sola prueba para Sonar y el 70. Mira que los jobs lean las propiedades de la clase que partio el lote 10: un prefijo mal puesto da un valor vacio sin error."
+    "nota": "Cuando acabe el R1: una sola prueba para Sonar y el 70. Mira que los jobs lean las propiedades de la clase que partio el lote 10: un prefijo mal puesto da un valor vacio sin error."
    },
    {
     "id": "cobertura",
@@ -482,13 +488,13 @@ window.PLAN = {
    {
     "id": "cm-cert",
     "tipo": "espera",
-    "texto": "A la vez, paso CM3: en la ventana del 66, cert con los valores de pre (COMANDOS, BATCH 3); despues git push en la carpeta del configmap.",
-    "aLaVez": true
+    "texto": "Hecho el 01-12: cert con las rutas y los dias de pre (commit sin push).",
+    "hecho": true
    },
    {
     "id": "cm-claves",
     "tipo": "espera",
-    "texto": "Solo si el 70 renombra una clave que usa el configmap: un seguimiento en el configmap y git push a su PR. Te doy el texto.",
+    "texto": "A la vez que el R1, paso CM4: en la ventana del configmap, la clave del datasource que renombra el 70; despues git push en la carpeta del configmap.",
     "aLaVez": true
    },
    {
@@ -500,17 +506,15 @@ window.PLAN = {
   "4": [
    {
     "id": "p55",
-    "hecho": true,
-    "nota": "Hecho el 30-11: los dos arneses miran el correo igual.",
     "tipo": "espera",
-    "texto": "55 Correos en los arneses (archivado)"
+    "texto": "Hecho el 30-11 (PROMPT 55, archivado): los dos arneses miran el correo igual.",
+    "hecho": true
    },
    {
     "id": "p61",
-    "hecho": true,
-    "nota": "Hecho el 30-11: commit en rescate (codigo de salida). Iba sin rellenar: no vio la referencia.",
     "tipo": "espera",
-    "texto": "61 Lo que el servidor hace y la prueba no (archivado)"
+    "texto": "Hecho el 30-11 (PROMPT 61, archivado): commit en rescate (codigo de salida). Iba sin rellenar: no vio la referencia.",
+    "hecho": true
    },
    {
     "id": "tz",

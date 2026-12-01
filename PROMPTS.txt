@@ -175,30 +175,25 @@ Mandame la foto. Si el migrado no tiene el mismo parent que la referencia: el PR
 $t = @(Import-Csv -Delimiter "`t" "<carpeta de rescate>\.rescate\intentos.tsv" | ? paso -eq 'sonar'); $ok = @($t | ? resultado -eq 'pasa'); "intentos: $($t.Count) | pasan: $($ok.Count) | incidencias en lotes que pasan: $(($ok | Measure-Object hallazgos -Sum).Sum) | primero: $($t[0].fecha) | ultimo: $($t[-1].fecha)"; $t | Select-Object -Last 5 fecha,lote,intento,hallazgos,reglas,resultado | Format-Table -AutoSize
 
 BATCH 3 (ba)
-Hecho: las dos PR (el migrado y el configmap), el 69 y Sonar: -Sonar y -Reintentar arreglan 46 de 47, compila y tests en verde. Falta 1, una vulnerabilidad: va con el 70. Decidido: el PROMPT 70 (Spring Boot 4).
-Paso A2. Si no lo has hecho: en una PowerShell en la carpeta del migrado (la que no acaba en -rescate), borra los 4 ficheros .TXT KO que sobran:
+Hecho: las dos PR, el 69, Sonar (46 de 47) y el 70: Spring Boot 4.0.8, Batch 6.0.5 y Framework 7.0.9, como la referencia; la vulnerabilidad arreglada; mvn test en verde (34 tests). En el configmap, cert ya lleva las rutas de pre (commit sin push).
+Las tres barras (///) de las rutas salen del inventario del original: pre y pro ya las llevan y el original funcionaba con ellas. En Linux, ///carpeta es lo mismo que /carpeta para Java y para el sistema. Solo fallarian si el codigo las usa como texto o como URL. Se quedan en el configmap; se comprueba el codigo (paso R1) y, si hace falta, se arregla el codigo.
+Paso R1. Ahora, en la ventana de Copilot del 70 (carpeta de rescate), pega esto:
 ---
-git clean -f
-git status --short
----
-No tiene que salir nada.
-Paso C. Ahora: PROMPT 70 en una ventana NUEVA de Copilot en la carpeta de rescate (recarga PROMPTS.txt: lo han afinado), y pega esto debajo:
----
-Despues del 70, dos cosas mas:
-1. En otro commit: Sonar marca una VULNERABILITY Major (java:S3749, "Annotate this member with @Autowired... or remove it") en el campo AtomicInteger que guarda el codigo de salida del job (su clase esta en infrastructure/config). Si esa clase es un componente singleton (lo normal), pasa el campo a private static final AtomicInteger: asi no cambia lo que hace el batch. Si algun test comprueba el codigo de salida, que lo ponga a 0 al empezar, porque al ser estatico se comparte entre tests. No cambies nada mas. mvn -B test en verde.
-2. Solo lees: el commit "rescate(sonar): lote 10" partio una clase de propiedades en dos. Compara antes y despues de ese commit el prefijo de cada @ConfigurationProperties y el nombre de cada clave que leen (fichero:linea). Si alguna clave cambia de nombre, dimelo y no la arregles.
-Comprobacion final de estos dos puntos: el diff del commit del 1, el resumen de mvn test, la tabla del 2 (clave | antes | despues) y git log --oneline -3.
+Dos comprobaciones mas. Solo lees: no cambies nada.
+1. Si no la hiciste: la tabla del punto 2 de antes (commit "rescate(sonar): lote 10"; prefijo de cada @ConfigurationProperties y nombre de cada clave, antes y despues).
+2. En el configmap, las rutas de fichero (file.input, file.output, file.backup) y las del SFTP empiezan por tres barras (///), como en el inventario del original. Dime donde lee el migrado cada una (fichero:linea) y que hace con el valor: Path o File, Resource o URL, ruta remota del SFTP, o lo compara o concatena como texto. Dime si con /// funciona igual que con una sola barra en Linux. Mira tambien como las usaba el original (solo lees; no hagas commits en el repo del original y no deshagas el que hay). Si alguna no funciona igual, dime el cambio minimo en el codigo, sin hacerlo.
+Comprobacion final: la tabla del 1 (clave | antes | despues) y la del 2 (clave | fichero:linea | uso | con /// funciona igual: si o no) y git status limpio.
 Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
 ---
-Mandame la foto del final.
-Paso CM3. A la vez, en la ventana de Copilot del configmap (la del 66), pega esto:
+Mandame la foto.
+Paso CM4. A la vez, en la ventana de Copilot del configmap, pega esto:
 ---
-Regla nueva para cert (el inventario del original no tiene cert): cada clave de negocio que el migrado lee y cert no pone, o pone distinta de pre, lleva el valor de pre (por ejemplo las rutas de entrada, salida y copia); lo de la plataforma, como el configmap de referencia en cert. No toques las rutas del SFTP de cert, que puso el usuario a mano, ni los Secrets. Un commit, sin push.
-Comprobacion final: una tabla clave | cert antes | cert ahora | de donde sale (fichero:linea), git grep -n PENDIENTE, git status limpio y git log --oneline -3.
+El migrado renombra una clave al pasar a Spring Boot 4: spring.batch.datasource.driver-class pasa a ser spring.batch.datasource.driver-class-name. Mira si este repo la pone en algun entorno: git grep -n -i -E "driver.?class". Si la pone, renombrala en todos los entornos con el mismo valor: un commit, sin push. Si no, no cambies nada. Las tres barras (///) de las rutas se quedan como estan.
+Comprobacion final: la salida del git grep, git status limpio y git log --oneline -3.
 Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
 ---
 Mandame la foto. Despues, en una PowerShell en la carpeta del configmap: git push (la PR del configmap se actualiza sola).
-Paso D. Cuando acabe el 70: a la vez, la prueba completa y -Cobertura; el cierre y git push en la carpeta del migrado (la PR se actualiza sola). Si el cierre cambia el configmap: git push en su carpeta; si GitHub lo rechaza, mandame la foto. No uses los git merge que saca rescate.ps1 al final: eso lo hace el cierre.
+Paso D. Cuando acabe el R1 (Copilot y rescate.ps1 nunca a la vez en la carpeta de rescate): a la vez, la prueba completa y -Cobertura; despues el cierre y git push en la carpeta del migrado (la PR se actualiza sola). Si el cierre cambia el configmap: git push en su carpeta; si GitHub lo rechaza, mandame la foto. No uses los git merge que saca rescate.ps1 al final: eso lo hace el cierre.
 Configmap: cuando quieras, en la ventana de Copilot del configmap, el TEXTO DE LA PR (arriba, antes de BATCH 1), y pegalo en la descripcion de su PR.
 
 BATCH 4 (cs)
