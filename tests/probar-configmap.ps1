@@ -2096,6 +2096,20 @@ $Pruebas['cierre (b1) inventario-sin-destino: una clave del inventario sin parej
   Igual 'el valor del secreto sin pareja no sale en ningun sitio' 0 (Sale-Valor $e 'SECRETO-HUERFANO-9' $x.Consola)
 }
 
+$Pruebas['cierre (b3) inventario-sin-destino: una clave que el migrado lee como variable (env.<clave>, sin pareja de la IA) no avisa: su valor lo mira codigo-sin-valor'] = {
+  $e = Nuevo-Escenario 'cierre-b3' @{ Yml = ($YmlBase + "`nnegocio:`n  uri: `${env.huerfana.clave}`n") }
+  $nuevas = @('env.huerfana.clave')
+  Planes-Buenos $e $nuevas
+  $p = [ordered]@{}
+  foreach ($k in $ParesBuenos.Keys) { $p[$k] = $ParesBuenos[$k] }
+  foreach ($k in $nuevas) { $p[$k] = 'ninguna' }
+  Plan $e 'configmap-variables-1' $null (Respuesta-Variables $p)
+  Anade-Inventario $e 'PRE' "huerfana.clave=1`notra.huerfana=2"
+  $x = Corre $e
+  Igual 'sale con 0' 0 $x.R.Codigo
+  Igual 'solo avisa de otra.huerfana' 'otra.huerfana' (Claves-De @(Avisos-De $e 'inventario-sin-destino'))
+}
+
 $Pruebas['cierre (b2) inventario-sin-destino: si la IA no empareja ninguna variable no se comprueba y sale un solo aviso'] = {
   $e = Nuevo-Escenario 'cierre-b2'
   $sinSecreta = @('env.cliente', 'env.lote-pedidos-endpoint', 'env.reintentos', 'env.ruta-entrada', 'env.url-auth')
@@ -2364,6 +2378,8 @@ $Pruebas['cierre (j2) Ya existe: con el configmap.json de una pasada anterior le
   Igual 'sin llamadas nuevas a Copilot' $llamadas @(Llamadas-De $e).Count
   $ya = @(Avisos-De $e | ForEach-Object { $_.tipo + '/' + $_.clave } | Sort-Object -CaseSensitive)
   Igual 'las mismas comprobaciones que en la pasada normal (con las parejas del configmap.json previo)' ($normal -join ',') ($ya -join ',')
+  $m = @(Avisos-De $e 'inventario-sin-destino')[0].mensaje
+  Comprueba 'y el aviso de inventario-sin-destino dice que las parejas son de la pasada anterior' ($m.Contains('parejas de la pasada anterior')) $m
 }
 
 Invoke-Banco $Pruebas 'tests/probar-configmap.ps1'

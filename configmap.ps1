@@ -1326,15 +1326,19 @@ function Get-AvisosCodigoSinValorConfigMap($Lecturas, $Conocidas, $Config) {
   return $res.ToArray()
 }
 
-# 2. inventario-sin-destino: una clave del inventario que ninguna variable tiene por pareja, que no es una propiedad del migrado y que no esta exenta. Sin parejas no se comprueba.
-function Get-AvisosInventarioSinDestinoConfigMap($Inv, $Pares, $Conocidas, [string[]]$Exentos) {
+# 2. inventario-sin-destino: una clave del inventario que ninguna variable tiene por pareja, que el migrado no lee como variable (env.<clave>), que no es una propiedad
+# del migrado y que no esta exenta. Sin parejas no se comprueba. En 'Ya existe' las parejas son las del configmap.json anterior, y el aviso lo dice.
+function Get-AvisosInventarioSinDestinoConfigMap($Inv, $Pares, $Conocidas, $Vars, [string[]]$Exentos) {
   $claves = @(Get-ClavesInventarioConfigMap $Inv)
   if ($claves.Count -eq 0) { return @() }
+  $leidas = New-Object 'System.Collections.Generic.HashSet[string]'   # las variables del migrado sin env.: env.<clave> ya es su destino (B5, 01-12)
+  foreach ($v in $Vars) { [void]$leidas.Add((ConvertTo-ClaveCanonica ([string]$v.variable -replace '^env\.', ''))) }
   if ($Pares.Count -eq 0) { return @(New-ComprobacionConfigMap 'inventario-sin-destino' 'sin emparejar: no se comprueba') }
   $res = New-Object 'System.Collections.Generic.List[object]'
   $emparejadas = @($Pares.Values)
   foreach ($k in $claves) {
-    if (($emparejadas -ccontains $k) -or $Conocidas.Contains((ConvertTo-ClaveCanonica $k)) -or ($Exentos -ccontains $k)) { continue }
+    $canonica = ConvertTo-ClaveCanonica $k
+    if (($emparejadas -ccontains $k) -or $Conocidas.Contains($canonica) -or $leidas.Contains($canonica) -or ($Exentos -ccontains $k)) { continue }
     $en = @($Inv.Values | Where-Object { $_.Claves.ContainsKey($k) } | ForEach-Object { $_.Entorno })
     $res.Add((New-ComprobacionConfigMap 'inventario-sin-destino' "la clave $k del inventario (en $(Join-EntornosConfigMap $en)) no tiene variable ni es una propiedad del migrado" $k '' $en))
   }
@@ -1442,7 +1446,7 @@ function Get-ComprobacionesConfigMap([string]$Migrado, [string]$Destino, [string
   $textoRef = Get-TextoReposConfigMap @($Referencia)
   return @(
     Get-AvisosCodigoSinValorConfigMap $lecturas $d.Conocidas $config
-    Get-AvisosInventarioSinDestinoConfigMap $Inv $Pares $d.Conocidas $Exentos
+    Get-AvisosInventarioSinDestinoConfigMap $Inv $Pares $d.Conocidas $Vars $Exentos
     Get-AvisosRutaSftpConfigMap $Tablas $config
     Get-AvisosFijoPreProConfigMap $Inv $props
     Get-AvisosSobraConfigMap $config $Vars $lecturas $textoRef
@@ -1476,6 +1480,7 @@ function Invoke-ComprobacionesYaExisteConfigMap([string]$Plantilla, [string]$Mig
     $tablas = [ordered]@{}
     foreach ($e in $en.Entornos) { $tablas[$e] = @(Get-TablaEntornoConfigMap $en.Vars $pares $secretas $en.Inv[$e]) }
     $lista = @(Get-ComprobacionesConfigMap $Migrado $destino $Referencia $en.Entornos $en.Vars $en.Inv $pares $tablas $script:CmExentos)
+    foreach ($c in $lista) { if ($c.tipo -ceq 'inventario-sin-destino' -and $c.clave) { $c.mensaje += ' (parejas de la pasada anterior de configmap.json)' } }
     Save-ComprobacionesConfigMap $destino $lista
     Write-ComprobacionesConfigMap $lista
   }
