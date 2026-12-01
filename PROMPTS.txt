@@ -233,4 +233,16 @@ Si -Sonar deja ficheros ATASCADOS: cuando acabe, actualiza la herramienta (git p
 
 Si GitHub rechaza el push del configmap con "File path is restricted" en .github: el repo de configmap aun no esta inicializado (no tiene main). No deshagas nada: lanza su workflow de inicio (o pideselo a plataforma) y pasale la foto a la sesion del batch, que rehace la rama encima de main sin tocar .github.
 
+PROBAR EN PRE, el migrado frente al original (cuando sus dos PR esten aprobadas y desplegadas en pre y plataforma haya creado los Secret):
+1. Abre <carpeta del migrado>\migracion-<batch>\1-batch-original.html y, en cada job, "Como probarlo en pre": que lanzar, con que datos, que tiene que salir, si el original y el migrado van a la vez o uno detras de otro (casi siempre uno detras de otro) y que reponer entre los dos.
+2. Primero el original, con un dia y unos parametros fijos. Aparta su salida (ficheros, correos y el log) a una carpeta "original". Repon lo que diga la pagina, por ejemplo los ficheros de entrada que el original movio.
+3. Despues el migrado, con el mismo dia y los mismos parametros. Su salida, a una carpeta "migrado". Nunca los dos a la vez si la pagina dice uno detras de otro: el primero se queda con los ficheros de entrada.
+4. Compara las dos carpetas en una ventana NUEVA de Copilot abierta en la carpeta que las contiene:
+---
+Solo lee: sin cambios y sin commits. Compara la carpeta original con la carpeta migrado: son la salida del mismo job en pre, con el mismo dia y los mismos parametros, del batch viejo y del migrado. Ignora solo las horas, la fecha de hoy y los identificadores de ejecucion. Dame una tabla: fichero | igual o distinto | primera diferencia (linea y los dos textos). Del log de cada uno: leidos, escritos, rechazados y el codigo de salida, uno al lado del otro. No escribas en la respuesta datos de personas ni valores de cuentas: solo posiciones y el tipo de diferencia.
+Comprobacion final: cuantos ficheros iguales y cuantos distintos, y si las cuentas del log coinciden.
+Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
+---
+Si algo no sale igual, la foto a la sesion del batch.
+
 Antes del push de cada batch: PROMPT 56, en la carpeta del migrado. El push, solo cuando el paso de su batch lo diga: el migrado a su rama o a una rama nueva, y el configmap a una rama nueva, cada uno con su PR. Nunca a main ni a development.
