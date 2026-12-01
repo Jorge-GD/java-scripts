@@ -465,7 +465,8 @@ window.PLAN = {
    {
     "id": "sonar",
     "tipo": "espera",
-    "texto": "En curso: rescate.ps1 -Sonar (47 a 12 en el lote 10; atascados dos ficheros por Javadoc). Dejalo acabar."
+    "texto": "Hecho el 01-12: 37 de 47 arreglados, compila y tests en verde. Quedan 10 atascados (9 de Javadoc) y 1 vulnerabilidad dejada con motivo.",
+    "hecho": true
    },
    {
     "id": "pom-rescate",
@@ -488,7 +489,7 @@ window.PLAN = {
    {
     "id": "sonar-reintentar",
     "tipo": "espera",
-    "texto": "Paso B: cuando acabe -Sonar, git pull en la carpeta de los scripts y rescate.ps1 -Sonar con -Reintentar; despues, las claves de propiedades del lote 10 (COMANDOS, BATCH 3). Mandame las fotos.",
+    "texto": "Paso B, ahora: git pull en la carpeta de los scripts y rescate.ps1 -Sonar con -Reintentar; despues, las claves de propiedades del lote 10 (COMANDOS, BATCH 3). Mandame las fotos.",
     "aLaVez": true
    },
    {

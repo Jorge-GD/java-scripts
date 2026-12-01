@@ -307,7 +307,7 @@ Mandame la foto. Si el migrado no tiene el mismo parent que la referencia: el PR
 
 BATCH 3
 Hecho: los dos push con su PR (el migrado y el configmap) y el 69. Pasar a Spring Boot 4 es sobre todo mecanico: el pom y 27 ficheros solo de imports; queda un writer propio con 4 lineas. Los dos usan el mismo repositorio de Spring Batch en base de datos. Decidido: el PROMPT 70.
-Paso A. Ahora, en una PowerShell en la carpeta del migrado (la que no acaba en -rescate): el pom.xml sigue con el cambio de Copilot de antes, sin commit. Deshazlo:
+Paso A. A la vez que el paso B, en otra PowerShell en la carpeta del migrado (la que no acaba en -rescate): el pom.xml sigue con el cambio de Copilot de antes, sin commit. Deshazlo:
 ---
 git status --short
 git diff --stat
@@ -315,12 +315,12 @@ git checkout -- pom.xml
 git status --short
 ---
 Mandame la foto: tienen que salir solo los 4 ficheros .txt sin rastrear.
-Paso B. Cuando acabe -Sonar (al final saca los ficheros ATASCADO): en esa misma PowerShell, en la carpeta de los scripts, actualiza la herramienta y relanza solo los atascados, con el mismo xlsx de antes:
+Paso B. Ahora (-Sonar ya acabo: 37 de 47 arreglados, compila y tests en verde): en esa misma PowerShell, en la carpeta de los scripts, actualiza la herramienta y relanza solo los atascados, con el mismo xlsx de antes:
 ---
 git pull
 .\rescate.ps1 -Repo "<carpeta del migrado>" -Sonar "<ruta del .xlsx>" -Reintentar
 ---
-Mandame la foto del final. Despues, en una PowerShell en la carpeta de rescate (solo lee: el lote 10 partio la clase de propiedades y hay que ver que las claves no cambian):
+No uses los git merge que saca rescate.ps1 al final: eso lo hace el cierre. Mandame la foto del final. Despues, en una PowerShell en la carpeta de rescate (solo lee: el lote 10 partio la clase de propiedades y hay que ver que las claves no cambian):
 ---
 $c = git log --format=%h --grep="lote 10," -1
 git show $c | Select-String "ConfigurationProperties|prefix"
