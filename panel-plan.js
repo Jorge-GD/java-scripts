@@ -206,7 +206,7 @@ window.PLAN = {
    {
     "id": "push-configmap",
     "tipo": "espera",
-    "texto": "Rechazado por la regla de .github: ahora, un solo commit sin .github (paso 1 de COMANDOS), push y PR contra main.",
+    "texto": "Rechazado por la regla de .github. Ahora, solo leer: las reglas de este repo y las del configmap de B3 (paso 1 de COMANDOS). No se deshace nada.",
     "aLaVez": true
    },
    {
