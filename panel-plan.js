@@ -669,6 +669,11 @@ window.PLAN = {
     "texto": "Ahora, paso R13 (PowerShell en la carpeta del original; solo lee; sin IA): que hizo el original en el caso con mas semillas, segun su log. Despues, parar por hoy."
    },
    {
+    "id": "arnes-envios",
+    "tipo": "espera",
+    "texto": "Manana: arreglar el arnes de la prueba en los dos lados para que guarde lo que el batch envia (SFTP y correo) en envios/, como pide la especificacion del arnes; comprobarlo con el script que cuenta los envios por lado, job y caso."
+   },
+   {
     "id": "portar-negocio",
     "tipo": "espera",
     "texto": "Despues de R13 (con la libreria 2.0.0: dependency:tree sin cambio de Boot; la cola y el gestor de configuracion apagados solo en los tests; sus claves al configmap; la PR dice el cambio de version): portar a rescate, pieza a pieza (base y repositorio; servicio y chunk; correo), cada una con test, mvn test en verde y commit. Antes, las semillas de la prueba. Luego prueba completa, cierre, 56, configmap con esas bases y su Secret, y push."
