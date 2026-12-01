@@ -300,30 +300,31 @@ window.PLAN = {
    {
     "id": "parent-b2",
     "tipo": "espera",
-    "texto": "Ahora: git pull y lo que no cupo en las fotos (el parent del migrado y la tabla del arreglo), en segundos (BATCH 2, paso R1)."
-   },
-   {
-    "id": "pasocarpetas",
-    "tipo": "espera",
-    "texto": "Una vez para todos los batch: la carpeta del script de Maven del equipo en PasoCarpetas (BATCH 2, paso R2)."
+    "texto": "Hecho el 01-12: el parent del migrado ya es el de la referencia; el 70 no hace falta.",
+    "hecho": true
    },
    {
     "id": "p66",
     "tipo": "prompt",
     "prompt": "66",
-    "aLaVez": true,
-    "nota": "Despues del git pull, con paso.ps1 (ya llega al inventario); si lo lanzaste a mano, deja que acabe (BATCH 2, paso C1)."
+    "hecho": true,
+    "nota": "Hecho el 01-12: 0 PENDIENTE en pre, cert y pro (commit en el configmap); la base de negocio pide un Secret nuevo."
+   },
+   {
+    "id": "pasocarpetas",
+    "tipo": "espera",
+    "texto": "Ahora: git pull y, una vez para todos los batch, la carpeta del script de Maven del equipo en PasoCarpetas (BATCH 2, paso R2)."
+   },
+   {
+    "id": "recursos-b2",
+    "tipo": "espera",
+    "texto": "Despues: los dos Bug de recursos sin cerrar, en Copilot en rescate (BATCH 2, paso R3)."
    },
    {
     "id": "push",
     "tipo": "espera",
-    "texto": "Push del configmap a una rama nueva y su PR contra main (BATCH 2, paso C2)."
-   },
-   {
-    "id": "p70",
-    "tipo": "prompt",
-    "prompt": "70",
-    "nota": "Si el parent del migrado no es el de la referencia, despues de R2 (BATCH 2, paso R3)."
+    "texto": "A la vez: push del configmap a una rama nueva y su PR contra main (BATCH 2, paso C2).",
+    "aLaVez": true
    },
    {
     "id": "prueba-4",
@@ -335,7 +336,7 @@ window.PLAN = {
     "id": "cierre-4",
     "tipo": "comando",
     "comando": "cierre",
-    "nota": "Despues de R4, R5 y C1 (BATCH 2, paso R6)."
+    "nota": "Despues de R4 y R5 (BATCH 2, paso R6)."
    },
    {
     "id": "p56-2",
@@ -346,7 +347,7 @@ window.PLAN = {
    {
     "id": "push-cm-2",
     "tipo": "espera",
-    "texto": "Otra vez el push del configmap, despues del cierre (BATCH 2, paso C3)."
+    "texto": "Otra vez el push del configmap, por si el cierre cambio algo (BATCH 2, paso C3)."
    },
    {
     "id": "sonar-b2-2",
