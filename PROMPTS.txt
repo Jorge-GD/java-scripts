@@ -331,7 +331,7 @@ Hecho: el test del migrado ya arranca los jobs (3 de 6 casos iguales); el parent
 
 == REPO DEL MIGRADO ==
 R1. El job sin probar y los dos correos (seguimiento del arreglo del test).
-Donde: Copilot, la MISMA ventana del arreglo del test, en la carpeta del migrado.
+Donde: Copilot, la MISMA ventana (la del arreglo del test), en la carpeta del migrado.
 ---
 Sigue en esta misma ventana, con las mismas reglas: solo cambias migracion-*\prueba-local\arnes\migrado; no toques src ni pom.xml del migrado; ningun commit en ningun repo. No hagas commits en el repo del original y no deshagas el que hay.
 1. El job que salio sin probar (su caso vacio intento una conexion real): que conexion es (la linea del registro de Maven de ese caso vacio, en migracion-*\registros, y el fichero:linea de src/main que la abre) y como la simula arnes\original (fichero:linea). Simulala igual en arnes\migrado: sustituye la clase de la libreria que abre la conexion, nunca una clase del batch.
