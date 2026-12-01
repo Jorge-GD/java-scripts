@@ -474,42 +474,42 @@ window.PLAN = {
    {
     "id": "arnes-batch6",
     "tipo": "espera",
-    "texto": "Ahora, paso D1: el test guardado del migrado no compila con Batch 6. Arreglar solo sus imports en una ventana NUEVA en la carpeta del migrado (COMANDOS, BATCH 3)."
+    "texto": "Ahora, BATCH 3 paso R1: el test guardado del migrado no compila con Batch 6; arreglar solo sus imports en una ventana NUEVA en la carpeta del migrado."
    },
    {
     "id": "prueba-4",
     "tipo": "comando",
     "comando": "prueba",
-    "nota": "Despues de arreglar el test guardado: relanzar igual, sin -Rehacer. Una sola prueba para Sonar y el 70.",
+    "nota": "Paso R2, despues de R1: relanzar igual, sin -Rehacer. Una sola prueba para Sonar y el 70.",
     "aLaVez": true
    },
    {
     "id": "cobertura",
     "tipo": "espera",
-    "texto": "A la vez que la prueba, en otra PowerShell: rescate.ps1 -Cobertura. Solo escribe tests.",
+    "texto": "Paso R3, a la vez que R1 y R2: rescate.ps1 -Cobertura. Solo escribe tests.",
     "aLaVez": true
    },
    {
     "id": "cierre-4",
     "tipo": "comando",
     "comando": "cierre",
-    "nota": "Cuando acaben la prueba y la cobertura."
+    "nota": "Paso R4, cuando acaben R2, R3 y C1."
    },
    {
     "id": "p56-3",
     "tipo": "prompt",
     "prompt": "56",
-    "nota": "Paso D3: despues del cierre, en una ventana NUEVA en la carpeta del migrado. Solo lee."
+    "nota": "Paso R5: despues del cierre, en una ventana NUEVA en la carpeta del migrado. Solo lee."
    },
    {
     "id": "push-app-2",
     "tipo": "espera",
-    "texto": "Paso D4: con el 56 limpio, git push en la carpeta del migrado: la PR se actualiza sola."
+    "texto": "Paso R6: con el 56 limpio, git push en la carpeta del migrado: la PR se actualiza sola."
    },
    {
     "id": "push-cm-2",
     "tipo": "espera",
-    "texto": "Si el cierre cambia el configmap: git push en su carpeta. Si GitHub lo rechaza, mandame la foto.",
+    "texto": "Paso C2: si el cierre cambia el configmap, git push en su carpeta. Si GitHub lo rechaza, mandame la foto.",
     "aLaVez": true
    },
    {
@@ -551,13 +551,13 @@ window.PLAN = {
    {
     "id": "cm-locales",
     "tipo": "espera",
-    "texto": "A la vez que el D1, paso CM7: en una ventana NUEVA en la carpeta del configmap, quitar las rutas locales del contenedor (como la referencia) y push.",
+    "texto": "Ahora, paso C1, a la vez que R1: en una ventana NUEVA en la carpeta del configmap, quitar las rutas locales del contenedor (como la referencia); Copilot hace el push.",
     "aLaVez": true
    },
    {
     "id": "texto-pr-cm",
     "tipo": "espera",
-    "texto": "Cuando quieras: el TEXTO DE LA PR en la ventana de Copilot del configmap, y pegalo en la descripcion de su PR."
+    "texto": "Paso C3, cuando quieras: el TEXTO DE LA PR en la ventana de Copilot del configmap, y pegalo en la descripcion de su PR."
    }
   ],
   "4": [
