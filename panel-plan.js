@@ -344,6 +344,11 @@ window.PLAN = {
     "id": "parent-b2",
     "tipo": "espera",
     "texto": "Ahora, en unos segundos: el parent del pom con Select-String y la foto. Si no es el de la referencia, el PROMPT 70 al acabar el -Sonar (COMANDOS, BATCH 2, paso 5)."
+   },
+   {
+    "id": "ritmo-b2",
+    "tipo": "espera",
+    "texto": "Ahora: la foto del ritmo del -Sonar desde intentos.tsv (COMANDOS, BATCH 2, paso 7)."
    }
   ],
   "3": [

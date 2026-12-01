@@ -304,6 +304,8 @@ El push te da un enlace para crear la PR: abrelo y pon como base main. Su texto:
 Select-String -Path "<carpeta del migrado>\pom.xml","<carpeta de la referencia>\pom.xml" -Pattern "<parent>" -Context 0,4
 Mandame la foto. Si el migrado no tiene el mismo parent que la referencia: el PROMPT 70 en una ventana NUEVA de Copilot en la carpeta de rescate, despues del -Sonar y del -Reintentar, nunca a la vez. Despues, una sola prueba completa para todo, el cierre y el push. El 67, no.
 6. Sin prisa, mientras corre el -Sonar: en Sonar, en la misma pagina de Issues (Major y Code Smell), en Rule, pulsa "@Deprecated code marked for removal" (19) y mandame la foto de la lista: el mensaje y el fichero de cada una.
+7. Ahora, en otra PowerShell (solo lee; no molesta al -Sonar): a que ritmo va. Mandame la foto de esto:
+$t = @(Import-Csv -Delimiter "`t" "<carpeta de rescate>\.rescate\intentos.tsv" | ? paso -eq 'sonar'); $ok = @($t | ? resultado -eq 'pasa'); "intentos: $($t.Count) | pasan: $($ok.Count) | incidencias en lotes que pasan: $(($ok | Measure-Object hallazgos -Sum).Sum) | primero: $($t[0].fecha) | ultimo: $($t[-1].fecha)"; $t | Select-Object -Last 5 fecha,lote,intento,hallazgos,reglas,resultado | Format-Table -AutoSize
 
 BATCH 3
 Hecho: los dos push con su PR (el migrado y el configmap) y el 69. Pasar a Spring Boot 4 es sobre todo mecanico: el pom y 27 ficheros solo de imports; queda un writer propio con 4 lineas. Los dos usan el mismo repositorio de Spring Batch en base de datos. Decidido: el PROMPT 70.
