@@ -413,7 +413,8 @@ window.PLAN = {
     "tipo": "prompt",
     "prompt": "66",
     "aLaVez": true,
-    "nota": "En su repo de configmap, en una ventana nueva. Si ya acabo, mandame la foto del final: sin PENDIENTE en pre, pro ni cert."
+    "hecho": true,
+    "nota": "Hecho el 01-12: un commit; datasource desde el Secret, rutas de fichero en PRE y PRO."
    },
    {
     "id": "push-app",
@@ -487,9 +488,15 @@ window.PLAN = {
     "texto": "git push en la carpeta del migrado: la PR se actualiza sola."
    },
    {
+    "id": "cm-rutas",
+    "tipo": "espera",
+    "texto": "Paso CM1: en la ventana del 66, el texto de COMANDOS, BATCH 3: de donde salen las rutas de fichero y el token REST.",
+    "aLaVez": true
+   },
+   {
     "id": "push",
     "tipo": "espera",
-    "texto": "Push del configmap: cuando acabe el 66 y te lo diga."
+    "texto": "Paso CM2: push del configmap a una rama nueva y su PR, cuando te lo diga."
    }
   ],
   "4": [
