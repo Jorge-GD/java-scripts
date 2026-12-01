@@ -249,21 +249,11 @@ git push
 Al acabar: la foto. Su PR se actualiza sola.
 
 BATCH 3 (ba)
-AHORA: R1 y, a la vez, C1 (y R3, si -Cobertura no esta ya en marcha).
-Hecho: las dos PR, Sonar (46 de 47), el 70 (Spring Boot 4.0.8, 34 tests en verde) y el configmap con su push (cert desde pre, clave del driver, una sola /).
+AHORA: R1 y, a la vez, C1.
+Hecho: las dos PR, Sonar (46 de 47), el 70 (Spring Boot 4), el configmap con su push, el test guardado arreglado (solo imports) y -Cobertura (86,1 %; su e2e con 2 errores es una falsa alarma: no lances -Modo fix ni -Paso e2e).
 
 == REPO DEL MIGRADO ==
-R1. Arreglar el test guardado del migrado: no compila con Spring Batch 6 (lo cambiaste antes a mano y la herramienta no lo reescribe). Solo sus imports, sin perder tus cambios.
-Donde: Copilot, ventana NUEVA, en la carpeta del migrado (la que no acaba en -rescate).
----
-Arregla solo el test guardado del migrado de la prueba local: migracion-*\prueba-local\arnes\migrado. No toques src ni pom.xml del migrado ni la carpeta de rescate; ningun commit en ningun repo. No hagas commits en el repo del original y no deshagas el que hay.
-El migrado ha pasado a Spring Boot 4 y Spring Batch 6 en su rama de rescate, y este test ya no compila: no encuentra Job ni JobExecution en org.springframework.batch.core, y no existe el paquete org.springframework.batch.core.explore. Cambia solo los imports que Spring Batch 6 ha movido: copia como lo hacen los tests de la carpeta de rescate (la del migrado acabada en -rescate), que ya compilan con Batch 6. No cambies lo que comprueba el test ni lo que simula. Si hace falta cambiar algo mas que un import, no lo cambies: dime que y por que. Antes de cambiar, guarda una copia de cada fichero fuera de los repos (en $env:TEMP) para el diff.
-Comprobacion final: que el arnes compila (copialo encima del suyo en la carpeta del migrado acabada en -prueba-local, que es donde lo pone prueba-local.ps1, y alli mvn -B -q test-compile); git diff --no-index de cada copia frente al fichero nuevo, en el que solo cambian lineas de import; y la busqueda de imports viejos en arnes\migrado (Select-String "org.springframework.batch.core.(Job|JobExecution|JobParameters|Step[A-Za-z]*|explore)[.;]"), que no debe sacar nada.
-Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
----
-Al acabar: la foto. Despues, R2.
-
-R2. La prueba completa, otra vez (despues de R1).
+R1. La prueba completa, otra vez (el test guardado ya compila).
 Donde: PowerShell, en la carpeta java-scripts.
 ---
 .\prueba-local.ps1 -Legacy "<original>" -Migrado "<migrado>"
@@ -271,26 +261,19 @@ Donde: PowerShell, en la carpeta java-scripts.
 Sin -Rehacer. Mientras corre: nada de Copilot ni de git en la carpeta de rescate.
 Al acabar: la foto del final.
 
-R3. La cobertura (si no esta ya en marcha; puede ir a la vez que R1 y R2).
-Donde: PowerShell, en la carpeta java-scripts.
----
-.\rescate.ps1 -Repo "<migrado>" -Cobertura
----
-No uses los git merge que saca al final: eso lo hace el cierre.
-Al acabar: la foto del final.
-
-R4. El cierre (despues de R2, R3 y C1).
+R2. El cierre (despues de R1 y de C1).
 Donde: PowerShell, en la carpeta java-scripts.
 ---
 .\migracion.ps1 -Legacy "<original>" -Migrado "<migrado>" -Cierre
 ---
+Avisara del e2e: no para el cierre y no hay que arreglarlo.
 Al acabar: la foto del final. Si cambia el configmap, C2.
 
-R5. El PROMPT 56 (arriba; solo lee).
+R3. El PROMPT 56 (arriba; solo lee).
 Donde: Copilot, ventana NUEVA, en la carpeta del migrado.
-Al acabar: la foto. Si sale limpio, R6.
+Al acabar: la foto. Si sale limpio, R4.
 
-R6. El push del migrado (su PR ya existe y se actualiza sola).
+R4. El push del migrado (su PR ya existe y se actualiza sola).
 Donde: PowerShell, en la carpeta del migrado.
 ---
 git status -sb
@@ -313,9 +296,9 @@ Un commit y git push (la PR del configmap se actualiza sola).
 Comprobacion final: una tabla clave | entorno | quitada o se queda | valor por defecto del migrado (fichero:linea) | la referencia; git status limpio, git log --oneline -3 y la salida del push.
 Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
 ---
-Al acabar: la foto del final (Copilot ya hace el push).
+Al acabar: la foto del final (Copilot ya hace el push). Ojo: la ventana de Copilot que tienes abierta en la carpeta del configmap hizo el texto del test guardado, no este; abre una NUEVA.
 
-C2. El push del configmap, solo si el cierre (R4) lo cambia.
+C2. El push del configmap, solo si el cierre (R2) lo cambia.
 Donde: PowerShell, en la carpeta del configmap.
 ---
 git status -sb

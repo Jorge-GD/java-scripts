@@ -497,37 +497,38 @@ window.PLAN = {
    {
     "id": "arnes-batch6",
     "tipo": "espera",
-    "texto": "Ahora, BATCH 3 paso R1: el test guardado del migrado no compila con Batch 6; arreglar solo sus imports en una ventana NUEVA en la carpeta del migrado."
+    "texto": "Hecho el 01-12: el test guardado del migrado, solo imports de Batch 6; compila.",
+    "hecho": true
    },
    {
     "id": "prueba-4",
     "tipo": "comando",
     "comando": "prueba",
-    "nota": "Paso R2, despues de R1: relanzar igual, sin -Rehacer. Una sola prueba para Sonar y el 70.",
+    "nota": "Ahora, paso R1, a la vez que C1: relanzar igual, sin -Rehacer. Una sola prueba para Sonar y el 70.",
     "aLaVez": true
    },
    {
     "id": "cobertura",
     "tipo": "espera",
-    "texto": "Paso R3, a la vez que R1 y R2: rescate.ps1 -Cobertura. Solo escribe tests.",
-    "aLaVez": true
+    "texto": "Hecho el 01-12: 61 a 86,1 %. Su e2e con 2 errores es una falsa alarma (el test usa la utilidad de Batch 6).",
+    "hecho": true
    },
    {
     "id": "cierre-4",
     "tipo": "comando",
     "comando": "cierre",
-    "nota": "Paso R4, cuando acaben R2, R3 y C1."
+    "nota": "Paso R2, cuando acaben R1 y C1. Avisa del e2e: no para el cierre."
    },
    {
     "id": "p56-3",
     "tipo": "prompt",
     "prompt": "56",
-    "nota": "Paso R5: despues del cierre, en una ventana NUEVA en la carpeta del migrado. Solo lee."
+    "nota": "Paso R3: despues del cierre, en una ventana NUEVA en la carpeta del migrado. Solo lee."
    },
    {
     "id": "push-app-2",
     "tipo": "espera",
-    "texto": "Paso R6: con el 56 limpio, git push en la carpeta del migrado: la PR se actualiza sola."
+    "texto": "Paso R4: con el 56 limpio, git push en la carpeta del migrado: la PR se actualiza sola."
    },
    {
     "id": "push-cm-2",
