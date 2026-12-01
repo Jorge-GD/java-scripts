@@ -2,7 +2,7 @@ QUE TOCA AHORA (se rehace al publicar; los dos primeros son los activos: los dem
 1. BATCH 3 (ba) [ACTIVO]: R1 y, a la vez, C1 (y C2 si Copilot pregunta por la referencia).
 2. BATCH 1 (ls) [ACTIVO]: C1 y, a la vez, R1 (la foto del resumen de la prueba).
 3. BATCH 5 (le): R1 (limpiar las carpetas, con .\paso.ps1 5 R1; no pegar). Despues, -Configurar y R2.
-4. BATCH 2 (cl): R1 y R2 (fotos, solo leen); a la vez, R3 y C1.
+4. BATCH 2 (cl): R1 (segundos) y R2; a la vez, C1.
 5. BATCH 4 (cs): R1.
 
 
@@ -12,7 +12,7 @@ El cierre ya ha juntado la carpeta de rescate en la rama del migrado. Antes del 
 1. La rama: git status -sb; que es la rama de la pasada (ramaOrigen en estado.json); los commits que subiria el push (git log --oneline @{u}..HEAD, o -15 si no tiene upstream); los commits posteriores al cierre (git log --oneline <cierre.sha de estado.json>..HEAD), que no deberian tocar codigo; y los ficheros que subiria fuera de src y pom.xml (git diff --stat @{u}..HEAD -- . ':!src' ':!pom.xml'). Y que la version de Java del despliegue y de la CI del migrado (values y properties.env) tiene el mismo valor exacto que en la referencia, no solo el mismo numero (fichero:linea de los dos); y que el parent del pom y la version de Spring Boot son los de la referencia: si no, dilo, porque la CI de la PR fallara por las CVE de las dependencias.
    Tambien los restos del batch de referencia en el repo del migrado fuera de src: valores de su CI (properties.env, por ejemplo la descripcion de la tarea), lineas de .gitignore o nombres que son de la referencia y no de este batch (fichero:linea de cada uno).
 2. Los commits que el cierre marco como de configuracion (cierre.revisar en estado.json): de cada uno, que claves cambia y de donde sale su valor (fichero:linea del original si viene de el).
-3. Los avisos del cierre (cierre.avisos en estado.json) que pueden cambiar lo que pasa en el servidor, con cita.
+3. Los avisos del cierre (cierre.avisos en estado.json) que pueden cambiar lo que pasa en el servidor, con cita. Y si el parent es de Spring Boot 4: cada import de Jackson 2 que quede en src/main (com.fasterxml.jackson.databind, .core o .datatype; las anotaciones com.fasterxml.jackson.annotation si valen), con fichero:linea. Compila, pero falla en el servidor al leer JSON.
 4. La prueba en local (prueba-local.json): por job, cuantos casos iguales acabaron COMPLETED en los dos lados. Si un job no tiene ninguno, o todos sus iguales son el mismo fallo en los dos lados, dimelo: ese job no se ha probado de verdad.
 5. El repo de configmap (su carpeta es destino en configmap.json):
    a) si es un repo git; git status; commits sin subir; que PENDIENTE.md no se vaya a subir; que no lleve carpetas ni ficheros de herramientas que no tenga el repo de configmap de referencia; que ningun fichero tenga una contrasena o un token escritos (solo fichero:linea); si el usuario o la contrasena de una base de negocio salen del Secret de Spring Batch (no deben: van en un Secret propio del batch); cuantos <PENDIENTE> quedan en los ficheros por entorno; y que ningun valor lleva el nombre del batch de referencia (nombres de Secret, de configmap, de imagen, de proyecto), y que ninguna ruta del SFTP es la de la referencia. Y de los hallazgos de la revision que lista PENDIENTE.md, cuales siguen en los ficheros (fichero:linea).
@@ -77,9 +77,10 @@ La referencia usa un parent con otra version mayor de Spring Boot, Spring Batch 
 1. Antes de tocar nada: git status limpio (si no, para y dimelo) y mvn -q dependency:list -DoutputFile=.rescate\deps-antes.txt.
 2. En el pom: el parent exactamente como en la referencia, y los starters y las dependencias de Spring con los nombres que usa la referencia (fichero:linea de los dos). Quita las versiones que fijen Spring Boot, Spring Batch o Spring Framework a la version vieja.
 3. mvn -B -q test-compile y arregla cada error mirando como lo resuelve la referencia (fichero:linea). Si la referencia no lo usa, sigue la guia de migracion de esa version de Spring Boot y de Spring Batch (paquetes y nombres nuevos, @MockBean pasa a @MockitoBean en los tests). No cambies la logica ni lo que escribe el batch, y no borres ni desactives tests. No cambies como se lanzan los jobs: si el batch los lanza a mano (por ejemplo un CommandLineRunner con JobLauncher), dejalo asi, que JobLauncher sigue en esta version, y no toques spring.batch.job.enabled. Un writer o reader propio que ya no compila: adaptalo a la API nueva sin cambiar lo que escribe o lee.
-4. Las propiedades de src/main/resources y de src/test/resources que la version nueva renombra o ya no lee: con el nombre nuevo, como la referencia. Solo esas: no copies otras diferencias con la referencia. Si el repositorio de Spring Batch (base de datos o en memoria, y su configuracion) no es como el de la referencia, dejalo como el de la referencia y dime que ha cambiado.
-5. mvn -B test en verde. Si un test falla, arregla la causa en el codigo, no el test; si no sabes, para y dime cual falla y por que.
-6. mvn -q dependency:list -DoutputFile=.rescate\deps-despues.txt y un solo commit: git add de cada fichero que has cambiado, por su ruta.
+4. Jackson: Spring Boot 4 trae Jackson 3 (paquetes tools.jackson.databind y tools.jackson.core; las anotaciones siguen en com.fasterxml.jackson.annotation). Busca com.fasterxml.jackson.databind, com.fasterxml.jackson.core y com.fasterxml.jackson.datatype en src/main y src/test y pasa cada uso a Jackson 3 como la referencia (fichero:linea). Con Jackson 2 compila igual, pero falla al leer JSON (por ejemplo, la respuesta de un REST).
+5. Las propiedades de src/main/resources y de src/test/resources que la version nueva renombra o ya no lee: con el nombre nuevo, como la referencia. Solo esas: no copies otras diferencias con la referencia. Si el repositorio de Spring Batch (base de datos o en memoria, y su configuracion) no es como el de la referencia, dejalo como el de la referencia y dime que ha cambiado.
+6. mvn -B test en verde. Si un test falla, arregla la causa en el codigo, no el test; si no sabes, para y dime cual falla y por que.
+7. mvn -q dependency:list -DoutputFile=.rescate\deps-despues.txt y un solo commit: git add de cada fichero que has cambiado, por su ruta.
 Comprobacion final: primero, en una linea, cuantos ficheros has cambiado fuera del pom y si mvn test esta en verde. Despues: git log -3 --oneline, git status, el parent de aqui y el de la referencia (Select-String -Path pom.xml,<pom de la referencia> -Pattern "<parent>" -Context 0,4), una tabla de los cambios (fichero | que cambia | como lo hace la referencia, fichero:linea) las versiones de Spring Boot, Spring Batch y Spring Framework en deps-antes y en deps-despues, y una tabla de las claves de propiedades que has cambiado de nombre (antes | despues | fichero:linea), porque el configmap tiene que llevar la clave nueva: si no, el valor queda vacio sin ningun error.
 Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
 
@@ -175,61 +176,40 @@ git push
 Al acabar: la foto (su PR se actualiza sola). La rama local acabada en -source no es nuestra: no la toques.
 
 BATCH 2 (cl)
-AHORA: R1 y R2 (fotos, solo leen); a la vez, R3 y C1.
-Hecho: el cierre, el 56 y sus arreglos; -Sonar lanzado en rescate a las 4:13 (filtro por defecto; objetivo: menos de 50 Major).
+AHORA: R1 (segundos) y R2; a la vez, C1.
+Hecho: -Sonar acabado (15:39): 404 resueltas, faltan 95 (muchas por lineas que ya no coinciden: se ven con un analisis nuevo); mvn test en verde.
 
 == REPO DEL MIGRADO ==
-R1. Como va el -Sonar que lanzaste a las 4:13 (solo lee; no lo molesta).
-Donde: PowerShell, en la carpeta de rescate.
----
-& {
-if (-not (Test-Path ".rescate\intentos.tsv")) { throw 'no hay .rescate\intentos.tsv: abre PowerShell en la carpeta de rescate' }
-$t = @(Import-Csv -Delimiter "`t" ".rescate\intentos.tsv" | Where-Object paso -eq 'sonar')
-$ok = @($t | Where-Object resultado -eq 'pasa')
-"intentos: $($t.Count) | pasan: $($ok.Count) | incidencias en lotes que pasan: $(($ok | Measure-Object hallazgos -Sum).Sum) | primero: $($t[0].fecha) | ultimo: $($t[-1].fecha)"
-$t | Select-Object -Last 5 fecha,lote,intento,hallazgos,reglas,resultado | Format-Table -AutoSize
-}
----
-Al acabar: la foto de esto y la de la ventana del -Sonar (si ha acabado, su final: "Faltan N de Sonar").
-
-R2. El parent del pom (solo lee).
+R1. El parent del pom (solo lee).
 Donde: PowerShell, en la carpeta del migrado.
 ---
 Select-String -Path "pom.xml","<carpeta de la referencia>\pom.xml" -Pattern "<parent>" -Context 0,4
 ---
-Al acabar: la foto. Si no es el mismo parent que la referencia, toca R5.
+Al acabar: la foto. Si no es el mismo parent que la referencia, toca R3.
 
-R3. El push del migrado (no espera al -Sonar).
-Donde: PowerShell, en la carpeta del migrado.
+R2. Los Bug y Vulnerability que ha dejado el -Sonar.
+Donde: Copilot, ventana NUEVA, en la carpeta de rescate.
 ---
-git status -sb
-git push
+En esta carpeta de rescate, rescate.ps1 -Sonar ha dejado sin arreglar algunas incidencias de tipo Bug y Vulnerability: son las lineas con [BUG o [VULNERABILITY de .rescate\sonar-faltan.md. Las lineas del informe pueden no coincidir con el codigo de hoy: busca el metodo o el campo que nombra el mensaje. Arreglalas en el codigo sin cambiar lo que hace el batch, y sin silenciar a Sonar (nada de @SuppressWarnings ni NOSONAR). Para "Annotate this member with @Autowired, @Resource, @Inject or @Value, or remove it": asigna el campo en el constructor de su clase, con el mismo valor inicial y en el mismo momento (@StepScope no sirve). Si un arreglo cambiaria lo que hace el batch, no lo hagas y dimelo con fichero:linea. Solo src. Sin push. No hagas commits en el repo del original y no deshagas los commits que hay.
+Despues: mvn test en verde y un commit con los arreglos.
+Comprobacion final: una tabla incidencia | fichero:linea | que has hecho (o por que no), el resumen de mvn test, git status limpio y git log --oneline -3.
+Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
 ---
-Si git status dice behind o diverged, el push no sube nada: mandame la foto.
-Al acabar: la foto. Su PR ya abierta se actualiza sola. Despues, el PROMPT 72 (texto de la PR, arriba) en Copilot de la carpeta del migrado, y pegalo en la descripcion de la PR.
+Al acabar: la foto de la comprobacion final.
 
-R4. Los atascados del -Sonar (cuando acabe el -Sonar).
-Donde: PowerShell, en la carpeta java-scripts.
----
-git pull
-.\rescate.ps1 -Repo "<migrado>" -Sonar "<ruta del .xlsx>" -Reintentar
----
-Nunca git pull mientras corre el -Sonar. Mientras corre: nada de Copilot ni de git en la carpeta de rescate.
-Al acabar: la foto del final. Con la cuenta de Major vemos si hace falta un texto para los deprecated.
-
-R5. El PROMPT 70 (arriba), solo si en R2 el parent no es el de la referencia (despues de R4).
+R3. El PROMPT 70 (arriba), solo si en R1 el parent no es el de la referencia (despues de R2: nunca dos Copilot en rescate a la vez).
 Donde: Copilot, ventana NUEVA, en la carpeta de rescate.
 Al acabar: la foto del final.
 
-R6. La prueba completa (despues de R4 y de R5; a la vez que R7).
+R4. La prueba completa (despues de R2 y R3; a la vez que R5).
 Donde: PowerShell, en la carpeta java-scripts.
 ---
 .\prueba-local.ps1 -Legacy "<original>" -Migrado "<migrado>"
 ---
-Si hubo R5 y la prueba no compila su test guardado, mandame la foto.
+Si hubo R3 y la prueba no compila su test guardado, mandame la foto.
 Al acabar: la foto del final.
 
-R7. La cobertura (a la vez que R6).
+R5. La cobertura (a la vez que R4).
 Donde: PowerShell, en la carpeta java-scripts.
 ---
 .\rescate.ps1 -Repo "<migrado>" -Cobertura
@@ -237,31 +217,34 @@ Donde: PowerShell, en la carpeta java-scripts.
 No uses los git merge que saca al final: eso lo hace el cierre.
 Al acabar: la foto del final.
 
-R8. El cierre (despues de R6, de R7 y de C1: el cierre toca el configmap).
+R6. El cierre (despues de R4, de R5 y de C1: el cierre toca el configmap).
 Donde: PowerShell, en la carpeta java-scripts.
 ---
 .\migracion.ps1 -Legacy "<original>" -Migrado "<migrado>" -Cierre
 ---
 Al acabar: la foto del final.
 
-R9. El PROMPT 56 (arriba; solo lee) (despues de R8).
+R7. El PROMPT 56 (arriba; solo lee) (despues de R6).
 Donde: Copilot, ventana NUEVA, en la carpeta del migrado.
-Al acabar: la foto. Si sale limpio, R10.
+Al acabar: la foto. Si sale limpio, R8.
 
-R10. El push del migrado (despues de R9, con el 56 limpio).
+R8. El push del migrado (despues de R7, con el 56 limpio).
 Donde: PowerShell, en la carpeta del migrado.
 ---
 git status -sb
 git push
 ---
-Al acabar: la foto. La PR se actualiza sola.
+Si git status dice behind o diverged, el push no sube nada: mandame la foto.
+Al acabar: la foto. Su PR se actualiza sola. Despues, el PROMPT 72 (texto de la PR, arriba) en Copilot de la carpeta del migrado, y pegalo en la descripcion de la PR.
 
-R11. Los deprecated que deja el -Sonar (solo lee; despues de R4; solo hace falta si R4 deja mas de 50 Major).
-Donde: PowerShell, en la carpeta de rescate.
+R9. Sonar otra vez, con el analisis nuevo (cuando la CI de la PR haya pasado por Sonar, despues de R8).
+Donde: PowerShell, en la carpeta java-scripts. Antes, baja el xlsx nuevo (mira la fecha del analisis y que Path tenga rutas del migrado).
 ---
-Select-String -Path ".rescate\sonar-faltan.md" -Pattern "deprecated|removal" | Select-Object -First 40
+git pull
+.\rescate.ps1 -Repo "<migrado>" -Sonar "<ruta del xlsx nuevo>" -Reintentar
 ---
-Al acabar: la foto. Con ella se prepara un texto para esos usos.
+Mientras corre: nada de Copilot ni de git en la carpeta de rescate.
+Al acabar: la foto del final y, en Sonar, la de Issues con Major y Code Smell (cuantos quedan).
 
 == CONFIGMAP ==
 C1. El PROMPT 66 (arriba).
@@ -278,7 +261,7 @@ gh pr create --base main --fill
 Si GitHub rechaza el push, no deshagas nada y mandame la foto.
 Al acabar: el PROMPT 72 (texto de la PR, arriba) en Copilot de la carpeta del configmap, y pegalo en la descripcion de la PR.
 
-C3. Otra vez el push del configmap (despues de R8: el cierre lo rehace).
+C3. Otra vez el push del configmap (despues de R6: el cierre lo rehace).
 Donde: PowerShell, en la carpeta del configmap.
 ---
 git status -sb
