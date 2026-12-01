@@ -737,19 +737,31 @@ window.PLAN = {
     "id": "cierre-3",
     "tipo": "comando",
     "comando": "cierre",
-    "aLaVez": true,
-    "nota": "Ahora, en el migrado: junta los tests nuevos de -Cobertura. Despues, git push y el TEXTO DE LA PR."
+    "hecho": true,
+    "nota": "Hecho el 01-12: 10 commits juntados en la rama de la PR 2, cobertura 77,1 %."
    },
    {
     "id": "cm-arreglo",
     "tipo": "espera",
-    "texto": "A la vez, en el clon bueno y en una ventana nueva: el texto de COMANDOS (Secret del SFTP, base de negocio, rutas del SFTP, CERT con los valores de PRE).",
+    "texto": "Hecho el 01-12: un commit en el clon bueno. Secret del SFTP con este batch; quedan 4 <PENDIENTE> por entorno (SFTP y java.io.tmpdir).",
+    "hecho": true
+   },
+   {
+    "id": "push-2",
+    "tipo": "espera",
+    "texto": "Ahora: git push del migrado y el TEXTO DE LA PR (con la nota para el senior).",
+    "aLaVez": true
+   },
+   {
+    "id": "cm-negocio",
+    "tipo": "espera",
+    "texto": "A la vez, en la ventana del arreglo del configmap: el seguimiento de la base de negocio (solo lee).",
     "aLaVez": true
    },
    {
     "id": "push-configmap",
     "tipo": "espera",
-    "texto": "Configmap: git push en el clon bueno (PR 1) y cerrar la PR 2, la de la copia, borrando su rama del remoto. Despues, el TEXTO DE LA PR con los <PENDIENTE> y quien los da."
+    "texto": "Configmap: git push en el clon bueno (PR 1), cerrar la PR 2 de la copia y borrar su rama del remoto. Despues, el TEXTO DE LA PR con los <PENDIENTE> y quien los da."
    },
    {
     "id": "sonar",
