@@ -638,7 +638,7 @@ window.PLAN = {
    {
     "id": "lib-2",
     "tipo": "espera",
-    "texto": "Ahora, paso R10, cuando acabe R9 (PowerShell en la carpeta del original; solo lee; sin IA): que proyectos usan la 2.0.0, que Spring Boot lleva rescate y que cambia entre la 1.1.8 y la 2.0.0."
+    "texto": "Ahora, paso R10 (PowerShell en la carpeta del original; solo lee; sin IA): que proyectos usan la 2.0.0, que Spring Boot lleva rescate y que cambia entre la 1.1.8 y la 2.0.0, y las clases de arranque de rescate."
    },
    {
     "id": "portar-negocio",
