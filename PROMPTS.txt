@@ -183,7 +183,7 @@ Hecho: -Sonar acabado (15:39): 404 resueltas, faltan 95 (muchas por lineas que y
 R1. El parent del pom (solo lee).
 Donde: PowerShell, en la carpeta del migrado.
 ---
-Select-String -Path "pom.xml","<carpeta de la referencia>\pom.xml" -Pattern "<parent>" -Context 0,4
+Select-String -Path "pom.xml","<carpeta de la referencia>\pom.xml" -Pattern "parent>" -Context 0,4
 ---
 Al acabar: la foto. Si no es el mismo parent que la referencia, toca R3.
 
