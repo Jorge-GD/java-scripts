@@ -1,6 +1,6 @@
 QUE TOCA AHORA (se rehace al publicar; los dos primeros son los activos: los demas, solo cuando los activos esperan algo largo)
 1. BATCH 1 (ls) [ACTIVO]: R5 y C6 (git pull antes) y la foto del log de C5.
-2. BATCH 5 (le) [ACTIVO]: R10 (comprobar antes del push, 2.a parte; solo lee). Despues, R6 y R7.
+2. BATCH 5 (le) [ACTIVO]: R6 (push del migrado; lo haces tu). Despues, R7. Si no lo has hecho, pega el texto de C3 en la PR 1 con lo que se anade a mano.
 3. BATCH 2 (cl): R4, R5 y R10 a la vez (cada uno en su ventana); a la vez, C2 y luego C3.
 4. BATCH 3 (ba): R7 (mirar el codigo, 10 s) y C2 (push del configmap). El push del migrado NO: le falta el trabajo principal del batch.
 5. BATCH 4 (cs): R2. Listo para push: mvn test en verde, la prueba completa sin diferencias sin explicar y el configmap sin PENDIENTE en pre y pro.
@@ -463,8 +463,8 @@ Donde: Copilot, ventana NUEVA, en la carpeta del configmap.
 Al acabar: pegalo en la descripcion de la PR del configmap.
 
 BATCH 5 (le)
-AHORA: R10 (comprobar antes del push, 2.a parte; solo lee). Despues, R6 y R7.
-Hecho: R9 (Dockerfile y technologyVersion en 21, como la referencia; mismo parent, que es Boot 4, y el migrado lee la clave nueva de la URI documental; sasl-jaas sin la palabra password); R5 (el 56: ningun fallo de codigo; lo de plataforma va a la PR); C3 (texto de la PR 1, sin PENDIENTE); C2 (push del configmap); R4 (cierre 5: 3 commits juntados, cobertura 78,4 %; el unico aviso de las comprobaciones del configmap es falso); R3 (9 de 9 iguales); C1 (un commit en el configmap, sin subir, revisado: la URI documental sale del Secret de la base de negocio del batch, con una clave nueva); R2 (en rescate, la URI de la base documental por entorno, sin valor por defecto; lleva credenciales; 88 tests en verde); la limpieza de las carpetas (el migrado y rescate, sin sufijo; respaldo en respaldo-limpieza-*); el 66, -Cobertura, -Sonar, la prueba completa (9 de 9), el cierre 4 (78,4 %) con su 56 y su push a la PR 2; en rescate, la salida local por defecto en una carpeta del contenedor (el codigo la crea) y la descripcion de la CI de este batch (el Java de la CI ya era el de la referencia). Configmap: rutas del SFTP del inventario con una sola /, la base de negocio con su propio Secret y la salida local fuera. Copilot nunca en la copia del configmap con sufijo.
+AHORA: R6 (push del migrado; lo haces tu). Despues, R7. Si no lo has hecho, pega el texto de C3 en la PR 1 con lo que se anade a mano.
+Hecho: R10 (ningun commit sin subir toca .github; la clave sasl-jaas de CERT es Kerberos con fichero de claves, sin password, y el migrado no la lee; la URI documental sale de un Secret en CERT, PRE y PRO); R9 (Dockerfile y technologyVersion en 21, como la referencia; mismo parent, que es Boot 4, y el migrado lee la clave nueva de la URI documental; sasl-jaas sin la palabra password); R5 (el 56: ningun fallo de codigo; lo de plataforma va a la PR); C3 (texto de la PR 1, sin PENDIENTE); C2 (push del configmap); R4 (cierre 5: 3 commits juntados, cobertura 78,4 %; el unico aviso de las comprobaciones del configmap es falso); R3 (9 de 9 iguales); C1 (un commit en el configmap, sin subir, revisado: la URI documental sale del Secret de la base de negocio del batch, con una clave nueva); R2 (en rescate, la URI de la base documental por entorno, sin valor por defecto; lleva credenciales; 88 tests en verde); la limpieza de las carpetas (el migrado y rescate, sin sufijo; respaldo en respaldo-limpieza-*); el 66, -Cobertura, -Sonar, la prueba completa (9 de 9), el cierre 4 (78,4 %) con su 56 y su push a la PR 2; en rescate, la salida local por defecto en una carpeta del contenedor (el codigo la crea) y la descripcion de la CI de este batch (el Java de la CI ya era el de la referencia). Configmap: rutas del SFTP del inventario con una sola /, la base de negocio con su propio Secret y la salida local fuera. Copilot nunca en la copia del configmap con sufijo.
 
 == REPO DEL MIGRADO ==
 R2. La URI de la base documental, por entorno (hoy lleva fija la de pre) (despues de R1).
@@ -499,43 +499,7 @@ R5. El PROMPT 56 (arriba; solo lee) (despues de R4).
 Donde: Copilot, ventana NUEVA, en la carpeta del migrado.
 Al acabar: la foto. Su parte del configmap mira la copia con sufijo, no el clon bueno: esa parte no cuenta.
 
-R10. Comprobar antes del push, 2.a parte (despues de R9; antes de R6): solo lee. Que ningun commit del migrado sin subir toque .github (GitHub rechaza el push, aviso de B2); si el migrado lee la clave sasl-jaas; la forma de esa clave en el configmap (modulo y nombres de clave, con los valores tapados) y que commits la pusieron; y si el configmap da la URI documental como referencia o en claro.
-Donde: PowerShell, en la carpeta java-scripts.
----
-& {
-$m = '<carpeta del migrado>'; $cm = '<carpeta del configmap>'
-function Rel([string]$raiz, [string]$ruta) { $ruta.Substring($raiz.Length).TrimStart('\', '/') }
-"== Commits del migrado sin subir que tocan .github (tiene que salir: ninguno)"
-$gh = @(git -C $m log --oneline '@{u}..HEAD' -- .github)
-if ($LASTEXITCODE -ne 0) { '  (no puedo leer la rama remota)' } elseif ($gh.Count -eq 0) { '  ninguno' } else { $gh | ForEach-Object { '  ' + $_ } }
-"== Commits del migrado sin subir (todos)"
-git -C $m log --oneline '@{u}..HEAD' | ForEach-Object { '  ' + $_ }
-"== Donde lee el migrado la clave sasl-jaas"
-$src = @(Get-ChildItem -LiteralPath (Join-Path $m 'src\main') -Recurse -File -ErrorAction SilentlyContinue)
-$hay = @(Select-String -LiteralPath $src.FullName -Pattern 'sasl|jaas')
-if ($hay.Count -eq 0) { '  en ningun sitio' } else { foreach ($x in $hay) { '  ' + (Rel $m $x.Path) + ':' + $x.LineNumber + ': ' + $x.Line.Trim() } }
-$cfg = @(Get-ChildItem -LiteralPath (Join-Path $cm 'config') -Recurse -File)
-"== La clave sasl-jaas en el configmap: modulo y claves, sin valores"
-foreach ($x in @(Select-String -LiteralPath $cfg.FullName -Pattern 'sasl-jaas')) {
-  $v = ([string](($x.Line -split '[=:]', 2)[1])).Trim()
-  $mod = [regex]::Match($v, '[A-Za-z][\w.]*LoginModule').Value
-  $kv = @([regex]::Matches($v, '(?:^|\s)([A-Za-z][\w.]*)\s*=\s*("[^"]*"|[^\s;]*)') | ForEach-Object { $w = $_.Groups[2].Value; if ($w -match '\$\{') { $_.Groups[1].Value + '=referencia' } else { $_.Groups[1].Value + '=<' + $w.Trim('"').Length + ' caracteres>' } })
-  $f = (Rel $cm $x.Path).Replace('\', '/')
-  '  ' + $f + ':' + $x.LineNumber + ' -> modulo ' + $mod + '; ' + ($kv -join ' ')
-  '  Commits que ponen o quitan la clave, y ramas remotas que los tienen:'
-  foreach ($c in @(git -C $cm log --format='%h %ad %s' --date=short -S'sasl-jaas' -- $f)) { '    ' + $c; '      en: ' + ((@(git -C $cm branch -r --contains ($c -split ' ')[0]) | ForEach-Object { $_.Trim() }) -join ', ') }
-}
-"== La URI documental en el configmap (sin su valor)"
-foreach ($x in @(Select-String -LiteralPath $cfg.FullName -Pattern 'm[o]ngodb')) {
-  $l = $x.Line.Trim()
-  if ($l -match '://') { $l = ($l -split '[=:]', 2)[0] + ' -> URI EN CLARO (' + $l.Length + ' caracteres)' }
-  '  ' + (Rel $cm $x.Path) + ':' + $x.LineNumber + ': ' + $l
-}
-}
----
-Al acabar: la foto. Si en .github sale "ninguno" y no hay nada en claro, R6.
-
-R6. El push del migrado (despues de R5 limpio).
+R6. El push del migrado (despues de R10 limpio).
 Donde: PowerShell, en la carpeta del migrado.
 ---
 git push
@@ -544,7 +508,7 @@ Al acabar: la foto. La PR 2 se actualiza sola.
 
 R7. El PROMPT 72 (texto de la PR; solo lee) para la PR 2 (despues de R6).
 Donde: Copilot, ventana NUEVA, en la carpeta del migrado.
-Al acabar: pegalo en la descripcion de la PR 2 y anade a mano: un test nuevo fija algo que parece un error (una transformacion pierde la marca de tiempo del cliente): que lo revise el senior. La PR 1 del migrado (la vieja), no la toques esta noche. Cuando Sonar analice la PR 2: la foto de la cobertura (umbral 65 %; si no llega, PROMPT 68) y de los Major (menos de 50).
+Al acabar: pegalo en la descripcion de la PR 2 y anade a mano: un test nuevo fija algo que parece un error (una transformacion pierde la marca de tiempo del cliente): que lo revise el senior. La PR 1 del migrado (la vieja), no la toques esta noche. Como pendiente de plataforma: los nombres genericos de tarea e imagen en la CI; como se lanza cada job, perfil o argumento (si el texto no lo dice, pideselo en la misma ventana); los Secret, sin comprobar en el cluster; y la secuencia de Batch 6 en la base de pre y pro. Cuando Sonar analice la PR 2: la foto de la cobertura (umbral 65 %; si no llega, PROMPT 68) y de los Major (menos de 50).
 
 R8. El PROMPT 71, la guia de prueba en PRE (cuando tengas el despliegue en PRE; no esta noche).
 Donde: Copilot, ventana NUEVA, en la carpeta del migrado.
@@ -573,7 +537,7 @@ Al acabar: la foto. La PR 1 se actualiza sola.
 
 C3. El PROMPT 72 (texto de la PR; solo lee) para la PR 1 (despues de C2; a la vez que R5).
 Donde: Copilot, ventana NUEVA, en la carpeta del configmap.
-Al acabar: pegalo en la descripcion de la PR 1 (si ya la pegaste, cambiala) y anade a mano: lo que tiene que crear plataforma (solo nombres y claves): el Secret de la base de negocio del batch, ahora con una clave mas, la URI entera de la base documental (PRE y PRO, cada uno con su valor del inventario); que CERT usa los valores de PRE; que el staging y el puerto del SFTP no se ponen porque el original no los tenia (el migrado usa el temporal y el 22); y que la ruta de salida local no se pone, como en la referencia.
+Al acabar: pegalo en la descripcion de la PR 1 (si ya la pegaste, cambiala) y anade a mano: lo que tiene que crear plataforma (solo nombres y claves): el Secret de la base de negocio del batch, ahora con una clave mas, la URI entera de la base documental (PRE y PRO, cada uno con su valor del inventario); que CERT usa los valores de PRE; que el staging y el puerto del SFTP no se ponen porque el original no los tenia (el migrado usa el temporal y el 22); que la ruta de salida local no se pone, como en la referencia; y que CERT lleva una clave JAAS de la cola de mensajes (Kerberos con fichero de claves, sin password) que el migrado no lee: se puede quitar.
 
 Para la CI de la PR de cada batch (la misma en todos): el parent del pom tiene que ser el de la referencia (Spring Boot 4). Miralo en unos segundos (Select-String -Path "<carpeta del migrado>\pom.xml","<carpeta de la referencia>\pom.xml" -Pattern "<parent>" -Context 0,4) o en el 56. Si no es el mismo: PROMPT 70 en rescate, antes de la siguiente prueba completa. Si despues la prueba completa para porque el test guardado del migrado (migracion-*\prueba-local\arnes\migrado) no compila: no uses -RehacerArnes, que pierde los arreglos a mano; en una ventana NUEVA de Copilot en la carpeta del migrado, cambia solo los imports de ese arnes como los de los tests de rescate, sin tocar lo que comprueba, y relanza la prueba. Si la cobertura del cierre es menor del 80 %: .\rescate.ps1 -Repo "<carpeta del migrado>" -Cobertura (a la vez que la prueba completa, si toca) y otra vez el cierre. Sonar, cuando su PR tenga el analisis: rescate.ps1 -Sonar con el xlsx, y despues la prueba completa, el cierre y el push.
 
