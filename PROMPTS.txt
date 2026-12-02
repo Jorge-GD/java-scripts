@@ -177,7 +177,7 @@ git push
 if ($LASTEXITCODE -ne 0) { throw 'git fallo' }
 }
 ---
-Al acabar: la foto. Despues, en unos 15 min, R16 y R17 otra vez: los checks de la PR y, si Quality falla, por que.
+Al acabar: la foto. Despues, unos 20 min mas tarde, R16: los checks de la PR y, si Quality falla, por que.
 
 R16. Los checks del migrado tras el push: los runs del ultimo commit y, si alguno falla, su log y sus lineas clave; y como le va a la referencia (solo lee; segundos). Lanzalo unos 20 min despues del push.
 Donde: PowerShell, en la carpeta java-scripts.
