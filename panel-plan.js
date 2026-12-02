@@ -419,7 +419,7 @@ window.PLAN = {
    {
     "id": "push",
     "tipo": "espera",
-    "texto": "A la vez: el configmap en un solo commit (BATCH 2, paso C2); su push y su PR (C3), despues de R24.",
+    "texto": "Hecho C2 el 02-12 (un commit, sin .github). Su push y su PR, despues del cierre y de R26 (BATCH 2, paso C3).",
     "aLaVez": true
    },
    {
@@ -492,13 +492,20 @@ window.PLAN = {
    {
     "id": "paridad-arreglo-b2",
     "tipo": "espera",
-    "texto": "Ahora: las 5 diferencias de R14, como en el original, con test en rojo y despues en verde (BATCH 2, paso R25; commit en rescate)."
+    "texto": "Hecho el 02-12: las diferencias de R14, como en el original, con sus tests; queda un job, el de produccion (commit en rescate).",
+    "hecho": true
    },
    {
     "id": "cierre-5",
     "tipo": "comando",
     "comando": "cierre",
-    "nota": "Despues de R25 (BATCH 2, paso R6)."
+    "nota": "Ahora: el cierre despues de R25 (BATCH 2, paso R6)."
+   },
+   {
+    "id": "ci-cm-b2",
+    "tipo": "espera",
+    "texto": "A la vez: los ID de CI y la Java de la CI del configmap, al lado de los otros configmap (BATCH 2, paso R26).",
+    "aLaVez": true
    },
    {
     "id": "p56-2",
@@ -509,7 +516,8 @@ window.PLAN = {
    {
     "id": "ci-id-b2",
     "tipo": "espera",
-    "texto": "Cuando acabe R11: los ID de CI de la referencia en el CD del migrado, y los del configmap frente a los del configmap de la referencia (BATCH 2, paso R24)."
+    "texto": "Hecho el 02-12: los ID de CI de la referencia en el CD del migrado (commit en tu rama).",
+    "hecho": true
    },
    {
     "id": "push-cm-2",

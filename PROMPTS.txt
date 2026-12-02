@@ -1,7 +1,7 @@
 QUE TOCA AHORA (se rehace al publicar; los dos primeros son los activos: los demas, solo cuando los activos esperan algo largo)
 1. BATCH 1 (ls) [ACTIVO]: R30 (las claves del desvio de correo de desarrollo; solo lee; segundos). Y decidir a que buzon va el correo en pre.
 2. BATCH 5 (le) [ACTIVO]: nada en B5 (hecho el 02-12). Fuera de B5: revisar y juntar la PR 1 del configmap y despues la PR 3 (development a main); la peticion a plataforma con la fila de B5.
-3. BATCH 2 (cl): R25 (Copilot en rescate, 30 min) y, a la vez, C2 (configmap), R24 (migrado), R10 y R15 (segundos). Despues de R25: R6 el cierre (40 min). Si R24 dice IGUAL: C3. Despues del cierre: R7 el 56 y R8 push del migrado; C4 si el cierre cambio el configmap. R9 despues del push.
+3. BATCH 2 (cl): R6 el cierre (40 min) y, a la vez, R26 (segundos, solo lee). Despues: si el cierre hizo un commit en el configmap, C2 otra vez; C3 si R26 sale bien; R7 el 56; R8 push del migrado. R9 despues del push.
 4. BATCH 3 (ba): R23 (la prueba completa, con respaldo del arnes; 60 a 90 minutos). A la vez, en otra pestana, R26 (comparar paso a paso los dos jobs con el original; Copilot que solo lee). El push del migrado NO.
 5. BATCH 4 (cs): R2 y, a la vez, R10. Listo para push: mvn test en verde, la prueba completa sin diferencias sin explicar y el configmap sin PENDIENTE en pre y pro.
 
@@ -254,8 +254,8 @@ $global:LASTEXITCODE = 0
 Al acabar: la foto. Tiene que decir "Texto puesto en la PR" y la lista de checks. Abre la PR en el navegador y mira que el texto se ve bien.
 
 BATCH 2 (cl)
-AHORA: R25 (Copilot en rescate, 30 min) y, a la vez, C2 (configmap), R24 (migrado), R10 y R15 (segundos). Despues de R25: R6 el cierre (40 min). Si R24 dice IGUAL: C3. Despues del cierre: R7 el 56 y R8 push del migrado; C4 si el cierre cambio el configmap. R9 despues del push.
-Hecho: -Sonar (404 resueltas); la Vulnerability del constructor; los dos Bug de recursos (220 tests en verde); el parent ya es el de la referencia; el 66 (0 PENDIENTE); PasoCarpetas; la prueba completa (25 de 25 iguales); R17 (24 casos del original con envios: la prueba ve el trabajo); R12 y R18 (falta la unidad JPA de cada base de negocio: R19); R19 (b95a90d: una unidad JPA por base y la de Spring Batch @Primary; test en rojo y en verde; 223 tests); R21 (lectores JDBC a la base de festivos como en el original, dialecto de z/OS; 224 tests); C5 (claves de las dos bases; falta el nombre de un Secret: C6); R23 (el arnes del migrado con las dos bases de negocio); R6 el cierre (25 de 25 iguales, cobertura 87,1 %, 22 commits juntados); C6 (Secret de la base de festivos; PENDIENTE: pre 0, cert 1, pro 0); R10 (technologyVersion 17 y la imagen fijada: R11); R13 (un commit de paridad: R14); R15; R11 (commit aparte); R14 (5 diferencias con el original: R25).
+AHORA: R6 el cierre (40 min) y, a la vez, R26 (segundos, solo lee). Despues: si el cierre hizo un commit en el configmap, C2 otra vez; C3 si R26 sale bien; R7 el 56; R8 push del migrado. R9 despues del push.
+Hecho: -Sonar (404 resueltas); la Vulnerability del constructor; los dos Bug de recursos (220 tests en verde); el parent ya es el de la referencia; el 66 (0 PENDIENTE); PasoCarpetas; la prueba completa (25 de 25 iguales); R17 (24 casos del original con envios: la prueba ve el trabajo); R12 y R18 (falta la unidad JPA de cada base de negocio: R19); R19 (b95a90d: una unidad JPA por base y la de Spring Batch @Primary; test en rojo y en verde; 223 tests); R21 (lectores JDBC a la base de festivos como en el original, dialecto de z/OS; 224 tests); C5 (claves de las dos bases; falta el nombre de un Secret: C6); R23 (el arnes del migrado con las dos bases de negocio); R6 el cierre (25 de 25 iguales, cobertura 87,1 %, 22 commits juntados); C6 (Secret de la base de festivos; PENDIENTE: pre 0, cert 1, pro 0); R10 (technologyVersion 17 y la imagen fijada: R11); R13 (un commit de paridad: R14); R15; R11 (commit aparte); R14 (5 diferencias con el original: R25); R25 (commit en rescate); C2 (un commit encima de origin/main, sin .github); R24 (ID de la referencia en el CD del migrado); R10 y R15 (como la referencia).
 
 == REPO DEL MIGRADO ==
 R4. La prueba completa.
@@ -604,6 +604,28 @@ Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un 
 ---
 Al acabar: la foto de la tabla. Despues, R6 (el cierre, unos 40 min): .\paso.ps1 2 R6
 
+R26. Los ID de CI y la version de Java de la CI del configmap, al lado de los de los demas repos de las mismas carpetas (solo lee; segundos; a la vez que el cierre; antes de C3).
+Donde: PowerShell, en la carpeta java-scripts.
+---
+& {
+  # Solo lee. R24 no encontro el configmap de la referencia por su nombre: aqui salen todos los repos con CD de las carpetas de alrededor, uno por linea (B2, 02-12).
+  $cm = '<carpeta del configmap>'; $ref = '<carpeta de la referencia>'; $mig = '<carpeta del migrado>'
+  $patron = '(?m)^\s*-?\s*ci[-_]?id\s*:\s*(\S+)'
+  function Ids-De($raiz, $e) { (@(Get-ChildItem -LiteralPath $raiz -Recurse -Depth 3 -Force -File -Filter 'cd.yml' -ErrorAction SilentlyContinue | Where-Object { $_.Directory.Name -eq $e -and $_.Directory.Parent.Name -eq 'cd' }) | ForEach-Object { [regex]::Matches([IO.File]::ReadAllText($_.FullName), $patron) | ForEach-Object { $_.Groups[1].Value } }) -join ' ' }
+  function Java-De($raiz) { (@(Get-ChildItem -LiteralPath $raiz -Recurse -Depth 2 -Force -File -Filter 'properties.env' -ErrorAction SilentlyContinue | Where-Object { $_.Directory.Name -eq 'ci' }) | ForEach-Object { Select-String -LiteralPath $_.FullName -Pattern '^\s*JAVA[_]VERSION\s*=\s*(.*)$' | ForEach-Object { $_.Matches[0].Groups[1].Value.Trim('"') } }) -join ' ' }
+  $padres = @(@((Split-Path $cm), (Split-Path $ref), (Split-Path (Split-Path $ref)), (Split-Path $mig)) | Sort-Object -Unique)
+  $mio = (@('cert', 'pre', 'pro') | ForEach-Object { Ids-De $cm $_ }) -join ' | '
+  "este configmap ($(Split-Path -Leaf $cm)): $mio | Java de la CI: $(Java-De $cm)"
+  foreach ($r in @($padres | ForEach-Object { Get-ChildItem -LiteralPath $_ -Directory -ErrorAction SilentlyContinue } | Sort-Object FullName -Unique)) {
+    if ($r.FullName -eq (Get-Item -LiteralPath $cm).FullName) { continue }
+    $suyo = (@('cert', 'pre', 'pro') | ForEach-Object { Ids-De $r.FullName $_ }) -join ' | '
+    if ($suyo -match '^[\s|]*$') { continue }
+    '{0} {1}: {2} | Java de la CI: {3}' -f $(if ($suyo -ceq $mio) { 'IGUAL   ' } else { 'distinto' }), $r.Name, $suyo, (Java-De $r.FullName)
+  }
+}
+---
+Al acabar: la foto. Mira las lineas de los configmap de los otros batch (los que ya estan en produccion): si este configmap no sale IGUAL que ellos, o su Java de la CI no es la de ellos, mandamela antes de C3.
+
 == CONFIGMAP ==
 C2. Juntar en un solo commit lo del configmap que no esta en origin/main: GitHub rechaza el push si algun commit toca .github, aunque al final quede igual que en el remoto. Tu main local se queda como estaba (de respaldo).
 Donde: PowerShell, en la carpeta del configmap.
@@ -630,7 +652,7 @@ git diff --stat origin/main HEAD
 ---
 Al acabar: la foto (un commit encima de origin/main y ningun fichero de .github en la lista).
 
-C3. El push del configmap a la rama nueva, con su PR contra main (despues de C2; push normal, sin force).
+C3. El push del configmap a la rama nueva, con su PR contra main (despues de C2, del cierre y de R26; si el cierre hizo un commit en el configmap, C2 otra vez antes; push normal, sin force).
 Donde: PowerShell, en la carpeta del configmap.
 ---
 git push -u origin feature/migracion-java21
