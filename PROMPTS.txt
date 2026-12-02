@@ -338,7 +338,7 @@ Donde: PowerShell, en la carpeta java-scripts.
 & {
 foreach ($d in @('<carpeta del migrado>', '<carpeta del configmap>', '<carpeta de la referencia>')) {
   "== $(Split-Path -Leaf $d)"
-  $fs = @(Get-ChildItem -LiteralPath $d -Recurse -Force -File | Where-Object { $_.FullName -notmatch '\\(\.git|target|src)\\' })
+  $fs = @(Get-ChildItem -LiteralPath $d -Recurse -Force -File | Where-Object { $_.FullName -notmatch '\\(\.git|target|src|bin)\\' })
   $fs | Select-String -Pattern '[A-Z]+-CI-ID' -CaseSensitive | ForEach-Object { 'MARCADOR {0}:{1}: {2}' -f $_.Path.Substring($d.Length), $_.LineNumber, $_.Line.Trim() }
   $fs | Where-Object { $_.Extension -in '.yml', '.yaml' } | Select-String -Pattern '(?i)ci[-_]?id|cluster' -Context 0,2 | Where-Object { $_.Line -cnotmatch '[A-Z]+-CI-ID' } | ForEach-Object { '{0}:{1}: {2}' -f $_.Path.Substring($d.Length), $_.LineNumber, $_.Line.Trim(); $_.Context.PostContext | ForEach-Object { '      ' + $_.Trim() } }
   $fs | Where-Object Name -eq 'properties.env' | ForEach-Object { "-- $($_.FullName.Substring($d.Length))"; Get-Content -LiteralPath $_.FullName }
@@ -347,7 +347,7 @@ foreach ($d in @('<carpeta del migrado>', '<carpeta del configmap>', '<carpeta d
 ---
 Al acabar: la foto (si no cabe, la del log). Ten a mano los ID de CI reales del batch en Release Management, por entorno (cert, pre y pro) y por repo: R16 los pide fichero a fichero. Si la referencia tiene en un entorno una estructura que el migrado o el configmap no tienen (por ejemplo, dos clusters en pro frente a uno), cambiar el marcador no basta: mandame la foto y el arreglo va aparte.
 
-R16. Los ID de CI reales en lugar del marcador de la plantilla, fichero a fichero (se ve el entorno en la ruta), con un commit en cada repo (despues de R7; antes de R8 y de C4). Los ID los escribes tu cuando los pide: no van a ningun fichero de java-scripts. Si dos ficheros son del mismo entorno, repite el valor.
+R16. Los ID de CI reales en lugar del marcador de la plantilla, fichero a fichero (se ve el entorno en la ruta), con un commit en cada repo (despues de R7; antes de R8 si ya tienes los ID; si no, despues del push y antes de pedir el merge, con su push). Los ID los escribes tu cuando los pide: no van a ningun fichero de java-scripts. Si dos ficheros son del mismo entorno, repite el valor.
 Donde: PowerShell, en la carpeta java-scripts.
 ---
 & {
