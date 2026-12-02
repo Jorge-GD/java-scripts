@@ -1,6 +1,6 @@
 QUE TOCA AHORA (se rehace al publicar; los dos primeros son los activos: los demas, solo cuando los activos esperan algo largo)
 1. BATCH 1 (ls) [ACTIVO]: R37 (Copilot en rescate: el SFTP acepta claves desconocidas con una propiedad, como la referencia, y la conexion segura a los logs de la plataforma). Despues, uno detras de otro: R38 (prueba rapida), R39 (cierre), R40 (push) y R41 (texto de la PR); y la variable nueva en el configmap.
-2. BATCH 5 (le) [ACTIVO]: nada en B5 (hecho el 02-12). Fuera de B5: revisar y juntar la PR 1 del configmap y despues la PR 3 (development a main); la peticion a plataforma con la fila de B5.
+2. BATCH 5 (le) [ACTIVO]: R34 (SFTP y logs frente a la referencia, por lo que encontro B1; solo lee, segundos) y la foto.
 3. BATCH 2 (cl): C3 (lo tecleas tu en la carpeta del configmap: push y PR) y, a la vez, R28 (Copilot en rescate, 20 min). Despues de R28: R6 el cierre (40 min); si el cierre ya estaba en marcha, dejalo acabar y, si R28 hizo commits, otra vez R6. Despues: R8 push del migrado y el PROMPT 72 de las dos PR; C4 si toca. R9.
 4. BATCH 3 (ba): R27 (dejar como el original lo que encontro la comparacion paso a paso, con un test por punto, y quitar el job de ejemplo; Copilot en rescate; 60 a 90 minutos). Despues R16 y R23 otra vez. El push del migrado NO.
 5. BATCH 4 (cs): R2 y, a la vez, R10. Listo para push: mvn test en verde, la prueba completa sin diferencias sin explicar y el configmap sin PENDIENTE en pre y pro.
@@ -1114,7 +1114,7 @@ Donde: Copilot, ventana NUEVA, en la carpeta del configmap.
 Al acabar: pegalo en la descripcion de la PR del configmap.
 
 BATCH 5 (le)
-AHORA: nada en B5 (hecho el 02-12). Fuera de B5: revisar y juntar la PR 1 del configmap y despues la PR 3 (development a main); la peticion a plataforma con la fila de B5.
+AHORA: R34 (SFTP y logs frente a la referencia, por lo que encontro B1; solo lee, segundos) y la foto.
 Hecho: R28 (migrado subido, PR nueva ya junta en development, checks bien; configmap subido, PR 1 abierta contra main, sin checks en esa rama: no es un fallo); R33 (perfil de pre igual que la referencia: lo fija el CD del propio repo; el perfil local no cambia nada en el migrado; la parte de Secret no encontro el fichero: los tres Secret estan en el texto de la PR 1 del configmap); R32 (sin marcas: 1 y 1 configuraciones de repositorios, 1 y 1 clases de arranque); R31 (el configmap no nombra Secret ni perfil; el migrado arranca con perfil local por defecto y la base de Batch de la plataforma); R30 (el job del original solo lee: nada que reponer en la base; el correo se manda en cada ejecucion); R29 (el job va uno detras de otro con el original en pre); R7 y R19 (dice el usuario: todo bien; sin foto); R22 (rama nueva desde development con el commit de rescate, el del Copilot y la version de Java de la referencia; frente a 681718a solo cambian 4 ficheros del CD y la CI; GH013 y marcadores, ninguno); R18 (cierre hecho: el migrado ya esta en 681718a; el ultimo log de Maven del cierre da 74 tests, 0 fallos, BUILD SUCCESS); R24 (rama de la PR 1 del configmap en a832348, 1 por delante, 3 cd.yml; el codigo 1 era de git grep sin resultados, ya corregido); R27 (solo leyo); R26 2.a version (fichero a fichero: no hay clases viejas en target; no borro nada); R26 1.a version (miraba carpetas: no vio restos y no borro nada); R25 (la prueba ve el trabajo: los 9 casos del original mandan un correo y dejan 2 o 3 ficheros); R21 (el migrado, en la rama de la PR 2); R18 paro sin mover nada: fallan los 9 tests del esqueleto, que ya no existen (restos en target); R17 (la prueba con el commit del esqueleto: 9 de 9 iguales); R23 (la referencia despliega con la misma version de Java que tenia el migrado, en main y en development: R22 la deja; el pro/cd.yml del configmap de la referencia tiene las mismas dos entradas y los mismos ficheros que el del Copilot, y todos existen: R24 vale); R20 (development tiene la PR 2 entera; la PR 3 no ha entrado en main; la PR 1 del configmap sigue sin juntar; los commits del Copilot solo tocan la carpeta del CD y la CI, sin marcadores); R16 (2.a version: commit en rescate que quita el esqueleto, 13 ficheros de main y 9 de test, y pasa 3 claves de log al paquete del batch; queda 1 @SpringBootApplication; el configmap no lo nombra); el usuario fusiono la PR 2 en development (por la historia, con squash); decidido por el usuario: el esqueleto de la plantilla se quita en esta PR (R15 ya no hace falta); R14 (el jar arranca la clase del paquete del original: mainClass del pom y JarLauncher; el otro paquete es el esqueleto, con un job de ejemplo; ninguno importa del otro); los checks de la PR 2 en verde (Sonar, Fortify y trivy; lo dice el usuario); R13 (sin commits de la paridad; pero dos @SpringBootApplication, una por paquete raiz); R6 (push del migrado: 0a21dfb..1801557 a la rama de la PR 2; sin rechazo; checks en marcha: 12 bien, 2 saltados, 4 en curso); R12 (hexagonal: ningun hallazgo de capas, estructura ni ficheros antes ni en el cierre 5; las mismas capas y subcarpetas que la referencia, pero en dos paquetes raiz); R11 (trabajo del batch: ninguna fila con FALTA ni menos de la mitad; lineas .java 1219 frente a 2482); R10 (ningun commit sin subir toca .github; la clave sasl-jaas de CERT es Kerberos con fichero de claves, sin password, y el migrado no la lee; la URI documental sale de un Secret en CERT, PRE y PRO); R9 (Dockerfile y technologyVersion en 21, como la referencia; mismo parent, que es Boot 4, y el migrado lee la clave nueva de la URI documental; sasl-jaas sin la palabra password); R5 (el 56: ningun fallo de codigo; lo de plataforma va a la PR); C3 (texto de la PR 1, sin PENDIENTE); C2 (push del configmap); R4 (cierre 5: 3 commits juntados, cobertura 78,4 %; el unico aviso de las comprobaciones del configmap es falso); R3 (9 de 9 iguales); C1 (un commit en el configmap, sin subir, revisado: la URI documental sale del Secret de la base de negocio del batch, con una clave nueva); R2 (en rescate, la URI de la base documental por entorno, sin valor por defecto; lleva credenciales; 88 tests en verde); la limpieza de las carpetas (el migrado y rescate, sin sufijo; respaldo en respaldo-limpieza-*); el 66, -Cobertura, -Sonar, la prueba completa (9 de 9), el cierre 4 (78,4 %) con su 56 y su push a la PR 2; en rescate, la salida local por defecto en una carpeta del contenedor (el codigo la crea) y la descripcion de la CI de este batch (el Java de la CI ya era el de la referencia). Configmap: rutas del SFTP del inventario con una sola /, la base de negocio con su propio Secret y la salida local fuera. Copilot nunca en la copia del configmap con sufijo.
 
 == REPO DEL MIGRADO ==
@@ -1149,6 +1149,50 @@ Al acabar: la foto del final. Su parte del configmap saldra en rojo ("Ya existe.
 R5. El PROMPT 56 (arriba; solo lee) (despues de R4).
 Donde: Copilot, ventana NUEVA, en la carpeta del migrado.
 Al acabar: la foto. Su parte del configmap mira la copia con sufijo, no el clon bueno: esa parte no cuenta.
+
+R34. SFTP y logs: dos cosas que en B1 impedian arrancar en pre y que la prueba local no ve (solo lee; segundos). Frente a la referencia y su configmap: 1) SFTP: si el migrado exige al arrancar un fichero de hosts del servidor o rechaza claves desconocidas, y que da cada configmap; 2) el bloque de logging de la plataforma: si el migrado lee como la referencia la validacion del protocolo y las propiedades de autenticacion. Los valores que no son ${...} salen ocultos.
+Donde: PowerShell, en la carpeta java-scripts.
+---
+& {
+$m = '<carpeta del migrado>'; $cm = '<carpeta del configmap>'; $ref = '<carpeta de la referencia>'
+function CdDir([string]$d) { @(Get-ChildItem -LiteralPath $d -Directory -Force | Where-Object { $_.Name -like '.*' -and (Test-Path -LiteralPath (Join-Path $_.FullName 'cd')) } | Select-Object -First 1 -ExpandProperty Name) -join '' }
+function Ocultar([string]$l) {
+  if ($l -match '(?i)(pass|pwd|token|credential|api-?key|client-?secret|secret-?key|jaas)[\w.-]*["'']?\s*[:=]\s*(\S.*)$' -and $Matches[2] -notmatch '^["'']?\$\{') { return $l.Substring(0, $l.Length - $Matches[2].Length) + '(valor oculto)' }
+  $l
+}
+function GG([string]$Dir, [string]$Rev, [string]$Patron, [string[]]$Rutas) {
+  $o = @(git -C $Dir grep -n -I -i -E $Patron $Rev '--' @Rutas ':!bin' ':!**/bin/**' 2>$null)
+  $global:LASTEXITCODE = 0
+  if ($o.Count -eq 0) { '    ninguna'; return }
+  $o | Select-Object -First 25 | ForEach-Object { '    ' + (Ocultar ($_.Substring([Math]::Min($Rev.Length + 1, $_.Length)))) }
+  if ($o.Count -gt 25) { '    ... y ' + ($o.Count - 25) + ' mas' }
+}
+function Rama([string]$Dir, [string[]]$Bs) { foreach ($b in $Bs) { git -C $Dir rev-parse -q --verify ('origin/' + $b) 2>$null | Out-Null; if ($LASTEXITCODE -eq 0) { $global:LASTEXITCODE = 0; return ('origin/' + $b) } }; $global:LASTEXITCODE = 0; 'HEAD' }
+foreach ($d in @($m, $cm, $ref)) { git -C $d fetch -q origin 2>&1 | Out-Null }
+$mb = Rama $m @('development'); $rb = Rama $ref @('main', 'development', 'master')
+$suf = (Split-Path -Leaf $ref) -replace '^.*-batch', ''
+$hs = @(Get-ChildItem -LiteralPath (Split-Path $ref) -Directory | Where-Object { $_.FullName -ne (Get-Item -LiteralPath $ref).FullName -and $_.Name -like ('*' + $suf) -and (CdDir $_.FullName) })
+$h = ''; if ($hs.Count -eq 1) { $h = $hs[0].FullName; git -C $h fetch -q origin 2>&1 | Out-Null }
+$global:LASTEXITCODE = 0
+'== Migrado: ' + $mb + ' | configmap: rama ' + ((@(git -C $cm rev-parse --abbrev-ref HEAD)) -join '') + ' | referencia: ' + $rb + ' | su configmap: ' + $(if ($h) { (Split-Path -Leaf $h) + ' (origin/main)' } else { 'no lo encuentro (' + $hs.Count + ')' })
+'== 1. SFTP: fichero de hosts del servidor y claves desconocidas'
+$p1 = 'k[n]own[-_.]?hosts?|allow[-_.]?unk[n]own|unk[n]own[-_.]?keys|StrictHostKeyChecking|host[-_.]?key'
+'  migrado (src/main):'; GG $m $mb $p1 @('src/main')
+'  nuestro configmap:'; GG $cm 'HEAD' $p1 @('.', ':!.github')
+'  referencia (src/main):'; GG $ref $rb $p1 @('src/main')
+'  configmap de la referencia:'; if ($h) { GG $h 'origin/main' $p1 @('.', ':!.github') } else { '    (no lo encuentro)' }
+'  migrado, que exige al arrancar en las clases del SFTP:'
+$fs = @(git -C $m grep -l -I -i 'sftp' $mb '--' 'src/main/java' 2>$null | ForEach-Object { $_.Substring($mb.Length + 1) }); $global:LASTEXITCODE = 0
+if ($fs.Count -eq 0) { '    ninguna clase nombra el SFTP' } else { GG $m $mb 'IllegalState|@NotBlank|@NotNull|@NotEmpty|@Validated|requireNonNull|hasText' $fs }
+'== 2. Logging de la plataforma: autenticacion en el servidor de logs'
+$p2 = 'protocol|kerberos|sasl|jaas|bootstrap'
+'  migrado (src/main/resources):'; GG $m $mb $p2 @('src/main/resources')
+'  referencia (src/main/resources):'; GG $ref $rb $p2 @('src/main/resources')
+'  nuestro configmap:'; GG $cm 'HEAD' $p2 @('.', ':!.github')
+'  configmap de la referencia:'; if ($h) { GG $h 'origin/main' $p2 @('.', ':!.github') } else { '    (no lo encuentro)' }
+}
+---
+Al acabar: la foto (que se vean las dos partes).
 
 R33. Perfil y Secret en pre, frente a la referencia (solo lee; segundos; antes de que se junte la PR nueva). 1) Perfil: el migrado tiene local por defecto; donde fija la referencia (repo y configmap) el de pre, y que cambia el perfil en cada uno (ficheros application-* y clases con @Profile). (La parte de Secret se quito: buscaba un nombre de fichero que no es el real; los Secret estan en el texto de la PR del configmap.)
 Donde: PowerShell, en la carpeta java-scripts.
