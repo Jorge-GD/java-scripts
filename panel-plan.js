@@ -311,9 +311,9 @@ window.PLAN = {
     "hecho": true
    },
    {
-    "id": "peticion-pre",
+    "id": "cruce-r32",
     "tipo": "espera",
-    "texto": "Ahora: el usuario manda la peticion de pre (fila de B1 en el chat) y pide la revision de las dos PR. Despues: PROBAR EN PRE.",
+    "texto": "Ahora: R32 (todo lo que lee el migrado frente al configmap, perfil local y SFTP). Despues: la peticion de pre y la revision de las dos PR.",
     "aLaVez": true
    },
    {
