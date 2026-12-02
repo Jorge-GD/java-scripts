@@ -325,7 +325,13 @@ window.PLAN = {
    {
     "id": "sftp-logs-r36",
     "tipo": "espera",
-    "texto": "Ahora: R36 (marcador en todo el repo, SFTP de la referencia, logs lado a lado). Despues: arreglo del SFTP y de los logs; la peticion de pre.",
+    "texto": "Hecho el 02-12 (R36): la referencia acepta claves desconocidas en el SFTP; al migrado le falta la conexion segura a los logs.",
+    "hecho": true
+   },
+   {
+    "id": "arranque-pre",
+    "tipo": "espera",
+    "texto": "Ahora: R37 (Copilot en rescate: SFTP y logs como la referencia). Despues: R38 (cierre), push del migrado, la variable en el configmap y su push.",
     "aLaVez": true
    },
    {
