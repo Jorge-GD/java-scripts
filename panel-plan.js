@@ -311,9 +311,9 @@ window.PLAN = {
     "hecho": true
    },
    {
-    "id": "cruce-r32",
+    "id": "cruce-r33",
     "tipo": "espera",
-    "texto": "Ahora: R32 (todo lo que lee el migrado frente al configmap, perfil local y SFTP). Despues: la peticion de pre y la revision de las dos PR.",
+    "texto": "Ahora: R33 (R32 corregido: todo lo que lee el migrado frente al configmap, perfil local y SFTP). Despues: la peticion de pre y la revision de las dos PR.",
     "aLaVez": true
    },
    {
