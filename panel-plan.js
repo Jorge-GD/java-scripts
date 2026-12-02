@@ -564,6 +564,12 @@ window.PLAN = {
     "nota": "Ahora: la prueba completa, porque R27 y R28 cambiaron el codigo (BATCH 2, paso R4)."
    },
    {
+    "id": "salida-b2",
+    "tipo": "espera",
+    "texto": "A la vez: el codigo de salida como la referencia, con tests (BATCH 2, paso R29); si cambia src/main, la prueba otra vez.",
+    "aLaVez": true
+   },
+   {
     "id": "cierre-6",
     "tipo": "comando",
     "comando": "cierre",
