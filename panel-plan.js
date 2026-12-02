@@ -301,7 +301,7 @@ window.PLAN = {
    {
     "id": "fila-pre",
     "tipo": "espera",
-    "texto": "Ahora: R29 (Secret, correo de pre y tablas de Batch); despues la fila de la peticion a plataforma, en el chat.",
+    "texto": "Ahora: la fila dada en el chat; R30 (desvio de correo) y el buzon de prueba de pre, que decide el usuario.",
     "aLaVez": true
    },
    {
