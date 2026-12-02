@@ -301,7 +301,13 @@ window.PLAN = {
    {
     "id": "fila-pre",
     "tipo": "espera",
-    "texto": "Ahora: la fila dada en el chat; R30 (desvio de correo) y el buzon de prueba de pre, que decide el usuario.",
+    "texto": "Hecho el 02-12: la fila de la peticion, dada en el chat.",
+    "hecho": true
+   },
+   {
+    "id": "correo-pre",
+    "tipo": "espera",
+    "texto": "Ahora: R31 (quien pone el apagado y el desvio del correo); en pre, los mismos destinatarios que el viejo.",
     "aLaVez": true
    },
    {
