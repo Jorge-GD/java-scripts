@@ -1,5 +1,5 @@
 QUE TOCA AHORA (se rehace al publicar; los dos primeros son los activos: los demas, solo cuando los activos esperan algo largo)
-1. BATCH 1 (ls) [ACTIVO]: a la vez, R25 (Copilot en el original: que cambia cada job y que reponer), R26 y R27 (PowerShell, segundos): lo que hay que mirar antes de pedir pre.
+1. BATCH 1 (ls) [ACTIVO]: a la vez, R25 (Copilot en el original: que cambia cada job y que reponer), R26, R27 y R28 (PowerShell, segundos): lo que hay que mirar antes de pedir pre.
 2. BATCH 5 (le) [ACTIVO]: nada en B5 (hecho el 02-12). Fuera de B5: revisar y juntar la PR 1 del configmap y despues la PR 3 (development a main); la peticion a plataforma con la fila de B5.
 3. BATCH 2 (cl): R25 (Copilot en rescate, 30 min) y, a la vez, C2 (configmap), R24 (migrado), R10 y R15 (segundos). Despues de R25: R6 el cierre (40 min). Si R24 dice IGUAL: C3. Despues del cierre: R7 el 56 y R8 push del migrado; C4 si el cierre cambio el configmap. R9 despues del push.
 4. BATCH 3 (ba): R16 otra vez (el caso 20 con las tres piezas: tiene que salir IGUAL; unos minutos). Si sale igual, R23 (la prueba completa, con respaldo del arnes; 60 a 90 minutos). El push del migrado NO.
@@ -115,7 +115,7 @@ Si el cierre para por un conflicto: abre una ventana nueva de Copilot en la carp
 TEXTO DE LA PR: ahora es el PROMPT 72 (arriba).
 
 BATCH 1 (ls)
-AHORA: a la vez, R25 (Copilot en el original: que cambia cada job y que reponer), R26 y R27 (PowerShell, segundos): lo que hay que mirar antes de pedir pre.
+AHORA: a la vez, R25 (Copilot en el original: que cambia cada job y que reponer), R26, R27 y R28 (PowerShell, segundos): lo que hay que mirar antes de pedir pre.
 Hecho: R16 tras el push (todos los checks en verde, Quality incluido); R23 (el push del migrado, aceptado: b9100ec..5c42c6b en la misma rama; su PR se actualiza sola); R18 tras el cierre (la misma tabla: solo 16 lineas .java mas); R22 (el cierre, 7 min: 4 commits juntados en la rama del migrado, cobertura 84,3 %, configmap respetado y 0 PENDIENTE; 6 avisos sin IA de la base y del correo para mirar antes de pre); R21 (la prueba completa en el ultimo commit de rescate, 43 min: 42 iguales, 0 distintos y 13 sin probar, como ayer); R24 (los 2 Bug que quedaban ya no estan en el codigo de rescate: la clase Data y el indice fijo desaparecieron en los lotes de R19); R20 (8 min: un commit con los 2 S881 del reader; mvn test 185 en verde; para el Bug de la clase Data no hay commit); R19 (Sonar en rescate: 19 de 23 arregladas en 44 min, compila y tests en verde; queda 1 Bug atascado, 2 Major que el modelo dejo y la clase de 31 campos); R18 (sin unidades JPA en ninguno de los dos; los dos FALTA de siempre, ya explicados en R6); en Sonar, el analisis del push: 12 Bug Major (campos que solo se usan como locales y un indice fijo), 3 Critical de complejidad, 20 Major, 0 Vulnerability; R17 (Quality falla por el quality gate de Sonar del push de las 23:42, sin excepcion; build y 185 tests bien); R16 (el log de Quality guardado; la referencia pasa Quality en development); el texto de las dos PR puesto con gh (R15 y C10); los textos de las dos PR (R14 y C9); los ID de CI del migrado como la referencia (R12, un commit; el configmap ya los tenia) y su push (R13); el trabajo del batch (R4 y R6: la logica esta); la prueba ve el trabajo (R9: 27 casos del original con envios); la Java del despliegue y .github (R5); el properties.env del migrado como la referencia (R10, un commit); la base de Batch en pre, pro y cert como la referencia (R11); los nombres entre configmap y migrado (R8); el push del configmap (C7); -Sonar, S3749, la prueba completa (0 distintos), el cierre y el 56.
 
 == REPO DEL MIGRADO ==
@@ -229,6 +229,46 @@ $pp = 'SPRING_PROFILES_ACTIVE|profiles[.]active|spring[.]profiles|^[[:space:]]*a
 }
 ---
 Al acabar: la foto.
+
+R28. Jobs creados por paridad y que job arrancan los tests y el arnes frente al que lanza el configmap (INICIO; aviso de B2; solo lee; segundos; a la vez que R25 a R27). Y como esta la PR del configmap.
+Donde: PowerShell, en la carpeta java-scripts.
+---
+& {
+$m = '<carpeta del migrado>'; $cm = '<carpeta del configmap>'
+function GG([string]$Dir, [string]$Patron, [string[]]$Rutas) {
+  $o = @(git -C $Dir grep -n -I -E $Patron HEAD '--' @Rutas 2>$null)
+  $global:LASTEXITCODE = 0
+  if ($o.Count -eq 0) { '    ninguna'; return }
+  $o | Select-Object -First 30 | ForEach-Object { $l = "$_".Substring(5); if ($l.Length -gt 200) { $l = $l.Substring(0, 200) }; '    ' + $l }
+  if ($o.Count -gt 30) { '    ... y ' + ($o.Count - 30) + ' mas' }
+}
+'== 1. Commits de paridad en el migrado'
+$p = @(git -C $m log --oneline --grep 'rescate(paridad)' HEAD)
+$global:LASTEXITCODE = 0
+if ($p.Count -eq 0) { '    ninguno' } else { $p | ForEach-Object { '    ' + $_ } }
+'== 2. Jobs del migrado: cada Job, su perfil y si es @Primary (src/main)'
+GG $m 'new JobBuilder\(|@Profile\(|@Primary|spring[.]batch[.]job[.]name' @('src/main')
+'== 3. Que job o perfil arrancan los tests del migrado (src/test)'
+GG $m '@ActiveProfiles|spring[.]batch[.]job[.]name|profiles[.]active|setJob\(|@Qualifier' @('src/test')
+'== 4. Que job o perfil arranca el arnes de la prueba local (su copia, junto al migrado)'
+$cs = @(Get-ChildItem -LiteralPath (Split-Path $m) -Directory | Where-Object { $_.Name -like '*prueba-local' -and (Test-Path -LiteralPath (Join-Path $_.FullName 'src\test')) })
+if ($cs.Count -eq 0) { '    no encuentro la copia de la prueba local' }
+foreach ($c in $cs) {
+  '  ' + $c.Name + ':'
+  $o = @(Get-ChildItem -LiteralPath (Join-Path $c.FullName 'src\test') -Recurse -File -Include '*.java', '*.yml', '*.yaml', '*.properties' | Select-String -Pattern '@ActiveProfiles|spring[.]batch[.]job[.]name|profiles[.]active|@Qualifier' | Select-Object -First 15)
+  if ($o.Count -eq 0) { '    ninguna' } else { $o | ForEach-Object { '    ' + $_.Filename + ':' + $_.LineNumber + ': ' + $_.Line.Trim() } }
+}
+'== 5. Que job o perfil lanza nuestro configmap en cada entorno'
+GG $cm 'SPRING_PROFILES_ACTIVE|profiles[.]active|spring[.]batch[.]job|JOB_NAME' @('.', ':!.github')
+'== 6. La PR del configmap'
+try { [Console]::OutputEncoding = [Text.Encoding]::UTF8 } catch { }
+Set-Location -LiteralPath $cm
+$raw = gh pr view --json 'number,state,baseRefName,headRefName,mergeable,reviewDecision'
+if ($LASTEXITCODE -ne 0) { '    gh no encuentra la PR de esta rama' } else { $pr = ($raw -join "`n") | ConvertFrom-Json; '    #{0} {1} {2} -> {3}; mergeable: {4}; revision: {5}' -f $pr.number, $pr.state, $pr.headRefName, $pr.baseRefName, $pr.mergeable, $pr.reviewDecision }
+$global:LASTEXITCODE = 0
+}
+---
+Al acabar: la foto (puede ser mas de una pantalla).
 
 R16. Los checks del migrado tras el push: los runs del ultimo commit y, si alguno falla, su log y sus lineas clave; y como le va a la referencia (solo lee; segundos). Lanzalo unos 20 min despues del push.
 Donde: PowerShell, en la carpeta java-scripts.
