@@ -449,7 +449,8 @@ window.PLAN = {
    {
     "id": "push",
     "tipo": "espera",
-    "texto": "Ahora: el push del configmap y su PR, lo tecleas tu en su carpeta (BATCH 2, paso C3); C7 y C2 hechos."
+    "texto": "Hecho el 02-12: el push del configmap y su PR (C3).",
+    "hecho": true
    },
    {
     "id": "docker-b2",
@@ -553,14 +554,19 @@ window.PLAN = {
    {
     "id": "sftp-logs-b2",
     "tipo": "espera",
-    "texto": "Ahora: el SFTP y el bloque de logs de la plataforma, como la referencia, para que arranque en pre (BATCH 2, paso R28).",
-    "aLaVez": true
+    "texto": "Hecho el 02-12: el SFTP sin fichero de hosts y el bloque de logs como la referencia (dos commits en rescate); en cert faltan cuatro variables de logs.",
+    "hecho": true
    },
    {
     "id": "cierre-6",
     "tipo": "comando",
     "comando": "cierre",
-    "nota": "Despues de R28 (BATCH 2, paso R6); despues, el push del migrado (R8)."
+    "nota": "Ahora (BATCH 2, paso R6); despues, C8 y C4 en el configmap y el push del migrado (R8)."
+   },
+   {
+    "id": "logs-cm-b2",
+    "tipo": "espera",
+    "texto": "Despues del cierre: las variables de logs de la plataforma en cert (BATCH 2, paso C8; commit en el configmap)."
    },
    {
     "id": "ci-id-b2",
@@ -571,7 +577,7 @@ window.PLAN = {
    {
     "id": "push-cm-2",
     "tipo": "espera",
-    "texto": "Solo si hay commits nuevos en el configmap despues de C3: otra vez su push (BATCH 2, paso C4)."
+    "texto": "Despues de C8: otra vez el push del configmap (BATCH 2, paso C4)."
    },
    {
     "id": "sonar-b2-2",
