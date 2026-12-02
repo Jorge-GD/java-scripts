@@ -961,12 +961,13 @@ window.PLAN = {
    {
     "id": "codigo-salida",
     "tipo": "espera",
-    "texto": "Ahora, R30 (Copilot en rescate): el codigo de salida como la referencia (0 solo si el job acaba COMPLETED; 1 si falla, con un tipo que no existe, sin argumentos o si no se puede lanzar), con tests. En la PR: el original acababa con 0 por un fallo (main no usa el codigo) y sus scripts esperaban otro."
+    "texto": "Hecho el 02-12 (R30, 24 min): 0 solo si el job acaba COMPLETED, como la referencia; 1 si falla, con un tipo que no existe, sin argumentos, si no se puede lanzar o al relanzar con los mismos parametros. mvn test: 108 tests, 0 fallos. A la PR: el original acababa con 0 por un fallo y sus scripts esperaban otro codigo.",
+    "hecho": true
    },
    {
     "id": "prueba-completa-2",
     "tipo": "espera",
-    "texto": "Despues de R30, R23 otra vez: la prueba completa sobre el ultimo commit."
+    "texto": "Despues de R31, R23 otra vez: la prueba completa sobre el ultimo commit."
    },
    {
     "id": "portar-negocio",
@@ -987,7 +988,7 @@ window.PLAN = {
    {
     "id": "configmap-bases",
     "tipo": "espera",
-    "texto": "En la fase de configmap, antes del cierre: regla de INICIO \"Mas de una base de negocio\". El migrado tiene la base de Batch, las dos de la libreria y la del correo: claves de cada una en pre, cert y pro (la URL del inventario o del original), usuario y clave en un Secret por base. El 66 deja solo una y sin las demas el job no arranca en pre; la prueba local no lo ve. Antes, en rescate: cada base con su puente de env.* a su prefijo en src/main/resources y un test (en B2 solo lo tenia la de Batch; si el configmap marca sobra en esas claves, suele faltar el puente)."
+    "texto": "Ahora, R31 (Copilot en rescate): el puente de las claves env.* hacia cada base y el correo, con test. Despues, a la vez que R23, el paso del configmap (como C5 de B2), con la lista de claves que saque R31. Regla: regla de INICIO \"Mas de una base de negocio\". El migrado tiene la base de Batch, las dos de la libreria y la del correo: claves de cada una en pre, cert y pro (la URL del inventario o del original), usuario y clave en un Secret por base. El 66 deja solo una y sin las demas el job no arranca en pre; la prueba local no lo ve. Antes, en rescate: cada base con su puente de env.* a su prefijo en src/main/resources y un test (en B2 solo lo tenia la de Batch; si el configmap marca sobra en esas claves, suele faltar el puente)."
    },
    {
     "id": "ci-ids",
