@@ -400,7 +400,7 @@ window.PLAN = {
    {
     "id": "docker-b2",
     "tipo": "espera",
-    "texto": "A la vez: la imagen del Dockerfile y el technologyVersion del CD frente a la referencia (BATCH 2, paso R10; si no son, R11 tras el cierre).",
+    "texto": "Ahora: technologyVersion 17, la imagen y el properties.env de la plantilla, como la referencia (BATCH 2, paso R11).",
     "aLaVez": true
    },
    {
@@ -412,7 +412,7 @@ window.PLAN = {
    {
     "id": "paridad-b2",
     "tipo": "espera",
-    "texto": "A la vez: los commits del paso paridad (BATCH 2, paso R13); si hay, Copilot que solo lee los compara con el original (R14) antes del push.",
+    "texto": "Ahora: un commit de paridad; Copilot que solo lee lo compara con el original (BATCH 2, paso R14).",
     "aLaVez": true
    },
    {
@@ -461,8 +461,8 @@ window.PLAN = {
    {
     "id": "secret-b2",
     "tipo": "espera",
-    "texto": "Ahora: el nombre del Secret de la base de festivos en el configmap (BATCH 2, paso C6).",
-    "aLaVez": true
+    "texto": "Hecho el 02-12: el Secret de la base de festivos en pre, cert y pro; PENDIENTE: pre 0, cert 1 (la URL), pro 0.",
+    "hecho": true
    },
    {
     "id": "p56-2",
@@ -473,7 +473,7 @@ window.PLAN = {
    {
     "id": "ci-id-b2",
     "tipo": "espera",
-    "texto": "Antes de los push: los ID de CI reales en lugar del marcador de la plantilla, en el migrado y en el configmap (BATCH 2, pasos R15 y R16)."
+    "texto": "Los ID de CI reales en el CD del migrado (antes del merge) y comprobar los del configmap (BATCH 2, paso R16)."
    },
    {
     "id": "push-cm-2",

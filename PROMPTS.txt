@@ -1,7 +1,7 @@
 QUE TOCA AHORA (se rehace al publicar; los dos primeros son los activos: los demas, solo cuando los activos esperan algo largo)
 1. BATCH 1 (ls) [ACTIVO]: R22 (el cierre; minutos) y, si acaba bien, R18 otra vez (segundos). Despues R23 (el push, a mano).
 2. BATCH 5 (le) [ACTIVO]: nada en B5 (hecho el 02-12). Fuera de B5: revisar y juntar la PR 1 del configmap y despues la PR 3 (development a main); la peticion a plataforma con la fila de B5.
-3. BATCH 2 (cl): C6 (Copilot, 5 min) y, a la vez en otra ventana, R10, R13 y R15 (segundos, solo leen). Despues: R11 si R10 no coincide; R7 el 56; R16 los ID de CI (migrado y configmap); R8 push del migrado; el configmap: C2 y C3 si no estan, o C4 si ya estan. R9 despues del push. R5 sobra: la cobertura la midio el cierre (87,1 %).
+3. BATCH 2 (cl): R11 (Copilot escribe en el migrado, 10 min) y, a la vez en otra ventana, R14 (Copilot, solo lee, 10 min). Despues: R7 el 56; R16 si tienes los ID de CI (si no, despues del push y antes del merge); R8 push del migrado; el configmap: C2 y C3 si no estan, o C4 si ya estan. R9 despues del push.
 4. BATCH 3 (ba): R21 (pieza 2: el proceso; Copilot; 45 a 90 minutos). Despues R22 (pieza 3: el correo) y R16 otra vez (tiene que salir IGUAL). El push del migrado NO.
 5. BATCH 4 (cs): R2 y, a la vez, R10. Listo para push: mvn test en verde, la prueba completa sin diferencias sin explicar y el configmap sin PENDIENTE en pre y pro.
 
@@ -221,8 +221,8 @@ $global:LASTEXITCODE = 0
 Al acabar: la foto. Tiene que decir "Texto puesto en la PR" y la lista de checks. Abre la PR en el navegador y mira que el texto se ve bien.
 
 BATCH 2 (cl)
-AHORA: C6 (Copilot, 5 min) y, a la vez en otra ventana, R10, R13 y R15 (segundos, solo leen). Despues: R11 si R10 no coincide; R7 el 56; R16 los ID de CI (migrado y configmap); R8 push del migrado; el configmap: C2 y C3 si no estan, o C4 si ya estan. R9 despues del push. R5 sobra: la cobertura la midio el cierre (87,1 %).
-Hecho: -Sonar (404 resueltas); la Vulnerability del constructor; los dos Bug de recursos (220 tests en verde); el parent ya es el de la referencia; el 66 (0 PENDIENTE); PasoCarpetas; la prueba completa (25 de 25 iguales); R17 (24 casos del original con envios: la prueba ve el trabajo); R12 y R18 (falta la unidad JPA de cada base de negocio: R19); R19 (b95a90d: una unidad JPA por base y la de Spring Batch @Primary; test en rojo y en verde; 223 tests); R21 (lectores JDBC a la base de festivos como en el original, dialecto de z/OS; 224 tests); C5 (claves de las dos bases; falta el nombre de un Secret: C6); R23 (el arnes del migrado con las dos bases de negocio); R6 el cierre (25 de 25 iguales, cobertura 87,1 %, 22 commits juntados).
+AHORA: R11 (Copilot escribe en el migrado, 10 min) y, a la vez en otra ventana, R14 (Copilot, solo lee, 10 min). Despues: R7 el 56; R16 si tienes los ID de CI (si no, despues del push y antes del merge); R8 push del migrado; el configmap: C2 y C3 si no estan, o C4 si ya estan. R9 despues del push.
+Hecho: -Sonar (404 resueltas); la Vulnerability del constructor; los dos Bug de recursos (220 tests en verde); el parent ya es el de la referencia; el 66 (0 PENDIENTE); PasoCarpetas; la prueba completa (25 de 25 iguales); R17 (24 casos del original con envios: la prueba ve el trabajo); R12 y R18 (falta la unidad JPA de cada base de negocio: R19); R19 (b95a90d: una unidad JPA por base y la de Spring Batch @Primary; test en rojo y en verde; 223 tests); R21 (lectores JDBC a la base de festivos como en el original, dialecto de z/OS; 224 tests); C5 (claves de las dos bases; falta el nombre de un Secret: C6); R23 (el arnes del migrado con las dos bases de negocio); R6 el cierre (25 de 25 iguales, cobertura 87,1 %, 22 commits juntados); C6 (Secret de la base de festivos; PENDIENTE: pre 0, cert 1, pro 0); R10 (technologyVersion 17 y la imagen fijada: R11); R13 (un commit de paridad: R14); R15.
 
 == REPO DEL MIGRADO ==
 R4. La prueba completa.
@@ -253,7 +253,7 @@ R7. El PROMPT 56 (arriba; solo lee) (despues de R6 y, si toca, de R11).
 Donde: Copilot, ventana NUEVA, en la carpeta del migrado.
 Al acabar: la foto. Un solo 56: lo que diga y no sea codigo del migrado va al texto de la PR como pendiente de plataforma y no frena el push.
 
-R8. El push del migrado (despues de R7, R12, R13, R16 y R17, y de R14 si toca: mvn test en verde, la prueba sin diferencias sin explicar y el configmap sin PENDIENTE en pre y pro).
+R8. El push del migrado (despues de R7, R11, R12, R13, R14 y R17, y de R16 si ya tienes los ID; si no, R16 va despues del push y antes de pedir el merge: mvn test en verde, la prueba sin diferencias sin explicar y el configmap sin PENDIENTE en pre y pro).
 Donde: PowerShell, en la carpeta del migrado.
 ---
 git status -sb
@@ -279,11 +279,11 @@ Get-ChildItem -Path ".","<carpeta de la referencia>" -Recurse -Force -Filter val
 ---
 Al acabar: la foto. Si no son los de la referencia, toca R11.
 
-R11. El Dockerfile y el technologyVersion del CD como los de la referencia (solo si R10 dice que no lo son; despues de R6 y antes de R7).
+R11. El Dockerfile, el technologyVersion del CD y el properties.env de la CI como los de la referencia (despues de R6 y antes de R7; unos 10 min).
 Donde: Copilot, ventana NUEVA, en la carpeta del migrado.
 ---
-En esta carpeta del migrado, la imagen del Dockerfile (las lineas FROM) y el technologyVersion del values.yaml del CD tienen que ser los de la carpeta de la referencia: el proyecto es Java 21 y, con una imagen o un technologyVersion de otra version, el pod no arranca. Copia de la referencia solo esas lineas, en un commit aparte. No toques src ni pom.xml ni nada mas. Sin push. No hagas commits en el repo del original y no deshagas los commits que hay.
-Comprobacion final: una tabla fichero:linea | antes | ahora | linea de la referencia, git status limpio y git log --oneline -3.
+En esta carpeta del migrado, la imagen del Dockerfile (las lineas FROM) y el technologyVersion del values.yaml del CD tienen que ser los de la carpeta de la referencia: el proyecto es Java 21 y, con una imagen o un technologyVersion de otra version, el pod no arranca. Copia de la referencia solo esas lineas. Ademas, en el properties.env de la CI, TASK_NAME, TASK_DESCRIPTION e IMAGE_NAME siguen con los valores de la plantilla (entre corchetes): ponlos con el mismo patron que el properties.env de la referencia, pero con el nombre de este repo (el de esta carpeta); TASK_DESCRIPTION, una frase corta de lo que hace este batch, como la de la referencia; la version de Java, como la referencia. Si queda en las carpetas de la CI y del CD alguna otra linea con corchetes de la plantilla que no este igual en la referencia, dila (fichero:linea) y no la toques. Todo en un commit aparte. No toques src ni pom.xml ni nada mas. Sin push. No hagas commits en el repo del original y no deshagas los commits que hay.
+Comprobacion final: una tabla fichero:linea | antes | ahora | linea de la referencia (tambien las de properties.env), git status limpio y git log --oneline -3.
 Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
 ---
 Al acabar: la foto de la comprobacion final.
