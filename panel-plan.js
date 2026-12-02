@@ -281,9 +281,15 @@ window.PLAN = {
     "nota": "Hecho el 02-12 (R22): 4 commits juntados, cobertura 84,3 %, 6 avisos sin IA (base y correo) para antes de pre."
    },
    {
+    "id": "push-3",
+    "tipo": "espera",
+    "texto": "Hecho el 02-12 (R23): push del migrado aceptado, b9100ec..5c42c6b.",
+    "hecho": true
+   },
+   {
     "id": "quality",
     "tipo": "espera",
-    "texto": "Ahora: el push (R23); despues otra vez los checks (R16 y R17). R18 tras el cierre, igual.",
+    "texto": "Ahora: R16 (los checks tras el push); si Quality pasa, a pre.",
     "aLaVez": true
    },
    {
