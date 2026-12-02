@@ -443,8 +443,7 @@ window.PLAN = {
    {
     "id": "push",
     "tipo": "espera",
-    "texto": "A la vez: el README del configmap como en git (C7), el configmap en un commit (C2) y su push con su PR (BATCH 2, paso C3).",
-    "aLaVez": true
+    "texto": "Ahora: el push del configmap y su PR, lo tecleas tu en su carpeta (BATCH 2, paso C3); C7 y C2 hechos."
    },
    {
     "id": "docker-b2",
@@ -542,13 +541,14 @@ window.PLAN = {
    {
     "id": "config-b2",
     "tipo": "espera",
-    "texto": "Ahora: el puente de las bases de negocio y los valores del original, con test (BATCH 2, paso R27; commit en rescate)."
+    "texto": "Hecho el 02-12: el puente de las bases de negocio y los valores del original, con test (commit en rescate).",
+    "hecho": true
    },
    {
     "id": "cierre-6",
     "tipo": "comando",
     "comando": "cierre",
-    "nota": "Despues de R27 (BATCH 2, paso R6); despues, el push del migrado (R8)."
+    "nota": "Despues del push del configmap (BATCH 2, paso R6); despues, el push del migrado (R8)."
    },
    {
     "id": "ci-id-b2",
