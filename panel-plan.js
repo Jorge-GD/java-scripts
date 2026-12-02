@@ -558,10 +558,16 @@ window.PLAN = {
     "hecho": true
    },
    {
+    "id": "prueba-5",
+    "tipo": "comando",
+    "comando": "prueba",
+    "nota": "Ahora: la prueba completa, porque R27 y R28 cambiaron el codigo (BATCH 2, paso R4)."
+   },
+   {
     "id": "cierre-6",
     "tipo": "comando",
     "comando": "cierre",
-    "nota": "Ahora (BATCH 2, paso R6); despues, C8 y C4 en el configmap y el push del migrado (R8)."
+    "nota": "Despues de la prueba (BATCH 2, paso R6); despues, C8 y C4 en el configmap y el push del migrado (R8)."
    },
    {
     "id": "logs-cm-b2",
