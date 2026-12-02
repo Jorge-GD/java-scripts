@@ -940,7 +940,7 @@ window.PLAN = {
    {
     "id": "configmap-bases",
     "tipo": "espera",
-    "texto": "En la fase de configmap, antes del cierre: regla de INICIO \"Mas de una base de negocio\". El migrado tiene la base de Batch, las dos de la libreria y la del correo: claves de cada una en pre, cert y pro (la URL del inventario o del original), usuario y clave en un Secret por base. El 66 deja solo una y sin las demas el job no arranca en pre; la prueba local no lo ve."
+    "texto": "En la fase de configmap, antes del cierre: regla de INICIO \"Mas de una base de negocio\". El migrado tiene la base de Batch, las dos de la libreria y la del correo: claves de cada una en pre, cert y pro (la URL del inventario o del original), usuario y clave en un Secret por base. El 66 deja solo una y sin las demas el job no arranca en pre; la prueba local no lo ve. Antes, en rescate: cada base con su puente de env.* a su prefijo en src/main/resources y un test (en B2 solo lo tenia la de Batch; si el configmap marca sobra en esas claves, suele faltar el puente)."
    },
    {
     "id": "ci-ids",
