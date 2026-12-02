@@ -1,7 +1,7 @@
 QUE TOCA AHORA (se rehace al publicar; los dos primeros son los activos: los demas, solo cuando los activos esperan algo largo)
 1. BATCH 1 (ls) [ACTIVO]: a la vez, R34 (el marcador del ID de CI, para el organizador), R35 (SFTP al arrancar y claves de la plataforma; solo leen; segundos) y C11 (Copilot en el configmap: el host del SFTP del inventario). Despues, C12 (push del configmap).
 2. BATCH 5 (le) [ACTIVO]: nada en B5 (hecho el 02-12). Fuera de B5: revisar y juntar la PR 1 del configmap y despues la PR 3 (development a main); la peticion a plataforma con la fila de B5.
-3. BATCH 2 (cl): R7 el 56 (Copilot, 15 min) y, a la vez, C2 otra vez y C3 (push del configmap y su PR; segundos). Despues de R7: R8 push del migrado y el texto de su PR. R9 cuando la CI de la PR haya pasado Sonar.
+3. BATCH 2 (cl): R27 (Copilot en rescate, 30 min) y, a la vez, C7, C2 y C3 en el configmap (segundos). Despues de R27: R6 el cierre (40 min) y R8 push del migrado y el texto de su PR. R9 cuando la CI de la PR haya pasado Sonar.
 4. BATCH 3 (ba): R27 (dejar como el original lo que encontro la comparacion paso a paso, con un test por punto, y quitar el job de ejemplo; Copilot en rescate; 60 a 90 minutos). Despues R16 y R23 otra vez. El push del migrado NO.
 5. BATCH 4 (cs): R2 y, a la vez, R10. Listo para push: mvn test en verde, la prueba completa sin diferencias sin explicar y el configmap sin PENDIENTE en pre y pro.
 
@@ -298,8 +298,8 @@ git push
 Al acabar: la foto. Tiene que decir que el push se acepta y la rama, la de la PR 1.
 
 BATCH 2 (cl)
-AHORA: R7 el 56 (Copilot, 15 min) y, a la vez, C2 otra vez y C3 (push del configmap y su PR; segundos). Despues de R7: R8 push del migrado y el texto de su PR. R9 cuando la CI de la PR haya pasado Sonar.
-Hecho: -Sonar (404 resueltas); la Vulnerability del constructor; los dos Bug de recursos (220 tests en verde); el parent ya es el de la referencia; el 66 (0 PENDIENTE); PasoCarpetas; la prueba completa (25 de 25 iguales); R17 (24 casos del original con envios: la prueba ve el trabajo); R12 y R18 (falta la unidad JPA de cada base de negocio: R19); R19 (b95a90d: una unidad JPA por base y la de Spring Batch @Primary; test en rojo y en verde; 223 tests); R21 (lectores JDBC a la base de festivos como en el original, dialecto de z/OS; 224 tests); C5 (claves de las dos bases; falta el nombre de un Secret: C6); R23 (el arnes del migrado con las dos bases de negocio); R6 el cierre (25 de 25 iguales, cobertura 87,1 %, 22 commits juntados); C6 (Secret de la base de festivos; PENDIENTE: pre 0, cert 1, pro 0); R10 (technologyVersion 17 y la imagen fijada: R11); R13 (un commit de paridad: R14); R15; R11 (commit aparte); R14 (5 diferencias con el original: R25); R25 (commit en rescate); C2 (un commit encima de origin/main, sin .github); R24 (ID de la referencia en el CD del migrado); R10 y R15 (como la referencia); R6 cierre 5 (25 de 25 iguales con el job de produccion, cobertura 87,3 %); R26 (el configmap IGUAL que los de los otros batch, tambien la Java de la CI).
+AHORA: R27 (Copilot en rescate, 30 min) y, a la vez, C7, C2 y C3 en el configmap (segundos). Despues de R27: R6 el cierre (40 min) y R8 push del migrado y el texto de su PR. R9 cuando la CI de la PR haya pasado Sonar.
+Hecho: -Sonar (404 resueltas); la Vulnerability del constructor; los dos Bug de recursos (220 tests en verde); el parent ya es el de la referencia; el 66 (0 PENDIENTE); PasoCarpetas; la prueba completa (25 de 25 iguales); R17 (24 casos del original con envios: la prueba ve el trabajo); R12 y R18 (falta la unidad JPA de cada base de negocio: R19); R19 (b95a90d: una unidad JPA por base y la de Spring Batch @Primary; test en rojo y en verde; 223 tests); R21 (lectores JDBC a la base de festivos como en el original, dialecto de z/OS; 224 tests); C5 (claves de las dos bases; falta el nombre de un Secret: C6); R23 (el arnes del migrado con las dos bases de negocio); R6 el cierre (25 de 25 iguales, cobertura 87,1 %, 22 commits juntados); C6 (Secret de la base de festivos; PENDIENTE: pre 0, cert 1, pro 0); R10 (technologyVersion 17 y la imagen fijada: R11); R13 (un commit de paridad: R14); R15; R11 (commit aparte); R14 (5 diferencias con el original: R25); R25 (commit en rescate); C2 (un commit encima de origin/main, sin .github); R24 (ID de la referencia en el CD del migrado); R10 y R15 (como la referencia); R6 cierre 5 (25 de 25 iguales con el job de produccion, cobertura 87,3 %); R26 (el configmap IGUAL que los de los otros batch, tambien la Java de la CI); R7 el 56 (las bases de negocio sin puente desde el configmap: R27; el README del configmap con otro fin de linea: C7).
 
 == REPO DEL MIGRADO ==
 R4. La prueba completa.
@@ -318,7 +318,7 @@ Donde: PowerShell, en la carpeta java-scripts.
 No uses los git merge que saca al final: eso lo hace el cierre.
 Al acabar: la foto del final.
 
-R6. El cierre (despues de R4, R12, R17, R18, R19, R21, C5, R22, R23 y R25; C6 va despues: el cierre repite la prueba y cambia el src del migrado).
+R6. El cierre (despues de R4, R12, R17, R18, R19, R21, C5, R22, R23, R25 y R27; C6 va despues: el cierre repite la prueba y cambia el src del migrado).
 Donde: PowerShell, en la carpeta java-scripts.
 ---
 .\migracion.ps1 -Legacy "<original>" -Migrado "<migrado>" -Cierre
@@ -330,14 +330,14 @@ R7. El PROMPT 56 (arriba; solo lee) (despues de R11, R25 y el cierre de R25, R6)
 Donde: Copilot, ventana NUEVA, en la carpeta del migrado.
 Al acabar: la foto. Un solo 56: lo que diga y no sea codigo del migrado va al texto de la PR como pendiente de plataforma y no frena el push.
 
-R8. El push del migrado (despues de R7, R11, R12, R13, R14, R17, R24, R25 y su cierre: mvn test en verde, la prueba sin diferencias sin explicar y el configmap sin PENDIENTE en pre y pro).
+R8. El push del migrado (despues de R7, R11, R12, R13, R14, R17, R24, R25, R27 y su cierre: mvn test en verde, la prueba sin diferencias sin explicar y el configmap sin PENDIENTE en pre y pro).
 Donde: PowerShell, en la carpeta del migrado.
 ---
 git status -sb
 git push
 ---
 Si git status dice behind o diverged, el push no sube nada: mandame la foto. Si algun commit que vas a subir toca .github (git log --oneline "@{u}..HEAD" -- .github saca algo), no hagas el push: mandame la foto.
-Al acabar: la foto. Su PR se actualiza sola. Despues, el PROMPT 72 (texto de la PR, arriba) en Copilot de la carpeta del migrado, y pegalo en la descripcion de la PR. Tiene que decir, como pendiente de plataforma: como se lanza cada job (perfil o argumento); que la libreria de doble ejecucion del original no tiene version para Java 21 (el migrado lee directamente de la base de festivos) y que sus claves del inventario no tienen destino; y que las credenciales en claro de la configuracion del original hay que rotarlas. Y, aparte, los fallos del original que se mantienen por paridad: las filas de la tabla de R25 (su log esta en resultados\B2-cl), con fichero:linea y la frase "fallo del original, se mantiene por paridad; lo decide negocio". Si falta algo, anadelo.
+Al acabar: la foto. Su PR se actualiza sola. Despues, el PROMPT 72 (texto de la PR, arriba) en Copilot de la carpeta del migrado, y pegalo en la descripcion de la PR. Tiene que decir, como pendiente de plataforma: como se lanza cada job (perfil o argumento); que la libreria de doble ejecucion del original no tiene version para Java 21 (el migrado lee directamente de la base de festivos) y que sus claves del inventario no tienen destino; que las credenciales en claro de la configuracion del original hay que rotarlas; el envio de logs del original a su plataforma de logs, que el migrado no hace; y lo de las claves de host SFTP desconocidas (la tabla de R27). Y, aparte, los fallos del original que se mantienen por paridad: las filas de la tabla de R25 (su log esta en resultados\B2-cl), con fichero:linea y la frase "fallo del original, se mantiene por paridad; lo decide negocio". Si falta algo, anadelo.
 
 R9. Sonar otra vez, con el analisis nuevo (cuando la CI de la PR haya pasado por Sonar, despues de R8; no frena el push).
 Donde: PowerShell, en la carpeta java-scripts. Antes, baja el xlsx nuevo (mira la fecha del analisis y que Path tenga rutas del migrado).
@@ -670,6 +670,22 @@ Donde: PowerShell, en la carpeta java-scripts.
 ---
 Al acabar: la foto. Mira las lineas de los configmap de los otros batch (los que ya estan en produccion): si este configmap no sale IGUAL que ellos, o su Java de la CI no es la de ellos, mandamela antes de C3.
 
+R27. Lo que el 56 vio en la configuracion del migrado: las bases de negocio sin puente desde las claves del configmap, y los valores del original que faltan (despues de R7; unos 30 min; despues, R6, el cierre).
+Donde: Copilot, ventana NUEVA, en la carpeta de rescate.
+---
+En esta carpeta de rescate, una revision encontro esto en la configuracion. El migrado tiene que hacer lo mismo que el original (carpeta <original>). Para cada punto, primero confirmalo leyendo el codigo y la configuracion (fichero:linea); si no se confirma, dilo y no lo toques. Si se confirma, primero un test que falle y despues el arreglo.
+1. Las dos bases de negocio (la de festivos y la de correo) leen su URL, usuario y contrasena de un prefijo de propiedades propio (su @ConfigurationProperties). El configmap (carpeta <carpeta del configmap>, no lo cambies) las da con claves env.* (mira los nombres en config/pre: el fichero de variables y el de referencias a Secret; lee solo los nombres, no copies valores ni secretos). En src/main/resources solo hay puente para la base de Spring Batch (sus claves env.* hacia spring.batch.datasource). Pon el mismo puente para las dos bases de negocio, con los nombres exactos que usa el configmap. El test: un contexto con esas claves env.* puestas y comprobar la URL y el usuario de los dos DataSource de negocio.
+2. El pool de cada DataSource de las dos bases de negocio (tamanos, tiempos, aislamiento de la transaccion y auto-commit) y los nombres de pool: el original los fija en su configuracion o en el inventario de PRE y PRO, y el migrado no los lee. Si el valor es el mismo en PRE y PRO, ponlo en src/main/resources como en el original; si cambia por entorno, dilo (fichero:linea) y no lo pongas.
+3. La espera al acabar el job (la que pusieron los listeners): el codigo la lee con 1000 ms por defecto y el original tiene otro valor. Ponle el valor del original, del mismo modo que en el punto 2.
+4. Las propiedades de JPA del original para la base de festivos (el limit handler antiguo, mostrar y formatear el SQL): ponlas igual en su EntityManagerFactory si existen en la version de Hibernate del migrado; si no existen, dilo para la PR.
+5. Solo para la tabla, sin cambiar nada: el envio de logs del original a su plataforma de logs y la segunda base que usa para eso (quien lee esas claves en el original, fichero:linea), y si el original tambien acepta claves de host SFTP desconocidas y no tiene lista de hosts conocidos, como el configmap ahora.
+El original y el configmap no se cambian.
+Despues, mvn test en verde y un commit en rescate: "fix(config): las bases de negocio con las claves del configmap y los valores del original". Sin push. No hagas commits en el repo del original y no deshagas el que hay.
+Comprobacion final: una tabla punto | original fichero:linea | migrado antes fichero:linea | arreglo fichero:linea | test | para la PR; el numero de tests de mvn test, git status limpio y git log --oneline -3.
+Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
+---
+Al acabar: la foto de la tabla. Despues, R6 (el cierre, unos 40 min): .\paso.ps1 2 R6
+
 == CONFIGMAP ==
 C2. Juntar en un solo commit lo del configmap que no esta en origin/main: GitHub rechaza el push si algun commit toca .github, aunque al final quede igual que en el remoto. Tu main local se queda como estaba (de respaldo).
 Donde: PowerShell, en la carpeta del configmap.
@@ -695,6 +711,26 @@ git diff --stat origin/main HEAD
 }
 ---
 Al acabar: la foto (un commit encima de origin/main y ningun fichero de .github en la lista).
+
+C7. El README del configmap: si solo cambia el fin de linea, se deja como esta en git (segundos; antes de C2).
+Donde: PowerShell, en la carpeta del configmap.
+---
+& {
+  git status --short
+  if (git diff --cached --name-only) { throw 'hay cambios preparados para commit: mandame la foto' }
+  $nuevos = @(git ls-files --others --exclude-standard)
+  if ($nuevos.Count) { throw "hay ficheros nuevos sin commit ($($nuevos -join ', ')): mandame la foto" }
+  $cambiados = @(git diff --name-only)
+  foreach ($f in $cambiados) {
+    $trozos = @(git diff --ignore-cr-at-eol -- $f | Select-String -Pattern '^@@').Count
+    if ($trozos -gt 0) { git diff --ignore-cr-at-eol --stat -- $f; throw "$f cambia algo mas que el fin de linea: mandame la foto" }
+    "$f solo cambia el fin de linea: lo dejo como en git"
+  }
+  if ($cambiados.Count) { git restore -- $cambiados; if ($LASTEXITCODE -ne 0) { throw 'git fallo' } }
+  if (git status --porcelain) { git status --short; 'sigue habiendo cambios: mandame la foto' } else { 'limpio: ya puedes hacer C2 y despues C3' }
+}
+---
+Al acabar: la foto.
 
 C3. El push del configmap a la rama nueva, con su PR contra main (despues de C2, del cierre y de R26; si el cierre hizo un commit en el configmap, C2 otra vez antes; push normal, sin force).
 Donde: PowerShell, en la carpeta del configmap.

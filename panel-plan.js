@@ -437,7 +437,7 @@ window.PLAN = {
    {
     "id": "push",
     "tipo": "espera",
-    "texto": "A la vez: el configmap en un commit otra vez (C2) y su push con su PR (BATCH 2, paso C3).",
+    "texto": "A la vez: el README del configmap como en git (C7), el configmap en un commit (C2) y su push con su PR (BATCH 2, paso C3).",
     "aLaVez": true
    },
    {
@@ -530,7 +530,19 @@ window.PLAN = {
     "id": "p56-2",
     "tipo": "prompt",
     "prompt": "56",
-    "nota": "Ahora (BATCH 2, paso R7); despues, el push del migrado y el texto de su PR (R8)."
+    "hecho": true,
+    "nota": "Hecho el 02-12: las bases de negocio no tienen puente desde las claves del configmap y faltan valores del original (R27)."
+   },
+   {
+    "id": "config-b2",
+    "tipo": "espera",
+    "texto": "Ahora: el puente de las bases de negocio y los valores del original, con test (BATCH 2, paso R27; commit en rescate)."
+   },
+   {
+    "id": "cierre-6",
+    "tipo": "comando",
+    "comando": "cierre",
+    "nota": "Despues de R27 (BATCH 2, paso R6); despues, el push del migrado (R8)."
    },
    {
     "id": "ci-id-b2",
