@@ -1,7 +1,7 @@
 QUE TOCA AHORA (se rehace al publicar; los dos primeros son los activos: los demas, solo cuando los activos esperan algo largo)
-1. BATCH 1 (ls) [ACTIVO]: R20 (Copilot en rescate: el Bug que queda y 2 Major; ventana NUEVA) y, en el navegador, la portada de Sonar con las condiciones del quality gate.
+1. BATCH 1 (ls) [ACTIVO]: R24 (lo que contesto Copilot sobre el Bug de la clase Data; solo lee; segundos); despues R21. Y la portada de Sonar con las condiciones del quality gate.
 2. BATCH 5 (le) [ACTIVO]: nada en B5 (hecho el 02-12). Fuera de B5: revisar y juntar la PR 1 del configmap y despues la PR 3 (development a main); la peticion a plataforma con la fila de B5.
-3. BATCH 2 (cl): git pull; R21 y C5 a la vez (Copilot, cada uno en su ventana, unos 20 min); despues, R6. R20 no hace falta (R19 ya trae el test en rojo y en verde). A la vez, R10, R13, C2 y C3 si no estan. R5 va despues del push.
+3. BATCH 2 (cl): R6, el cierre (unos 25 min, va solo). Despues: C6 (5 min), R7 el 56, R16 los ID de CI, R8 push y C4. A la vez, R10, R13, C2 y C3 si no estan. R5 va despues del push.
 4. BATCH 3 (ba): R20 (que el migrado arranque en la prueba; Copilot; 30 a 50 minutos). Despues, R16 otra vez (el rojo bueno: el migrado acaba bien, pero sin enviar). El push del migrado NO.
 5. BATCH 4 (cs): R2 y, a la vez, R10. Listo para push: mvn test en verde, la prueba completa sin diferencias sin explicar y el configmap sin PENDIENTE en pre y pro.
 
@@ -115,8 +115,8 @@ Si el cierre para por un conflicto: abre una ventana nueva de Copilot en la carp
 TEXTO DE LA PR: ahora es el PROMPT 72 (arriba).
 
 BATCH 1 (ls)
-AHORA: R20 (Copilot en rescate: el Bug que queda y 2 Major; ventana NUEVA) y, en el navegador, la portada de Sonar con las condiciones del quality gate.
-Hecho: R19 (Sonar en rescate: 19 de 23 arregladas en 44 min, compila y tests en verde; queda 1 Bug atascado, 2 Major que el modelo dejo y la clase de 31 campos); R18 (sin unidades JPA en ninguno de los dos; los dos FALTA de siempre, ya explicados en R6); en Sonar, el analisis del push: 12 Bug Major (campos que solo se usan como locales y un indice fijo), 3 Critical de complejidad, 20 Major, 0 Vulnerability; R17 (Quality falla por el quality gate de Sonar del push de las 23:42, sin excepcion; build y 185 tests bien); R16 (el log de Quality guardado; la referencia pasa Quality en development); el texto de las dos PR puesto con gh (R15 y C10); los textos de las dos PR (R14 y C9); los ID de CI del migrado como la referencia (R12, un commit; el configmap ya los tenia) y su push (R13); el trabajo del batch (R4 y R6: la logica esta); la prueba ve el trabajo (R9: 27 casos del original con envios); la Java del despliegue y .github (R5); el properties.env del migrado como la referencia (R10, un commit); la base de Batch en pre, pro y cert como la referencia (R11); los nombres entre configmap y migrado (R8); el push del configmap (C7); -Sonar, S3749, la prueba completa (0 distintos), el cierre y el 56.
+AHORA: R24 (lo que contesto Copilot sobre el Bug de la clase Data; solo lee; segundos); despues R21. Y la portada de Sonar con las condiciones del quality gate.
+Hecho: R20 (8 min: un commit con los 2 S881 del reader; mvn test 185 en verde; para el Bug de la clase Data no hay commit); R19 (Sonar en rescate: 19 de 23 arregladas en 44 min, compila y tests en verde; queda 1 Bug atascado, 2 Major que el modelo dejo y la clase de 31 campos); R18 (sin unidades JPA en ninguno de los dos; los dos FALTA de siempre, ya explicados en R6); en Sonar, el analisis del push: 12 Bug Major (campos que solo se usan como locales y un indice fijo), 3 Critical de complejidad, 20 Major, 0 Vulnerability; R17 (Quality falla por el quality gate de Sonar del push de las 23:42, sin excepcion; build y 185 tests bien); R16 (el log de Quality guardado; la referencia pasa Quality en development); el texto de las dos PR puesto con gh (R15 y C10); los textos de las dos PR (R14 y C9); los ID de CI del migrado como la referencia (R12, un commit; el configmap ya los tenia) y su push (R13); el trabajo del batch (R4 y R6: la logica esta); la prueba ve el trabajo (R9: 27 casos del original con envios); la Java del despliegue y .github (R5); el properties.env del migrado como la referencia (R10, un commit); la base de Batch en pre, pro y cert como la referencia (R11); los nombres entre configmap y migrado (R8); el push del configmap (C7); -Sonar, S3749, la prueba completa (0 distintos), el cierre y el 56.
 
 == REPO DEL MIGRADO ==
 R18. El trabajo del batch otra vez, con la fila nueva de unidades JPA (comandos/trabajo-del-batch.ps1.txt del scratch tal cual; solo lee; segundos).
@@ -147,20 +147,23 @@ Donde: PowerShell, en la carpeta java-scripts.
 ---
 Al acabar: la foto. Si la fila @EnableJpaRepositories sale con MENOS UNIDADES JPA, para y dimelo; si sale sin marca, seguimos con Sonar.
 
-R20. Lo que le queda a Sonar, con Copilot en rescate: el Bug atascado y los 2 Major del reader (ventana NUEVA; unos 15 min).
-Donde: Copilot, ventana NUEVA, en la carpeta de rescate (la del migrado acabada en -rescate). Que no corra a la vez rescate.ps1 ni la prueba.
+R24. Lo que contesto Copilot en R20, del log ya guardado (sobre todo que dice del Bug de la clase Data; solo lee; segundos). Antes de R21.
+Donde: PowerShell, en la carpeta java-scripts.
 ---
-Estas en la carpeta de rescate del batch, en su rama de rescate. Antes de nada: git status --short tiene que salir vacio; si no, para y dimelo. Sin push. No cambies lo que hace el batch. Lo que falta de Sonar esta en .rescate\sonar-faltan.md y lo que se intento con el atascado, en .rescate\atascados.md.
-1. El Bug que queda (fb-contrib FCBL_FIELD_COULD_BE_LOCAL, "defines fields that are used only as locals") en la clase interna Data de un caso de uso, con su fichero:linea en sonar-faltan.md. Lee en atascados.md que se intento y por que no paso. La regla salta cuando cada metodo que lee el campo lo escribe antes, asi que el valor no necesita vivir en el objeto. Ensena el codigo y di que campos son. Arreglalo de una de estas dos formas: el campo pasa a ser una variable local del metodo que lo usa; o, si el valor tiene que vivir en el objeto, se asigna una sola vez (en el constructor) y ningun otro metodo lo vuelve a escribir. El resultado tiene que ser el mismo para cualquier entrada (mismos valores y mismo orden) y lo justificas con el codigo. Si no se puede sin cambiar lo que hace, no lo toques y dime que cambiaria.
-2. Si en sonar-faltan.md queda otro Bug (por ejemplo, el del indice fijo en una lista, CLI_CONSTANT_LIST_INDEX), arreglalo con el mismo criterio.
-3. Los 2 Code Smell Major de la regla S881 ("Extract this increment or decrement operator into a dedicated statement") en un reader, con su fichero:linea en sonar-faltan.md. El incremento esta dentro de un operador condicional: pasalo a if/else de forma que el incremento ocurra en los mismos casos y en el mismo orden que hoy, y que el valor que se usa sea el mismo (ojo con i++ frente a ++i).
-4. No toques la clase del documento de 31 campos: agruparlos cambiaria los nombres de los campos que se guardan.
-5. Ningun metodo que toques puede pasar de 15 de complejidad, ni ciclomatica ni cognitiva: Sonar lo marca Critical.
-6. mvn test en verde. Un commit por punto que cambie algo, en esta rama.
-Comprobacion final: una tabla fichero:linea | regla | que has hecho | por que no cambia lo que hace el batch; el resumen de mvn test; git status limpio y git log --oneline -4.
-Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
+& {
+$res = Join-Path (Get-Location) 'resultados\B1-ls'
+$f = @(Get-ChildItem -LiteralPath $res -File -Filter 'R20-*.txt' | Sort-Object LastWriteTime -Descending)
+if ($f.Count -eq 0) { throw 'No encuentro el log de R20 en resultados\B1-ls: mandame la foto' }
+$lin = [IO.File]::ReadAllLines($f[0].FullName, [Text.Encoding]::UTF8)
+$i = [Array]::LastIndexOf($lin, '--- Salida ---'); $j = [Array]::LastIndexOf($lin, '--- Fin ---')
+if ($i -lt 0) { throw "El log $($f[0].Name) no trae la salida: mandame la foto" }
+if ($j -le $i) { $j = $lin.Count }
+$sal = @($lin[($i + 1)..($j - 1)] | Where-Object { "$_".Trim() })
+"$($f[0].Name): $($sal.Count) lineas de Copilot; las 45 ultimas:"
+$sal | Select-Object -Last 45 | ForEach-Object { if ($_.Length -gt 220) { $_.Substring(0, 220) } else { $_ } }
+}
 ---
-Al acabar: la foto del final (la tabla y mvn test). Si dice que algo cambiaria lo que hace el batch, para y mandamela.
+Al acabar: la foto (si no cabe en una, dos).
 
 R21. La prueba completa (largo: ayer, 65 min). Despues de R20, con su ventana de Copilot ya acabada.
 Donde: PowerShell, en la carpeta java-scripts.
@@ -236,8 +239,8 @@ $global:LASTEXITCODE = 0
 Al acabar: la foto. Tiene que decir "Texto puesto en la PR" y la lista de checks. Abre la PR en el navegador y mira que el texto se ve bien.
 
 BATCH 2 (cl)
-AHORA: git pull; R21 y C5 a la vez (Copilot, cada uno en su ventana, unos 20 min); despues, R6. R20 no hace falta (R19 ya trae el test en rojo y en verde). A la vez, R10, R13, C2 y C3 si no estan. R5 va despues del push.
-Hecho: -Sonar (404 resueltas); la Vulnerability del constructor; los dos Bug de recursos (220 tests en verde); el parent ya es el de la referencia; el 66 (0 PENDIENTE); PasoCarpetas; la prueba completa (25 de 25 iguales); R17 (24 casos del original con envios: la prueba ve el trabajo); R12 y R18 (falta la unidad JPA de cada base de negocio: R19); R19 (b95a90d: una unidad JPA por base y la de Spring Batch @Primary; test en rojo y en verde; 223 tests).
+AHORA: R6, el cierre (unos 25 min, va solo). Despues: C6 (5 min), R7 el 56, R16 los ID de CI, R8 push y C4. A la vez, R10, R13, C2 y C3 si no estan. R5 va despues del push.
+Hecho: -Sonar (404 resueltas); la Vulnerability del constructor; los dos Bug de recursos (220 tests en verde); el parent ya es el de la referencia; el 66 (0 PENDIENTE); PasoCarpetas; la prueba completa (25 de 25 iguales); R17 (24 casos del original con envios: la prueba ve el trabajo); R12 y R18 (falta la unidad JPA de cada base de negocio: R19); R19 (b95a90d: una unidad JPA por base y la de Spring Batch @Primary; test en rojo y en verde; 223 tests); R21 (lectores JDBC a la base de festivos como en el original, dialecto de z/OS; 224 tests); C5 (claves de las dos bases; falta el nombre de un Secret: C6).
 
 == REPO DEL MIGRADO ==
 R4. La prueba completa.
@@ -256,7 +259,7 @@ Donde: PowerShell, en la carpeta java-scripts.
 No uses los git merge que saca al final: eso lo hace el cierre.
 Al acabar: la foto del final.
 
-R6. El cierre (despues de R4, R12, R17, R18, R19, R21 y C5: el cierre repite la prueba y cambia el src del migrado).
+R6. El cierre (despues de R4, R12, R17, R18, R19, R21 y C5; C6 va despues: el cierre repite la prueba y cambia el src del migrado).
 Donde: PowerShell, en la carpeta java-scripts.
 ---
 .\migracion.ps1 -Legacy "<original>" -Migrado "<migrado>" -Cierre
@@ -534,6 +537,19 @@ Comprobacion final: una tabla clave | pre | cert | pro, con de donde sale cada v
 Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
 ---
 Al acabar: la foto de la tabla y de los PENDIENTE. Si queda algun <PENDIENTE> en pre o pro, mandame la foto antes de R6.
+
+C6. El nombre del Secret de la base de festivos en el configmap (Copilot; escribe en la carpeta del configmap; unos 5 min; despues del cierre R6 y antes de R7; nunca a la vez que el cierre).
+Donde: Copilot, ventana NUEVA, en la carpeta del configmap.
+---
+No hagas commits en el repo del original ni en el del migrado, y no deshagas los que hay.
+Contexto: el commit "fix(configmap): las dos bases de negocio con las claves del migrado" de esta carpeta deja con <PENDIENTE> el nombre del Secret del usuario y la contrasena de la base de festivos en pre, cert y pro, y la URL de esa base en cert. La base de correo ya usa un Secret con nombre.
+1. El Secret de la base de festivos lo crea la plataforma (lo dice la PR). Ponle nombre con el mismo patron que el Secret de la base de correo, cambiando solo la parte que nombra el motor de la base de datos, igual en pre, cert y pro y con las mismas claves (username y password).
+2. La URL de cert de la base de festivos: si esta en la configuracion por entorno del original o en el inventario, ponla y di fichero:linea; si no, deja ese <PENDIENTE>.
+3. Un commit en la rama de esta carpeta: "fix(configmap): nombre del Secret de la base de festivos".
+Comprobacion final: el numero de <PENDIENTE> por entorno (pre y pro tienen que quedar en 0), el nombre del Secret nuevo, git status limpio y el hash.
+Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
+---
+Al acabar: la foto. Si pre o pro no quedan en 0, mandamela antes de R7.
 
 BATCH 3 (ba)
 AHORA: R20 (que el migrado arranque en la prueba; Copilot; 30 a 50 minutos). Despues, R16 otra vez (el rojo bueno: el migrado acaba bien, pero sin enviar). El push del migrado NO.

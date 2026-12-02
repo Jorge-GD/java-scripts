@@ -263,7 +263,7 @@ window.PLAN = {
    {
     "id": "quality",
     "tipo": "espera",
-    "texto": "Ahora: R20 (Copilot: el Bug atascado y 2 S881); despues prueba, cierre, R18 y push.",
+    "texto": "Ahora: R24 (que dijo Copilot del Bug de Data; R20 solo arreglo los 2 S881); despues prueba, cierre, R18 y push.",
     "aLaVez": true
    },
    {
@@ -422,20 +422,25 @@ window.PLAN = {
    {
     "id": "dialecto-b2",
     "tipo": "espera",
-    "texto": "Ahora: el dialecto de la base de festivos, los lectores JDBC frente al original y la libreria que falta (BATCH 2, paso R21).",
-    "aLaVez": true
+    "texto": "Hecho el 02-12: los lectores JDBC van a la base de festivos, como en el original, y el dialecto es el de z/OS; 224 tests (commit en rescate).",
+    "hecho": true
    },
    {
     "id": "claves-cm-b2",
     "tipo": "espera",
-    "texto": "Ahora: las claves de las dos bases de negocio en pre, cert y pro del configmap (BATCH 2, paso C5).",
-    "aLaVez": true
+    "texto": "Hecho el 02-12: las claves de las dos bases en pre, cert y pro (commit en el configmap); falta el nombre de un Secret.",
+    "hecho": true
    },
    {
     "id": "cierre-4",
     "tipo": "comando",
     "comando": "cierre",
-    "nota": "Despues de R21 y C5 (BATCH 2, paso R6)."
+    "nota": "Ahora: el cierre, despues de R21 y C5 (BATCH 2, paso R6)."
+   },
+   {
+    "id": "secret-b2",
+    "tipo": "espera",
+    "texto": "Despues del cierre: el nombre del Secret de la base de festivos en el configmap (BATCH 2, paso C6)."
    },
    {
     "id": "p56-2",
