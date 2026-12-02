@@ -847,6 +847,11 @@ window.PLAN = {
     "texto": "Ahora, R16 otra vez (con la comprobacion de que rescate no tiene cambios sin commit): tiene que salir IGUAL. Despues R23: la prueba completa con respaldo del arnes."
    },
    {
+    "id": "jobs-unicos",
+    "tipo": "espera",
+    "texto": "Despues, R24 (segundos, no cambia nada): que jobs tiene el migrado, cual arranca la prueba y cual lanza el despliegue. Si hay dos para lo mismo, el bueno es el del despliegue."
+   },
+   {
     "id": "portar-negocio",
     "tipo": "espera",
     "texto": "Antes de la prueba completa: respaldo de arnes\\ con la fecha; despues, si la IA rehizo el arnes del migrado y ya no deja envios, devolverlo del respaldo y repetir con -Caso. Despues de R16 en rojo, piezas 2 y 3 hasta que el caso 20 salga igual (con la libreria 2.0.0: dependency:tree sin cambio de Boot; la cola y el gestor de configuracion apagados solo en los tests; sus claves al configmap; la PR dice el cambio de version): portar a rescate, pieza a pieza (base y repositorio; servicio y chunk; correo), cada una con test, mvn test en verde y commit. Antes, las semillas de la prueba. Luego prueba completa, cierre, 56, configmap con esas bases y su Secret, y push."
