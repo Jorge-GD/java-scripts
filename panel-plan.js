@@ -571,10 +571,15 @@ window.PLAN = {
     "aLaVez": true
    },
    {
+    "id": "arranque-b2",
+    "tipo": "espera",
+    "texto": "Despues de R29: el arranque real del jar como la referencia, con un test que arranca como el main (BATCH 2, paso R30); si cambia src/main, la prueba otra vez."
+   },
+   {
     "id": "cierre-6",
     "tipo": "comando",
     "comando": "cierre",
-    "nota": "Despues de R29 (BATCH 2, paso R6); despues, C8 y C4 en el configmap y el push del migrado (R8)."
+    "nota": "Despues de R30 (BATCH 2, paso R6); despues, C8 y C4 en el configmap y el push del migrado (R8)."
    },
    {
     "id": "logs-cm-b2",
