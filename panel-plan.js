@@ -561,19 +561,20 @@ window.PLAN = {
     "id": "prueba-5",
     "tipo": "comando",
     "comando": "prueba",
-    "nota": "Ahora: la prueba completa, porque R27 y R28 cambiaron el codigo (BATCH 2, paso R4)."
+    "hecho": true,
+    "nota": "Hecha el 02-12: 25 de 25 iguales con R27 y R28."
    },
    {
     "id": "salida-b2",
     "tipo": "espera",
-    "texto": "A la vez: el codigo de salida como la referencia, con tests (BATCH 2, paso R29); si cambia src/main, la prueba otra vez.",
+    "texto": "Ahora: el codigo de salida como la referencia, con tests (BATCH 2, paso R29); si cambia src/main, la prueba otra vez.",
     "aLaVez": true
    },
    {
     "id": "cierre-6",
     "tipo": "comando",
     "comando": "cierre",
-    "nota": "Despues de la prueba (BATCH 2, paso R6); despues, C8 y C4 en el configmap y el push del migrado (R8)."
+    "nota": "Despues de R29 (BATCH 2, paso R6); despues, C8 y C4 en el configmap y el push del migrado (R8)."
    },
    {
     "id": "logs-cm-b2",
