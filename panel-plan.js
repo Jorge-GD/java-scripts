@@ -381,7 +381,8 @@ window.PLAN = {
     "id": "prueba-4",
     "tipo": "comando",
     "comando": "prueba",
-    "nota": "La prueba completa hecha el 01-12 (25 de 25 iguales); -Cobertura, despues del push (BATCH 2, pasos R4 y R5)."
+    "hecho": true,
+    "nota": "Hecha el 01-12 (25 de 25 iguales); la cobertura la midio el cierre: 87,1 %."
    },
    {
     "id": "push",
@@ -440,18 +441,21 @@ window.PLAN = {
    {
     "id": "arnes-b2",
     "tipo": "espera",
-    "texto": "Ahora: el arnes del migrado con las claves de las dos bases de negocio, como el del original (BATCH 2, paso R23); despues, el cierre."
+    "texto": "Hecho el 02-12: el arnes del migrado con las dos bases de negocio en la misma H2 que el original; un caso con datos.sql igual byte a byte.",
+    "hecho": true
    },
    {
     "id": "cierre-4",
     "tipo": "comando",
     "comando": "cierre",
-    "nota": "Despues de R23, en la misma ventana (BATCH 2, paso R6)."
+    "hecho": true,
+    "nota": "Hecho el 02-12: 25 de 25 iguales, cobertura 87,1 %, 22 commits juntados."
    },
    {
     "id": "secret-b2",
     "tipo": "espera",
-    "texto": "Despues del cierre: el nombre del Secret de la base de festivos en el configmap (BATCH 2, paso C6)."
+    "texto": "Ahora: el nombre del Secret de la base de festivos en el configmap (BATCH 2, paso C6).",
+    "aLaVez": true
    },
    {
     "id": "p56-2",
