@@ -751,6 +751,11 @@ window.PLAN = {
     "hecho": true
    },
    {
+    "id": "peticion-plataforma",
+    "tipo": "espera",
+    "texto": "Despues del push: antes de dar la fila de B3 en la peticion a plataforma, leer \"Antes de rellenar tu fila\" en comandos/peticion-plataforma-pre.md (8 comprobaciones de B5, con pasos para copiar; tambien en INICIO). Ojo: gh pr checks sale con 1 en una rama sin checks, y no es un fallo."
+   },
+   {
     "id": "ci-ids",
     "tipo": "espera",
     "texto": "Al llegar al push (copiar R15 y R16 del COMANDOS de B2, con la numeracion de B3): antes del merge de las dos PR, buscar el marcador del ID de CI de la plantilla en el CD y la CI del migrado y del configmap, y cambiarlo por los CI reales que da el usuario (Read-Host; ningun ID en ficheros). Un commit en la rama de cada PR, sin 56."
