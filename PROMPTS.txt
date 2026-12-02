@@ -832,14 +832,14 @@ Donde: PowerShell, en la carpeta java-scripts.
   $fuera = { param($raiz) Get-ChildItem -LiteralPath $raiz -Recurse -File -Force | Where-Object { $_.Extension -in '.yml', '.yaml', '.properties', '.env', '.sh', '.json' -and $_.FullName -notmatch '[\\/]([.]git|target|src|migracion-[^\\/]*)[\\/]' } }
   $java = @(Get-ChildItem -LiteralPath (Join-Path $resc 'src\main\java') -Recurse -File -Filter *.java)
   & $ver 'Jobs del migrado (rescate, src\main\java)' $java 'new JobBuilder\(|\bJob \w+\(|@Primary' $resc
-  & $ver 'Como elige el job al arrancar' $java '(JobLauncher|JobOperator)\w*\.(run|start)|getBean\(|Map<String, ?Job>|JobRegistry' $resc
+  & $ver 'Como elige el job al arrancar' $java '(JobLauncher|JobOperator)\w*\.(run|start)|getBean\(|Map\W+String\W+Job|JobRegistry' $resc
   $res = @(Get-ChildItem -LiteralPath (Join-Path $resc 'src\main\resources') -Recurse -File | Where-Object { $_.Extension -in '.yml', '.yaml', '.properties' })
   & $ver 'Propiedades de jobs (rescate, src\main\resources)' $res '(?i)job' $resc
   $mig = @(Get-ChildItem -LiteralPath '<carpeta del migrado>' -Directory -Filter 'migracion-*' | Where-Object { Test-Path -LiteralPath (Join-Path $_.FullName 'prueba-local\arnes\migrado') } | Sort-Object LastWriteTimeUtc -Descending)
   if ($mig.Count -eq 0) { throw 'No encuentro migracion-*\prueba-local\arnes\migrado en la carpeta del migrado.' }
   $arn = (Get-Item -LiteralPath (Join-Path $mig[0].FullName 'prueba-local\arnes\migrado')).FullName
   $arch = @(Get-ChildItem -LiteralPath $arn -Recurse -File | Where-Object { $_.Extension -in '.java', '.yml', '.yaml', '.properties' })
-  & $ver 'Arnes del migrado: como lanza el job' $arch '(?i)getBean\(|Map<String, ?Job>|JobRegistry|@Qualifier|(JobLauncher|JobOperator)\w*\.(run|start)|batch\.job|JobLauncherTestUtils|setJob\(' $arn
+  & $ver 'Arnes del migrado: como lanza el job' $arch '(?i)getBean\(|Map\W+String\W+Job|JobRegistry|@Qualifier|(JobLauncher|JobOperator)\w*\.(run|start)|batch\.job|JobLauncherTestUtils|setJob\(' $arn
   '== Jobs de los casos de la prueba (prueba-local\casos)'
   Get-ChildItem -LiteralPath (Join-Path $mig[0].FullName 'prueba-local\casos') -Directory | ForEach-Object { '  ' + $_.Name + ': ' + @(Get-ChildItem -LiteralPath $_.FullName -Directory).Count + ' casos' }
   & $ver 'Rescate fuera de src (despliegue y CI)' @(& $fuera $resc) '(?i)job' $resc
