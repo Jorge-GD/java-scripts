@@ -1,7 +1,7 @@
 QUE TOCA AHORA (se rehace al publicar; los dos primeros son los activos: los demas, solo cuando los activos esperan algo largo)
 1. BATCH 1 (ls) [ACTIVO]: R24 (lo que contesto Copilot sobre el Bug de la clase Data; solo lee; segundos); despues R21. Y la portada de Sonar con las condiciones del quality gate.
 2. BATCH 5 (le) [ACTIVO]: nada en B5 (hecho el 02-12). Fuera de B5: revisar y juntar la PR 1 del configmap y despues la PR 3 (development a main); la peticion a plataforma con la fila de B5.
-3. BATCH 2 (cl): R6, el cierre (unos 25 min, va solo). Despues: C6 (5 min), R7 el 56, R16 los ID de CI, R8 push y C4. A la vez, R10, R13, C2 y C3 si no estan. R5 va despues del push.
+3. BATCH 2 (cl): git pull y R22 (segundos); si no hace falta tocar el arnes, R6 el cierre (unos 25 min, va solo). Despues: C6 (5 min), R7 el 56, R16 los ID de CI, R8 push y C4. A la vez, R10, R13, C2 y C3 si no estan. R5 va despues del push.
 4. BATCH 3 (ba): R20 (que el migrado arranque en la prueba; Copilot; 30 a 50 minutos). Despues, R16 otra vez (el rojo bueno: el migrado acaba bien, pero sin enviar). El push del migrado NO.
 5. BATCH 4 (cs): R2 y, a la vez, R10. Listo para push: mvn test en verde, la prueba completa sin diferencias sin explicar y el configmap sin PENDIENTE en pre y pro.
 
@@ -239,7 +239,7 @@ $global:LASTEXITCODE = 0
 Al acabar: la foto. Tiene que decir "Texto puesto en la PR" y la lista de checks. Abre la PR en el navegador y mira que el texto se ve bien.
 
 BATCH 2 (cl)
-AHORA: R6, el cierre (unos 25 min, va solo). Despues: C6 (5 min), R7 el 56, R16 los ID de CI, R8 push y C4. A la vez, R10, R13, C2 y C3 si no estan. R5 va despues del push.
+AHORA: git pull y R22 (segundos); si no hace falta tocar el arnes, R6 el cierre (unos 25 min, va solo). Despues: C6 (5 min), R7 el 56, R16 los ID de CI, R8 push y C4. A la vez, R10, R13, C2 y C3 si no estan. R5 va despues del push.
 Hecho: -Sonar (404 resueltas); la Vulnerability del constructor; los dos Bug de recursos (220 tests en verde); el parent ya es el de la referencia; el 66 (0 PENDIENTE); PasoCarpetas; la prueba completa (25 de 25 iguales); R17 (24 casos del original con envios: la prueba ve el trabajo); R12 y R18 (falta la unidad JPA de cada base de negocio: R19); R19 (b95a90d: una unidad JPA por base y la de Spring Batch @Primary; test en rojo y en verde; 223 tests); R21 (lectores JDBC a la base de festivos como en el original, dialecto de z/OS; 224 tests); C5 (claves de las dos bases; falta el nombre de un Secret: C6).
 
 == REPO DEL MIGRADO ==
@@ -259,7 +259,7 @@ Donde: PowerShell, en la carpeta java-scripts.
 No uses los git merge que saca al final: eso lo hace el cierre.
 Al acabar: la foto del final.
 
-R6. El cierre (despues de R4, R12, R17, R18, R19, R21 y C5; C6 va despues: el cierre repite la prueba y cambia el src del migrado).
+R6. El cierre (despues de R4, R12, R17, R18, R19, R21, C5 y R22; C6 va despues: el cierre repite la prueba y cambia el src del migrado).
 Donde: PowerShell, en la carpeta java-scripts.
 ---
 .\migracion.ps1 -Legacy "<original>" -Migrado "<migrado>" -Cierre
@@ -480,6 +480,27 @@ Comprobacion final: una tabla lector o escritor JDBC | base en el original | en 
 Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
 ---
 Al acabar: la foto de la tabla, el dialecto, la libreria y mvn test. Si los lectores iban a otra base y no lo pudo arreglar, mandame la foto antes de R6.
+
+R22. Con tres bases: a cual carga el arnes el datos.sql de cada caso y que URL de H2 tiene cada base (solo lee; segundos; antes de R6).
+Donde: PowerShell, en la carpeta java-scripts.
+---
+& {
+  # Solo lee. El arnes de la prueba local carga el datos.sql de cada caso en un DataSource; si es por tipo, va al @Primary (B2, 02-12).
+  $mig = @(Get-ChildItem -LiteralPath '<carpeta del migrado>' -Directory -Filter 'migracion-*' | Where-Object { Test-Path -LiteralPath (Join-Path $_.FullName 'prueba-local\arnes\migrado') } | Sort-Object LastWriteTimeUtc -Descending)
+  if ($mig.Count -eq 0) { throw 'No encuentro <carpeta del migrado>\migracion-*\prueba-local\arnes\migrado: mandame la foto' }
+  $arnes = Join-Path $mig[0].FullName 'prueba-local\arnes'
+  "arnes: $arnes"
+  foreach ($lado in @('original', 'migrado')) {
+    $d = Join-Path $arnes $lado
+    "== arnes\$lado"
+    Get-ChildItem -LiteralPath $d -Recurse -File -Include *.java | Select-String -Pattern 'datos\.sql|ScriptUtils|ResourceDatabasePopulator|executeSqlScript|@Qualifier|@Primary|DataSource [a-zA-Z]+[,)]' | ForEach-Object { '{0}:{1}: {2}' -f $_.Path.Substring($d.Length + 1), $_.LineNumber, $_.Line.Trim() }
+    Get-ChildItem -LiteralPath $d -Recurse -File -Include *.yml, *.yaml, *.properties | Select-String -Pattern 'datasource|jdbc:' | ForEach-Object { '{0}:{1}: {2}' -f $_.Path.Substring($d.Length + 1), $_.LineNumber, $_.Line.Trim() }
+  }
+  "== claves de las bases en src\main\resources del rescate"
+  Get-ChildItem -LiteralPath '<carpeta de rescate>\src\main\resources' -Recurse -File -Include *.yml, *.yaml, *.properties | Select-String -Pattern 'datasource|jdbc' | ForEach-Object { '{0}:{1}: {2}' -f $_.Filename, $_.LineNumber, $_.Line.Trim() }
+}
+---
+Al acabar: la foto. Si las tres bases del arnes del migrado comparten la misma URL de H2, R6. Si no, te paso el arreglo del arnes del migrado antes de R6.
 
 == CONFIGMAP ==
 C2. Juntar en un solo commit lo del configmap que no esta en origin/main: GitHub rechaza el push si algun commit toca .github, aunque al final quede igual que en el remoto. Tu main local se queda como estaba (de respaldo).
