@@ -739,7 +739,8 @@ window.PLAN = {
    {
     "id": "base-batch",
     "tipo": "espera",
-    "texto": "Ahora, paso R19 (Copilot en rescate): la base de Spring Batch declarada a proposito y un test con una URL de H2 por base; si la libreria no arranca contra H2, parar y avisar al organizador."
+    "texto": "Hecho el 02-12 (R19, 32 min): dos commits en rescate. Uno quita la version explicita de la libreria (la da el padre: 2.0.0; Spring Boot 4.0.8). El otro separa la base de Spring Batch: el test, escrito antes, fallaba (el JobRepository escribia en la base de negocio) y ahora pasa. mvn test: 81 tests, 0 fallos.",
+    "hecho": true
    },
    {
     "id": "padre-lib",
