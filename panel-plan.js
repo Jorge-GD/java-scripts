@@ -775,6 +775,11 @@ window.PLAN = {
     "texto": "Despues del push: antes de dar la fila de B3 en la peticion a plataforma, leer \"Antes de rellenar tu fila\" en comandos/peticion-plataforma-pre.md (8 comprobaciones de B5, con pasos para copiar; tambien en INICIO). Ojo: gh pr checks sale con 1 en una rama sin checks, y no es un fallo."
    },
    {
+    "id": "configmap-bases",
+    "tipo": "espera",
+    "texto": "En la fase de configmap, antes del cierre: regla de INICIO \"Mas de una base de negocio\". El migrado tiene la base de Batch, las dos de la libreria y la del correo: claves de cada una en pre, cert y pro (la URL del inventario o del original), usuario y clave en un Secret por base. El 66 deja solo una y sin las demas el job no arranca en pre; la prueba local no lo ve."
+   },
+   {
     "id": "ci-ids",
     "tipo": "espera",
     "texto": "Al llegar al push (copiar R15 y R16 del COMANDOS de B2, con la numeracion de B3): antes del merge de las dos PR, buscar el marcador del ID de CI de la plantilla en el CD y la CI del migrado y del configmap, y cambiarlo por los CI reales que da el usuario (Read-Host; ningun ID en ficheros). Un commit en la rama de cada PR, sin 56."
