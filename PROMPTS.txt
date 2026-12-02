@@ -1,7 +1,7 @@
 QUE TOCA AHORA (se rehace al publicar; los dos primeros son los activos: los demas, solo cuando los activos esperan algo largo)
 1. BATCH 1 (ls) [ACTIVO]: R18 otra vez (segundos; la tabla igual que la de hoy) y, si sale igual, R23 (el push, a mano).
 2. BATCH 5 (le) [ACTIVO]: nada en B5 (hecho el 02-12). Fuera de B5: revisar y juntar la PR 1 del configmap y despues la PR 3 (development a main); la peticion a plataforma con la fila de B5.
-3. BATCH 2 (cl): R11 y R14 (Copilot, cada uno en su ventana); a la vez, en el configmap, C2 y despues C3. Despues de R11 y R14: R7 el 56; R24 los ID de CI de la referencia (segundos); R8 push del migrado. R9 despues del push.
+3. BATCH 2 (cl): R11 y R14 (Copilot, cada uno en su ventana) y, a la vez, C2 en el configmap (segundos). Cuando acabe R11: R24 (segundos), los ID de CI de la referencia. Si R24 dice IGUAL en el configmap: C3 (push del configmap y su PR). Despues: R7 el 56 y R8 push del migrado. R9 despues del push.
 4. BATCH 3 (ba): R22 (pieza 3: el correo; Copilot; 45 a 90 minutos, va sola). Despues R16 otra vez (tiene que salir IGUAL). El push del migrado NO.
 5. BATCH 4 (cs): R2 y, a la vez, R10. Listo para push: mvn test en verde, la prueba completa sin diferencias sin explicar y el configmap sin PENDIENTE en pre y pro.
 
@@ -221,7 +221,7 @@ $global:LASTEXITCODE = 0
 Al acabar: la foto. Tiene que decir "Texto puesto en la PR" y la lista de checks. Abre la PR en el navegador y mira que el texto se ve bien.
 
 BATCH 2 (cl)
-AHORA: R11 y R14 (Copilot, cada uno en su ventana); a la vez, en el configmap, C2 y despues C3. Despues de R11 y R14: R7 el 56; R24 los ID de CI de la referencia (segundos); R8 push del migrado. R9 despues del push.
+AHORA: R11 y R14 (Copilot, cada uno en su ventana) y, a la vez, C2 en el configmap (segundos). Cuando acabe R11: R24 (segundos), los ID de CI de la referencia. Si R24 dice IGUAL en el configmap: C3 (push del configmap y su PR). Despues: R7 el 56 y R8 push del migrado. R9 despues del push.
 Hecho: -Sonar (404 resueltas); la Vulnerability del constructor; los dos Bug de recursos (220 tests en verde); el parent ya es el de la referencia; el 66 (0 PENDIENTE); PasoCarpetas; la prueba completa (25 de 25 iguales); R17 (24 casos del original con envios: la prueba ve el trabajo); R12 y R18 (falta la unidad JPA de cada base de negocio: R19); R19 (b95a90d: una unidad JPA por base y la de Spring Batch @Primary; test en rojo y en verde; 223 tests); R21 (lectores JDBC a la base de festivos como en el original, dialecto de z/OS; 224 tests); C5 (claves de las dos bases; falta el nombre de un Secret: C6); R23 (el arnes del migrado con las dos bases de negocio); R6 el cierre (25 de 25 iguales, cobertura 87,1 %, 22 commits juntados); C6 (Secret de la base de festivos; PENDIENTE: pre 0, cert 1, pro 0); R10 (technologyVersion 17 y la imagen fijada: R11); R13 (un commit de paridad: R14); R15.
 
 == REPO DEL MIGRADO ==

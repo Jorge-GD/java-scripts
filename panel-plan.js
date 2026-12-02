@@ -401,7 +401,7 @@ window.PLAN = {
    {
     "id": "push",
     "tipo": "espera",
-    "texto": "A la vez: GitHub rechazo el push por commits que tocan .github; juntar en un commit (C2) y push con su PR (C3).",
+    "texto": "A la vez: el configmap en un solo commit (BATCH 2, paso C2); su push y su PR (C3), despues de R24.",
     "aLaVez": true
    },
    {
@@ -480,12 +480,12 @@ window.PLAN = {
    {
     "id": "ci-id-b2",
     "tipo": "espera",
-    "texto": "Los ID de CI reales en el CD del migrado (antes del merge) y comprobar los del configmap (BATCH 2, paso R16)."
+    "texto": "Cuando acabe R11: los ID de CI de la referencia en el CD del migrado, y los del configmap frente a los del configmap de la referencia (BATCH 2, paso R24)."
    },
    {
     "id": "push-cm-2",
     "tipo": "espera",
-    "texto": "Otra vez el push del configmap, por si el cierre cambio algo (BATCH 2, paso C4)."
+    "texto": "Solo si hay commits nuevos en el configmap despues de C3: otra vez su push (BATCH 2, paso C4)."
    },
    {
     "id": "sonar-b2-2",
