@@ -255,9 +255,15 @@ window.PLAN = {
     "hecho": true
    },
    {
+    "id": "sonar-2",
+    "tipo": "espera",
+    "texto": "Hecho el 02-12 (R19, 44 min): 19 de 23 arregladas; compila y tests en verde.",
+    "hecho": true
+   },
+   {
     "id": "quality",
     "tipo": "espera",
-    "texto": "Ahora: R19 (-Sonar en rescate: 12 Bug, 3 Critical, 20 Major); R18 sin unidades JPA.",
+    "texto": "Ahora: R20 (Copilot: el Bug atascado y 2 S881); despues prueba, cierre, R18 y push.",
     "aLaVez": true
    },
    {
