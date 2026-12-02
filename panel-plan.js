@@ -888,12 +888,18 @@ window.PLAN = {
    {
     "id": "prueba-completa",
     "tipo": "espera",
-    "texto": "Ahora, R23 (60 a 90 min): respaldo de arnes\\ y prueba completa; dice si la IA rehizo algun arnes y cuenta envios y ficheros por lado."
+    "texto": "Ahora, R23: respaldo de arnes\\ y prueba completa; la IA prepara otra vez 7 casos sin probar (el test del original cambio). Dice si la IA rehizo algun arnes y cuenta envios y ficheros por lado."
    },
    {
     "id": "paridad-pasos",
     "tipo": "espera",
-    "texto": "A la vez, R26 (Copilot que solo lee): los dos jobs paso a paso frente al original (flujo, pasos, listeners, codigo de salida) y la clase de ejemplo de la plantilla. Lo que salga se arregla con un test, por defecto como el original."
+    "texto": "Hecho el 02-12 (R26, 12 min, solo lee): flujo, proceso, correo, listeners y eleccion del job, iguales. Distinto: el error 2A del diario, mayusculas en los nombres, errores que el original se traga, la limpieza de logs, los saltos de linea y la salida sin argumentos. Sobra el job de ejemplo.",
+    "hecho": true
+   },
+   {
+    "id": "paridad-arreglo",
+    "tipo": "espera",
+    "texto": "Despues de R23, R27 (Copilot en rescate): todo como el original, un test por punto, y quitar el job de ejemplo. Despues, R16 y R23 otra vez."
    },
    {
     "id": "portar-negocio",
