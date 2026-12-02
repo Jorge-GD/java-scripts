@@ -785,7 +785,18 @@ window.PLAN = {
    {
     "id": "caso20-rojo-bueno",
     "tipo": "espera",
-    "texto": "Ahora, R16 otra vez: el migrado COMPLETED y sin envios (el rojo bueno). Despues R21, pieza 2."
+    "texto": "Hecho el 02-12 (R16, 5,7 min, sin IA): el migrado acaba COMPLETED, pero le faltan el correo y 4 ficheros de salida. Es el rojo bueno.",
+    "hecho": true
+   },
+   {
+    "id": "pieza-2",
+    "tipo": "espera",
+    "texto": "Ahora, paso R21 (Copilot en rescate): el proceso de los dos jobs, con tests primero (uno compara byte a byte los ficheros del caso 20 con los del original) y un commit."
+   },
+   {
+    "id": "pieza-3",
+    "tipo": "espera",
+    "texto": "Despues, paso R22 (Copilot en rescate): el correo con su base en el test de aislamiento, sus tests y un commit; y el sustituto de JavaMailSender en arnes\\migrado. Luego R16: IGUAL."
    },
    {
     "id": "portar-negocio",
