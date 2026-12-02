@@ -283,7 +283,7 @@ window.PLAN = {
    {
     "id": "quality",
     "tipo": "espera",
-    "texto": "Ahora: R18 otra vez y el push (R23); despues otra vez los checks.",
+    "texto": "Ahora: el push (R23); despues otra vez los checks (R16 y R17). R18 tras el cierre, igual.",
     "aLaVez": true
    },
    {
