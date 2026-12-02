@@ -551,10 +551,16 @@ window.PLAN = {
     "hecho": true
    },
    {
+    "id": "sftp-logs-b2",
+    "tipo": "espera",
+    "texto": "Ahora: el SFTP y el bloque de logs de la plataforma, como la referencia, para que arranque en pre (BATCH 2, paso R28).",
+    "aLaVez": true
+   },
+   {
     "id": "cierre-6",
     "tipo": "comando",
     "comando": "cierre",
-    "nota": "Despues del push del configmap (BATCH 2, paso R6); despues, el push del migrado (R8)."
+    "nota": "Despues de R28 (BATCH 2, paso R6); despues, el push del migrado (R8)."
    },
    {
     "id": "ci-id-b2",

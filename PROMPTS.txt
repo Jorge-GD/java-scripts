@@ -1,7 +1,7 @@
 QUE TOCA AHORA (se rehace al publicar; los dos primeros son los activos: los demas, solo cuando los activos esperan algo largo)
 1. BATCH 1 (ls) [ACTIVO]: R37 (Copilot en rescate: el SFTP acepta claves desconocidas con una propiedad, como la referencia, y la conexion segura a los logs de la plataforma). Despues, R38 (cierre), el push del migrado y la variable nueva en el configmap.
 2. BATCH 5 (le) [ACTIVO]: nada en B5 (hecho el 02-12). Fuera de B5: revisar y juntar la PR 1 del configmap y despues la PR 3 (development a main); la peticion a plataforma con la fila de B5.
-3. BATCH 2 (cl): C3 (lo tecleas tu en la carpeta del configmap: push y PR) y despues R6 el cierre (40 min). Despues del cierre: R8 push del migrado y el PROMPT 72 de las dos PR (configmap y migrado); C4 si el cierre hizo un commit en el configmap. R9 cuando la CI de la PR haya pasado Sonar.
+3. BATCH 2 (cl): C3 (lo tecleas tu en la carpeta del configmap: push y PR) y, a la vez, R28 (Copilot en rescate, 20 min). Despues de R28: R6 el cierre (40 min); si el cierre ya estaba en marcha, dejalo acabar y, si R28 hizo commits, otra vez R6. Despues: R8 push del migrado y el PROMPT 72 de las dos PR; C4 si toca. R9.
 4. BATCH 3 (ba): R27 (dejar como el original lo que encontro la comparacion paso a paso, con un test por punto, y quitar el job de ejemplo; Copilot en rescate; 60 a 90 minutos). Despues R16 y R23 otra vez. El push del migrado NO.
 5. BATCH 4 (cs): R2 y, a la vez, R10. Listo para push: mvn test en verde, la prueba completa sin diferencias sin explicar y el configmap sin PENDIENTE en pre y pro.
 
@@ -250,7 +250,7 @@ $global:LASTEXITCODE = 0
 Al acabar: la foto. Tiene que decir "Texto puesto en la PR" y la lista de checks. Abre la PR en el navegador y mira que el texto se ve bien.
 
 BATCH 2 (cl)
-AHORA: C3 (lo tecleas tu en la carpeta del configmap: push y PR) y despues R6 el cierre (40 min). Despues del cierre: R8 push del migrado y el PROMPT 72 de las dos PR (configmap y migrado); C4 si el cierre hizo un commit en el configmap. R9 cuando la CI de la PR haya pasado Sonar.
+AHORA: C3 (lo tecleas tu en la carpeta del configmap: push y PR) y, a la vez, R28 (Copilot en rescate, 20 min). Despues de R28: R6 el cierre (40 min); si el cierre ya estaba en marcha, dejalo acabar y, si R28 hizo commits, otra vez R6. Despues: R8 push del migrado y el PROMPT 72 de las dos PR; C4 si toca. R9.
 Hecho: -Sonar (404 resueltas); la Vulnerability del constructor; los dos Bug de recursos (220 tests en verde); el parent ya es el de la referencia; el 66 (0 PENDIENTE); PasoCarpetas; la prueba completa (25 de 25 iguales); R17 (24 casos del original con envios: la prueba ve el trabajo); R12 y R18 (falta la unidad JPA de cada base de negocio: R19); R19 (b95a90d: una unidad JPA por base y la de Spring Batch @Primary; test en rojo y en verde; 223 tests); R21 (lectores JDBC a la base de festivos como en el original, dialecto de z/OS; 224 tests); C5 (claves de las dos bases; falta el nombre de un Secret: C6); R23 (el arnes del migrado con las dos bases de negocio); R6 el cierre (25 de 25 iguales, cobertura 87,1 %, 22 commits juntados); C6 (Secret de la base de festivos; PENDIENTE: pre 0, cert 1, pro 0); R10 (technologyVersion 17 y la imagen fijada: R11); R13 (un commit de paridad: R14); R15; R11 (commit aparte); R14 (5 diferencias con el original: R25); R25 (commit en rescate); C2 (un commit encima de origin/main, sin .github); R24 (ID de la referencia en el CD del migrado); R10 y R15 (como la referencia); R6 cierre 5 (25 de 25 iguales con el job de produccion, cobertura 87,3 %); R26 (el configmap IGUAL que los de los otros batch, tambien la Java de la CI); R7 el 56 (las bases de negocio sin puente desde el configmap: R27; el README del configmap con otro fin de linea: C7); R27 (commit en rescate); C7 (README como en git); C2 otra vez (un commit, sin .github).
 
 == REPO DEL MIGRADO ==
@@ -270,7 +270,7 @@ Donde: PowerShell, en la carpeta java-scripts.
 No uses los git merge que saca al final: eso lo hace el cierre.
 Al acabar: la foto del final.
 
-R6. El cierre (despues de R4, R12, R17, R18, R19, R21, C5, R22, R23, R25 y R27; C6 va despues: el cierre repite la prueba y cambia el src del migrado).
+R6. El cierre (despues de R4, R12, R17, R18, R19, R21, C5, R22, R23, R25, R27 y R28; C6 va despues: el cierre repite la prueba y cambia el src del migrado).
 Donde: PowerShell, en la carpeta java-scripts.
 ---
 .\migracion.ps1 -Legacy "<original>" -Migrado "<migrado>" -Cierre
@@ -282,7 +282,7 @@ R7. El PROMPT 56 (arriba; solo lee) (despues de R11, R25 y el cierre de R25, R6)
 Donde: Copilot, ventana NUEVA, en la carpeta del migrado.
 Al acabar: la foto. Un solo 56: lo que diga y no sea codigo del migrado va al texto de la PR como pendiente de plataforma y no frena el push.
 
-R8. El push del migrado (despues de R7, R11, R12, R13, R14, R17, R24, R25, R27 y su cierre: mvn test en verde, la prueba sin diferencias sin explicar y el configmap sin PENDIENTE en pre y pro).
+R8. El push del migrado (despues de R7, R11, R12, R13, R14, R17, R24, R25, R27, R28 y su cierre: mvn test en verde, la prueba sin diferencias sin explicar y el configmap sin PENDIENTE en pre y pro).
 Donde: PowerShell, en la carpeta del migrado.
 ---
 git status -sb
@@ -637,6 +637,18 @@ Comprobacion final: una tabla punto | original fichero:linea | migrado antes fic
 Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
 ---
 Al acabar: la foto de la tabla. Despues, R6 (el cierre, unos 40 min): .\paso.ps1 2 R6
+
+R28. El SFTP y el bloque de logs de la plataforma, como la referencia, para que arranque en pre (INICIO, "SFTP y logs, como la referencia"; despues de R27; unos 20 min; antes del cierre).
+Donde: Copilot, ventana NUEVA, en la carpeta de rescate.
+---
+En este repo (la carpeta de rescate), en su rama de ahora; no cambies de rama. El repo de la referencia (<carpeta de la referencia>), el configmap (<carpeta del configmap>) y el configmap de la referencia (<carpeta del configmap de referencia>) no se cambian. No hagas commits en el repo del original y no deshagas el que hay. Sin push. No escribas contrasenas. Cita fichero:linea de todo. Son dos comprobaciones para que el batch arranque en pre igual que la referencia, sin cambiar lo que hacen los jobs. En otro batch, las dos impedian arrancar y la prueba local no las veia.
+1. SFTP. Mira si, al arrancar con el SFTP encendido, la configuracion exige un fichero de hosts del servidor o rechaza las claves de servidor desconocidas. El configmap de este batch pone en cert, pre y pro la variable que acepta claves desconocidas y no da fichero de hosts. Comprueba que, con esa variable a true y sin fichero de hosts, el batch arranca y acepta las claves (como la referencia; mira su clase de configuracion y su clase de propiedades del SFTP). Si ya es asi, dilo con fichero:linea y un test que lo pruebe si no lo hay. Si no, primero los tests en rojo (true sin fichero arranca; false sin fichero, como hoy; false con fichero, como hoy) y despues el arreglo: una propiedad apagada por defecto, con el mismo nombre de variable que usa el configmap.
+2. Logs de la plataforma. Compara el bloque de logging de la plataforma de src/main/resources (config/application.yml o el que haya) con el de la referencia: en otro batch solo tenia la direccion del servidor y le faltaban la validacion del protocolo, las properties de autenticacion (protocolo de seguridad, kerberos, mecanismo y jaas) y la version de la app, cada una con su variable y su valor por defecto. Si falta algo, copialo igual: mismos nombres de variable y mismos valores por defecto. Despues, mira si el configmap de la referencia pone esas variables en cert, pre y pro y si el de este batch las pone: lee solo los nombres, no copies valores ni secretos, y no lo cambies; dime las que faltan, por entorno.
+3. mvn test en verde. Si cambiaste algo, un commit por cambio, con mensajes que empiecen por "fix(pre):". Si no hace falta nada, ningun commit.
+Comprobacion final: una tabla punto | referencia fichero:linea | migrado antes fichero:linea | arreglo fichero:linea o "ya estaba" | test; las variables que faltan en el configmap, por entorno; el numero de tests de mvn test, git status limpio y git log --oneline -3.
+Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
+---
+Al acabar: la foto de la tabla. Despues, R6 (el cierre): .\paso.ps1 2 R6. Si faltan variables en el configmap, mandamela antes del cierre.
 
 == CONFIGMAP ==
 C2. Juntar en un solo commit lo del configmap que no esta en origin/main: GitHub rechaza el push si algun commit toca .github, aunque al final quede igual que en el remoto. Tu main local se queda como estaba (de respaldo).
