@@ -331,7 +331,7 @@ window.PLAN = {
    {
     "id": "arranque-pre",
     "tipo": "espera",
-    "texto": "Ahora: R37 (Copilot en rescate: SFTP y logs como la referencia). Despues: R38 (prueba rapida), R39 (cierre), R40 (push), R41 (pendiente del SFTP en la PR 7) y la variable en el configmap con su push.",
+    "texto": "Ahora: R37 (Copilot en rescate: SFTP y logs como la referencia) y R42 (codigo de salida, solo lee). Despues: R38 (prueba rapida), R39 (cierre), R40 (push), R41 (pendiente del SFTP en la PR 7) y la variable en el configmap con su push.",
     "aLaVez": true
    },
    {
