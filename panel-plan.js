@@ -319,7 +319,13 @@ window.PLAN = {
    {
     "id": "sftp-r35",
     "tipo": "espera",
-    "texto": "Ahora: R34 (marcador del ID de CI), R35 (SFTP al arrancar) y C11 (host del SFTP del inventario), a la vez; despues C12 (push del configmap) y la peticion de pre.",
+    "texto": "Hecho el 02-12 (R34, R35 y C11): el host del SFTP se queda en el Secret; el fichero de hosts del servidor bloquea el arranque en pre.",
+    "hecho": true
+   },
+   {
+    "id": "sftp-logs-r36",
+    "tipo": "espera",
+    "texto": "Ahora: R36 (marcador en todo el repo, SFTP de la referencia, logs lado a lado). Despues: arreglo del SFTP y de los logs; la peticion de pre.",
     "aLaVez": true
    },
    {
