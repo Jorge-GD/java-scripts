@@ -1,8 +1,8 @@
 QUE TOCA AHORA (se rehace al publicar; los dos primeros son los activos: los demas, solo cuando los activos esperan algo largo)
-1. BATCH 1 (ls) [ACTIVO]: R22 (el cierre; minutos) y, si acaba bien, R18 otra vez (segundos). Despues R23 (el push, a mano).
+1. BATCH 1 (ls) [ACTIVO]: R18 otra vez (segundos; la tabla igual que la de hoy) y, si sale igual, R23 (el push, a mano).
 2. BATCH 5 (le) [ACTIVO]: nada en B5 (hecho el 02-12). Fuera de B5: revisar y juntar la PR 1 del configmap y despues la PR 3 (development a main); la peticion a plataforma con la fila de B5.
-3. BATCH 2 (cl): R11 (Copilot escribe en el migrado, 10 min) y, a la vez en otra ventana, R14 (Copilot, solo lee, 10 min). Despues: R7 el 56; R16 si tienes los ID de CI (si no, despues del push y antes del merge); R8 push del migrado; el configmap: C2 y C3 si no estan, o C4 si ya estan. R9 despues del push.
-4. BATCH 3 (ba): R21 (pieza 2: el proceso; Copilot; 45 a 90 minutos). Despues R22 (pieza 3: el correo) y R16 otra vez (tiene que salir IGUAL). El push del migrado NO.
+3. BATCH 2 (cl): R11 y R14 (Copilot, cada uno en su ventana); a la vez, en el configmap, C2 y despues C3. Despues de R11 y R14: R7 el 56; R24 los ID de CI de la referencia (segundos); R8 push del migrado. R9 despues del push.
+4. BATCH 3 (ba): R22 (pieza 3: el correo; Copilot; 45 a 90 minutos, va sola). Despues R16 otra vez (tiene que salir IGUAL). El push del migrado NO.
 5. BATCH 4 (cs): R2 y, a la vez, R10. Listo para push: mvn test en verde, la prueba completa sin diferencias sin explicar y el configmap sin PENDIENTE en pre y pro.
 
 
@@ -115,8 +115,8 @@ Si el cierre para por un conflicto: abre una ventana nueva de Copilot en la carp
 TEXTO DE LA PR: ahora es el PROMPT 72 (arriba).
 
 BATCH 1 (ls)
-AHORA: R22 (el cierre; minutos) y, si acaba bien, R18 otra vez (segundos). Despues R23 (el push, a mano).
-Hecho: R21 (la prueba completa en el ultimo commit de rescate, 43 min: 42 iguales, 0 distintos y 13 sin probar, como ayer); R24 (los 2 Bug que quedaban ya no estan en el codigo de rescate: la clase Data y el indice fijo desaparecieron en los lotes de R19); R20 (8 min: un commit con los 2 S881 del reader; mvn test 185 en verde; para el Bug de la clase Data no hay commit); R19 (Sonar en rescate: 19 de 23 arregladas en 44 min, compila y tests en verde; queda 1 Bug atascado, 2 Major que el modelo dejo y la clase de 31 campos); R18 (sin unidades JPA en ninguno de los dos; los dos FALTA de siempre, ya explicados en R6); en Sonar, el analisis del push: 12 Bug Major (campos que solo se usan como locales y un indice fijo), 3 Critical de complejidad, 20 Major, 0 Vulnerability; R17 (Quality falla por el quality gate de Sonar del push de las 23:42, sin excepcion; build y 185 tests bien); R16 (el log de Quality guardado; la referencia pasa Quality en development); el texto de las dos PR puesto con gh (R15 y C10); los textos de las dos PR (R14 y C9); los ID de CI del migrado como la referencia (R12, un commit; el configmap ya los tenia) y su push (R13); el trabajo del batch (R4 y R6: la logica esta); la prueba ve el trabajo (R9: 27 casos del original con envios); la Java del despliegue y .github (R5); el properties.env del migrado como la referencia (R10, un commit); la base de Batch en pre, pro y cert como la referencia (R11); los nombres entre configmap y migrado (R8); el push del configmap (C7); -Sonar, S3749, la prueba completa (0 distintos), el cierre y el 56.
+AHORA: R18 otra vez (segundos; la tabla igual que la de hoy) y, si sale igual, R23 (el push, a mano).
+Hecho: R22 (el cierre, 7 min: 4 commits juntados en la rama del migrado, cobertura 84,3 %, configmap respetado y 0 PENDIENTE; 6 avisos sin IA de la base y del correo para mirar antes de pre); R21 (la prueba completa en el ultimo commit de rescate, 43 min: 42 iguales, 0 distintos y 13 sin probar, como ayer); R24 (los 2 Bug que quedaban ya no estan en el codigo de rescate: la clase Data y el indice fijo desaparecieron en los lotes de R19); R20 (8 min: un commit con los 2 S881 del reader; mvn test 185 en verde; para el Bug de la clase Data no hay commit); R19 (Sonar en rescate: 19 de 23 arregladas en 44 min, compila y tests en verde; queda 1 Bug atascado, 2 Major que el modelo dejo y la clase de 31 campos); R18 (sin unidades JPA en ninguno de los dos; los dos FALTA de siempre, ya explicados en R6); en Sonar, el analisis del push: 12 Bug Major (campos que solo se usan como locales y un indice fijo), 3 Critical de complejidad, 20 Major, 0 Vulnerability; R17 (Quality falla por el quality gate de Sonar del push de las 23:42, sin excepcion; build y 185 tests bien); R16 (el log de Quality guardado; la referencia pasa Quality en development); el texto de las dos PR puesto con gh (R15 y C10); los textos de las dos PR (R14 y C9); los ID de CI del migrado como la referencia (R12, un commit; el configmap ya los tenia) y su push (R13); el trabajo del batch (R4 y R6: la logica esta); la prueba ve el trabajo (R9: 27 casos del original con envios); la Java del despliegue y .github (R5); el properties.env del migrado como la referencia (R10, un commit); la base de Batch en pre, pro y cert como la referencia (R11); los nombres entre configmap y migrado (R8); el push del configmap (C7); -Sonar, S3749, la prueba completa (0 distintos), el cierre y el 56.
 
 == REPO DEL MIGRADO ==
 R18. El trabajo del batch otra vez, con la fila nueva de unidades JPA (comandos/trabajo-del-batch.ps1.txt del scratch tal cual; solo lee; segundos).
@@ -221,7 +221,7 @@ $global:LASTEXITCODE = 0
 Al acabar: la foto. Tiene que decir "Texto puesto en la PR" y la lista de checks. Abre la PR en el navegador y mira que el texto se ve bien.
 
 BATCH 2 (cl)
-AHORA: R11 (Copilot escribe en el migrado, 10 min) y, a la vez en otra ventana, R14 (Copilot, solo lee, 10 min). Despues: R7 el 56; R16 si tienes los ID de CI (si no, despues del push y antes del merge); R8 push del migrado; el configmap: C2 y C3 si no estan, o C4 si ya estan. R9 despues del push.
+AHORA: R11 y R14 (Copilot, cada uno en su ventana); a la vez, en el configmap, C2 y despues C3. Despues de R11 y R14: R7 el 56; R24 los ID de CI de la referencia (segundos); R8 push del migrado. R9 despues del push.
 Hecho: -Sonar (404 resueltas); la Vulnerability del constructor; los dos Bug de recursos (220 tests en verde); el parent ya es el de la referencia; el 66 (0 PENDIENTE); PasoCarpetas; la prueba completa (25 de 25 iguales); R17 (24 casos del original con envios: la prueba ve el trabajo); R12 y R18 (falta la unidad JPA de cada base de negocio: R19); R19 (b95a90d: una unidad JPA por base y la de Spring Batch @Primary; test en rojo y en verde; 223 tests); R21 (lectores JDBC a la base de festivos como en el original, dialecto de z/OS; 224 tests); C5 (claves de las dos bases; falta el nombre de un Secret: C6); R23 (el arnes del migrado con las dos bases de negocio); R6 el cierre (25 de 25 iguales, cobertura 87,1 %, 22 commits juntados); C6 (Secret de la base de festivos; PENDIENTE: pre 0, cert 1, pro 0); R10 (technologyVersion 17 y la imagen fijada: R11); R13 (un commit de paridad: R14); R15.
 
 == REPO DEL MIGRADO ==
@@ -499,6 +499,62 @@ Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un 
 ---
 Al acabar: la foto del final. Si se para, mandamela y no lances R6.
 
+R24. Los ID de CI del CD del migrado, los mismos que los de la referencia, entorno a entorno, y los del configmap frente al configmap de la referencia (segundos; un commit en el migrado; en lugar de R16; despues de que acabe R11 y antes de C3 y de R8).
+Donde: PowerShell, en la carpeta java-scripts.
+---
+& {
+  # Los ID de CI del batch son los mismos que los de la referencia (lo dice el usuario, 02-12): se leen de sus ficheros del CD, sin escribirlos en ningun fichero de java-scripts (B2).
+  $mig = '<carpeta del migrado>'; $ref = '<carpeta de la referencia>'; $cm = '<carpeta del configmap>'
+  $patron = '(?m)^(\s*-?\s*ci[-_]?id\s*:\s*)(\S+)'
+  function Cd-De($raiz, $e) { @(Get-ChildItem -LiteralPath $raiz -Recurse -Force -File -Filter 'cd.yml' | Where-Object { $_.FullName -notmatch '[\\/](\.git|target|src|bin)[\\/]' -and $_.Directory.Name -eq $e -and $_.Directory.Parent.Name -eq 'cd' }) }
+  function Ids-De($f) { @([regex]::Matches([IO.File]::ReadAllText($f), $patron) | ForEach-Object { $_.Groups[2].Value }) }
+  if (git -C $mig status --porcelain) { throw 'el migrado tiene cambios sin commit (espera a que acabe R11): mandame la foto' }
+  $cambiados = @()
+  foreach ($e in @('cert', 'pre', 'pro')) {
+    $fm = Cd-De $mig $e; $fr = Cd-De $ref $e
+    if ($fm.Count -ne 1 -or $fr.Count -ne 1) { throw "el cd.yml de ${e}: $($fm.Count) en el migrado y $($fr.Count) en la referencia; tiene que haber uno: mandame la foto" }
+    $idCi = Ids-De $fr[0].FullName
+    $t = [IO.File]::ReadAllText($fm[0].FullName)
+    $ms = [regex]::Matches($t, $patron)
+    if ($idCi.Count -eq 0 -or $idCi.Count -ne $ms.Count) { throw "en $e el migrado tiene $($ms.Count) ID de CI y la referencia $($idCi.Count): mandame la foto" }
+    if (@($idCi | Where-Object { $_ -cmatch '[A-Z]+-CI-ID' }).Count) { throw "la referencia tiene el marcador de la plantilla en ${e}: mandame la foto" }
+    $sb = New-Object Text.StringBuilder; $pos = 0
+    for ($k = 0; $k -lt $ms.Count; $k++) {
+      $g = $ms[$k].Groups[2]
+      "${e}: $($g.Value) -> $($idCi[$k])"
+      [void]$sb.Append($t.Substring($pos, $g.Index - $pos)).Append($idCi[$k]); $pos = $g.Index + $g.Length
+    }
+    [void]$sb.Append($t.Substring($pos)); $nuevo = $sb.ToString()
+    if ($nuevo -cne $t) {
+      $b = [IO.File]::ReadAllBytes($fm[0].FullName)
+      $bom = $b.Length -ge 3 -and $b[0] -eq 0xEF -and $b[1] -eq 0xBB -and $b[2] -eq 0xBF
+      [IO.File]::WriteAllText($fm[0].FullName, $nuevo, (New-Object Text.UTF8Encoding $bom))
+      $cambiados += $fm[0].FullName
+    }
+  }
+  if ($cambiados.Count) {
+    git -C $mig add -- $cambiados
+    if ($LASTEXITCODE -ne 0) { throw 'git fallo' }
+    git -C $mig commit -m "fix(cd): CI ids de Release Management, los de la referencia"
+    if ($LASTEXITCODE -ne 0) { throw 'git fallo' }
+    git -C $mig log --oneline -1
+    git -C $mig diff --stat HEAD~1 HEAD
+  } else { 'migrado: ya tenia los ID de la referencia, nada que cambiar' }
+  $hoja = Split-Path -Leaf $ref
+  $otros = @(@((Split-Path $ref), (Split-Path $cm)) | Sort-Object -Unique | ForEach-Object { Get-ChildItem -LiteralPath $_ -Directory } | Where-Object { $_.Name -like "$hoja*" -and $_.FullName -ne $ref -and (Cd-De $_.FullName 'pre').Count -eq 1 })
+  if ($otros.Count -eq 0) { "no encuentro el configmap de la referencia junto a la referencia ni junto al configmap: compara a mano" ; return }
+  foreach ($o in $otros) {
+    "configmap frente a $($o.Name):"
+    foreach ($e in @('cert', 'pre', 'pro')) {
+      $a = (Cd-De $cm $e | ForEach-Object { Ids-De $_.FullName }) -join ' '
+      $r = (Cd-De $o.FullName $e | ForEach-Object { Ids-De $_.FullName }) -join ' '
+      "  ${e}: $(if ($a -and $a -ceq $r) { 'IGUAL' } else { 'DISTINTO' }) (configmap: $a | referencia: $r)"
+    }
+  }
+}
+---
+Al acabar: la foto. Si el configmap sale DISTINTO en algun entorno, mandamela antes de C3.
+
 == CONFIGMAP ==
 C2. Juntar en un solo commit lo del configmap que no esta en origin/main: GitHub rechaza el push si algun commit toca .github, aunque al final quede igual que en el remoto. Tu main local se queda como estaba (de respaldo).
 Donde: PowerShell, en la carpeta del configmap.
@@ -532,9 +588,9 @@ git push -u origin feature/migracion-java21
 gh pr create --base main --fill
 ---
 Si GitHub rechaza el push, no deshagas nada y mandame la foto.
-Al acabar: el PROMPT 72 (texto de la PR, arriba) en Copilot de la carpeta del configmap, y pegalo en la descripcion de la PR. Tiene que decir que la plataforma debe crear el Secret nuevo de la base de negocio en pre, cert y pro: si no lo dice, anadelo.
+Al acabar: el PROMPT 72 (texto de la PR, arriba) en Copilot de la carpeta del configmap, y pegalo en la descripcion de la PR. Tiene que decir, como pendiente de plataforma: los Secret de las dos bases de negocio en pre, cert y pro (el de la base de festivos es nuevo; el de la base de correo, si no existe ya), y la URL de cert de la base de festivos, que sigue PENDIENTE. Si no lo dice, anadelo.
 
-C4. Otra vez el push del configmap, despues del cierre (R6) y de los ID de CI (R16) (sin commits que toquen .github).
+C4. Otra vez el push del configmap, si despues de C3 hay commits nuevos en el configmap (sin commits que toquen .github).
 Donde: PowerShell, en la carpeta del configmap.
 ---
 git status -sb
@@ -570,8 +626,8 @@ Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un 
 Al acabar: la foto. Si pre o pro no quedan en 0, mandamela antes de R7.
 
 BATCH 3 (ba)
-AHORA: R21 (pieza 2: el proceso; Copilot; 45 a 90 minutos). Despues R22 (pieza 3: el correo) y R16 otra vez (tiene que salir IGUAL). El push del migrado NO.
-Hecho: las dos PR, Sonar, el 70 (Spring Boot 4), -Cobertura, la prueba completa, el cierre, el 56, R4, R5 y R7 (el migrado no procesa: sus pasos de proceso y de correo solo escriben un log; lo puso asi el paso de paridad de rescate), R8 (el plan por piezas), R9 y R10 (la libreria: se usa la 2.0.0, la de Spring Boot 4; rescate tiene una sola clase de arranque), R11, R12 y R13 (la prueba completa siembra la base de negocio, pero solo compara el estado, las entradas y las tablas sembradas: no ve lo que el batch escribe ni el correo; y el original no llego a conectar con su segunda base), R14 (pieza 1: la base de negocio con la libreria 2.0.0 y su repositorio; Spring Boot sigue igual; mvn test en verde; commit), R17 (en la organizacion nadie usa aun la 2.x; los micros toman la version del padre de la empresa), R15 (la prueba del original ya ve el trabajo: en el caso 20 deja el correo en envios/ y cuatro ficheros de salida), R18 (el padre 2.2.0 fija la libreria en la 2.0.0), R19 (la version de la libreria, del padre; y la base de Spring Batch separada de la de negocio: antes el JobRepository escribia en la base de negocio; con su test; 81 tests en verde; dos commits), R16 (caso 20: el original acaba bien, con un correo y 7 ficheros, igual las dos veces; el migrado no arranca: UnsatisfiedDependencyException), R20 (el migrado arranca en la prueba: su arnes excluia una configuracion que la libreria necesita), R16 otra vez (el rojo bueno: el migrado acaba bien, pero sin el correo y sin los 4 ficheros de salida), R6 (Java 21 y el CI, commit sin push), C1 y C2 (el driver y el STS, con push).
+AHORA: R22 (pieza 3: el correo; Copilot; 45 a 90 minutos, va sola). Despues R16 otra vez (tiene que salir IGUAL). El push del migrado NO.
+Hecho: las dos PR, Sonar, el 70 (Spring Boot 4), -Cobertura, la prueba completa, el cierre, el 56, R4, R5 y R7 (el migrado no procesa: sus pasos de proceso y de correo solo escriben un log; lo puso asi el paso de paridad de rescate), R8 (el plan por piezas), R9 y R10 (la libreria: se usa la 2.0.0, la de Spring Boot 4; rescate tiene una sola clase de arranque), R11, R12 y R13 (la prueba completa siembra la base de negocio, pero solo compara el estado, las entradas y las tablas sembradas: no ve lo que el batch escribe ni el correo; y el original no llego a conectar con su segunda base), R14 (pieza 1: la base de negocio con la libreria 2.0.0 y su repositorio; Spring Boot sigue igual; mvn test en verde; commit), R17 (en la organizacion nadie usa aun la 2.x; los micros toman la version del padre de la empresa), R15 (la prueba del original ya ve el trabajo: en el caso 20 deja el correo en envios/ y cuatro ficheros de salida), R18 (el padre 2.2.0 fija la libreria en la 2.0.0), R19 (la version de la libreria, del padre; y la base de Spring Batch separada de la de negocio: antes el JobRepository escribia en la base de negocio; con su test; 81 tests en verde; dos commits), R16 (caso 20: el original acaba bien, con un correo y 7 ficheros, igual las dos veces; el migrado no arranca: UnsatisfiedDependencyException), R20 (el migrado arranca en la prueba: su arnes excluia una configuracion que la libreria necesita), R16 otra vez (el rojo bueno: el migrado acaba bien, pero sin el correo y sin los 4 ficheros de salida), R21 (pieza 2: el proceso; los 4 ficheros del caso 20 salen iguales que los del original, byte a byte; 91 tests en verde; commit), R6 (Java 21 y el CI, commit sin push), C1 y C2 (el driver y el STS, con push).
 
 == REPO DEL MIGRADO ==
 R16. El caso 20 del job mensual con la prueba arreglada: compara el original y el migrado. Antes de las piezas 2 y 3 salia DISTINTO; con las tres piezas tiene que salir IGUAL (unos minutos).
@@ -601,26 +657,11 @@ Donde: PowerShell, en la carpeta java-scripts.
 Mientras corre: nada de Copilot ni de git en la carpeta de rescate.
 Al acabar: la foto del final.
 
-R21. Pieza 2 de 3: el paso de proceso de los dos jobs hace el trabajo del original (lee las entradas, consulta la base de negocio con el repositorio de la pieza 1 y escribe los ficheros de salida), con sus tests y un commit (45 a 90 minutos).
-Donde: Copilot, ventana NUEVA, en la carpeta de rescate.
----
-No hagas commits en el repo del original y no deshagas el que hay. En esta carpeta (rescate), un solo commit al final, y solo si mvn test sale en verde.
-Contexto: en esta carpeta, el paso de proceso de los dos jobs (el diario y el mensual) es un tasklet que solo escribe un log. La pieza 1, ya en el ultimo commit, trae la base de negocio y su repositorio con las tres consultas; la base de Spring Batch va aparte. Esta es la pieza 2, el proceso. La pieza 3 (el correo) va despues: no la hagas ahora y no cambies el paso del correo.
-En la prueba local, el caso 20 del job mensual deja en el original 7 ficheros (las 3 entradas y 4 de salida) y en el migrado solo las 3 entradas. Las salidas del original en ese caso estan en la migracion-* mas reciente de <carpeta del migrado>, en prueba-local\salidas\original\<job mensual>\caso-20\ficheros\, y sus entradas y semillas en prueba-local\casos\<job mensual>\caso-20\. No cambies nada alli.
-1. Lee en <original> el paso de proceso de los dos jobs, de principio a fin: el lector de las entradas; el servicio que consulta la base (en que orden llama a las tres consultas y que hace con lo que devuelven, tambien cuando no encuentran nada o el producto es especial); el procesador; el escritor de los ficheros de salida (nombres, cabecera, formato de cada campo, orden de las lineas, codificacion y salto de linea); el tamano del chunk; y lo que deja en el contexto de ejecucion para el paso del correo. Lee sus tests. Lee como lo hace <carpeta de la referencia>: casos de uso en application/usecases, puertos, dominio y adaptadores.
-2. Primero los tests: copia o adapta los tests del original que fijan ese comportamiento (fichero:linea) y anade uno que, con las entradas y las semillas del caso 20 copiadas a src/test/resources, compare los ficheros de salida con los del original en ese caso: los mismos nombres y el mismo contenido, byte a byte. Si un nombre o un campo depende de la fecha del sistema, fija el reloj en el test. Correlos: tienen que fallar.
-3. Porta el proceso tal cual, con la forma de la referencia y usando el puerto de la pieza 1, y quita el tasklet que solo escribe un log en los dos jobs. Las mismas consultas, en el mismo orden, con los mismos textos y el mismo formato. Lo que el original deja en el contexto para el correo, dejalo igual: lo usara la pieza 3.
-4. mvn test en verde, todo, tambien el test de aislamiento de bases. Un commit: "feat(process): port the processing step (piece 2)".
-Comprobacion final: una tabla fichero del original (fichero:linea) | fichero nuevo o cambiado aqui | que hace; los tests antes de portar (fallan y por que) y despues; si los ficheros del caso 20 salen iguales que los del original; lo que queda en el contexto para el correo; el resultado de mvn test (tests y fallos); y el hash del commit.
-Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
----
-Al acabar: la foto del final.
-
-R22. Pieza 3 de 3: el paso del correo hace lo del original (los destinatarios de su base, la plantilla y los adjuntos), con su base en el test de aislamiento, sus tests y un commit; y el sustituto del correo en el arnes del migrado (45 a 90 minutos; despues de R21).
+R22. Pieza 3 de 3: el paso del correo hace lo del original (los destinatarios de su base, la plantilla y los adjuntos), con su base en el test de aislamiento, sus tests y un commit; y el sustituto del correo en el arnes del migrado (45 a 90 minutos).
 Donde: Copilot, ventana NUEVA, en la carpeta de rescate.
 ---
 No hagas commits en el repo del original y no deshagas el que hay. En esta carpeta (rescate), un solo commit al final, y solo si mvn test sale en verde. Fuera de esta carpeta, solo cambias prueba-local\arnes\migrado, en la migracion-* mas reciente de <carpeta del migrado>.
-Contexto: en esta carpeta, el paso del correo de los dos jobs es un tasklet que solo escribe un log. Las piezas 1 y 2 ya estan en los ultimos commits: la base de negocio con su repositorio, la base de Spring Batch aparte (con un test de aislamiento de bases) y el proceso, que escribe los ficheros de salida y deja en el contexto lo que necesita el correo. Esta es la pieza 3, la ultima.
+Contexto: en esta carpeta, el paso del correo de los dos jobs es un tasklet que solo escribe un log. Las piezas 1 y 2 ya estan en los ultimos commits: la base de negocio con su repositorio, la base de Spring Batch aparte (con un test de aislamiento de bases) y el proceso, que escribe los ficheros de salida igual que el original (en el original, el proceso no deja nada en el contexto para el correo). Esta es la pieza 3, la ultima.
 En la prueba local, el caso 20 del job mensual deja en el original un correo, en esa misma migracion-*: prueba-local\salidas\original\<job mensual>\caso-20\envios\1-correo.txt (destinatarios, asunto, cuerpo con la plantilla aplicada y un adjunto por linea). El migrado aun no envia nada. No cambies nada en salidas\ ni en casos\.
 1. Lee en <original> el paso del correo de principio a fin: de que base y con que consulta saca los destinatarios (y la configuracion de esa base), como arma el asunto y el cuerpo (la plantilla y sus variables), que ficheros adjunta y en que orden, cuando no envia, y con que propiedades. Lee sus tests. Lee como lo hace <carpeta de la referencia>.
 2. Primero los tests: copia o adapta los del original (fichero:linea) y anade uno que, con un JavaMailSender de prueba, compruebe en el caso 20 los mismos destinatarios, el mismo asunto, el mismo cuerpo y los mismos adjuntos que ese 1-correo.txt. Correlos: tienen que fallar.

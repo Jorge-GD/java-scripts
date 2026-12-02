@@ -274,9 +274,16 @@ window.PLAN = {
     "nota": "Hecha el 02-12 (R21, 43 min): 42 iguales, 0 distintos, 13 sin probar."
    },
    {
+    "id": "cierre-6",
+    "tipo": "comando",
+    "comando": "cierre",
+    "hecho": true,
+    "nota": "Hecho el 02-12 (R22): 4 commits juntados, cobertura 84,3 %, 6 avisos sin IA (base y correo) para antes de pre."
+   },
+   {
     "id": "quality",
     "tipo": "espera",
-    "texto": "Ahora: R22 (cierre) y R18; despues el push (R23) y otra vez los checks.",
+    "texto": "Ahora: R18 otra vez y el push (R23); despues otra vez los checks.",
     "aLaVez": true
    },
    {
@@ -802,12 +809,13 @@ window.PLAN = {
    {
     "id": "pieza-2",
     "tipo": "espera",
-    "texto": "Ahora, paso R21 (Copilot en rescate): el proceso de los dos jobs, con tests primero (uno compara byte a byte los ficheros del caso 20 con los del original) y un commit."
+    "texto": "Hecho el 02-12 (R21, 61 min): el proceso de los dos jobs (lector, procesador, escritor, chunk de 10). El test del caso 20 fallaba antes y ahora sus 4 ficheros salen iguales que los del original, byte a byte. mvn test: 91 tests, 0 fallos; el test de aislamiento de bases sigue en verde. Un commit.",
+    "hecho": true
    },
    {
     "id": "pieza-3",
     "tipo": "espera",
-    "texto": "Despues, paso R22 (Copilot en rescate): el correo con su base en el test de aislamiento, sus tests y un commit; y el sustituto de JavaMailSender en arnes\\migrado. Luego R16: IGUAL."
+    "texto": "Ahora, paso R22 (Copilot en rescate): el correo con su base en el test de aislamiento, sus tests y un commit; y el sustituto de JavaMailSender en arnes\\migrado. Luego R16: IGUAL."
    },
    {
     "id": "portar-negocio",
