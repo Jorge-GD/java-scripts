@@ -850,7 +850,13 @@ window.PLAN = {
    {
     "id": "jobs-unicos",
     "tipo": "espera",
-    "texto": "Ahora, R24 (segundos, no cambia nada): que jobs tiene el migrado, cual arranca la prueba y cual lanza el despliegue. Si hay dos para lo mismo, el bueno es el del despliegue."
+    "texto": "Hecho el 02-12 (R24): la prueba y el arranque lanzan los mismos dos jobs, por su nombre de bean. Pero hay otra definicion de cada uno con el mismo nombre de job y un job de ejemplo de la plantilla.",
+    "hecho": true
+   },
+   {
+    "id": "jobs-sobran",
+    "tipo": "espera",
+    "texto": "Ahora, R25 (segundos): si Spring crea esas definiciones, que pasos llevan y quien las usa. Si sobran, se quitan con un test antes de la prueba completa."
    },
    {
     "id": "portar-negocio",
