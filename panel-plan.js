@@ -410,13 +410,26 @@ window.PLAN = {
    {
     "id": "jpa-b2",
     "tipo": "espera",
-    "texto": "Ahora: una unidad JPA por base de negocio, como en el original (BATCH 2, paso R19; antes del cierre)."
+    "texto": "Hecho el 02-12: una unidad JPA por base de negocio y la de Spring Batch aparte; test en rojo y despues en verde; 223 tests (commit en rescate).",
+    "hecho": true
+   },
+   {
+    "id": "dialecto-b2",
+    "tipo": "espera",
+    "texto": "Ahora: el dialecto de la base de festivos, los lectores JDBC frente al original y la libreria que falta (BATCH 2, paso R21).",
+    "aLaVez": true
+   },
+   {
+    "id": "claves-cm-b2",
+    "tipo": "espera",
+    "texto": "Ahora: las claves de las dos bases de negocio en pre, cert y pro del configmap (BATCH 2, paso C5).",
+    "aLaVez": true
    },
    {
     "id": "cierre-4",
     "tipo": "comando",
     "comando": "cierre",
-    "nota": "Despues de R19 (BATCH 2, paso R6)."
+    "nota": "Despues de R21 y C5 (BATCH 2, paso R6)."
    },
    {
     "id": "p56-2",

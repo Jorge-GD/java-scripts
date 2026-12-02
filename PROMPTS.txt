@@ -1,7 +1,7 @@
 QUE TOCA AHORA (se rehace al publicar; los dos primeros son los activos: los demas, solo cuando los activos esperan algo largo)
 1. BATCH 1 (ls) [ACTIVO]: R19 (Sonar en rescate con el xlsx nuevo; largo); mientras corre, la portada de Sonar (condiciones del quality gate).
 2. BATCH 5 (le) [ACTIVO]: nada en B5 (hecho el 02-12). Fuera de B5: revisar y juntar la PR 1 del configmap y despues la PR 3 (development a main); la peticion a plataforma con la fila de B5.
-3. BATCH 2 (cl): git pull y R19 (Copilot, unos 30 min; si ya lo lanzaste antes, deja que acabe y despues R20); despues, R6. A la vez, R10, R13, C2 y luego C3. R5 va despues del push.
+3. BATCH 2 (cl): git pull; R21 y C5 a la vez (Copilot, cada uno en su ventana, unos 20 min); despues, R6. R20 no hace falta (R19 ya trae el test en rojo y en verde). A la vez, R10, R13, C2 y C3 si no estan. R5 va despues del push.
 4. BATCH 3 (ba): R19 (Copilot en rescate: la version de la libreria, del padre; y la base de Spring Batch con su test; 30 a 60 minutos). Despues R16 (el caso 20 en rojo). El push del migrado NO.
 5. BATCH 4 (cs): R2 y, a la vez, R10. Listo para push: mvn test en verde, la prueba completa sin diferencias sin explicar y el configmap sin PENDIENTE en pre y pro.
 
@@ -198,8 +198,8 @@ $global:LASTEXITCODE = 0
 Al acabar: la foto. Tiene que decir "Texto puesto en la PR" y la lista de checks. Abre la PR en el navegador y mira que el texto se ve bien.
 
 BATCH 2 (cl)
-AHORA: git pull y R19 (Copilot, unos 30 min; si ya lo lanzaste antes, deja que acabe y despues R20); despues, R6. A la vez, R10, R13, C2 y luego C3. R5 va despues del push.
-Hecho: -Sonar (404 resueltas); la Vulnerability del constructor; los dos Bug de recursos (220 tests en verde); el parent ya es el de la referencia; el 66 (0 PENDIENTE); PasoCarpetas; la prueba completa (25 de 25 iguales); R17 (24 casos del original con envios: la prueba ve el trabajo); R12 y R18 (falta la unidad JPA de cada base de negocio: R19).
+AHORA: git pull; R21 y C5 a la vez (Copilot, cada uno en su ventana, unos 20 min); despues, R6. R20 no hace falta (R19 ya trae el test en rojo y en verde). A la vez, R10, R13, C2 y C3 si no estan. R5 va despues del push.
+Hecho: -Sonar (404 resueltas); la Vulnerability del constructor; los dos Bug de recursos (220 tests en verde); el parent ya es el de la referencia; el 66 (0 PENDIENTE); PasoCarpetas; la prueba completa (25 de 25 iguales); R17 (24 casos del original con envios: la prueba ve el trabajo); R12 y R18 (falta la unidad JPA de cada base de negocio: R19); R19 (b95a90d: una unidad JPA por base y la de Spring Batch @Primary; test en rojo y en verde; 223 tests).
 
 == REPO DEL MIGRADO ==
 R4. La prueba completa.
@@ -218,7 +218,7 @@ Donde: PowerShell, en la carpeta java-scripts.
 No uses los git merge que saca al final: eso lo hace el cierre.
 Al acabar: la foto del final.
 
-R6. El cierre (despues de R4, R12, R17, R18, R19 y R20 si toca: el cierre repite la prueba y cambia el src del migrado).
+R6. El cierre (despues de R4, R12, R17, R18, R19, R21 y C5: el cierre repite la prueba y cambia el src del migrado).
 Donde: PowerShell, en la carpeta java-scripts.
 ---
 .\migracion.ps1 -Legacy "<original>" -Migrado "<migrado>" -Cierre
@@ -426,6 +426,20 @@ Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un 
 ---
 Al acabar: la foto de la tabla y de los tests. Despues, R6.
 
+R21. El dialecto de la base de festivos, los lectores JDBC frente al original y la libreria que falta (Copilot; escribe en la carpeta de rescate; unos 20 min; a la vez que C5; antes de R6).
+Donde: Copilot, ventana NUEVA, en la carpeta de rescate.
+---
+No hagas commits en el repo del original y no deshagas el que hay. La carpeta <carpeta del configmap> solo la lees.
+Contexto: el ultimo commit de esta carpeta ("fix(jpa): una unidad JPA por base de negocio, como en el original") separa la base de Spring Batch (la @Primary) de las dos de negocio, con un test de tres H2 que lo fija. Quedan tres dudas.
+1. Dialecto: el original usa, para la base de festivos, el dialecto de Hibernate para z/OS (el 390); el commit pone el generico. Pon el dialecto para z/OS de la version de Hibernate del pom (comprueba que la clase esta en el jar de hibernate-core del repositorio local de Maven) y di cual.
+2. Lectores y escritores JDBC sin @Qualifier: en el commit van a la base de Spring Batch. Di, con fichero:linea, que DataSource era el @Primary del original (o el que recibian sin qualifier) y a que base iban esos mismos lectores y escritores en el original. Si iban a una base de negocio, haz que en el migrado vayan a la misma (con @Qualifier, sin cambiar la base de Spring Batch) y anadelo al test de las tres H2.
+3. La libreria que falta: R19 dice que el original configura un modo especial de la base de festivos con una dependencia que el migrado no tiene, y que no la recreo. No la anadas: di que hace en el original, si hay version para el Java y el Spring Boot del migrado (groupId:artifactId:version, en el repositorio local de Maven o en <carpeta de la referencia>) y que pasa en pre sin ella.
+4. mvn test con el script de Maven del equipo, en verde. Si cambiaste algo, un commit: "fix(jpa): dialecto y lectores JDBC como en el original".
+Comprobacion final: una tabla lector o escritor JDBC | base en el original | en el migrado | fichero:linea. Despues: el dialecto puesto; lo de la libreria en tres lineas; mvn test (tests y fallos) y el hash si hay commit.
+Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
+---
+Al acabar: la foto de la tabla, el dialecto, la libreria y mvn test. Si los lectores iban a otra base y no lo pudo arreglar, mandame la foto antes de R6.
+
 == CONFIGMAP ==
 C2. Juntar en un solo commit lo del configmap que no esta en origin/main: GitHub rechaza el push si algun commit toca .github, aunque al final quede igual que en el remoto. Tu main local se queda como estaba (de respaldo).
 Donde: PowerShell, en la carpeta del configmap.
@@ -468,6 +482,20 @@ git status -sb
 git push
 ---
 Si git status no dice ahead, no hay nada que subir. Al acabar: la foto. Su PR se actualiza sola.
+
+C5. Las claves de las dos bases de negocio en el configmap (Copilot; escribe en la carpeta del configmap; unos 20 min; a la vez que R21; antes de R6 y nunca a la vez que el cierre).
+Donde: Copilot, ventana NUEVA, en la carpeta del configmap.
+---
+No hagas commits en el repo del original ni en el del migrado, y no deshagas los que hay.
+Contexto: el migrado, en su carpeta de rescate (<carpeta de rescate>, commit "fix(jpa): una unidad JPA por base de negocio, como en el original"), lee ahora tres bases, cada una con su prefijo de claves: la de Spring Batch, la de los festivos y la de los destinatarios de correo (mira la clase de configuracion de cada una). Los ficheros de pre, cert y pro de esta carpeta no tienen las claves de las dos bases de negocio: en pre el job no arrancaria.
+1. Saca de la carpeta de rescate la lista exacta de claves que leen las dos unidades de negocio (URL, driver, usuario, contrasena y las demas).
+2. Para pre, cert y pro: que base de negocio hay ya en estos ficheros (la que puso el 66 con su Secret propio), a cual de las dos corresponde y de donde sale cada valor (el inventario o la configuracion por entorno del original, con fichero:linea).
+3. Pon esas claves en pre, cert y pro con el estilo del resto del fichero: el host y la URL, del inventario o del original; el usuario y la contrasena, desde un Secret, como ya hace el 66 con la base de negocio (un Secret por base si los usuarios son distintos). Si una base de negocio ya estaba con otras claves que el migrado no lee, cambialas por las del migrado y no dejes las dos. Lo que no encuentres va con <PENDIENTE>, y lo dices: no inventes hosts ni nombres de Secret.
+4. Un commit en la rama de esta carpeta: "fix(configmap): las dos bases de negocio con las claves del migrado".
+Comprobacion final: una tabla clave | pre | cert | pro, con de donde sale cada valor (inventario, original o Secret; sin valores), y el numero de <PENDIENTE> por entorno. Despues: los Secret nuevos que tiene que crear la plataforma, git status limpio y el hash.
+Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
+---
+Al acabar: la foto de la tabla y de los PENDIENTE. Si queda algun <PENDIENTE> en pre o pro, mandame la foto antes de R6.
 
 BATCH 3 (ba)
 AHORA: R19 (Copilot en rescate: la version de la libreria, del padre; y la base de Spring Batch con su test; 30 a 60 minutos). Despues R16 (el caso 20 en rojo). El push del migrado NO.
