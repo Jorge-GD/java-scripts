@@ -261,9 +261,15 @@ window.PLAN = {
     "hecho": true
    },
    {
+    "id": "sonar-3",
+    "tipo": "espera",
+    "texto": "Hecho el 02-12 (R20 y R24): 2 S881 en un commit; los 2 Bug que quedaban ya no estan en rescate.",
+    "hecho": true
+   },
+   {
     "id": "quality",
     "tipo": "espera",
-    "texto": "Ahora: R24 (que dijo Copilot del Bug de Data; R20 solo arreglo los 2 S881); despues prueba, cierre, R18 y push.",
+    "texto": "Ahora: R21 (prueba completa); despues cierre, R18, push y otra vez los checks.",
     "aLaVez": true
    },
    {
