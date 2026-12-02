@@ -438,10 +438,15 @@ window.PLAN = {
     "hecho": true
    },
    {
+    "id": "arnes-b2",
+    "tipo": "espera",
+    "texto": "Ahora: el arnes del migrado con las claves de las dos bases de negocio, como el del original (BATCH 2, paso R23); despues, el cierre."
+   },
+   {
     "id": "cierre-4",
     "tipo": "comando",
     "comando": "cierre",
-    "nota": "Ahora: el cierre, despues de R21 y C5 (BATCH 2, paso R6)."
+    "nota": "Despues de R23, en la misma ventana (BATCH 2, paso R6)."
    },
    {
     "id": "secret-b2",

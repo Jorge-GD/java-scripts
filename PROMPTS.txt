@@ -1,7 +1,7 @@
 QUE TOCA AHORA (se rehace al publicar; los dos primeros son los activos: los demas, solo cuando los activos esperan algo largo)
 1. BATCH 1 (ls) [ACTIVO]: R21 (la prueba completa; largo). Mientras corre, la portada de Sonar con las condiciones del quality gate.
 2. BATCH 5 (le) [ACTIVO]: nada en B5 (hecho el 02-12). Fuera de B5: revisar y juntar la PR 1 del configmap y despues la PR 3 (development a main); la peticion a plataforma con la fila de B5.
-3. BATCH 2 (cl): git pull y R22 (segundos); si no hace falta tocar el arnes, R6 el cierre (unos 25 min, va solo). Despues: C6 (5 min), R7 el 56, R16 los ID de CI, R8 push y C4. A la vez, R10, R13, C2 y C3 si no estan. R5 va despues del push.
+3. BATCH 2 (cl): git pull; despues, en la misma ventana, .\paso.ps1 2 R23; .\paso.ps1 2 R6 (unos 50 min, van solos uno tras otro). Despues: C6 (5 min), R7 el 56, R16 los ID de CI, R8 push y C4. A la vez, R10, R13, C2 y C3 si no estan. R5 va despues del push.
 4. BATCH 3 (ba): R20 (que el migrado arranque en la prueba; Copilot; 30 a 50 minutos). Despues, R16 otra vez (el rojo bueno: el migrado acaba bien, pero sin enviar). El push del migrado NO.
 5. BATCH 4 (cs): R2 y, a la vez, R10. Listo para push: mvn test en verde, la prueba completa sin diferencias sin explicar y el configmap sin PENDIENTE en pre y pro.
 
@@ -221,7 +221,7 @@ $global:LASTEXITCODE = 0
 Al acabar: la foto. Tiene que decir "Texto puesto en la PR" y la lista de checks. Abre la PR en el navegador y mira que el texto se ve bien.
 
 BATCH 2 (cl)
-AHORA: git pull y R22 (segundos); si no hace falta tocar el arnes, R6 el cierre (unos 25 min, va solo). Despues: C6 (5 min), R7 el 56, R16 los ID de CI, R8 push y C4. A la vez, R10, R13, C2 y C3 si no estan. R5 va despues del push.
+AHORA: git pull; despues, en la misma ventana, .\paso.ps1 2 R23; .\paso.ps1 2 R6 (unos 50 min, van solos uno tras otro). Despues: C6 (5 min), R7 el 56, R16 los ID de CI, R8 push y C4. A la vez, R10, R13, C2 y C3 si no estan. R5 va despues del push.
 Hecho: -Sonar (404 resueltas); la Vulnerability del constructor; los dos Bug de recursos (220 tests en verde); el parent ya es el de la referencia; el 66 (0 PENDIENTE); PasoCarpetas; la prueba completa (25 de 25 iguales); R17 (24 casos del original con envios: la prueba ve el trabajo); R12 y R18 (falta la unidad JPA de cada base de negocio: R19); R19 (b95a90d: una unidad JPA por base y la de Spring Batch @Primary; test en rojo y en verde; 223 tests); R21 (lectores JDBC a la base de festivos como en el original, dialecto de z/OS; 224 tests); C5 (claves de las dos bases; falta el nombre de un Secret: C6).
 
 == REPO DEL MIGRADO ==
@@ -241,7 +241,7 @@ Donde: PowerShell, en la carpeta java-scripts.
 No uses los git merge que saca al final: eso lo hace el cierre.
 Al acabar: la foto del final.
 
-R6. El cierre (despues de R4, R12, R17, R18, R19, R21, C5 y R22; C6 va despues: el cierre repite la prueba y cambia el src del migrado).
+R6. El cierre (despues de R4, R12, R17, R18, R19, R21, C5, R22 y R23; C6 va despues: el cierre repite la prueba y cambia el src del migrado).
 Donde: PowerShell, en la carpeta java-scripts.
 ---
 .\migracion.ps1 -Legacy "<original>" -Migrado "<migrado>" -Cierre
@@ -483,6 +483,21 @@ Donde: PowerShell, en la carpeta java-scripts.
 }
 ---
 Al acabar: la foto. Si las tres bases del arnes del migrado comparten la misma URL de H2, R6. Si no, te paso el arreglo del arnes del migrado antes de R6.
+
+R23. El arnes del migrado con las claves de las dos bases de negocio, como el del original (Copilot; unos 25 min; no toca rescate; antes de R6).
+Donde: Copilot, ventana NUEVA, en la carpeta que tiene los repos.
+---
+No hagas commits en el repo del original y no deshagas el que hay. No hagas commits en ningun repo. No cambies nada en <carpeta de rescate>, ni en el arnes del original, ni en los casos, ni el src/main de ninguna carpeta. Solo cambias prueba-local\arnes\migrado (en la migracion-* mas reciente de <carpeta del migrado>) y, para comprobar, la copia <migrado>-prueba-local.
+Contexto: los dos ultimos commits de rescate separan las bases: la de Spring Batch (@Primary) y las dos de negocio (festivos y destinatarios de correo), cada una con su prefijo de claves, que solo da el configmap: src/main/resources no las trae. El arnes del original (prueba-local\arnes\original, PruebaLocalTest) pone todas sus bases, tambien las dos de negocio, en la misma URL H2_URL, donde carga el datos.sql de cada caso. El arnes del migrado solo pone la base de Spring Batch y spring.datasource: con el codigo de rescate, las dos bases de negocio no tendrian URL y el job no arrancaria.
+0. Antes de cambiar nada, copia prueba-local\arnes entero a prueba-local\arnes-antes-de-r23.
+1. Saca de las clases de configuracion de rescate las claves exactas que leen las dos bases de negocio (URL, driver, usuario, contrasena y las demas).
+2. En arnes\migrado, ponlas igual que el arnes del original: todas con H2_URL, usuario sa, contrasena vacia y el driver de H2, para que las tres bases vean el mismo H2 donde se carga datos.sql. Si una base fija un dialecto que no arranca contra H2, usa la misma sobrescritura que los tests de rescate (src/test). No cambies nada mas del arnes.
+3. Comprueba: pon la copia del migrado en el ultimo commit de rescate (es un worktree del mismo repo: checkout --detach de ese hash, sin tocar rescate), copia arnes\migrado a la copia y ejecuta alli mvn -q -o test-compile. Despues ejecuta en ella solo un caso del job que traiga datos.sql y en el que el original envie correo, con PruebaLocalTest, como lo lanza prueba-local.ps1. Tiene que acabar como el original de ese caso (estado, envios y ficheros).
+4. Si no arranca por algo que no se arregla en el arnes sin cambiar lo que hace el batch, PARA: no cambies nada mas y dime la causa exacta, con sus lineas del log.
+Comprobacion final: una tabla clave puesta | valor | fichero:linea; el caso que ejecutaste con su estado, envios y ficheros en el original y en la copia del migrado; y que arnes-antes-de-r23 existe.
+Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
+---
+Al acabar: la foto del final. Si se para, mandamela y no lances R6.
 
 == CONFIGMAP ==
 C2. Juntar en un solo commit lo del configmap que no esta en origin/main: GitHub rechaza el push si algun commit toca .github, aunque al final quede igual que en el remoto. Tu main local se queda como estaba (de respaldo).
