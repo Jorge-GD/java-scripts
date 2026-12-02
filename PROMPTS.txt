@@ -338,7 +338,7 @@ Donde: PowerShell, en la carpeta java-scripts.
 & {
 foreach ($d in @('<carpeta del migrado>', '<carpeta del configmap>', '<carpeta de la referencia>')) {
   "== $(Split-Path -Leaf $d)"
-  $fs = @(Get-ChildItem -LiteralPath $d -Recurse -Force -File | Where-Object { $_.FullName -notmatch '\\(\.git|target|src|bin)\\' })
+  $fs = @(Get-ChildItem -LiteralPath $d -Recurse -Force -File | Where-Object { $_.FullName -notmatch '[\\/](\.git|target|src|bin)[\\/]' })
   $fs | Select-String -Pattern '[A-Z]+-CI-ID' -CaseSensitive | ForEach-Object { 'MARCADOR {0}:{1}: {2}' -f $_.Path.Substring($d.Length), $_.LineNumber, $_.Line.Trim() }
   $fs | Where-Object { $_.Extension -in '.yml', '.yaml' } | Select-String -Pattern '(?i)ci[-_]?id|cluster' -Context 0,2 | Where-Object { $_.Line -cnotmatch '[A-Z]+-CI-ID' } | ForEach-Object { '{0}:{1}: {2}' -f $_.Path.Substring($d.Length), $_.LineNumber, $_.Line.Trim(); $_.Context.PostContext | ForEach-Object { '      ' + $_.Trim() } }
   $fs | Where-Object Name -eq 'properties.env' | ForEach-Object { "-- $($_.FullName.Substring($d.Length))"; Get-Content -LiteralPath $_.FullName }
