@@ -955,7 +955,12 @@ window.PLAN = {
    {
     "id": "codigo-salida",
     "tipo": "espera",
-    "texto": "Ahora, R29 (segundos). R28: el Java del original acaba con 0 aunque el job falle (SpringApplication.exit sin System.exit); el migrado, tras R27, tambien, pero acaba con 1 si falla el lanzamiento. Falta ver si los scripts del original miraban el fallo: si lo miraban, el migrado tiene que acabar con 1."
+    "texto": "Ahora, R30 (Copilot en rescate): el codigo de salida como la referencia (0 solo si el job acaba COMPLETED; 1 si falla, con un tipo que no existe, sin argumentos o si no se puede lanzar), con tests. En la PR: el original acababa con 0 por un fallo (main no usa el codigo) y sus scripts esperaban otro."
+   },
+   {
+    "id": "prueba-completa-2",
+    "tipo": "espera",
+    "texto": "Despues de R30, R23 otra vez: la prueba completa sobre el ultimo commit."
    },
    {
     "id": "portar-negocio",
