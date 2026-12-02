@@ -307,7 +307,13 @@ window.PLAN = {
    {
     "id": "correo-pre",
     "tipo": "espera",
-    "texto": "Ahora: R31 (quien pone el apagado y el desvio del correo); en pre, los mismos destinatarios que el viejo.",
+    "texto": "Hecho el 02-12 (R30 y R31): el correo, igual que el viejo; nada que cambiar.",
+    "hecho": true
+   },
+   {
+    "id": "peticion-pre",
+    "tipo": "espera",
+    "texto": "Ahora: el usuario manda la peticion de pre (fila de B1 en el chat) y pide la revision de las dos PR. Despues: PROBAR EN PRE.",
     "aLaVez": true
    },
    {
