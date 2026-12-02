@@ -295,7 +295,13 @@ window.PLAN = {
    {
     "id": "antes-de-pre",
     "tipo": "espera",
-    "texto": "Ahora: R25 (que cambia cada job), R26 (base y correo) y R27 (perfil), a la vez; despues la fila de la peticion a plataforma.",
+    "texto": "Hecho el 02-12 (R25 a R28): sin nada que arreglar; el perfil de cada job lo pasa la plataforma.",
+    "hecho": true
+   },
+   {
+    "id": "fila-pre",
+    "tipo": "espera",
+    "texto": "Ahora: R29 (Secret, correo de pre y tablas de Batch); despues la fila de la peticion a plataforma, en el chat.",
     "aLaVez": true
    },
    {
