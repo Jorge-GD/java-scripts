@@ -289,7 +289,13 @@ window.PLAN = {
    {
     "id": "quality",
     "tipo": "espera",
-    "texto": "Ahora: R16 (los checks tras el push); si Quality pasa, a pre.",
+    "texto": "Hecho el 02-12 (R16): todos los checks en verde, Quality incluido.",
+    "hecho": true
+   },
+   {
+    "id": "antes-de-pre",
+    "tipo": "espera",
+    "texto": "Ahora: R25 (que cambia cada job), R26 (base y correo) y R27 (perfil), a la vez; despues la fila de la peticion a plataforma.",
     "aLaVez": true
    },
    {
