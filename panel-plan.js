@@ -943,7 +943,7 @@ window.PLAN = {
    {
     "id": "codigo-salida",
     "tipo": "espera",
-    "texto": "Ahora, R28 (segundos): el codigo de salida del proceso cuando el job falla. R27 lo dejo en 0, como dice que hacia el original. Verlo en el codigo antes de R23."
+    "texto": "Ahora, R29 (segundos). R28: el Java del original acaba con 0 aunque el job falle (SpringApplication.exit sin System.exit); el migrado, tras R27, tambien, pero acaba con 1 si falla el lanzamiento. Falta ver si los scripts del original miraban el fallo: si lo miraban, el migrado tiene que acabar con 1."
    },
    {
     "id": "portar-negocio",
