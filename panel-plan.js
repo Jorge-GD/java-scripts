@@ -267,9 +267,16 @@ window.PLAN = {
     "hecho": true
    },
    {
+    "id": "prueba-6",
+    "tipo": "comando",
+    "comando": "prueba",
+    "hecho": true,
+    "nota": "Hecha el 02-12 (R21, 43 min): 42 iguales, 0 distintos, 13 sin probar."
+   },
+   {
     "id": "quality",
     "tipo": "espera",
-    "texto": "Ahora: R21 (prueba completa); despues cierre, R18, push y otra vez los checks.",
+    "texto": "Ahora: R22 (cierre) y R18; despues el push (R23) y otra vez los checks.",
     "aLaVez": true
    },
    {
