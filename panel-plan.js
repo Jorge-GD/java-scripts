@@ -844,12 +844,13 @@ window.PLAN = {
    {
     "id": "caso20-igual",
     "tipo": "espera",
-    "texto": "Ahora, R16 otra vez (con la comprobacion de que rescate no tiene cambios sin commit): tiene que salir IGUAL. Despues R23: la prueba completa con respaldo del arnes."
+    "texto": "Hecho el 02-12 (R16, 3,1 min, sin IA): IGUAL. El migrado acaba COMPLETED con el mismo correo (destinatarios, asunto y 3 adjuntos) y los mismos 7 ficheros que el original.",
+    "hecho": true
    },
    {
     "id": "jobs-unicos",
     "tipo": "espera",
-    "texto": "Despues, R24 (segundos, no cambia nada): que jobs tiene el migrado, cual arranca la prueba y cual lanza el despliegue. Si hay dos para lo mismo, el bueno es el del despliegue."
+    "texto": "Ahora, R24 (segundos, no cambia nada): que jobs tiene el migrado, cual arranca la prueba y cual lanza el despliegue. Si hay dos para lo mismo, el bueno es el del despliegue."
    },
    {
     "id": "portar-negocio",
