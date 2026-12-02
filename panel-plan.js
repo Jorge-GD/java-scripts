@@ -937,7 +937,13 @@ window.PLAN = {
    {
     "id": "paridad-arreglo",
     "tipo": "espera",
-    "texto": "Ahora, R27 (Copilot en rescate): todo como el original, un test por punto, y quitar el job de ejemplo. Despues, R16 y R23 otra vez."
+    "texto": "Hecho el 02-12 (R27, 35 min): a, b, c, e y f como el original, con tests en rojo y luego en verde; d no aplica (el migrado no escribe logs en fichero); quitado el job de ejemplo. mvn test: 104 tests, 0 fallos. Sin claves nuevas.",
+    "hecho": true
+   },
+   {
+    "id": "codigo-salida",
+    "tipo": "espera",
+    "texto": "Ahora, R28 (segundos): el codigo de salida del proceso cuando el job falla. R27 lo dejo en 0, como dice que hacia el original. Verlo en el codigo antes de R23."
    },
    {
     "id": "portar-negocio",
