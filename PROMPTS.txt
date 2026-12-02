@@ -2,7 +2,7 @@ QUE TOCA AHORA (se rehace al publicar; los dos primeros son los activos: los dem
 1. BATCH 1 (ls) [ACTIVO]: R21 (la prueba completa; largo). Mientras corre, la portada de Sonar con las condiciones del quality gate.
 2. BATCH 5 (le) [ACTIVO]: nada en B5 (hecho el 02-12). Fuera de B5: revisar y juntar la PR 1 del configmap y despues la PR 3 (development a main); la peticion a plataforma con la fila de B5.
 3. BATCH 2 (cl): git pull; despues, en la misma ventana: .\paso.ps1 2 R23; if ($LASTEXITCODE -eq 0) { .\paso.ps1 2 R6 } (unos 50 min, van solos uno tras otro; por la manana, primero el resumen de R23 y despues el de R6). Despues: C6 (5 min), R7 el 56, R16 los ID de CI, R8 push y C4. A la vez, R10, R13, C2 y C3 si no estan. R5 va despues del push.
-4. BATCH 3 (ba): R20 (que el migrado arranque en la prueba; Copilot; 30 a 50 minutos). Despues, R16 otra vez (el rojo bueno: el migrado acaba bien, pero sin enviar). El push del migrado NO.
+4. BATCH 3 (ba): R16 otra vez (el rojo bueno: el migrado acaba bien, pero sin enviar; unos minutos). Si el migrado sale COMPLETED, despues R21 (pieza 2: el proceso; Copilot; 45 a 90 minutos). El push del migrado NO.
 5. BATCH 4 (cs): R2 y, a la vez, R10. Listo para push: mvn test en verde, la prueba completa sin diferencias sin explicar y el configmap sin PENDIENTE en pre y pro.
 
 
@@ -570,24 +570,10 @@ Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un 
 Al acabar: la foto. Si pre o pro no quedan en 0, mandamela antes de R7.
 
 BATCH 3 (ba)
-AHORA: R20 (que el migrado arranque en la prueba; Copilot; 30 a 50 minutos). Despues, R16 otra vez (el rojo bueno: el migrado acaba bien, pero sin enviar). El push del migrado NO.
-Hecho: las dos PR, Sonar, el 70 (Spring Boot 4), -Cobertura, la prueba completa, el cierre, el 56, R4, R5 y R7 (el migrado no procesa: sus pasos de proceso y de correo solo escriben un log; lo puso asi el paso de paridad de rescate), R8 (el plan por piezas), R9 y R10 (la libreria: se usa la 2.0.0, la de Spring Boot 4; rescate tiene una sola clase de arranque), R11, R12 y R13 (la prueba completa siembra la base de negocio, pero solo compara el estado, las entradas y las tablas sembradas: no ve lo que el batch escribe ni el correo; y el original no llego a conectar con su segunda base), R14 (pieza 1: la base de negocio con la libreria 2.0.0 y su repositorio; Spring Boot sigue igual; mvn test en verde; commit), R17 (en la organizacion nadie usa aun la 2.x; los micros toman la version del padre de la empresa), R15 (la prueba del original ya ve el trabajo: en el caso 20 deja el correo en envios/ y cuatro ficheros de salida), R18 (el padre 2.2.0 fija la libreria en la 2.0.0), R19 (la version de la libreria, del padre; y la base de Spring Batch separada de la de negocio: antes el JobRepository escribia en la base de negocio; con su test; 81 tests en verde; dos commits), R16 (caso 20: el original acaba bien, con un correo y 7 ficheros, igual las dos veces; el migrado no arranca: UnsatisfiedDependencyException), R6 (Java 21 y el CI, commit sin push), C1 y C2 (el driver y el STS, con push).
+AHORA: R16 otra vez (el rojo bueno: el migrado acaba bien, pero sin enviar; unos minutos). Si el migrado sale COMPLETED, despues R21 (pieza 2: el proceso; Copilot; 45 a 90 minutos). El push del migrado NO.
+Hecho: las dos PR, Sonar, el 70 (Spring Boot 4), -Cobertura, la prueba completa, el cierre, el 56, R4, R5 y R7 (el migrado no procesa: sus pasos de proceso y de correo solo escriben un log; lo puso asi el paso de paridad de rescate), R8 (el plan por piezas), R9 y R10 (la libreria: se usa la 2.0.0, la de Spring Boot 4; rescate tiene una sola clase de arranque), R11, R12 y R13 (la prueba completa siembra la base de negocio, pero solo compara el estado, las entradas y las tablas sembradas: no ve lo que el batch escribe ni el correo; y el original no llego a conectar con su segunda base), R14 (pieza 1: la base de negocio con la libreria 2.0.0 y su repositorio; Spring Boot sigue igual; mvn test en verde; commit), R17 (en la organizacion nadie usa aun la 2.x; los micros toman la version del padre de la empresa), R15 (la prueba del original ya ve el trabajo: en el caso 20 deja el correo en envios/ y cuatro ficheros de salida), R18 (el padre 2.2.0 fija la libreria en la 2.0.0), R19 (la version de la libreria, del padre; y la base de Spring Batch separada de la de negocio: antes el JobRepository escribia en la base de negocio; con su test; 81 tests en verde; dos commits), R16 (caso 20: el original acaba bien, con un correo y 7 ficheros, igual las dos veces; el migrado no arranca: UnsatisfiedDependencyException), R20 (el migrado arranca en la prueba: su arnes excluia una configuracion que la libreria necesita), R6 (Java 21 y el CI, commit sin push), C1 y C2 (el driver y el STS, con push).
 
 == REPO DEL MIGRADO ==
-R20. Que el migrado arranque en la prueba: la causa del UnsatisfiedDependencyException del caso 20 y, si es del arnes del migrado, arreglarlo como el del original (30 a 50 minutos; no toca rescate).
-Donde: Copilot, ventana NUEVA, en la carpeta que tiene los repos.
----
-No hagas commits en el repo del original y no deshagas el que hay. No hagas commits en ningun repo. No cambies nada en <carpeta de rescate>, ni en el arnes del original, ni en los casos, ni el src/main de ninguna carpeta. Solo cambias prueba-local\arnes\migrado (en la migracion-* mas reciente de <carpeta del migrado>) y, para comprobar, la copia <migrado>-prueba-local.
-Contexto: en la prueba local, el caso 20 del job mensual da en el original COMPLETED, un correo en envios/ y 7 ficheros; en el migrado, EXCEPCION con UnsatisfiedDependencyException, sin hacer nada. La copia del migrado ya esta en el ultimo commit de rescate: trae la libreria de doble ejecucion 2.0.0 (la version la da el padre) y la base de Spring Batch separada de la de negocio. En rescate, el test de aislamiento de bases del ultimo commit (en src/test) ya arranca el contexto con la libreria encendida contra H2: usalo de modelo, junto con el arnes del original (prueba-local\arnes\original), que ya funciona.
-1. Lee el log del migrado en ese caso: el mvn-*-migrado-*-caso-20.log mas reciente de prueba-local\registros. Saca la cadena de causas (Caused by) del UnsatisfiedDependencyException: que bean y que le falta.
-2. Si la causa es del arnes del migrado (le faltan las propiedades de las bases de la libreria o de la base de Batch, sobra o falta una exclusion de autoconfiguracion, el SQL de arranque de Oracle contra H2, el esquema...), arreglalo en prueba-local\arnes\migrado. Todas las bases del migrado van al mismo H2 donde se carga datos.sql, con la libreria encendida y apagado lo que conecta fuera (la cola de mensajes y el gestor de configuracion).
-3. Si la causa es de la propia libreria o del codigo de rescate, y no se arregla en el arnes sin cambiar lo que hace el batch, PARA: no cambies nada mas y dime la causa exacta, con sus lineas del log.
-4. Comprueba: copia arnes\migrado a la copia del migrado y ejecuta alli mvn -q -o test-compile. Despues ejecuta en ella solo el caso 20 del job mensual con PruebaLocalTest, como lo lanza prueba-local.ps1. Tiene que acabar COMPLETED. Que el migrado aun no envie el correo ni escriba los ficheros de salida es lo esperado: las piezas 2 y 3 aun no estan.
-Comprobacion final: la causa (el bean y lo que le faltaba); una tabla fichero cambiado | que hace; el estado.txt del caso 20 en la copia del migrado; y lo que deja en envios/ y en ficheros/.
-Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
----
-Al acabar: la foto del final. Si se para porque la causa es de la libreria, mandamela igual: no toques nada.
-
 R16. El caso 20 del job mensual con la prueba arreglada. Tiene que salir DISTINTO: el original envia y el migrado de hoy aun no. Es el rojo antes de portar las piezas 2 y 3 (unos minutos).
 Donde: PowerShell, en la carpeta java-scripts.
 ---
@@ -613,6 +599,21 @@ Donde: PowerShell, en la carpeta java-scripts.
 }
 ---
 Mientras corre: nada de Copilot ni de git en la carpeta de rescate.
+Al acabar: la foto del final.
+
+R21. Pieza 2 de 3: el paso de proceso de los dos jobs hace el trabajo del original (lee las entradas, consulta la base de negocio con el repositorio de la pieza 1 y escribe los ficheros de salida), con sus tests y un commit (45 a 90 minutos).
+Donde: Copilot, ventana NUEVA, en la carpeta de rescate.
+---
+No hagas commits en el repo del original y no deshagas el que hay. En esta carpeta (rescate), un solo commit al final, y solo si mvn test sale en verde.
+Contexto: en esta carpeta, el paso de proceso de los dos jobs (el diario y el mensual) es un tasklet que solo escribe un log. La pieza 1, ya en el ultimo commit, trae la base de negocio y su repositorio con las tres consultas; la base de Spring Batch va aparte. Esta es la pieza 2, el proceso. La pieza 3 (el correo) va despues: no la hagas ahora y no cambies el paso del correo.
+En la prueba local, el caso 20 del job mensual deja en el original 7 ficheros (las 3 entradas y 4 de salida) y en el migrado solo las 3 entradas. Las salidas del original en ese caso estan en la migracion-* mas reciente de <carpeta del migrado>, en prueba-local\salidas\original\<job mensual>\caso-20\ficheros\, y sus entradas y semillas en prueba-local\casos\<job mensual>\caso-20\. No cambies nada alli.
+1. Lee en <original> el paso de proceso de los dos jobs, de principio a fin: el lector de las entradas; el servicio que consulta la base (en que orden llama a las tres consultas y que hace con lo que devuelven, tambien cuando no encuentran nada o el producto es especial); el procesador; el escritor de los ficheros de salida (nombres, cabecera, formato de cada campo, orden de las lineas, codificacion y salto de linea); el tamano del chunk; y lo que deja en el contexto de ejecucion para el paso del correo. Lee sus tests. Lee como lo hace <carpeta de la referencia>: casos de uso en application/usecases, puertos, dominio y adaptadores.
+2. Primero los tests: copia o adapta los tests del original que fijan ese comportamiento (fichero:linea) y anade uno que, con las entradas y las semillas del caso 20 copiadas a src/test/resources, compare los ficheros de salida con los del original en ese caso: los mismos nombres y el mismo contenido, byte a byte. Si un nombre o un campo depende de la fecha del sistema, fija el reloj en el test. Correlos: tienen que fallar.
+3. Porta el proceso tal cual, con la forma de la referencia y usando el puerto de la pieza 1, y quita el tasklet que solo escribe un log en los dos jobs. Las mismas consultas, en el mismo orden, con los mismos textos y el mismo formato. Lo que el original deja en el contexto para el correo, dejalo igual: lo usara la pieza 3.
+4. mvn test en verde, todo, tambien el test de aislamiento de bases. Un commit: "feat(process): port the processing step (piece 2)".
+Comprobacion final: una tabla fichero del original (fichero:linea) | fichero nuevo o cambiado aqui | que hace; los tests antes de portar (fallan y por que) y despues; si los ficheros del caso 20 salen iguales que los del original; lo que queda en el contexto para el correo; el resultado de mvn test (tests y fallos); y el hash del commit.
+Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
+---
 Al acabar: la foto del final.
 
 == CONFIGMAP ==

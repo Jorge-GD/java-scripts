@@ -779,7 +779,13 @@ window.PLAN = {
    {
     "id": "arnes-migrado",
     "tipo": "espera",
-    "texto": "Ahora, paso R20 (Copilot en la carpeta de los repos): la causa del UnsatisfiedDependencyException del migrado; si es de su arnes, arreglarlo como el del original y el test de aislamiento de rescate; si es de la libreria, parar y avisar al organizador. Despues, R16 otra vez: el migrado COMPLETED y sin envios."
+    "texto": "Hecho el 02-12 (R20, 7 min): el migrado no arrancaba porque su arnes excluia la configuracion global de la libreria, y la libreria la necesita. Quitada esa exclusion (el gestor de configuracion y la cola siguen apagados), el caso 20 acaba COMPLETED en la copia del migrado, sin envios y solo con las entradas.",
+    "hecho": true
+   },
+   {
+    "id": "caso20-rojo-bueno",
+    "tipo": "espera",
+    "texto": "Ahora, R16 otra vez: el migrado COMPLETED y sin envios (el rojo bueno). Despues R21, pieza 2."
    },
    {
     "id": "portar-negocio",
