@@ -313,7 +313,13 @@ window.PLAN = {
    {
     "id": "cruce-r33",
     "tipo": "espera",
-    "texto": "Ahora: R33 (R32 corregido: todo lo que lee el migrado frente al configmap, perfil local y SFTP). Despues: la peticion de pre y la revision de las dos PR.",
+    "texto": "Hecho el 02-12 (R33): nada sin valor por defecto queda sin origen; 17 claves con su valor por defecto.",
+    "hecho": true
+   },
+   {
+    "id": "sftp-r35",
+    "tipo": "espera",
+    "texto": "Ahora: R34 (marcador del ID de CI) y R35 (SFTP al arrancar y claves de la plataforma frente a la referencia). Despues: la peticion de pre.",
     "aLaVez": true
    },
    {
