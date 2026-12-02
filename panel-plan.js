@@ -838,7 +838,13 @@ window.PLAN = {
    {
     "id": "pieza-3",
     "tipo": "espera",
-    "texto": "Ahora, paso R22 (Copilot en rescate): el correo con su base en el test de aislamiento, sus tests y un commit; y el sustituto de JavaMailSender en arnes\\migrado. Luego R16: IGUAL."
+    "texto": "Hecho el 02-12 (R22, 42 min): el correo (puerto y adaptador, la base de los destinatarios aislada, los adjuntos desde local o SFTP) en los dos jobs. TDD: fallaba sin el correo; ahora mvn test da 98 tests, 0 fallos. Sustituto del correo y claves de la base de destinatarios en arnes\\migrado.",
+    "hecho": true
+   },
+   {
+    "id": "caso20-igual",
+    "tipo": "espera",
+    "texto": "Ahora, R16 otra vez (con la comprobacion de que rescate no tiene cambios sin commit): tiene que salir IGUAL. Despues R23: la prueba completa con respaldo del arnes."
    },
    {
     "id": "portar-negocio",
