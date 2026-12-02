@@ -331,7 +331,7 @@ window.PLAN = {
    {
     "id": "arranque-pre",
     "tipo": "espera",
-    "texto": "Ahora: R37 otra vez (la primera no pudo escribir; ahora SFTP, logs y codigo de salida) y R42 (codigo de salida, solo lee). Despues: R38 (prueba rapida), R39 (cierre), R40 (push), R41 (pendiente del SFTP en la PR 7) y la variable en el configmap con su push.",
+    "texto": "Ahora: R43 (carpeta de instrucciones de Copilot) y R37 otra vez (SFTP, logs y codigo de salida). R42 hecho: el original acababa con 0 aunque fallase; el migrado ya no. Despues: R38 (prueba rapida), R39 (cierre), R40 (push), R41 (pendiente del SFTP en la PR 7) y la variable en el configmap con su push.",
     "aLaVez": true
    },
    {
