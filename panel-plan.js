@@ -257,7 +257,7 @@ window.PLAN = {
    {
     "id": "quality",
     "tipo": "espera",
-    "texto": "Ahora: R18 (unidades JPA) y las condiciones del quality gate; en Sonar: 12 Bug, 3 Critical, 20 Major.",
+    "texto": "Ahora: R19 (-Sonar en rescate: 12 Bug, 3 Critical, 20 Major); R18 sin unidades JPA.",
     "aLaVez": true
    },
    {
