@@ -889,7 +889,8 @@ window.PLAN = {
    {
     "id": "prueba-completa",
     "tipo": "espera",
-    "texto": "Ahora, R23: respaldo de arnes\\ y prueba completa; la IA prepara otra vez 7 casos sin probar (el test del original cambio). Dice si la IA rehizo algun arnes y cuenta envios y ficheros por lado."
+    "texto": "Hecho el 02-12 (R23, 75 min, 7 llamadas a Copilot para 7 casos sin probar): 38 casos, 31 iguales, 0 distintos, 7 sin probar (fallos de fuera que no se preparan con entradas). Arneses sin tocar; 1 caso con envios y 77 ficheros en los dos lados.",
+    "hecho": true
    },
    {
     "id": "paridad-pasos",
@@ -900,7 +901,7 @@ window.PLAN = {
    {
     "id": "paridad-arreglo",
     "tipo": "espera",
-    "texto": "Despues de R23, R27 (Copilot en rescate): todo como el original, un test por punto, y quitar el job de ejemplo. Despues, R16 y R23 otra vez."
+    "texto": "Ahora, R27 (Copilot en rescate): todo como el original, un test por punto, y quitar el job de ejemplo. Despues, R16 y R23 otra vez."
    },
    {
     "id": "portar-negocio",
