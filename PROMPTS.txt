@@ -2,7 +2,7 @@ QUE TOCA AHORA (se rehace al publicar; los dos primeros son los activos: los dem
 1. BATCH 1 (ls) [ACTIVO]: a la vez, R25 (Copilot en el original: que cambia cada job y que reponer), R26, R27 y R28 (PowerShell, segundos): lo que hay que mirar antes de pedir pre.
 2. BATCH 5 (le) [ACTIVO]: nada en B5 (hecho el 02-12). Fuera de B5: revisar y juntar la PR 1 del configmap y despues la PR 3 (development a main); la peticion a plataforma con la fila de B5.
 3. BATCH 2 (cl): R25 (Copilot en rescate, 30 min) y, a la vez, C2 (configmap), R24 (migrado), R10 y R15 (segundos). Despues de R25: R6 el cierre (40 min). Si R24 dice IGUAL: C3. Despues del cierre: R7 el 56 y R8 push del migrado; C4 si el cierre cambio el configmap. R9 despues del push.
-4. BATCH 3 (ba): R25 (las definiciones de job que sobran; segundos). Despues te digo si R23 va ya o antes hay que quitarlas. El push del migrado NO.
+4. BATCH 3 (ba): R23 (la prueba completa, con respaldo del arnes; 60 a 90 minutos). A la vez, en otra pestana, R26 (comparar paso a paso los dos jobs con el original; Copilot que solo lee). El push del migrado NO.
 5. BATCH 4 (cs): R2 y, a la vez, R10. Listo para push: mvn test en verde, la prueba completa sin diferencias sin explicar y el configmap sin PENDIENTE en pre y pro.
 
 
@@ -775,8 +775,8 @@ Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un 
 Al acabar: la foto. Si pre o pro no quedan en 0, mandamela antes de R7.
 
 BATCH 3 (ba)
-AHORA: R25 (las definiciones de job que sobran; segundos). Despues te digo si R23 va ya o antes hay que quitarlas. El push del migrado NO.
-Hecho: las dos PR, Sonar, el 70 (Spring Boot 4), -Cobertura, la prueba completa, el cierre, el 56, R4, R5 y R7 (el migrado no procesa: sus pasos de proceso y de correo solo escriben un log; lo puso asi el paso de paridad de rescate), R8 (el plan por piezas), R9 y R10 (la libreria: se usa la 2.0.0, la de Spring Boot 4; rescate tiene una sola clase de arranque), R11, R12 y R13 (la prueba completa siembra la base de negocio, pero solo compara el estado, las entradas y las tablas sembradas: no ve lo que el batch escribe ni el correo; y el original no llego a conectar con su segunda base), R14 (pieza 1: la base de negocio con la libreria 2.0.0 y su repositorio; Spring Boot sigue igual; mvn test en verde; commit), R17 (en la organizacion nadie usa aun la 2.x; los micros toman la version del padre de la empresa), R15 (la prueba del original ya ve el trabajo: en el caso 20 deja el correo en envios/ y cuatro ficheros de salida), R18 (el padre 2.2.0 fija la libreria en la 2.0.0), R19 (la version de la libreria, del padre; y la base de Spring Batch separada de la de negocio: antes el JobRepository escribia en la base de negocio; con su test; 81 tests en verde; dos commits), R16 (caso 20: el original acaba bien, con un correo y 7 ficheros, igual las dos veces; el migrado no arranca: UnsatisfiedDependencyException), R20 (el migrado arranca en la prueba: su arnes excluia una configuracion que la libreria necesita), R16 otra vez (el rojo bueno: el migrado acaba bien, pero sin el correo y sin los 4 ficheros de salida), R21 (pieza 2: el proceso; los 4 ficheros del caso 20 salen iguales que los del original, byte a byte; 91 tests en verde; commit), R22 (pieza 3: el correo, con su base aislada y el sustituto del correo en el arnes del migrado; 98 tests en verde), R16 con las tres piezas (IGUAL: el caso 20 del migrado acaba bien, con el mismo correo y los mismos 7 ficheros que el original), R24 (la prueba y el arranque lanzan los mismos dos jobs, por su nombre de bean; pero hay otra definicion de cada uno con el mismo nombre de job y un job de ejemplo de la plantilla), R6 (Java 21 y el CI, commit sin push), C1 y C2 (el driver y el STS, con push).
+AHORA: R23 (la prueba completa, con respaldo del arnes; 60 a 90 minutos). A la vez, en otra pestana, R26 (comparar paso a paso los dos jobs con el original; Copilot que solo lee). El push del migrado NO.
+Hecho: las dos PR, Sonar, el 70 (Spring Boot 4), -Cobertura, la prueba completa, el cierre, el 56, R4, R5 y R7 (el migrado no procesa: sus pasos de proceso y de correo solo escriben un log; lo puso asi el paso de paridad de rescate), R8 (el plan por piezas), R9 y R10 (la libreria: se usa la 2.0.0, la de Spring Boot 4; rescate tiene una sola clase de arranque), R11, R12 y R13 (la prueba completa siembra la base de negocio, pero solo compara el estado, las entradas y las tablas sembradas: no ve lo que el batch escribe ni el correo; y el original no llego a conectar con su segunda base), R14 (pieza 1: la base de negocio con la libreria 2.0.0 y su repositorio; Spring Boot sigue igual; mvn test en verde; commit), R17 (en la organizacion nadie usa aun la 2.x; los micros toman la version del padre de la empresa), R15 (la prueba del original ya ve el trabajo: en el caso 20 deja el correo en envios/ y cuatro ficheros de salida), R18 (el padre 2.2.0 fija la libreria en la 2.0.0), R19 (la version de la libreria, del padre; y la base de Spring Batch separada de la de negocio: antes el JobRepository escribia en la base de negocio; con su test; 81 tests en verde; dos commits), R16 (caso 20: el original acaba bien, con un correo y 7 ficheros, igual las dos veces; el migrado no arranca: UnsatisfiedDependencyException), R20 (el migrado arranca en la prueba: su arnes excluia una configuracion que la libreria necesita), R16 otra vez (el rojo bueno: el migrado acaba bien, pero sin el correo y sin los 4 ficheros de salida), R21 (pieza 2: el proceso; los 4 ficheros del caso 20 salen iguales que los del original, byte a byte; 91 tests en verde; commit), R22 (pieza 3: el correo, con su base aislada y el sustituto del correo en el arnes del migrado; 98 tests en verde), R16 con las tres piezas (IGUAL: el caso 20 del migrado acaba bien, con el mismo correo y los mismos 7 ficheros que el original), R24 (la prueba y el arranque lanzan los mismos dos jobs, por su nombre de bean; pero hay otra definicion de cada uno con el mismo nombre de job y un job de ejemplo de la plantilla), R25 (un solo job por ruta: las clases de job no son beans, las llama el bean de cada job; sobra el job de ejemplo de la plantilla), R6 (Java 21 y el CI, commit sin push), C1 y C2 (el driver y el STS, con push).
 
 == REPO DEL MIGRADO ==
 R16. El caso 20 del job mensual con la prueba arreglada: compara el original y el migrado. Antes de las piezas 2 y 3 salia DISTINTO; con las tres piezas tiene que salir IGUAL (unos minutos).
@@ -812,34 +812,6 @@ Donde: PowerShell, en la carpeta java-scripts.
 Mientras corre: nada de Copilot ni de git en la carpeta de rescate.
 Al acabar: la foto del final.
 
-R25. Las definiciones de job que sobran: si Spring las crea, que pasos llevan y quien las usa (segundos; no cambia nada).
-Donde: PowerShell, en la carpeta java-scripts.
----
-& {
-  $resc = (Get-Item -LiteralPath '<carpeta de rescate>').FullName
-  $java = @(Get-ChildItem -LiteralPath (Join-Path $resc 'src\main\java') -Recurse -File -Filter *.java)
-  $conJob = @($java | Where-Object { Select-String -LiteralPath $_.FullName -Pattern '\bJob \w+\(' -CaseSensitive -Quiet })
-  foreach ($f in $conJob) {
-    '== ' + $f.Name
-    Select-String -LiteralPath $f.FullName -Pattern '^\s*@(Configuration|Component|Conditional\w*|Profile|Import|Lazy)\b|^\s*(public |final |abstract )*class \w+' | ForEach-Object { '  {0}: {1}' -f $_.LineNumber, $_.Line.Trim() }
-    Select-String -LiteralPath $f.FullName -Pattern '\bJob \w+\(' -CaseSensitive -Context 2, 10 | ForEach-Object {
-      '  --'
-      $n = $_.LineNumber
-      $lin = @($_.Context.PreContext) + @($_.Line) + @($_.Context.PostContext)
-      for ($k = 0; $k -lt $lin.Count; $k++) { $l = $lin[$k].Trim(); if ($l.Length -gt 140) { $l = $l.Substring(0, 140) }; '  {0}: {1}' -f ($n - @($_.Context.PreContext).Count + $k), $l }
-    }
-    $usos = @($java | Where-Object { $_.FullName -ne $f.FullName } | Select-String -Pattern ('\b' + [regex]::Escape($f.BaseName) + '\b') -CaseSensitive)
-    '  usos de ' + $f.BaseName + ' en otros ficheros: ' + $usos.Count
-    $usos | Select-Object -First 5 | ForEach-Object { $l = $_.Line.Trim(); if ($l.Length -gt 120) { $l = $l.Substring(0, 120) }; '    ' + $_.Filename + ':' + $_.LineNumber + ': ' + $l }
-  }
-  '== Propiedades que dejan sobrescribir beans o eligen el job'
-  Get-ChildItem -LiteralPath (Join-Path $resc 'src\main\resources') -Recurse -File | Where-Object { $_.Extension -in '.yml', '.yaml', '.properties' } | Select-String -Pattern '(?i)overriding|batch\.job|^\s*job:' -Context 0, 3 | ForEach-Object { '  ' + $_.Filename + ':' + $_.LineNumber + ': ' + $_.Line.Trim() + ' | ' + ((@($_.Context.PostContext) | ForEach-Object { $_.Trim() }) -join ' | ') }
-  $global:LASTEXITCODE = 0
-}
----
-Mientras corre: nada.
-Al acabar: la foto del final (dos o tres si no cabe). No lances R23 todavia.
-
 R23. La prueba completa, con un respaldo antes del arnes de los dos lados (todos los casos; 60 a 90 minutos, sin Copilot).
 Donde: PowerShell, en la carpeta java-scripts.
 ---
@@ -872,6 +844,19 @@ Donde: PowerShell, en la carpeta java-scripts.
 ---
 Mientras corre: nada de Copilot ni de git en la carpeta de rescate. Si la prueba pregunta si llama a Copilot para escribir otra vez un arnes, contesta que no y mandame la foto.
 Al acabar: la foto del final (dos si no cabe).
+
+R26. Comparar paso a paso los dos jobs con el original: que hace cada paso, el flujo entre pasos, los listeners y el codigo de salida (solo lee; 20 a 40 minutos; se puede lanzar mientras corre R23).
+Donde: Copilot, ventana NUEVA, en la carpeta java-scripts.
+---
+Solo lee: sin cambios, sin commits, sin mvn y sin git que cambie algo, en ninguna carpeta. La prueba completa puede estar corriendo a la vez: no toques nada en <carpeta de rescate> ni en <carpeta del migrado>.
+Contexto: en <carpeta de rescate> (el migrado), los dos jobs los creo un paso de paridad y despues se portaron la base de negocio, el proceso y el correo. En la configuracion principal hay un bean por job que llama a una clase que construye el job, en la carpeta de jobs de entrada. La prueba local da igual en el caso 20 del job mensual, pero solo ve lo que hacen sus casos.
+1. Para cada job de <original> y su par en el migrado, compara: el flujo de pasos (orden, transiciones por estado como FAILED, finales); cada paso o tasklet (que lee, que escribe, que mueve o renombra, a que llama, que envia, que deja en el contexto); los listeners; el codigo de salida del proceso; y como se elige el job al arrancar (argumentos). Pon fichero:linea en los dos lados.
+2. Marca lo que en el migrado solo registra un log, falta, sobra o hace otra cosa. Si algo del original parece un fallo, dilo aparte: por defecto se deja como el original.
+3. La clase de job de ejemplo de la plantilla (construye un job con el nombre de la aplicacion; la configuracion principal la usa cerca de la linea 550): si acaba en un bean, si alguien lo lanza, si <carpeta de la referencia> la tiene y si se puede quitar sin cambiar nada.
+Comprobacion final: una tabla job | paso o pieza | original fichero:linea | migrado fichero:linea | hace lo mismo (si, no, solo log, falta o sobra) | que cambiar; y la lista de lo que cambiarias, de mas a menos importante.
+Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
+---
+Al acabar: la foto de la tabla (dos o tres si no cabe).
 
 == CONFIGMAP ==
 Nada ahora. El configmap ya tiene el push. Cambiara cuando se porte la base de negocio (sus claves y su Secret).

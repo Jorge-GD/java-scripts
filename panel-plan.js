@@ -856,7 +856,18 @@ window.PLAN = {
    {
     "id": "jobs-sobran",
     "tipo": "espera",
-    "texto": "Ahora, R25 (segundos): si Spring crea esas definiciones, que pasos llevan y quien las usa. Si sobran, se quitan con un test antes de la prueba completa."
+    "texto": "Hecho el 02-12 (R25): un solo job por ruta. Las clases de job no son beans: las llama el bean de cada job en la configuracion principal. Sobra la clase de job de ejemplo de la plantilla: la mira R26.",
+    "hecho": true
+   },
+   {
+    "id": "prueba-completa",
+    "tipo": "espera",
+    "texto": "Ahora, R23 (60 a 90 min): respaldo de arnes\\ y prueba completa; dice si la IA rehizo algun arnes y cuenta envios y ficheros por lado."
+   },
+   {
+    "id": "paridad-pasos",
+    "tipo": "espera",
+    "texto": "A la vez, R26 (Copilot que solo lee): los dos jobs paso a paso frente al original (flujo, pasos, listeners, codigo de salida) y la clase de ejemplo de la plantilla. Lo que salga se arregla con un test, por defecto como el original."
    },
    {
     "id": "portar-negocio",
@@ -887,7 +898,7 @@ window.PLAN = {
    {
     "id": "push-app-2",
     "tipo": "espera",
-    "texto": "Push del migrado: NO todavia. Antes hay que portar el trabajo del batch."
+    "texto": "Push del migrado: NO todavia. Antes, R23 y R26 y lo que salga de ellos; despues el configmap, el cierre y un 56."
    },
    {
     "id": "p72-app",
