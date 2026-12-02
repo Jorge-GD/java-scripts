@@ -511,9 +511,9 @@ Donde: PowerShell, en la carpeta java-scripts.
   if (git -C $mig status --porcelain) { throw 'el migrado tiene cambios sin commit (espera a que acabe R11): mandame la foto' }
   $cambiados = @()
   foreach ($e in @('cert', 'pre', 'pro')) {
-    $fm = Cd-De $mig $e; $fr = Cd-De $ref $e
+    $fm = @(Cd-De $mig $e); $fr = @(Cd-De $ref $e)
     if ($fm.Count -ne 1 -or $fr.Count -ne 1) { throw "el cd.yml de ${e}: $($fm.Count) en el migrado y $($fr.Count) en la referencia; tiene que haber uno: mandame la foto" }
-    $idCi = Ids-De $fr[0].FullName
+    $idCi = @(Ids-De $fr[0].FullName)
     $t = [IO.File]::ReadAllText($fm[0].FullName)
     $ms = [regex]::Matches($t, $patron)
     if ($idCi.Count -eq 0 -or $idCi.Count -ne $ms.Count) { throw "en $e el migrado tiene $($ms.Count) ID de CI y la referencia $($idCi.Count): mandame la foto" }
@@ -541,7 +541,7 @@ Donde: PowerShell, en la carpeta java-scripts.
     git -C $mig diff --stat HEAD~1 HEAD
   } else { 'migrado: ya tenia los ID de la referencia, nada que cambiar' }
   $hoja = Split-Path -Leaf $ref
-  $otros = @(@((Split-Path $ref), (Split-Path $cm)) | Sort-Object -Unique | ForEach-Object { Get-ChildItem -LiteralPath $_ -Directory } | Where-Object { $_.Name -like "$hoja*" -and $_.FullName -ne $ref -and (Cd-De $_.FullName 'pre').Count -eq 1 })
+  $otros = @(@((Split-Path $ref), (Split-Path $cm)) | Sort-Object -Unique | ForEach-Object { Get-ChildItem -LiteralPath $_ -Directory } | Where-Object { $_.Name -like "$hoja*" -and $_.FullName -ne $ref -and @(Cd-De $_.FullName 'pre').Count -eq 1 })
   if ($otros.Count -eq 0) { "no encuentro el configmap de la referencia junto a la referencia ni junto al configmap: compara a mano" ; return }
   foreach ($o in $otros) {
     "configmap frente a $($o.Name):"
