@@ -1,5 +1,5 @@
 QUE TOCA AHORA (se rehace al publicar; los dos primeros son los activos: los demas, solo cuando los activos esperan algo largo)
-1. BATCH 1 (ls) [ACTIVO]: a la vez, R34 (el marcador del ID de CI en el CD del migrado, para el organizador) y R35 (SFTP al arrancar y las claves de la plataforma frente a la referencia); solo leen; segundos. La peticion de pre espera a los dos.
+1. BATCH 1 (ls) [ACTIVO]: a la vez, R34 (el marcador del ID de CI, para el organizador), R35 (SFTP al arrancar y claves de la plataforma; solo leen; segundos) y C11 (Copilot en el configmap: el host del SFTP del inventario). Despues, C12 (push del configmap).
 2. BATCH 5 (le) [ACTIVO]: nada en B5 (hecho el 02-12). Fuera de B5: revisar y juntar la PR 1 del configmap y despues la PR 3 (development a main); la peticion a plataforma con la fila de B5.
 3. BATCH 2 (cl): R7 el 56 (Copilot, 15 min) y, a la vez, C2 otra vez y C3 (push del configmap y su PR; segundos). Despues de R7: R8 push del migrado y el texto de su PR. R9 cuando la CI de la PR haya pasado Sonar.
 4. BATCH 3 (ba): R27 (dejar como el original lo que encontro la comparacion paso a paso, con un test por punto, y quitar el job de ejemplo; Copilot en rescate; 60 a 90 minutos). Despues R16 y R23 otra vez. El push del migrado NO.
@@ -115,7 +115,7 @@ Si el cierre para por un conflicto: abre una ventana nueva de Copilot en la carp
 TEXTO DE LA PR: ahora es el PROMPT 72 (arriba).
 
 BATCH 1 (ls)
-AHORA: a la vez, R34 (el marcador del ID de CI en el CD del migrado, para el organizador) y R35 (SFTP al arrancar y las claves de la plataforma frente a la referencia); solo leen; segundos. La peticion de pre espera a los dos.
+AHORA: a la vez, R34 (el marcador del ID de CI, para el organizador), R35 (SFTP al arrancar y claves de la plataforma; solo leen; segundos) y C11 (Copilot en el configmap: el host del SFTP del inventario). Despues, C12 (push del configmap).
 Hecho: R33 (el cruce: nada sin valor por defecto queda sin origen; 43 claves de ficheros comunes, 21 del configmap en los tres entornos, 17 con su valor por defecto; el perfil local solo apaga cosas; el SFTP esta encendido por defecto y su fichero de hosts vacio); R32 (fallo del script: el alias ls tapo su funcion; lo unico valido: el original no tiene SFTP y el migrado si, con subida de ficheros y logs de cada job); R31 (correo igual que el viejo: encendido en el fichero comun, apagado solo en local, desvio vacio; el configmap no toca nada de eso); R30 (el migrado lee el desvio de dos claves de desarrollo, vacias por defecto; su clave de apagado vale 'apagado' si nadie la pone; en el original esa clave no tiene valor por defecto); R29 (los Secret casan con lo que lee el migrado; Batch en la base de arquitectura sin prefijo ni creacion, como la referencia; en pre el correo va a destinatarios de negocio sin desvio); R25 a R28 (que cambia cada job, base y correo, perfil, paridad y job de los tests; sin nada que arreglar); R16 tras el push (todos los checks en verde, Quality incluido); R23 (el push del migrado, aceptado: b9100ec..5c42c6b en la misma rama; su PR se actualiza sola); R18 tras el cierre (la misma tabla: solo 16 lineas .java mas); R22 (el cierre, 7 min: 4 commits juntados en la rama del migrado, cobertura 84,3 %, configmap respetado y 0 PENDIENTE; 6 avisos sin IA de la base y del correo para mirar antes de pre); R21 (la prueba completa en el ultimo commit de rescate, 43 min: 42 iguales, 0 distintos y 13 sin probar, como ayer); R24 (los 2 Bug que quedaban ya no estan en el codigo de rescate: la clase Data y el indice fijo desaparecieron en los lotes de R19); R20 (8 min: un commit con los 2 S881 del reader; mvn test 185 en verde; para el Bug de la clase Data no hay commit); R19 (Sonar en rescate: 19 de 23 arregladas en 44 min, compila y tests en verde; queda 1 Bug atascado, 2 Major que el modelo dejo y la clase de 31 campos); R18 (sin unidades JPA en ninguno de los dos; los dos FALTA de siempre, ya explicados en R6); en Sonar, el analisis del push: 12 Bug Major (campos que solo se usan como locales y un indice fijo), 3 Critical de complejidad, 20 Major, 0 Vulnerability; R17 (Quality falla por el quality gate de Sonar del push de las 23:42, sin excepcion; build y 185 tests bien); R16 (el log de Quality guardado; la referencia pasa Quality en development); el texto de las dos PR puesto con gh (R15 y C10); los textos de las dos PR (R14 y C9); los ID de CI del migrado como la referencia (R12, un commit; el configmap ya los tenia) y su push (R13); el trabajo del batch (R4 y R6: la logica esta); la prueba ve el trabajo (R9: 27 casos del original con envios); la Java del despliegue y .github (R5); el properties.env del migrado como la referencia (R10, un commit); la base de Batch en pre, pro y cert como la referencia (R11); los nombres entre configmap y migrado (R8); el push del configmap (C7); -Sonar, S3749, la prueba completa (0 distintos), el cierre y el 56.
 
 == REPO DEL MIGRADO ==
@@ -274,6 +274,28 @@ $global:LASTEXITCODE = 0
 }
 ---
 Al acabar: la foto. Tiene que decir "Texto puesto en la PR" y la lista de checks. Abre la PR en el navegador y mira que el texto se ve bien.
+
+C11. El host del SFTP, del inventario y no del Secret (decision del usuario, 02-12): pre y pro con su valor del inventario del original; cert, con el de pre. Usuario y contrasena siguen en el Secret. Puede ir a la vez que R34 y R35.
+Donde: Copilot, ventana NUEVA, en la carpeta del configmap.
+---
+En este repo de configmap, en su rama de ahora (la de su PR; no cambies de rama). No escribas contrasenas ni valores de secretos. Sin push. No toques .github. No hagas commits en el repo del original ni en los de referencia. Cita fichero:linea de todo.
+1. El host del servidor SFTP es la variable env.batch-sftp-host, que hoy sale de un Secret (clave domain) en cert, pre y pro. Busca su valor en el inventario del original (la carpeta del inventario es "inventario" en <carpeta del migrado>\migracion-*\datos\configmap.json): la clave del host del SFTP en pre y en pro. Dime fichero:linea y la clave exacta. Si hay mas de un host candidato, o ninguno, para y dimelo sin cambiar nada.
+2. En pre y en pro: quita la entrada de esa variable del fichero de Secret de ese entorno y ponla en su fichero de variables, con el mismo estilo que las demas lineas y el valor exacto del inventario de ese entorno. En cert, igual, con el valor de pre.
+3. No toques el usuario ni la contrasena del SFTP (siguen en el Secret), ni el puerto, ni nada mas.
+4. Un commit.
+5. Comprobacion final: una fila por entorno: entorno | antes (Secret y clave) | ahora (fichero:linea) | de donde sale el valor (fichero:linea del inventario); lo que queda en el fichero de Secret de cada entorno (solo nombres de variable, de Secret y claves); git status -sb y git log --oneline -3.
+Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
+---
+Al acabar: la foto del final.
+
+C12. El push del configmap (despues de C11; lo haces tu, a mano). La PR 1 se actualiza sola.
+Donde: PowerShell, en la carpeta del configmap.
+---
+git status -sb
+git log --oneline -3
+git push
+---
+Al acabar: la foto. Tiene que decir que el push se acepta y la rama, la de la PR 1.
 
 BATCH 2 (cl)
 AHORA: R7 el 56 (Copilot, 15 min) y, a la vez, C2 otra vez y C3 (push del configmap y su PR; segundos). Despues de R7: R8 push del migrado y el texto de su PR. R9 cuando la CI de la PR haya pasado Sonar.

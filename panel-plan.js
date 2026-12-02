@@ -319,7 +319,7 @@ window.PLAN = {
    {
     "id": "sftp-r35",
     "tipo": "espera",
-    "texto": "Ahora: R34 (marcador del ID de CI) y R35 (SFTP al arrancar y claves de la plataforma frente a la referencia). Despues: la peticion de pre.",
+    "texto": "Ahora: R34 (marcador del ID de CI), R35 (SFTP al arrancar) y C11 (host del SFTP del inventario), a la vez; despues C12 (push del configmap) y la peticion de pre.",
     "aLaVez": true
    },
    {
