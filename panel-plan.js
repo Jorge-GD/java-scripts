@@ -413,8 +413,8 @@ window.PLAN = {
    {
     "id": "docker-b2",
     "tipo": "espera",
-    "texto": "Ahora: technologyVersion 17, la imagen y el properties.env de la plantilla, como la referencia (BATCH 2, paso R11).",
-    "aLaVez": true
+    "texto": "Hecho el 02-12: la imagen, el technologyVersion y el properties.env como la referencia (commit en tu rama); R10 y R15 lo comprueban.",
+    "hecho": true
    },
    {
     "id": "trabajo-b2",
@@ -425,8 +425,8 @@ window.PLAN = {
    {
     "id": "paridad-b2",
     "tipo": "espera",
-    "texto": "Ahora: un commit de paridad; Copilot que solo lee lo compara con el original (BATCH 2, paso R14).",
-    "aLaVez": true
+    "texto": "Hecho el 02-12: ningun paso solo registra un log; hay 5 diferencias con el original (las arregla R25).",
+    "hecho": true
    },
    {
     "id": "ve-trabajo-b2",
@@ -476,6 +476,17 @@ window.PLAN = {
     "tipo": "espera",
     "texto": "Hecho el 02-12: el Secret de la base de festivos en pre, cert y pro; PENDIENTE: pre 0, cert 1 (la URL), pro 0.",
     "hecho": true
+   },
+   {
+    "id": "paridad-arreglo-b2",
+    "tipo": "espera",
+    "texto": "Ahora: las 5 diferencias de R14, como en el original, con test en rojo y despues en verde (BATCH 2, paso R25; commit en rescate)."
+   },
+   {
+    "id": "cierre-5",
+    "tipo": "comando",
+    "comando": "cierre",
+    "nota": "Despues de R25 (BATCH 2, paso R6)."
    },
    {
     "id": "p56-2",
