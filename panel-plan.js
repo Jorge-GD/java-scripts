@@ -431,7 +431,7 @@ window.PLAN = {
    {
     "id": "push",
     "tipo": "espera",
-    "texto": "Hecho C2 el 02-12 (un commit, sin .github). Su push y su PR, despues del cierre y de R26 (BATCH 2, paso C3).",
+    "texto": "A la vez: el configmap en un commit otra vez (C2) y su push con su PR (BATCH 2, paso C3).",
     "aLaVez": true
    },
    {
@@ -511,19 +511,20 @@ window.PLAN = {
     "id": "cierre-5",
     "tipo": "comando",
     "comando": "cierre",
-    "nota": "Ahora: el cierre despues de R25 (BATCH 2, paso R6)."
+    "hecho": true,
+    "nota": "Hecho el 02-12: 25 de 25 iguales con el job de produccion, cobertura 87,3 %."
    },
    {
     "id": "ci-cm-b2",
     "tipo": "espera",
-    "texto": "A la vez: los ID de CI y la Java de la CI del configmap, al lado de los otros configmap (BATCH 2, paso R26).",
-    "aLaVez": true
+    "texto": "Hecho el 02-12: los ID de CI y la Java de la CI del configmap, iguales que los de los otros configmap.",
+    "hecho": true
    },
    {
     "id": "p56-2",
     "tipo": "prompt",
     "prompt": "56",
-    "nota": "Despues del cierre (BATCH 2, paso R7); si sale limpio, el push (R8)."
+    "nota": "Ahora (BATCH 2, paso R7); despues, el push del migrado y el texto de su PR (R8)."
    },
    {
     "id": "ci-id-b2",
