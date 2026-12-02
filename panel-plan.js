@@ -755,9 +755,15 @@ window.PLAN = {
     "hecho": true
    },
    {
-    "id": "arnes-envios",
+    "id": "caso20-rojo",
     "tipo": "espera",
-    "texto": "Despues de R19, R16; si el migrado no arranca con la libreria, adaptar su arnes (como el del original) y repetir R16. Antes: arreglar el arnes de la prueba en los dos lados para que guarde lo que el batch envia (SFTP y correo) en envios/, como pide la especificacion del arnes; comprobarlo con el script que cuenta los envios por lado, job y caso; semillas que casen con las entradas."
+    "texto": "Hecho el 02-12 (R16, 5,6 min, sin IA): el original y el original-2 acaban COMPLETED con un correo (tres adjuntos) y 7 ficheros; el migrado acaba EXCEPCION (UnsatisfiedDependencyException) sin envios. Distinto, pero no por la razon buena.",
+    "hecho": true
+   },
+   {
+    "id": "arnes-migrado",
+    "tipo": "espera",
+    "texto": "Ahora, paso R20 (Copilot en la carpeta de los repos): la causa del UnsatisfiedDependencyException del migrado; si es de su arnes, arreglarlo como el del original y el test de aislamiento de rescate; si es de la libreria, parar y avisar al organizador. Despues, R16 otra vez: el migrado COMPLETED y sin envios."
    },
    {
     "id": "portar-negocio",
