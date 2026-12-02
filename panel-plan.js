@@ -331,7 +331,7 @@ window.PLAN = {
    {
     "id": "arranque-pre",
     "tipo": "espera",
-    "texto": "Ahora: R43 (carpeta de instrucciones de Copilot) y R37 otra vez (SFTP, logs y codigo de salida). R42 hecho: el original acababa con 0 aunque fallase; el migrado ya no. Despues: R38 (prueba rapida), R39 (cierre), R40 (push), R41 (pendiente del SFTP en la PR 7) y la variable en el configmap con su push.",
+    "texto": "Ahora: R43 (carpeta de instrucciones de Copilot) y R37 otra vez (SFTP, logs y codigo de salida); luego R44 (arranque real del jar). R42 hecho: el original acababa con 0 aunque fallase; el migrado ya no. Despues: R38 (prueba rapida), R39 (cierre), R40 (push), R41 (pendiente del SFTP en la PR 7) y la variable en el configmap con su push.",
     "aLaVez": true
    },
    {
@@ -971,9 +971,14 @@ window.PLAN = {
     "hecho": true
    },
    {
+    "id": "arranque-real",
+    "tipo": "espera",
+    "texto": "Despues de R31, R32 (Copilot en rescate): regla de INICIO \"Arranque real del jar\" (lo vio B5): el main no web, los listeners propios frente a los de la plataforma y el DataSource @Primary, frente a la referencia; un test que arranque el contexto como el main, sin el perfil ni las exclusiones del arnes, rojo antes del arreglo. A la vez, el paso del configmap."
+   },
+   {
     "id": "prueba-completa-2",
     "tipo": "espera",
-    "texto": "Despues de R31, R23 otra vez: la prueba completa sobre el ultimo commit."
+    "texto": "Despues de R32, R23 otra vez: la prueba completa sobre el ultimo commit."
    },
    {
     "id": "portar-negocio",
