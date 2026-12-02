@@ -2,7 +2,7 @@ QUE TOCA AHORA (se rehace al publicar; los dos primeros son los activos: los dem
 1. BATCH 1 (ls) [ACTIVO]: R19 (Sonar en rescate con el xlsx nuevo; largo); mientras corre, la portada de Sonar (condiciones del quality gate).
 2. BATCH 5 (le) [ACTIVO]: nada en B5 (hecho el 02-12). Fuera de B5: revisar y juntar la PR 1 del configmap y despues la PR 3 (development a main); la peticion a plataforma con la fila de B5.
 3. BATCH 2 (cl): git pull y R19 (Copilot, unos 30 min; si ya lo lanzaste antes, deja que acabe y despues R20); despues, R6. A la vez, R10, R13, C2 y luego C3. R5 va despues del push.
-4. BATCH 3 (ba): R15 (arreglar la prueba; Copilot; 30 a 60 minutos, va sola) y, en otra ventana, R18 (si el padre de la empresa fija la version de la libreria; segundos). Despues R19 (la base de Spring Batch, en rescate) y R16 (el caso 20 en rojo). El push del migrado NO.
+4. BATCH 3 (ba): R19 (Copilot en rescate: la version de la libreria, del padre; y la base de Spring Batch con su test; 30 a 60 minutos). Despues R16 (el caso 20 en rojo). El push del migrado NO.
 5. BATCH 4 (cs): R2 y, a la vez, R10. Listo para push: mvn test en verde, la prueba completa sin diferencias sin explicar y el configmap sin PENDIENTE en pre y pro.
 
 
@@ -470,76 +470,21 @@ git push
 Si git status no dice ahead, no hay nada que subir. Al acabar: la foto. Su PR se actualiza sola.
 
 BATCH 3 (ba)
-AHORA: R15 (arreglar la prueba; Copilot; 30 a 60 minutos, va sola) y, en otra ventana, R18 (si el padre de la empresa fija la version de la libreria; segundos). Despues R19 (la base de Spring Batch, en rescate) y R16 (el caso 20 en rojo). El push del migrado NO.
-Hecho: las dos PR, Sonar, el 70 (Spring Boot 4), -Cobertura, la prueba completa, el cierre, el 56, R4, R5 y R7 (el migrado no procesa: sus pasos de proceso y de correo solo escriben un log; lo puso asi el paso de paridad de rescate), R8 (el plan por piezas), R9 y R10 (la libreria: se usa la 2.0.0, la de Spring Boot 4; rescate tiene una sola clase de arranque), R11, R12 y R13 (la prueba completa siembra la base de negocio, pero solo compara el estado, las entradas y las tablas sembradas: no ve lo que el batch escribe ni el correo; y el original no llego a conectar con su segunda base), R14 (pieza 1: la base de negocio con la libreria 2.0.0 y su repositorio; Spring Boot sigue igual; mvn test en verde; commit), R17 (en la organizacion nadie usa aun la 2.x; los micros toman la version del padre de la empresa), R6 (Java 21 y el CI, commit sin push), C1 y C2 (el driver y el STS, con push).
+AHORA: R19 (Copilot en rescate: la version de la libreria, del padre; y la base de Spring Batch con su test; 30 a 60 minutos). Despues R16 (el caso 20 en rojo). El push del migrado NO.
+Hecho: las dos PR, Sonar, el 70 (Spring Boot 4), -Cobertura, la prueba completa, el cierre, el 56, R4, R5 y R7 (el migrado no procesa: sus pasos de proceso y de correo solo escriben un log; lo puso asi el paso de paridad de rescate), R8 (el plan por piezas), R9 y R10 (la libreria: se usa la 2.0.0, la de Spring Boot 4; rescate tiene una sola clase de arranque), R11, R12 y R13 (la prueba completa siembra la base de negocio, pero solo compara el estado, las entradas y las tablas sembradas: no ve lo que el batch escribe ni el correo; y el original no llego a conectar con su segunda base), R14 (pieza 1: la base de negocio con la libreria 2.0.0 y su repositorio; Spring Boot sigue igual; mvn test en verde; commit), R17 (en la organizacion nadie usa aun la 2.x; los micros toman la version del padre de la empresa), R15 (la prueba del original ya ve el trabajo: en el caso 20 deja el correo en envios/ y cuatro ficheros de salida), R18 (el padre 2.2.0 fija la libreria en la 2.0.0), R6 (Java 21 y el CI, commit sin push), C1 y C2 (el driver y el STS, con push).
 
 == REPO DEL MIGRADO ==
-R15. Arreglar la prueba para que vea el trabajo del batch: en los dos lados, lo que el batch envia (SFTP y correo) a envios/; la segunda base del original en el H2; y las semillas del caso 20 del job mensual, que casen con sus ficheros de entrada (30 a 60 minutos; no toca rescate).
-Donde: Copilot, ventana NUEVA, en la carpeta que tiene los repos.
----
-No hagas commits en el repo del original y no deshagas el que hay. No hagas commits en ningun repo. No cambies nada en <carpeta de rescate> ni el src/main de ninguna carpeta.
-Contexto: la prueba local de la herramienta (prueba-local.ps1, en la carpeta que tiene paso.ps1) ejecuta el original y el migrado con un test de JUnit por lado (el arnes) y compara lo que dejan. Hoy no ve el trabajo del batch: el arnes no guarda lo que el batch envia, y en el original el segundo pool de conexiones falla contra el H2 ("Schema PUBLIC no encontrado"). Por eso los dos lados salen iguales sin haber hecho nada.
-Donde esta cada cosa: en la migracion-* mas reciente de <carpeta del migrado> que tenga prueba-local\arnes. Dentro, prueba-local\arnes\original y prueba-local\arnes\migrado (los ficheros del arnes de cada lado, con la misma ruta relativa que en su copia) y prueba-local\casos\<job>\<caso>\ (las entradas de cada caso: ficheros\, datos.sql y parametros.properties). En cada lanzamiento, la prueba copia el arnes y las entradas a las dos copias, <original>-prueba-local y <migrado>-prueba-local: lo que vale es lo de arnes\ y casos\, y ahi es donde cambias.
-1. Lee la especificacion del arnes, tareas\arnes-local.md de la herramienta, sobre todo "Lo de fuera, simulado" y "Formato de la salida" (envios/<n>-<tipo>.txt). Lee el arnes de los dos lados y el ultimo log del original en el caso 20 del job mensual (prueba-local\registros\mvn-*-original-*-caso-20.log).
-2. Arnes del original. (a) Que sus bases lleguen al mismo H2 donde se carga datos.sql, sin el error del esquema: busca la causa en su application-prueba-local.yml y en la configuracion de bases del original (esquema, url, init) y arreglala solo en el arnes. (b) Por cada cosa que el original envia fuera con su configuracion por defecto (el fichero por SFTP, el correo...), sustituye la clase de la libreria que abre la conexion (no una clase del batch) por una que guarde cada envio en target/prueba-local/<job>/<caso>/envios/<n>-<tipo>.txt, con el formato de la especificacion. El sustituto del correo que ya hay captura pero no guarda: que guarde.
-3. Arnes del migrado: lo mismo, traducido, para el codigo del ultimo commit de <carpeta de rescate>, sin cambiarlo. Ese commit trae la base de negocio con la libreria de doble ejecucion 2.0.0. Sus tests de src/test la apagan, porque su bloque de arranque de Oracle no casa con H2 en el modo de la base de negocio. En la prueba, el arnes del migrado trata esa libreria como el arnes del original trata la suya: si el del original la arranca contra el H2, el del migrado tambien (en el mismo modo de H2 que el original); si no se puede, dilo con el error exacto. Las dos bases del migrado van al mismo H2 donde se carga datos.sql, y se apaga lo que la libreria conecta fuera al arrancar (la cola de mensajes y el gestor de configuracion). Hoy el migrado aun no envia nada: pon los sustitutos de las mismas clases si su libreria ya esta en el classpath del migrado; si no esta, dilo y no inventes clases. Los mismos nombres de fichero y el mismo formato que en el original.
-4. Semillas del caso 20 del job mensual (prueba-local\casos\<job>\caso-20\datos.sql): que casen con sus ficheros de entrada, para que el original encuentre lo que busca y haga su trabajo. Las claves de los ficheros tienen que estar en las tablas que leen sus tres consultas. Una fila por rama: encuentra, no encuentra y producto especial. No cambies los ficheros de entrada ni los parametros. Valores inventados, como los que ya hay.
-5. Comprueba: copia tu arnes y el caso 20 a las dos copias y ejecuta mvn -q -o test-compile en cada una. En la copia del original, ejecuta mvn -o test -Dtest=PruebaLocalTest -Dsurefire.timeout=300 y mira que en target/prueba-local/<job>/caso-20/ haya envios/ y lo que el batch escribe. Si no los hay, corrige las semillas o el arnes y repite (tres veces como mucho).
-Comprobacion final: una tabla fichero cambiado | lado | que hace; la causa del error del esquema y como queda; que clase sustituyes en cada lado; y, en la copia del original, la lista de envios/ y de ficheros que deja el caso 20, con su estado.txt.
-Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
----
-Al acabar: la foto del final.
-
-R18. Si el padre de la empresa que usa rescate ya fija la version de la libreria de doble ejecucion, y cual (los micros la toman del padre; solo lee; sin IA; segundos; puede ir en otra ventana mientras Copilot sigue con R15).
-Donde: PowerShell, en la carpeta de rescate.
----
-& {
-  $ErrorActionPreference = 'Continue'
-  $orig = [xml](Get-Content -Raw -LiteralPath '<original>\pom.xml')
-  $props = @{}
-  foreach ($p in @($orig.SelectNodes("/*[local-name()='project']/*[local-name()='properties']/*"))) { $props[$p.LocalName] = $p.InnerText.Trim() }
-  $aid = ''
-  foreach ($d in @($orig.SelectNodes("//*[local-name()='dependency']"))) {
-    $v = [string]$d.SelectSingleNode("*[local-name()='version']").InnerText
-    if ($v -match '^\$\{(.+)\}$' -and $props.ContainsKey($Matches[1])) { $v = $props[$Matches[1]] }
-    if ($v.Trim() -eq '1.1.8') { $aid = $d.SelectSingleNode("*[local-name()='artifactId']").InnerText.Trim(); break }
-  }
-  if (-not $aid) { throw 'No encuentro en el pom del original la dependencia en la version 1.1.8.' }
-  $sal = Join-Path (Get-Location).Path 'target\effective-pom.xml'
-  New-Item -ItemType Directory -Force -Path (Split-Path $sal) | Out-Null
-  mvn -q -o help:effective-pom ('-Doutput=' + $sal)
-  if ($LASTEXITCODE -ne 0) {
-    '== Sin red no ha podido; lo intento con red. Si tarda mas de 2 minutos: Ctrl+C y mandame la foto.'
-    mvn -q help:effective-pom ('-Doutput=' + $sal)
-    if ($LASTEXITCODE -ne 0) { throw 'mvn help:effective-pom fallo: mandame la foto.' }
-  }
-  $x = [xml](Get-Content -Raw -LiteralPath $sal)
-  $q = "*[local-name()='artifactId']='" + $aid + "'"
-  $gest = @($x.SelectNodes("/*[local-name()='project']/*[local-name()='dependencyManagement']/*[local-name()='dependencies']/*[local-name()='dependency'][" + $q + "]"))
-  $usa = @($x.SelectNodes("/*[local-name()='project']/*[local-name()='dependencies']/*[local-name()='dependency'][" + $q + "]"))
-  $pa = $x.SelectSingleNode("/*[local-name()='project']/*[local-name()='parent']")
-  if ($pa) { '== Padre de rescate: ' + $pa.SelectSingleNode("*[local-name()='artifactId']").InnerText + ':' + $pa.SelectSingleNode("*[local-name()='version']").InnerText }
-  $sb = $x.SelectSingleNode("/*[local-name()='project']/*[local-name()='dependencyManagement']/*[local-name()='dependencies']/*[local-name()='dependency'][*[local-name()='artifactId']='spring-boot']/*[local-name()='version']")
-  if ($sb) { '== Spring Boot que fija el padre: ' + $sb.InnerText }
-  if ($gest.Count -eq 0) { '== El padre NO fija la version de la libreria.' }
-  foreach ($d in $gest) { '== El padre fija la libreria en: ' + $d.SelectSingleNode("*[local-name()='version']").InnerText }
-  foreach ($d in $usa) { '== Rescate usa: ' + $d.SelectSingleNode("*[local-name()='version']").InnerText }
-  $todas = @($x.SelectNodes("//*[local-name()='dependency'][*[local-name()='artifactId']='" + $aid + "']"))
-  '== Veces que sale en el pom efectivo: ' + $todas.Count
-}
----
-Al acabar: la foto entera.
-
-R19. La base de Spring Batch, declarada a proposito: que el JobRepository vaya a su base y el repositorio de negocio a la suya, con un test que lo compruebe con una URL de H2 distinta por base (20 a 40 minutos; despues de R15 y antes de R16).
+R19. La base de Spring Batch, declarada a proposito: que el JobRepository vaya a su base y el repositorio de negocio a la suya, con un test que lo compruebe con una URL de H2 distinta por base (30 a 60 minutos; antes de R16). Primero, la version de la libreria, del padre.
 Donde: Copilot, ventana NUEVA, en la carpeta de rescate.
 ---
-No hagas commits en el repo del original y no deshagas el que hay. En esta carpeta (rescate), un solo commit al final, y solo si mvn test sale en verde.
+No hagas commits en el repo del original y no deshagas el que hay. En esta carpeta (rescate), dos commits (el del punto 0 y el del final), cada uno solo si mvn test sale en verde.
 Contexto: el ultimo commit de esta carpeta (la pieza 1) anade la base de negocio con la libreria de doble ejecucion 2.0.0. Cuando hay DataSource declarados (por el batch o por la autoconfiguracion de una libreria), Spring Boot deja de crear el de spring.datasource.*, y Spring Batch puede acabar guardando sus tablas en una base de negocio. La prueba local no lo ve, porque alli todas las bases son el mismo H2.
+0. El padre de la empresa de esta carpeta (2.2.0) ya fija la libreria de doble ejecucion en la 2.0.0. Quita del pom la version explicita de esa dependencia (y su propiedad, si solo la usa ella), como hacen los micros que la usan. mvn dependency:tree tiene que seguir dando la 2.0.0 y la misma version de Spring Boot. mvn test en verde y un commit: "build(deps): take the business library version from the parent".
 1. Lee como lo hace <carpeta de la referencia> (la base de Spring Batch declarada con @Primary o con @BatchDataSource, y sus propiedades) y como lo hacia <original> (su base de Batch y su base de negocio). Mira tambien que DataSource declara en esta carpeta la autoconfiguracion de la libreria 2.0.0: sus clases y sus @Bean o, si no puedes leer su jar, el informe de condiciones de un test con debug=true.
-2. Primero el test, antes de cambiar nada: un test de contexto (@SpringBootTest) con una URL de H2 en memoria distinta por base: la de Batch y las dos de la libreria, cada una en el modo de H2 de su base real. La libreria, encendida como en el despliegue; la cola de mensajes y el gestor de configuracion, apagados. Comprueba que el DataSource que usa Spring Batch (el del JobRepository) es el de la URL de Batch, y que el NamedParameterJdbcTemplate del repositorio de negocio usa la de negocio. Correlo y apunta si falla y por que (por ejemplo, el JobRepository en una base de la libreria) o si ya pasa. Si con la libreria encendida el contexto no arranca contra H2, PARA: sin commit y sin tocar la libreria ni su configuracion, y dime el error exacto.
+2. Primero el test, antes de cambiar nada: un test de contexto (@SpringBootTest) con una URL de H2 en memoria distinta por base: la de Batch y las dos de la libreria, cada una en el modo de H2 de su base real. La libreria, encendida como en el despliegue; la cola de mensajes y el gestor de configuracion, apagados. Comprueba que el DataSource que usa Spring Batch (el del JobRepository) es el de la URL de Batch, y que el NamedParameterJdbcTemplate del repositorio de negocio usa la de negocio. Correlo y apunta si falla y por que (por ejemplo, el JobRepository en una base de la libreria) o si ya pasa. Si no arranca porque la libreria lanza contra H2 su SQL de arranque de Oracle, neutralizalo solo en src/test con las propiedades de la propia libreria (las de inicio de la conexion). Mira como lo resuelve el arnes ya arreglado del original: prueba-local\arnes\original, en la migracion-* mas reciente de <carpeta del migrado>. No declares en el test ningun DataSource @Primary: cambiaria justo lo que se comprueba. Si aun asi el contexto no arranca, PARA: sin el segundo commit y sin tocar src/main de la libreria ni su configuracion, y dime el error exacto.
 3. Despues, deja la base de Spring Batch declarada a proposito, como la referencia, con las propiedades que esta carpeta ya lee para ella, y la base de negocio solo para el repositorio de negocio. No cambies las consultas ni lo que hacen los jobs. El test tiene que pasar. Si ya pasaba antes, declarala igual, como la referencia.
-4. mvn test en verde, todo y no solo tu test. Un commit: "fix(datasource): declare the Spring Batch datasource explicitly".
-Comprobacion final: que DataSource declara la libreria; el resultado del test antes de tu cambio (falla y por que, o ya pasaba); como queda (fichero:linea); el resultado de mvn test (tests y fallos); y el hash del commit.
+4. mvn test en verde, todo y no solo tu test. El segundo commit: "fix(datasource): declare the Spring Batch datasource explicitly".
+Comprobacion final: lo que da mvn dependency:tree para la libreria y para Spring Boot despues del punto 0; que DataSource declara la libreria; el resultado del test antes de tu cambio (falla y por que, o ya pasaba); como queda (fichero:linea); el resultado de mvn test (tests y fallos); y el hash del commit.
 Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
 ---
 Al acabar: la foto del final. Si se para porque la libreria no arranca, mandamela igual: no la toques.

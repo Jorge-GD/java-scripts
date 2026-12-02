@@ -720,17 +720,24 @@ window.PLAN = {
    {
     "id": "base-batch",
     "tipo": "espera",
-    "texto": "Despues de R15, paso R19 (Copilot en rescate): la base de Spring Batch declarada a proposito y un test con una URL de H2 por base; si la libreria no arranca contra H2, parar y avisar al organizador."
+    "texto": "Ahora, paso R19 (Copilot en rescate): la base de Spring Batch declarada a proposito y un test con una URL de H2 por base; si la libreria no arranca contra H2, parar y avisar al organizador."
    },
    {
     "id": "padre-lib",
     "tipo": "espera",
-    "texto": "Ahora, paso R18 (PowerShell en rescate; segundos): si el padre de la empresa fija la version de la libreria, y cual."
+    "texto": "Hecho el 02-12 (R18): el padre 2.2.0 fija la libreria en la 2.0.0 (Spring Boot 4.0.8). Regla del organizador: quitar la version explicita (punto 0 de R19).",
+    "hecho": true
+   },
+   {
+    "id": "arnes-original",
+    "tipo": "espera",
+    "texto": "Hecho el 02-12 (R15, 54 min): arnes del original arreglado (el esquema en minusculas del segundo pool; un proxy que da SELECT 1 al SQL de arranque de Oracle de la libreria; el correo a envios/). Caso 20 del job mensual: COMPLETED, un correo con tres adjuntos y cuatro ficheros de salida. El arnes del migrado no se adapto: su copia era de antes de la pieza 1.",
+    "hecho": true
    },
    {
     "id": "arnes-envios",
     "tipo": "espera",
-    "texto": "Despues de R14 (orden del organizador: TDD de batch), R15 y R16: arreglar el arnes de la prueba en los dos lados para que guarde lo que el batch envia (SFTP y correo) en envios/, como pide la especificacion del arnes; comprobarlo con el script que cuenta los envios por lado, job y caso; semillas que casen con las entradas."
+    "texto": "Despues de R19, R16; si el migrado no arranca con la libreria, adaptar su arnes (como el del original) y repetir R16. Antes: arreglar el arnes de la prueba en los dos lados para que guarde lo que el batch envia (SFTP y correo) en envios/, como pide la especificacion del arnes; comprobarlo con el script que cuenta los envios por lado, job y caso; semillas que casen con las entradas."
    },
    {
     "id": "portar-negocio",
