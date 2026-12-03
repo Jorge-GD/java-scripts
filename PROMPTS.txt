@@ -1,5 +1,5 @@
 QUE TOCA AHORA (se rehace al publicar; los dos primeros son los activos: los demas, solo cuando los activos esperan algo largo)
-1. BATCH 1 (ls) [ACTIVO]: R47 (el 56: Copilot en la carpeta del migrado, solo lee) y, a la vez, R48 (el puerto de salud a 0 en el arnes de la prueba; segundos). Despues: R40 (push del migrado, a mano) y R41 (texto de la PR 7).
+1. BATCH 1 (ls) [ACTIVO]: R47 (el 56: Copilot en la carpeta del migrado, solo lee) y, a la vez, R48 (el puerto de salud a 0 en el arnes; segundos) y R49 (los tests de arranque con mutantes; unos 15 min). Despues: si R49 sale bien, R40 (push del migrado, a mano) y R41 (texto de la PR 7).
 2. BATCH 5 (le) [ACTIVO]: R35 (que es la PR 5 y donde esta cada carpeta; solo lee, segundos) y la foto. Al Copilot del arranque: "No tocar el repo real todavia". Despues, cuando te lo diga, R36 (los arreglos en rescate) y R37 (puerto 0 en el arnes). R34 cuando puedas.
 3. BATCH 2 (cl): ventana 1: R35, R4 y R6 seguidos. Ventana 3: R36 ya, si la ventana 1 sigue en R35 (si ya empezo R4, no); cuando empiece R4, R37 y despues R33 (antes de R6). Ventana 2: C9. Despues del cierre: R7 (el 56 cerrado), C4 si hace falta, R8 y R34. R9.
 4. BATCH 3 (ba): R41 (Copilot en rescate; unos minutos): el test de arranque con la construccion del main, que compruebe que no es web y con el puerto de salud a 0. Despues, R35 otra vez y R23 entero sin otra prueba a la vez. R34 (el cierre) NO todavia. El push del migrado NO.
@@ -115,7 +115,7 @@ Si el cierre para por un conflicto: abre una ventana nueva de Copilot en la carp
 TEXTO DE LA PR: ahora es el PROMPT 72 (arriba).
 
 BATCH 1 (ls)
-AHORA: R47 (el 56: Copilot en la carpeta del migrado, solo lee) y, a la vez, R48 (el puerto de salud a 0 en el arnes de la prueba; segundos). Despues: R40 (push del migrado, a mano) y R41 (texto de la PR 7).
+AHORA: R47 (el 56: Copilot en la carpeta del migrado, solo lee) y, a la vez, R48 (el puerto de salud a 0 en el arnes; segundos) y R49 (los tests de arranque con mutantes; unos 15 min). Despues: si R49 sale bien, R40 (push del migrado, a mano) y R41 (texto de la PR 7).
 Hecho: R39 (cierre: juntado en el migrado, 70a4ef6; respeta el configmap; los 6 avisos sin IA de siempre, base documental y correo, ya vistos en R25 a R31); C14 (el configmap ya estaba subido: d62f753 en origin, en la PR 1); R38 (72 min: 42 iguales, 0 distintos, 13 sin probar, como antes; sale con 1 porque rescate cambio durante la prueba: R44 se lanzo otra vez a la vez y anadio dos commits de tests); C13 (d62f753 en el configmap: la variable a true en cert, pre y pro; sin push); R46 (R44 no encontro ninguno de los tres fallos: no-web, listeners y DataSource ya iban como la referencia; anadio tests de arranque por perfil y cargo los datos de referencia de la base documental en la primera consulta, para que el contexto arranque sin ella; 16 tests en verde); R44 (58 min: tres commits en rescate, un test de arranque por perfil de job, la carga de datos de referencia de la base documental se hace despues del arranque y una comprobacion de listeners; el detalle, en R46); R45 (la variable nueva, env.batch-sftp-allow-..., false por defecto, va a true en cert, pre y pro; el generador del codigo de salida del migrado devolvia siempre 0 y ahora da 1 si el job no acaba COMPLETED; el main sale con 1 si falla al arrancar; tests de cada caso); R37 tercera vez (25 min: tres commits en rescate, SFTP, logs y codigo de salida; el detalle, en R45); R43 (PasoCarpetas con la carpeta de instrucciones de Copilot, copia guardada); R42 (el migrado ya sale con System.exit y un generador del codigo de salida, con tests; el original solo llamaba a SpringApplication.run y acababa con 0 aunque fallase: fallo del original para la PR; R37 compara los detalles con la referencia); R37 segunda vez (sin cambios: Copilot no pudo leer sus ficheros de instrucciones del perfil de usuario y paro); R37 (sin cambios: el texto decia 'solo' + 'leelo' de la referencia y la herramienta le quito la escritura a Copilot; se repite con el codigo de salida); R38 (antes de R37, sin sus cambios: 4 iguales, 0 distintos, 3 sin probar; se repite); R36 (0 marcadores de CI en todo el migrado: sus cd.yml estan fuera de una carpeta cd; la referencia enciende el SFTP y acepta claves desconocidas en sus tres entornos; al migrado le falta la conexion segura a los logs que tiene la referencia; dependencias: nada de la referencia falta en el migrado); C11 (sin cambios: el host del SFTP de pre y pro esta en el fichero cifrado del inventario; se queda en el Secret, como la referencia; sin push); R35 (con el SFTP encendido, el migrado exige al arrancar un fichero de hosts del servidor legible y el configmap no lo da: en pre no arranca; la referencia lo tiene apagado por defecto); R34 (0 marcadores en cd y .github, pero no hay carpeta cd); R33 (el cruce: nada sin valor por defecto queda sin origen; 43 claves de ficheros comunes, 21 del configmap en los tres entornos, 17 con su valor por defecto; el perfil local solo apaga cosas; el SFTP esta encendido por defecto y su fichero de hosts vacio); R32 (fallo del script: el alias ls tapo su funcion; lo unico valido: el original no tiene SFTP y el migrado si, con subida de ficheros y logs de cada job); R31 (correo igual que el viejo: encendido en el fichero comun, apagado solo en local, desvio vacio; el configmap no toca nada de eso); R30 (el migrado lee el desvio de dos claves de desarrollo, vacias por defecto; su clave de apagado vale 'apagado' si nadie la pone; en el original esa clave no tiene valor por defecto); R29 (los Secret casan con lo que lee el migrado; Batch en la base de arquitectura sin prefijo ni creacion, como la referencia; en pre el correo va a destinatarios de negocio sin desvio); R25 a R28 (que cambia cada job, base y correo, perfil, paridad y job de los tests; sin nada que arreglar); R16 tras el push (todos los checks en verde, Quality incluido); R23 (el push del migrado, aceptado: b9100ec..5c42c6b en la misma rama; su PR se actualiza sola); R18 tras el cierre (la misma tabla: solo 16 lineas .java mas); R22 (el cierre, 7 min: 4 commits juntados en la rama del migrado, cobertura 84,3 %, configmap respetado y 0 PENDIENTE; 6 avisos sin IA de la base y del correo para mirar antes de pre); R21 (la prueba completa en el ultimo commit de rescate, 43 min: 42 iguales, 0 distintos y 13 sin probar, como ayer); R24 (los 2 Bug que quedaban ya no estan en el codigo de rescate: la clase Data y el indice fijo desaparecieron en los lotes de R19); R20 (8 min: un commit con los 2 S881 del reader; mvn test 185 en verde; para el Bug de la clase Data no hay commit); R19 (Sonar en rescate: 19 de 23 arregladas en 44 min, compila y tests en verde; queda 1 Bug atascado, 2 Major que el modelo dejo y la clase de 31 campos); R18 (sin unidades JPA en ninguno de los dos; los dos FALTA de siempre, ya explicados en R6); en Sonar, el analisis del push: 12 Bug Major (campos que solo se usan como locales y un indice fijo), 3 Critical de complejidad, 20 Major, 0 Vulnerability; R17 (Quality falla por el quality gate de Sonar del push de las 23:42, sin excepcion; build y 185 tests bien); R16 (el log de Quality guardado; la referencia pasa Quality en development); el texto de las dos PR puesto con gh (R15 y C10); los textos de las dos PR (R14 y C9); los ID de CI del migrado como la referencia (R12, un commit; el configmap ya los tenia) y su push (R13); el trabajo del batch (R4 y R6: la logica esta); la prueba ve el trabajo (R9: 27 casos del original con envios); la Java del despliegue y .github (R5); el properties.env del migrado como la referencia (R10, un commit); la base de Batch en pre, pro y cert como la referencia (R11); los nombres entre configmap y migrado (R8); el push del configmap (C7); -Sonar, S3749, la prueba completa (0 distintos), el cierre y el 56.
 
 == REPO DEL MIGRADO ==
@@ -337,6 +337,97 @@ $mn = @($pt | Where-Object { $_ -like 'HEAD:src/main/*' }); if ($mn.Count) { $mn
 }
 ---
 Al acabar: la foto (las tres partes).
+
+R49. Los tests de arranque, con mutantes: ven un main web, un @Primary que falta y un listener propio hecho bean? (unos 15 min; mvn en una copia de rescate sin .git ni target, que se borra al acabar; rescate no cambia; puede ir a la vez que R47 y R48). Lo pide el organizador antes del push: en B2 y B3 el test no veia el main web porque se construia con .web(NONE) por su cuenta.
+Donde: PowerShell, en la carpeta java-scripts.
+---
+& {
+  $ErrorActionPreference = 'Continue'
+  $rescate = '<carpeta de rescate>'
+  if (-not (Test-Path -LiteralPath (Join-Path $rescate 'pom.xml'))) { throw 'No encuentro el pom.xml en la carpeta de rescate.' }
+  if (-not (Get-Command mvn -ErrorAction SilentlyContinue)) { throw 'No encuentro mvn.' }
+  $head = @(git -C $rescate log -1 --oneline); if ($LASTEXITCODE -ne 0) { throw 'git fallo' }
+  $sucio = @(git -C $rescate status --short); if ($LASTEXITCODE -ne 0) { throw 'git fallo' }
+  '== Rescate en ' + ($head -join '') + '; cambios sin commit: ' + $sucio.Count
+  $tests = @(Get-ChildItem -LiteralPath (Join-Path $rescate 'src\test\java') -Recurse -File -Filter '*Test.java' | Where-Object { $_.BaseName -cmatch '(Startup|Context)\w*Test$' -and ([IO.File]::ReadAllText($_.FullName) -cmatch 'SpringApplication|SpringBootTest|ContextRunner') })
+  if ($tests.Count -eq 0) { throw 'No encuentro tests de arranque (con Startup o Context en el nombre).' }
+  foreach ($tf in $tests) {
+    '== Test ' + $tf.BaseName + ': como arranca'
+    $n = 0; $vistas = @()
+    foreach ($l in @(Get-Content -LiteralPath $tf.FullName)) { $n++; if ($l -cmatch 'WebApplicationType|web-application-type|\.web\(|SpringApplicationBuilder|new SpringApplication|Application\.\w+\(|ContextRunner|exclude|Mock|enabled\W+false|Primary|management\.server') { $t = $l.Trim(); if ($t.Length -gt 120) { $t = $t.Substring(0, 120) }; $vistas += ('{0,4}: {1}' -f $n, $t) } }
+    $vistas | Select-Object -First 10
+  }
+  $lista = ($tests | ForEach-Object { $_.BaseName }) -join ','
+  '== Donde elige src/main que no es web'
+  Get-ChildItem -LiteralPath (Join-Path $rescate 'src\main') -Recurse -File | Where-Object { $_.Extension -in '.java', '.yml', '.yaml', '.properties' } | Select-String -Pattern 'WebApplicationType|web-application-type' | ForEach-Object { '  ' + $_.Path.Substring($rescate.Length + 1) + ':' + $_.LineNumber + ': ' + $_.Line.Trim() }
+  $logs = Join-Path (Get-Location).Path 'resultados\B1-ls'
+  $copia = Join-Path (Split-Path -Parent $rescate) ((Split-Path -Leaf $rescate) + '-mutantes')
+  $marca = Join-Path $copia 'copia-de-R49.txt'
+  if (Test-Path -LiteralPath $copia) {
+    if (-not (Test-Path -LiteralPath $marca)) { throw ('Ya existe ' + $copia + ' y no es de este paso: mira que es antes de seguir.') }
+    Remove-Item -LiteralPath $copia -Recurse -Force -ErrorAction Stop
+  }
+  New-Item -ItemType Directory -Path $copia -ErrorAction Stop | Out-Null
+  Set-Content -LiteralPath $marca -Value 'Copia de R49. Se borra al acabar.' -ErrorAction Stop
+  $res = @()
+  try {
+    Get-ChildItem -LiteralPath $rescate -Force | Where-Object { $_.Name -notin 'target', '.git' -and $_.Name -notlike 'migracion-*' } | Copy-Item -Destination $copia -Recurse -Force -ErrorAction Stop
+    $utf8 = New-Object System.Text.UTF8Encoding($false)
+    $guardados = @{}
+    $fuentes = @(Get-ChildItem -LiteralPath (Join-Path $copia 'src\main') -Recurse -File | Where-Object { $_.Extension -in '.java', '.yml', '.yaml', '.properties' })
+    $java = @($fuentes | Where-Object { $_.Extension -eq '.java' })
+    $mutar = { param($f, $patron, $nuevo, $veces) if (-not $guardados.ContainsKey($f.FullName)) { $guardados[$f.FullName] = [IO.File]::ReadAllBytes($f.FullName) }; $t = [IO.File]::ReadAllText($f.FullName); [IO.File]::WriteAllText($f.FullName, ([regex]::new($patron)).Replace($t, $nuevo, $veces), $utf8) }
+    $casos = @(
+      @{ n = 'Sin mutante'; debe = 'PASA'; f = { 'nada' } },
+      @{ n = 'a) el main en modo web'; debe = 'FALLA'; f = {
+          $h = @()
+          foreach ($f in @($java | Where-Object { [IO.File]::ReadAllText($_.FullName) -cmatch 'WebApplicationType\.NONE' })) { & $mutar $f 'WebApplicationType\.NONE' 'WebApplicationType.SERVLET' -1; $h += ('NONE a SERVLET en ' + $f.Name) }
+          foreach ($f in @($fuentes | Where-Object { $_.Extension -ne '.java' -and [IO.File]::ReadAllText($_.FullName) -match '(?i)web-application-type\s*[:=]\s*none' })) { & $mutar $f '(?i)(web-application-type\s*[:=]\s*)none' '${1}servlet' -1; $h += ('none a servlet en ' + $f.Name) }
+          return ($h -join ', ') } },
+      @{ n = 'b) sin @Primary'; debe = 'FALLA'; f = {
+          $fs = @($java | Where-Object { [IO.File]::ReadAllText($_.FullName) -cmatch '@Primary\b' })
+          foreach ($f in $fs) { & $mutar $f '@Primary\b\s*' '' -1 }
+          return (($fs | ForEach-Object { '@Primary fuera en ' + $_.Name }) -join ', ') } },
+      @{ n = 'c) @Component en los listeners propios'; debe = 'FALLA'; f = {
+          $h = @()
+          foreach ($f in $java) {
+            $t = [IO.File]::ReadAllText($f.FullName)
+            if ($t -cmatch '@(Component|Service|Configuration|Repository)\b') { continue }
+            if ($t -cmatch '(?m)^(public\s+)?(final\s+)?class\s+\w+[^{]*\b(Job|Step|Chunk|Item|Skip)\w*Listener\b') { & $mutar $f '(?m)^(?=(public\s+)?(final\s+)?class\s)' "@org.springframework.stereotype.Component`n" 1; $h += $f.Name }
+          }
+          if ($h.Count -gt 0) { return ('@Component en ' + ($h -join ', ')) }
+          return '' } }
+    )
+    $i = 0
+    foreach ($c in $casos) {
+      $i++
+      foreach ($k in @($guardados.Keys)) { [IO.File]::WriteAllBytes($k, $guardados[$k]) }
+      $guardados.Clear()
+      $hecho = & $c.f
+      if (-not $hecho) { '== ' + $c.n + ': no encuentro donde hacerlo; no lo pruebo.'; $res += ($c.n + ': sin probar'); continue }
+      $ini = Get-Date
+      $out = @(& mvn -B -f (Join-Path $copia 'pom.xml') test "-Dtest=$lista" '-Dsurefire.failIfNoSpecifiedTests=false' 2>&1 | ForEach-Object { "$_" })
+      $rc = $LASTEXITCODE
+      if (Test-Path -LiteralPath $logs) { [IO.File]::WriteAllLines((Join-Path $logs ('R49-mvn-' + $i + '.txt')), [string[]]$out, $utf8) }
+      $bind = (@($out | Where-Object { $_ -match 'BindException|Address already in use' }).Count -gt 0)
+      if (@($out | Where-Object { $_ -match 'COMPILATION ERROR' }).Count -gt 0) { $r = 'NO COMPILA' } elseif ($rc -eq 0) { $r = 'PASA' } elseif (@($out | Where-Object { $_ -match 'Tests run:' }).Count -eq 0) { $r = 'NO LLEGA A LOS TESTS' } else { $r = 'FALLA' }
+      $ok = 'MAL'; if ($r -eq $c.debe -and -not $bind) { $ok = 'bien' }
+      $extra = ''; if ($bind) { $extra = ' (sale BindException: no cuenta; repitelo sin otra prueba ni mvn a la vez)' }
+      '== ' + $c.n + ' (' + $hecho + '): el test ' + $r + '; tiene que salir ' + $c.debe + ': ' + $ok + $extra + ' [' + [int]((Get-Date) - $ini).TotalMinutes + ' min]'
+      $out | Where-Object { $_ -match '<<< (FAILURE|ERROR)|Caused by|Exception:|expected' } | Select-Object -First 5 | ForEach-Object { $t = $_.Trim(); if ($t.Length -gt 160) { $t = $t.Substring(0, 160) }; '   ' + $t }
+      $out | Where-Object { $_ -match 'Tests run:' } | Select-Object -Last 1 | ForEach-Object { '   ' + $_.Trim() }
+      $res += ($c.n + ': ' + $ok)
+    }
+  }
+  finally {
+    try { Remove-Item -LiteralPath $copia -Recurse -Force -ErrorAction Stop; '== Copia borrada.' } catch { '== No he podido borrar la copia; borrala a mano: ' + $copia }
+  }
+  '== RESULTADO: ' + ($res -join ' | ')
+  $global:LASTEXITCODE = 0
+}
+---
+Mientras corre: no lances otra prueba ni otro mvn (R47 y R48 si pueden ir a la vez).
+Al acabar: la foto del final, desde 'Rescate en' hasta 'RESULTADO'. Si algun caso sale MAL, el test no vale: antes del push se arregla en rescate y va otro cierre.
 
 R40. El push del migrado a la rama de la PR 7 (despues de R47 limpio; lo haces tu, a mano). La PR se actualiza sola y vuelven a pasar los checks: R16 unos 20 min despues.
 Donde: PowerShell, en la carpeta del migrado.
