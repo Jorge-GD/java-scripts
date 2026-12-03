@@ -671,7 +671,7 @@ window.PLAN = {
    {
     "id": "puerto-tests-b2",
     "tipo": "espera",
-    "texto": "Despues del cierre: el puerto de salud a 0 en los tests de contexto entero (BATCH 2, paso R37; commit en src/test) y los mutantes otra vez (R33)."
+    "texto": "Despues del cierre: el puerto de salud a 0 y el test de arranque con los interruptores de pre (BATCH 2, paso R37; commit en src/test) y los mutantes otra vez (R33)."
    },
    {
     "id": "p56-3",
