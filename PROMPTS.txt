@@ -1087,7 +1087,7 @@ Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un 
 Al acabar: la foto. Despues, R4 y R6 seguidos y, a la vez que R4, R33 otra vez (el mutante b tiene que salir bien).
 
 R36. El puerto de salud a 0 en el arnes del migrado de la prueba en local (PowerShell; segundos; antes de que empiece R4; si R4 ya ha empezado, no lo lances).
-Donde: PowerShell, en java-scripts. Cambia solo el application-prueba-local.yml de arnes\migrado (con respaldo al lado); no toca rescate, src/main ni el configmap.
+Donde: PowerShell, en la carpeta java-scripts. Cambia solo el application-prueba-local.yml del arnes del migrado (con respaldo al lado); no toca rescate, src/main ni el configmap.
 ---
 & {
   # Pone el puerto del servidor de salud de la libreria de la plataforma a 0 (un puerto libre) solo en el arnes del migrado de la prueba en local, con respaldo. No toca rescate, src/main ni el configmap.
