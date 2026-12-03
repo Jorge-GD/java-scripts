@@ -708,7 +708,7 @@ window.PLAN = {
    {
     "id": "topics-cert-b2",
     "tipo": "espera",
-    "texto": "A la vez: los topics de logs de cert como la referencia (BATCH 2, paso C11; commit en el configmap) y su push (C4).",
+    "texto": "A la vez: los topics de logs de cert como la referencia (BATCH 2, paso C11; commit en el configmap), R41 para ver todos los ficheros de cada entorno y el push (C4).",
     "aLaVez": true
    },
    {
@@ -1384,6 +1384,11 @@ window.PLAN = {
     "id": "c5",
     "tipo": "espera",
     "texto": "C5: Copilot en el configmap, despues de C2: SFTP, logs en los tres entornos y bases de negocio como la referencia."
+   },
+   {
+    "id": "c6",
+    "tipo": "espera",
+    "texto": "C6, despues de C5: las variables que lee el migrado en cada entorno del configmap (solo lee, sin Copilot)."
    },
    {
     "id": "push-configmap",
