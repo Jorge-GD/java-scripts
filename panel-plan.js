@@ -361,13 +361,13 @@ window.PLAN = {
    {
     "id": "arreglos-r50",
     "tipo": "espera",
-    "texto": "Hecho el 03-12 (R50, 71 min): un commit, la construccion no web del main en un solo sitio.",
+    "texto": "Hecho el 03-12 (R50 y R51): tres commits: los tests arrancan como el main, el bean de ficheros con el SFTP encendido y el borrado de informes leido de una variable.",
     "hecho": true
    },
    {
-    "id": "informe-r51",
+    "id": "mutantes-2",
     "tipo": "espera",
-    "texto": "Ahora: R51 (lo que dejo R50). Despues: R49 otra vez, la variable en el configmap, prueba completa, cierre, el 56 y push.",
+    "texto": "Ahora: R52 (lo que falta de R50), R49 otra vez y C15 (la variable del borrado en el configmap). Despues: prueba completa, cierre, el 56 y los dos push.",
     "aLaVez": true
    },
    {
