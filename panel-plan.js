@@ -660,25 +660,33 @@ window.PLAN = {
     "id": "prueba-7",
     "tipo": "comando",
     "comando": "prueba",
-    "nota": "Ahora: la prueba completa con R35 (BATCH 2, paso R4); el cierre va seguido."
+    "hecho": true,
+    "nota": "Hecha el 03-12: 25 de 25 iguales con R35 (65 min)."
    },
    {
     "id": "cierre-7",
     "tipo": "comando",
     "comando": "cierre",
-    "nota": "Seguido de la prueba (BATCH 2, paso R6)."
+    "hecho": true,
+    "nota": "Hecho el 03-12: junta el commit de R35; cobertura 88,9 %."
+   },
+   {
+    "id": "pr-cm-texto-b2",
+    "tipo": "espera",
+    "texto": "A la vez: el texto de C9 a la PR 1 del configmap (BATCH 2, paso C10 y gh pr edit, lo tecleas tu).",
+    "aLaVez": true
    },
    {
     "id": "puerto-tests-b2",
     "tipo": "espera",
-    "texto": "Despues del cierre: el puerto de salud a 0 y el test de arranque con los interruptores de pre (BATCH 2, paso R37; commit en src/test) y los mutantes otra vez (R33)."
+    "texto": "Ahora: el puerto de salud a 0 y el test de arranque con los interruptores de pre (BATCH 2, paso R37; commit en src/test) y los mutantes otra vez (R33)."
    },
    {
     "id": "p56-3",
     "tipo": "prompt",
     "prompt": "56",
     "aLaVez": true,
-    "nota": "Despues del cierre: el 56 cerrado a los commits desde el 56 del 02-12; lo que no sea codigo del migrado va a la PR (BATCH 2, paso R7)."
+    "nota": "Ahora, a la vez que R37: el 56 cerrado a los commits desde el 56 del 02-12; lo que no sea codigo del migrado va a la PR (BATCH 2, paso R7)."
    },
    {
     "id": "cierre-8",
