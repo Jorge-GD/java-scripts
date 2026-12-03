@@ -980,12 +980,13 @@ window.PLAN = {
    {
     "id": "arranque-real",
     "tipo": "espera",
-    "texto": "Ahora, R32 (Copilot en rescate): regla de INICIO \"Arranque real del jar\" (lo vio B5): el main no web, los listeners propios frente a los de la plataforma y el DataSource @Primary, frente a la referencia; un test que arranque el contexto como el main, sin el perfil ni las exclusiones del arnes, rojo antes del arreglo. A la vez, el paso del configmap."
+    "texto": "Hecho el 03-12 (R32, 25 min, 699a6dd): el main ya era no web, los listeners no chocan y la base de Spring Batch es @Primary con las demas por @Qualifier, como pide la regla. Test nuevo que arranca el contexto como el main, sin perfil ni sustitutos; no fallaba, asi que no hubo arreglo. mvn test: 110 tests, 0 fallos.",
+    "hecho": true
    },
    {
     "id": "prueba-completa-2",
     "tipo": "espera",
-    "texto": "Despues de R32, R23 otra vez: la prueba completa sobre el ultimo commit."
+    "texto": "Ahora, R23 (la prueba completa sobre el codigo final) y R33 (trabajo del batch, segundos) a la vez. Despues, R34 (el cierre), un 56 y los push."
    },
    {
     "id": "portar-negocio",
@@ -1006,7 +1007,8 @@ window.PLAN = {
    {
     "id": "configmap-bases",
     "tipo": "espera",
-    "texto": "R31 hecho el 03-12 (9cb8cbc, 109 tests): el puente de las claves env.* hacia cada base y el correo. Ahora, C3 en el configmap (como C5 de B2), a la vez que R32. Regla: regla de INICIO \"Mas de una base de negocio\". El migrado tiene la base de Batch, las dos de la libreria y la del correo: claves de cada una en pre, cert y pro (la URL del inventario o del original), usuario y clave en un Secret por base. El 66 deja solo una y sin las demas el job no arranca en pre; la prueba local no lo ve. Antes, en rescate: cada base con su puente de env.* a su prefijo en src/main/resources y un test (en B2 solo lo tenia la de Batch; si el configmap marca sobra en esas claves, suele faltar el puente)."
+    "texto": "Hecho el 03-12: R31 (9cb8cbc, puente env.* con test) y C3 (7adb641 en el configmap: 27 claves y referencias a Secret por entorno; PENDIENTE: pre 0, cert 4, pro 0). La plataforma tiene que crear tres Secret: las dos bases de la libreria y la de los destinatarios. Push del configmap despues del cierre.",
+    "hecho": true
    },
    {
     "id": "ci-ids",

@@ -2,7 +2,7 @@ QUE TOCA AHORA (se rehace al publicar; los dos primeros son los activos: los dem
 1. BATCH 1 (ls) [ACTIVO]: R44 (Copilot en rescate: arranque real del jar) y, a la vez, R45 (lo que dejo R37; solo lee). Despues, uno detras de otro: R38 (prueba rapida, otra vez), R39 (cierre), R40 (push) y R41 (texto de la PR); y la variable nueva en el configmap.
 2. BATCH 5 (le) [ACTIVO]: R35 (que es la PR 5 y donde esta cada carpeta; solo lee, segundos) y la foto. Al Copilot del arranque: "No tocar el repo real todavia". Despues, cuando te lo diga, R36 (los arreglos en rescate). R34 cuando puedas.
 3. BATCH 2 (cl): R29 y R30 seguidos en una ventana (.\paso.ps1 2 R29; .\paso.ps1 2 R30; unos 40 min) y, a la vez en otra, C8 y C4 en el configmap. Despues: R4 si R29 o R30 cambian src/main; R6. Despues: R8 push del migrado; el PROMPT 72 de las dos PR. R9.
-4. BATCH 3 (ba): R32 (que el jar arranque como en el pod; Copilot en rescate; unos 30 minutos) y C3 (las claves de cada base en el configmap; Copilot en el configmap; unos 20 minutos), a la vez. R23 al final, cuando acaben los dos. El push del migrado NO.
+4. BATCH 3 (ba): R23 (la prueba completa sobre el codigo final; 60 a 90 minutos) y R33 (segundos; no cambia nada), a la vez. Despues, R34 (el cierre). El push del migrado NO.
 5. BATCH 4 (cs): R2 y, a la vez, R10. Listo para push: mvn test en verde, la prueba completa sin diferencias sin explicar y el configmap sin PENDIENTE en pre y pro.
 
 
@@ -945,8 +945,8 @@ Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un 
 Al acabar: la foto. Si pre o pro no quedan en 0, mandamela antes de R7.
 
 BATCH 3 (ba)
-AHORA: R32 (que el jar arranque como en el pod; Copilot en rescate; unos 30 minutos) y C3 (las claves de cada base en el configmap; Copilot en el configmap; unos 20 minutos), a la vez. R23 al final, cuando acaben los dos. El push del migrado NO.
-Hecho: las dos PR, Sonar, el 70 (Spring Boot 4), -Cobertura, la prueba completa, el cierre, el 56, R4, R5 y R7 (el migrado no procesa: sus pasos de proceso y de correo solo escriben un log; lo puso asi el paso de paridad de rescate), R8 (el plan por piezas), R9 y R10 (la libreria: se usa la 2.0.0, la de Spring Boot 4; rescate tiene una sola clase de arranque), R11, R12 y R13 (la prueba completa siembra la base de negocio, pero solo compara el estado, las entradas y las tablas sembradas: no ve lo que el batch escribe ni el correo; y el original no llego a conectar con su segunda base), R14 (pieza 1: la base de negocio con la libreria 2.0.0 y su repositorio; Spring Boot sigue igual; mvn test en verde; commit), R17 (en la organizacion nadie usa aun la 2.x; los micros toman la version del padre de la empresa), R15 (la prueba del original ya ve el trabajo: en el caso 20 deja el correo en envios/ y cuatro ficheros de salida), R18 (el padre 2.2.0 fija la libreria en la 2.0.0), R19 (la version de la libreria, del padre; y la base de Spring Batch separada de la de negocio: antes el JobRepository escribia en la base de negocio; con su test; 81 tests en verde; dos commits), R16 (caso 20: el original acaba bien, con un correo y 7 ficheros, igual las dos veces; el migrado no arranca: UnsatisfiedDependencyException), R20 (el migrado arranca en la prueba: su arnes excluia una configuracion que la libreria necesita), R16 otra vez (el rojo bueno: el migrado acaba bien, pero sin el correo y sin los 4 ficheros de salida), R21 (pieza 2: el proceso; los 4 ficheros del caso 20 salen iguales que los del original, byte a byte; 91 tests en verde; commit), R22 (pieza 3: el correo, con su base aislada y el sustituto del correo en el arnes del migrado; 98 tests en verde), R16 con las tres piezas (IGUAL: el caso 20 del migrado acaba bien, con el mismo correo y los mismos 7 ficheros que el original), R24 (la prueba y el arranque lanzan los mismos dos jobs, por su nombre de bean; pero hay otra definicion de cada uno con el mismo nombre de job y un job de ejemplo de la plantilla), R25 (un solo job por ruta: las clases de job no son beans, las llama el bean de cada job; sobra el job de ejemplo de la plantilla), R26 (paso a paso: el flujo, el proceso, el correo, los listeners y la eleccion del job, iguales; distinto: el error 2A del diario, mayusculas en los nombres, errores que el original se traga, la limpieza de logs, los saltos de linea y la salida sin argumentos; sobra el job de ejemplo), R23 (la prueba completa: 38 casos, 31 iguales, 0 distintos y 7 sin probar porque necesitan provocar un fallo de fuera; los dos arneses sin tocar; el mismo correo y los mismos 77 ficheros en los dos lados), R27 (como el original: el error 2A del diario, las mayusculas, los errores de E/S que se traga, los saltos de linea de la plataforma y la salida sin argumentos; quitado el job de ejemplo; 104 tests en verde), R28 (el Java del original acaba con 0 aunque el job falle; faltaba ver el resto de sus scripts), R29 (los scripts del original esperaban un error de Java si el job fallaba; la referencia acaba con 1 si el job no acaba COMPLETED), R30 (el codigo de salida como la referencia; 108 tests), R31 (el puente de las claves env.* hacia cada base y el correo; 109 tests), R6 (Java 21 y el CI, commit sin push), C1 y C2 (el driver y el STS, con push).
+AHORA: R23 (la prueba completa sobre el codigo final; 60 a 90 minutos) y R33 (segundos; no cambia nada), a la vez. Despues, R34 (el cierre). El push del migrado NO.
+Hecho: las dos PR, Sonar, el 70 (Spring Boot 4), -Cobertura, la prueba completa, el cierre, el 56, R4, R5 y R7 (el migrado no procesa: sus pasos de proceso y de correo solo escriben un log; lo puso asi el paso de paridad de rescate), R8 (el plan por piezas), R9 y R10 (la libreria: se usa la 2.0.0, la de Spring Boot 4; rescate tiene una sola clase de arranque), R11, R12 y R13 (la prueba completa siembra la base de negocio, pero solo compara el estado, las entradas y las tablas sembradas: no ve lo que el batch escribe ni el correo; y el original no llego a conectar con su segunda base), R14 (pieza 1: la base de negocio con la libreria 2.0.0 y su repositorio; Spring Boot sigue igual; mvn test en verde; commit), R17 (en la organizacion nadie usa aun la 2.x; los micros toman la version del padre de la empresa), R15 (la prueba del original ya ve el trabajo: en el caso 20 deja el correo en envios/ y cuatro ficheros de salida), R18 (el padre 2.2.0 fija la libreria en la 2.0.0), R19 (la version de la libreria, del padre; y la base de Spring Batch separada de la de negocio: antes el JobRepository escribia en la base de negocio; con su test; 81 tests en verde; dos commits), R16 (caso 20: el original acaba bien, con un correo y 7 ficheros, igual las dos veces; el migrado no arranca: UnsatisfiedDependencyException), R20 (el migrado arranca en la prueba: su arnes excluia una configuracion que la libreria necesita), R16 otra vez (el rojo bueno: el migrado acaba bien, pero sin el correo y sin los 4 ficheros de salida), R21 (pieza 2: el proceso; los 4 ficheros del caso 20 salen iguales que los del original, byte a byte; 91 tests en verde; commit), R22 (pieza 3: el correo, con su base aislada y el sustituto del correo en el arnes del migrado; 98 tests en verde), R16 con las tres piezas (IGUAL: el caso 20 del migrado acaba bien, con el mismo correo y los mismos 7 ficheros que el original), R24 (la prueba y el arranque lanzan los mismos dos jobs, por su nombre de bean; pero hay otra definicion de cada uno con el mismo nombre de job y un job de ejemplo de la plantilla), R25 (un solo job por ruta: las clases de job no son beans, las llama el bean de cada job; sobra el job de ejemplo de la plantilla), R26 (paso a paso: el flujo, el proceso, el correo, los listeners y la eleccion del job, iguales; distinto: el error 2A del diario, mayusculas en los nombres, errores que el original se traga, la limpieza de logs, los saltos de linea y la salida sin argumentos; sobra el job de ejemplo), R23 (la prueba completa: 38 casos, 31 iguales, 0 distintos y 7 sin probar porque necesitan provocar un fallo de fuera; los dos arneses sin tocar; el mismo correo y los mismos 77 ficheros en los dos lados), R27 (como el original: el error 2A del diario, las mayusculas, los errores de E/S que se traga, los saltos de linea de la plataforma y la salida sin argumentos; quitado el job de ejemplo; 104 tests en verde), R28 (el Java del original acaba con 0 aunque el job falle; faltaba ver el resto de sus scripts), R29 (los scripts del original esperaban un error de Java si el job fallaba; la referencia acaba con 1 si el job no acaba COMPLETED), R30 (el codigo de salida como la referencia; 108 tests), R31 (el puente de las claves env.* hacia cada base y el correo; 109 tests), R32 (el jar arranca como en el pod: no fallaba nada; test nuevo; 110 tests), C3 (las claves de cada base en el configmap: pre y pro sin PENDIENTE, cert con 4), R6 (Java 21 y el CI, commit sin push), C1 y C2 (el driver y el STS, con push).
 
 == REPO DEL MIGRADO ==
 R16. El caso 20 del job mensual con la prueba arreglada: compara el original y el migrado. Antes de las piezas 2 y 3 salia DISTINTO; con las tres piezas tiene que salir IGUAL (unos minutos).
@@ -1013,42 +1013,47 @@ Donde: PowerShell, en la carpeta java-scripts.
 }
 ---
 Mientras corre: nada de Copilot ni de git en la carpeta de rescate. Si la prueba pregunta si llama a Copilot para escribir otra vez un arnes, contesta que no y mandame la foto. Si pregunta si prepara con la IA unos casos sin probar, contesta que si.
-Al acabar: la foto del final (dos si no cabe).
+Al acabar: la foto del final (dos si no cabe). Despues, si no sale ningun distinto sin explicar, R34 (el cierre).
 
-R32. Que el jar arranque como en el pod: el main no web, los listeners propios y el DataSource principal, frente a la referencia, con un test que arranque el contexto como el main (Copilot; unos 30 minutos; despues de R31).
-Donde: Copilot, ventana NUEVA, en la carpeta de rescate.
+R33. Lo que hace trabajo de verdad (datos, lectores, escritores, correo, SFTP), contado en el original y en el migrado (segundos; no cambia nada; a la vez que R23).
+Donde: PowerShell, en la carpeta java-scripts.
 ---
-No hagas commits en el repo del original y no deshagas el que hay. En esta carpeta (rescate), un solo commit al final, y solo si mvn test sale en verde.
-Contexto: ni mvn test ni la prueba local arrancan la aplicacion como el pod, porque el arnes y los tests cambian beans y quitan autoconfiguraciones. En otro batch, el jar real no arrancaba por tres fallos que no vio ningun test:
-a. el main no decia que no es web y levantaba un servidor;
-b. listeners propios con @Component chocaban con los que da la autoconfiguracion de Batch de la plataforma ("expected single matching bean but found 2");
-c. con dos DataSource y ninguno @Primary, Spring Boot no crea EntityManagerFactoryBuilder y la configuracion que lo pide no arranca.
-Este migrado tiene varias bases (Spring Batch, las de la libreria y la de los destinatarios del correo): mira sobre todo el c.
-1. Compara con <carpeta de la referencia>, con fichero:linea en los dos lados: el main y el tipo de aplicacion (WebApplicationType.NONE o spring.main.web-application-type=none); los beans con @Component o @Bean de tipos que tambien da la autoconfiguracion de Batch de la plataforma o la libreria (listeners de job y de paso, JobRepository, el lanzador de jobs y parecidos); que DataSource es @Primary, y quien pide un DataSource, un JdbcTemplate o un EntityManagerFactoryBuilder sin @Qualifier.
-2. Primero el test: arranca el contexto con la clase de la aplicacion y las mismas opciones que el main (si el main usa un builder o fija opciones, las mismas), sin llamar a System.exit y sin lanzar el job. Sin el perfil de la prueba local, sin las exclusiones del arnes y sin beans sustitutos. Solo las claves env.* del configmap, con valores de prueba y las bases en H2. Lo que solo falla porque es local (el SQL de arranque de Oracle de la libreria contra H2, los clientes de la cola y del gestor de configuracion), apagalo con propiedades en el test, como los demas tests, y dilo; nada mas. Comprueba que arranca, que no es web y que cada base esta en su DataSource. Correlo y apunta el error. Si no falla, dilo y no cambies nada del punto 3 que no tenga un test que falle.
-3. Arregla lo que falle como la referencia: el main no web; los listeners propios que dupliquen los de la plataforma, fuera, o registrados una sola vez si hacen trabajo del original (sin cambiar lo que hace el job); el DataSource @Primary en la misma base que la referencia, y los demas con su @Qualifier.
-4. mvn test en verde, todo, incluido el test de aislamiento de las bases (las filas de Spring Batch van a su base). Un commit: "fix(boot): the application starts like the pod (non web, platform listeners, primary DataSource), with a test".
-Comprobacion final: una tabla punto (a, b, c) | referencia fichero:linea | migrado antes fichero:linea | fallaba en el test (si o no, con el error en una linea) | arreglo fichero:linea. Despues, lo que se apago en el test y por que; el resultado de mvn test (tests y fallos); y el hash del commit.
-Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
+& {
+  # Solo lee. Cuenta, en src\main del original y del migrado, lo que hace trabajo de verdad (acceso a datos, lectores, escritores).
+  # Si el migrado tiene mucho menos que el original, puede faltar logica: no se hace push hasta mirarlo (B3, 01-12).
+  $lados = [ordered]@{ original = '<original>'; migrado = '<migrado>' }
+  $pat = '@SpringBootApplication|@EnableJpaRepositories|JdbcTemplate|NamedParameterJdbcTemplate|@Repository|JpaRepository|CrudRepository|EntityManagerFactory|\bEntityManager\b|@Query|DataSource|ItemReader|ItemProcessor|ItemWriter|\bSELECT\b|\bINSERT\b|\bUPDATE\b|\bDELETE\b|MERGE INTO|JavaMailSender|MimeMessage|ChannelSftp|RestTemplate|WebClient|RestClient'
+  $tabla = @{}
+  foreach ($l in $lados.Keys) {
+    $raiz = Join-Path $lados[$l] 'src\main'
+    if (-not (Test-Path -LiteralPath $raiz)) { throw "No existe $raiz" }
+    $fs = @(Get-ChildItem -LiteralPath $raiz -Recurse -File | Where-Object { $_.Extension -in '.java', '.xml', '.sql' })
+    $lineas = 0; foreach ($f in $fs) { if ($f.Extension -eq '.java') { $lineas += @(Get-Content -LiteralPath $f.FullName).Count } }
+    $tabla["(lineas .java)|$l"] = $lineas
+    foreach ($m in @($fs | Select-String -Pattern $pat -AllMatches -CaseSensitive | ForEach-Object { $_.Matches })) { $k = "$($m.Value)|$l"; $tabla[$k] = 1 + [int]$tabla[$k] }
+  }
+  $nombres = @($tabla.Keys | ForEach-Object { $_.Split('|')[0] } | Sort-Object -Unique)
+  '{0,-28} {1,9} {2,9}' -f 'que', 'original', 'migrado'
+  foreach ($n in $nombres) {
+    $o = [int]$tabla["$n|original"]; $g = [int]$tabla["$n|migrado"]
+    $marca = ''; if ($n -eq '@SpringBootApplication' -and $g -gt 1) { $marca = '  <- MAS DE UNA: mira cual arranca en el jar (B5, 01-12)' } elseif ($n -eq '@EnableJpaRepositories' -and $o -gt 1 -and $g -lt $o) { $marca = '  <- MENOS UNIDADES JPA: mira a que base va cada repositorio; la prueba local no lo ve (B2, 02-12)' } elseif ($o -gt 0 -and $g -eq 0) { $marca = '  <- FALTA en el migrado' } elseif ($o -ge 4 -and $g * 2 -lt $o) { $marca = '  <- menos de la mitad' }
+    '{0,-28} {1,9} {2,9}{3}' -f $n, $o, $g, $marca
+  }
+  $global:LASTEXITCODE = 0
+}
 ---
-Mientras corre: nada de PowerShell de prueba ni de git en la carpeta de rescate. C3 puede ir a la vez: va en la carpeta del configmap y no molesta.
-Al acabar: la foto de la tabla. Despues, R23 (la prueba completa).
+Al acabar: la foto. Si sale FALTA, menos de la mitad, MENOS UNIDADES JPA o MAS DE UNA, no hay push hasta mirarlo.
+
+R34. El cierre: junta rescate en la rama del migrado (despues de R23, si no sale ningun distinto sin explicar; no lo lances a la vez que otra cosa).
+Donde: PowerShell, en la carpeta java-scripts.
+---
+.\migracion.ps1 -Legacy "<original>" -Migrado "<migrado>" -Cierre
+---
+Si para con "el codigo ha cambiado desde la prueba en local", mandame la foto: hay que repetir R23. Si dice que el repo de configmap ya existe y no lo toca, esta bien.
+Al acabar: la foto del final.
 
 == CONFIGMAP ==
-C3. Las claves de cada base y del correo en el configmap de pre, cert y pro, con un Secret por base (Copilot; escribe en la carpeta del configmap; unos 20 minutos; a la vez que R32).
-Donde: Copilot, ventana NUEVA, en la carpeta del configmap.
----
-No hagas commits en el repo del original ni en el del migrado, y no deshagas los que hay. En esta carpeta, un solo commit al final.
-Contexto: el migrado, en su carpeta de rescate (<carpeta de rescate>, commit "fix(config): env keys from the configmap for every database and the mail, with tests"), lee ahora de fuera claves env.*: la base de Spring Batch, las dos bases de la libreria, la base de los destinatarios del correo, el servidor y los textos del correo y las claves propias de la libreria. Los ficheros de pre, cert y pro de esta carpeta solo traen las de la base de Spring Batch: en pre el job no arrancaria.
-1. Saca de la carpeta de rescate la lista exacta de claves env.* que lee el migrado (el puente en src/main/resources y su test). No cambies esa carpeta.
-2. Para pre, cert y pro: que claves de esa lista hay ya en estos ficheros, y de donde sale el valor de cada una que falta (el inventario del original o su configuracion por entorno, con fichero:linea). Mira tambien el estilo de <carpeta del configmap de referencia> para lo mismo.
-3. Pon las claves en pre, cert y pro con el estilo del resto del fichero. La URL, el host y los textos, del inventario o del original. El usuario y la contrasena de cada base, desde un Secret, como ya hace la base de Spring Batch: un Secret por base si los usuarios son distintos, con el mismo patron de nombre que el Secret que ya hay y cambiando solo la parte que nombra la base. No copies contrasenas ni valores de un Secret en ningun fichero. Lo que no encuentres va con la palabra PENDIENTE, y lo dices: no inventes hosts, URL ni valores. Si una clave ya estaba con otro nombre que el migrado no lee, cambiala por la del migrado y no dejes las dos.
-4. Un commit en la rama de esta carpeta: "fix(configmap): keys for every database and the mail, as the migrado reads them".
-Comprobacion final: una tabla clave | pre | cert | pro, con de donde sale cada valor (inventario, original o Secret; sin valores), y el numero de PENDIENTE por entorno. Despues: los Secret nuevos que tiene que crear la plataforma (nombre y claves, sin valores), git status limpio y el hash.
-Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
----
-Mientras corre: R32 puede ir a la vez, en la carpeta de rescate.
-Al acabar: la foto de la tabla y de los PENDIENTE. Si queda alguno en pre o pro, dimelo.
+Nada ahora. C3 hecho (las claves de cada base y del correo; un Secret por base). Su push va despues del cierre.
 
 BATCH 4 (cs)
 AHORA: R2 y, a la vez, R10. Listo para push: mvn test en verde, la prueba completa sin diferencias sin explicar y el configmap sin PENDIENTE en pre y pro.
