@@ -373,7 +373,13 @@ window.PLAN = {
    {
     "id": "prueba-verify",
     "tipo": "espera",
-    "texto": "Ahora: R38 (prueba completa), R53 (mvn verify entero), R54 (cruce de variables) y R55 (el fallo de log de dos jobs), a la vez; luego R49 (mutantes). Despues: cierre, el 56 y los dos push.",
+    "texto": "Hecho el 03-12 (R38, R53 y R55): prueba completa sin distintos; mvn verify en rojo (14 tests de perfil); el fallo de log es del montaje del test.",
+    "hecho": true
+   },
+   {
+    "id": "verify-verde",
+    "tipo": "espera",
+    "texto": "Ahora: R54 (segunda version), R56 (por que fallan los 14 tests y desde cuando) y R57 (Copilot los arregla hasta mvn verify en verde), a la vez. Despues: mutantes, cierre, el 56 y los dos push.",
     "aLaVez": true
    },
    {
