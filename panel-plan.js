@@ -367,7 +367,13 @@ window.PLAN = {
    {
     "id": "mutantes-2",
     "tipo": "espera",
-    "texto": "Ahora: R52 (lo que falta de R50), R49 otra vez y C15 (la variable del borrado en el configmap). Despues: prueba completa, cierre, el 56 y los dos push.",
+    "texto": "Hecho el 03-12 (R52 y C15): la tabla de R50 y la variable del borrado en el configmap (cdb51c2).",
+    "hecho": true
+   },
+   {
+    "id": "prueba-verify",
+    "tipo": "espera",
+    "texto": "Ahora: R38 (prueba completa) y R53 (mvn verify entero), a la vez; luego R49 (mutantes). Despues: cierre, el 56 y los dos push.",
     "aLaVez": true
    },
    {
@@ -1131,7 +1137,7 @@ window.PLAN = {
    {
     "id": "prueba-completa-2",
     "tipo": "espera",
-    "texto": "HECHO (R23, 03-12 13:08; 43 min): codigo 0, ningun distinto. Diario: 17 casos, 13 iguales, 4 sin probar (08, 14, 16 y 17: fallos de disco, de correo o una interrupcion que no se preparan con entradas). Mensual: 21 casos, 18 iguales, 3 sin probar (03, 15 y 19). Iguales que el caso vacio: mensual 02, 04, 14 y 21. Arneses igual que el respaldo. Falta R43 (solo lee) y R34 (el cierre)."
+    "texto": "HECHO (R23, 03-12 13:08; 43 min): codigo 0, ningun distinto. Diario: 17 casos, 13 iguales, 4 sin probar (08, 14, 16 y 17: fallos de disco, de correo o una interrupcion que no se preparan con entradas). Mensual: 21 casos, 18 iguales, 3 sin probar (03, 15 y 19). Iguales que el caso vacio: mensual 02, 04, 14 y 21. Arneses igual que el respaldo. R43 a R47 (solo leen): claves del configmap completas; las reglas de reemplazo no tocan el batch. Falta R34 (el cierre)."
    },
    {
     "id": "portar-negocio",
