@@ -579,24 +579,43 @@ window.PLAN = {
    {
     "id": "salida-b2",
     "tipo": "espera",
-    "texto": "Ahora, y despues R30 en la misma ventana: el codigo de salida como la referencia, con tests (BATCH 2, paso R29); si cambia src/main, la prueba otra vez.",
-    "aLaVez": true
+    "texto": "Hecho el 03-12: el codigo de salida como la referencia, 0 solo con COMPLETED (commit en rescate; cambia src/main).",
+    "hecho": true
    },
    {
     "id": "arranque-b2",
     "tipo": "espera",
-    "texto": "Despues de R29: el arranque real del jar como la referencia, con un test que arranca como el main (BATCH 2, paso R30); si cambia src/main, la prueba otra vez."
+    "texto": "Hecho el 03-12: el contexto arranca como el main, sin el arnes (solo un test; commit en rescate).",
+    "hecho": true
+   },
+   {
+    "id": "prueba-6",
+    "tipo": "comando",
+    "comando": "prueba",
+    "nota": "Ahora: la prueba completa, porque R29 cambio el codigo (BATCH 2, paso R4); el cierre va seguido."
    },
    {
     "id": "cierre-6",
     "tipo": "comando",
     "comando": "cierre",
-    "nota": "Despues de R30 (BATCH 2, paso R6); despues, C8 y C4 en el configmap y el push del migrado (R8)."
+    "nota": "Seguido de la prueba (BATCH 2, paso R6); despues, C8 y C4 en el configmap y el push del migrado (R8)."
    },
    {
     "id": "logs-cm-b2",
     "tipo": "espera",
-    "texto": "A la vez: las variables de logs de la plataforma en cert (BATCH 2, paso C8; commit en el configmap); nunca a la vez que el cierre.",
+    "texto": "Hecho el 03-12: las variables de logs de la plataforma en cert (commit en el configmap).",
+    "hecho": true
+   },
+   {
+    "id": "push-cm-c4",
+    "tipo": "espera",
+    "texto": "A la vez: el push del configmap (BATCH 2, paso C4) y el texto de su PR (paso C9).",
+    "aLaVez": true
+   },
+   {
+    "id": "perfil-b2",
+    "tipo": "espera",
+    "texto": "A la vez: el perfil con el que arranca el pod (BATCH 2, paso R32; segundos).",
     "aLaVez": true
    },
    {
@@ -608,7 +627,7 @@ window.PLAN = {
    {
     "id": "push-cm-2",
     "tipo": "espera",
-    "texto": "Despues de C8: otra vez el push del configmap (BATCH 2, paso C4)."
+    "texto": "Solo si el cierre hace un commit en el configmap: otra vez su push (BATCH 2, paso C4)."
    },
    {
     "id": "sonar-b2-2",
