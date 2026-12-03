@@ -349,7 +349,13 @@ window.PLAN = {
    {
     "id": "cierre-7",
     "tipo": "espera",
-    "texto": "Ahora: R39 (cierre) y C14 (push del configmap). Despues: R47 (el 56), R40 (push del migrado) y R41 (PR 7).",
+    "texto": "Hecho el 03-12 (R39): juntado en el migrado (70a4ef6); el configmap con la variable del SFTP ya en la PR 1.",
+    "hecho": true
+   },
+   {
+    "id": "p56-3",
+    "tipo": "espera",
+    "texto": "Ahora: R47 (el 56). Despues: R40 (push del migrado), R41 (PR 7) y R16 (checks).",
     "aLaVez": true
    },
    {
