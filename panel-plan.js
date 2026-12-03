@@ -1081,7 +1081,7 @@ window.PLAN = {
    {
     "id": "prueba-completa-2",
     "tipo": "espera",
-    "texto": "R23 (03-12): 5 distintos del mensual porque el servidor http de salud de la plataforma no pudo abrir su puerto fijo (otra prueba a la vez). R36 lo vio; R37 y R38: la clase lee el puerto con getPort. Ahora R39: la clave a 0 en el arnes del migrado (javap dice cual) y los distintos con -Caso y el puerto ocupado. Despues: el Copilot del test de arranque en rescate, R35 y R23 entero sin otra prueba a la vez (el cierre no cuenta -Caso)."
+    "texto": "R23 (03-12): 5 distintos del mensual por el puerto fijo del servidor http de salud de la plataforma (otra prueba a la vez). R39: ese puerto a 0 en el arnes del migrado; con -Caso y el puerto de siempre ocupado, los 5 salen iguales y sin el error. Falta: el Copilot del test de arranque en rescate, R35 y R23 entero sin otra prueba a la vez (el cierre no cuenta -Caso)."
    },
    {
     "id": "portar-negocio",
