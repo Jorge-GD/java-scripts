@@ -650,10 +650,21 @@ window.PLAN = {
     "texto": "Ahora: el test de arranque usa la construccion del main (BATCH 2, paso R35; cambia src/main)."
    },
    {
+    "id": "puerto-arnes-b2",
+    "tipo": "espera",
+    "texto": "Antes de la prueba: el puerto de salud a 0 en el arnes del migrado (BATCH 2, paso R36; segundos)."
+   },
+   {
     "id": "prueba-7",
     "tipo": "comando",
     "comando": "prueba",
     "nota": "Despues de R35, seguida (BATCH 2, paso R4)."
+   },
+   {
+    "id": "puerto-tests-b2",
+    "tipo": "espera",
+    "texto": "A la vez que la prueba: el puerto de salud a 0 en los tests de contexto entero (BATCH 2, paso R37; commit en src/test).",
+    "aLaVez": true
    },
    {
     "id": "mutantes-b2-2",
