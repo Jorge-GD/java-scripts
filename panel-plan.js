@@ -636,6 +636,11 @@ window.PLAN = {
     "texto": "Solo si el cierre hace un commit en el configmap: otra vez su push (BATCH 2, paso C4)."
    },
    {
+    "id": "pr-mig-b2",
+    "tipo": "espera",
+    "texto": "Despues del push del migrado: el texto de su PR (BATCH 2, paso R34)."
+   },
+   {
     "id": "sonar-b2-2",
     "tipo": "espera",
     "texto": "Con el analisis nuevo de la PR: el xlsx nuevo y -Sonar otra vez (BATCH 2, paso R9)."
