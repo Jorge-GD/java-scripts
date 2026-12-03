@@ -1275,7 +1275,7 @@ window.PLAN = {
    {
     "id": "como-ref",
     "tipo": "espera",
-    "texto": "R13: Copilot en rescate, despues de R2: arranque real del jar (test y 2 mutantes), codigo de salida, SFTP, logs, puerto de las sondas y restos de la plantilla."
+    "texto": "R13: Copilot en rescate, despues de R2: arranque real del jar (test y 3 mutantes), codigo de salida, SFTP, logs, puerto de las sondas y restos de la plantilla."
    },
    {
     "id": "casos-1",
