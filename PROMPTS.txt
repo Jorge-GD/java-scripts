@@ -1,5 +1,5 @@
 QUE TOCA AHORA (se rehace al publicar; los dos primeros son los activos: los demas, solo cuando los activos esperan algo largo)
-1. BATCH 1 (ls) [ACTIVO]: R44 (Copilot en rescate: arranque real del jar) y, a la vez, R45 (lo que dejo R37; solo lee). Despues, uno detras de otro: R38 (prueba rapida, otra vez), R39 (cierre), R40 (push) y R41 (texto de la PR); y la variable nueva en el configmap.
+1. BATCH 1 (ls) [ACTIVO]: R38 (la prueba completa, unos 45 min) y, a la vez, R46 (lo que dejo R44; solo lee) y C13 (la variable nueva del SFTP en el configmap; un commit). Despues: C14 (push del configmap), R39 (cierre), R47 (el 56), R40 (push del migrado) y R41 (texto de la PR).
 2. BATCH 5 (le) [ACTIVO]: R35 (que es la PR 5 y donde esta cada carpeta; solo lee, segundos) y la foto. Al Copilot del arranque: "No tocar el repo real todavia". Despues, cuando te lo diga, R36 (los arreglos en rescate). R34 cuando puedas.
 3. BATCH 2 (cl): R29 y R30 seguidos en una ventana (.\paso.ps1 2 R29; .\paso.ps1 2 R30; unos 40 min) y, a la vez en otra, C8 y C4 en el configmap. Despues: R4 si R29 o R30 cambian src/main; R6. Despues: R8 push del migrado; el PROMPT 72 de las dos PR. R9.
 4. BATCH 3 (ba): R23 (la prueba completa sobre el codigo final; 60 a 90 minutos), R33 (segundos) y R35 (los mutantes del test de arranque; unos 10 minutos), a la vez. Despues, R34 (el cierre). El push del migrado NO.
@@ -115,8 +115,8 @@ Si el cierre para por un conflicto: abre una ventana nueva de Copilot en la carp
 TEXTO DE LA PR: ahora es el PROMPT 72 (arriba).
 
 BATCH 1 (ls)
-AHORA: R44 (Copilot en rescate: arranque real del jar) y, a la vez, R45 (lo que dejo R37; solo lee). Despues, uno detras de otro: R38 (prueba rapida, otra vez), R39 (cierre), R40 (push) y R41 (texto de la PR); y la variable nueva en el configmap.
-Hecho: R37 tercera vez (25 min: tres commits en rescate, SFTP, logs y codigo de salida; el detalle, en R45); R43 (PasoCarpetas con la carpeta de instrucciones de Copilot, copia guardada); R42 (el migrado ya sale con System.exit y un generador del codigo de salida, con tests; el original solo llamaba a SpringApplication.run y acababa con 0 aunque fallase: fallo del original para la PR; R37 compara los detalles con la referencia); R37 segunda vez (sin cambios: Copilot no pudo leer sus ficheros de instrucciones del perfil de usuario y paro); R37 (sin cambios: el texto decia 'solo' + 'leelo' de la referencia y la herramienta le quito la escritura a Copilot; se repite con el codigo de salida); R38 (antes de R37, sin sus cambios: 4 iguales, 0 distintos, 3 sin probar; se repite); R36 (0 marcadores de CI en todo el migrado: sus cd.yml estan fuera de una carpeta cd; la referencia enciende el SFTP y acepta claves desconocidas en sus tres entornos; al migrado le falta la conexion segura a los logs que tiene la referencia; dependencias: nada de la referencia falta en el migrado); C11 (sin cambios: el host del SFTP de pre y pro esta en el fichero cifrado del inventario; se queda en el Secret, como la referencia; sin push); R35 (con el SFTP encendido, el migrado exige al arrancar un fichero de hosts del servidor legible y el configmap no lo da: en pre no arranca; la referencia lo tiene apagado por defecto); R34 (0 marcadores en cd y .github, pero no hay carpeta cd); R33 (el cruce: nada sin valor por defecto queda sin origen; 43 claves de ficheros comunes, 21 del configmap en los tres entornos, 17 con su valor por defecto; el perfil local solo apaga cosas; el SFTP esta encendido por defecto y su fichero de hosts vacio); R32 (fallo del script: el alias ls tapo su funcion; lo unico valido: el original no tiene SFTP y el migrado si, con subida de ficheros y logs de cada job); R31 (correo igual que el viejo: encendido en el fichero comun, apagado solo en local, desvio vacio; el configmap no toca nada de eso); R30 (el migrado lee el desvio de dos claves de desarrollo, vacias por defecto; su clave de apagado vale 'apagado' si nadie la pone; en el original esa clave no tiene valor por defecto); R29 (los Secret casan con lo que lee el migrado; Batch en la base de arquitectura sin prefijo ni creacion, como la referencia; en pre el correo va a destinatarios de negocio sin desvio); R25 a R28 (que cambia cada job, base y correo, perfil, paridad y job de los tests; sin nada que arreglar); R16 tras el push (todos los checks en verde, Quality incluido); R23 (el push del migrado, aceptado: b9100ec..5c42c6b en la misma rama; su PR se actualiza sola); R18 tras el cierre (la misma tabla: solo 16 lineas .java mas); R22 (el cierre, 7 min: 4 commits juntados en la rama del migrado, cobertura 84,3 %, configmap respetado y 0 PENDIENTE; 6 avisos sin IA de la base y del correo para mirar antes de pre); R21 (la prueba completa en el ultimo commit de rescate, 43 min: 42 iguales, 0 distintos y 13 sin probar, como ayer); R24 (los 2 Bug que quedaban ya no estan en el codigo de rescate: la clase Data y el indice fijo desaparecieron en los lotes de R19); R20 (8 min: un commit con los 2 S881 del reader; mvn test 185 en verde; para el Bug de la clase Data no hay commit); R19 (Sonar en rescate: 19 de 23 arregladas en 44 min, compila y tests en verde; queda 1 Bug atascado, 2 Major que el modelo dejo y la clase de 31 campos); R18 (sin unidades JPA en ninguno de los dos; los dos FALTA de siempre, ya explicados en R6); en Sonar, el analisis del push: 12 Bug Major (campos que solo se usan como locales y un indice fijo), 3 Critical de complejidad, 20 Major, 0 Vulnerability; R17 (Quality falla por el quality gate de Sonar del push de las 23:42, sin excepcion; build y 185 tests bien); R16 (el log de Quality guardado; la referencia pasa Quality en development); el texto de las dos PR puesto con gh (R15 y C10); los textos de las dos PR (R14 y C9); los ID de CI del migrado como la referencia (R12, un commit; el configmap ya los tenia) y su push (R13); el trabajo del batch (R4 y R6: la logica esta); la prueba ve el trabajo (R9: 27 casos del original con envios); la Java del despliegue y .github (R5); el properties.env del migrado como la referencia (R10, un commit); la base de Batch en pre, pro y cert como la referencia (R11); los nombres entre configmap y migrado (R8); el push del configmap (C7); -Sonar, S3749, la prueba completa (0 distintos), el cierre y el 56.
+AHORA: R38 (la prueba completa, unos 45 min) y, a la vez, R46 (lo que dejo R44; solo lee) y C13 (la variable nueva del SFTP en el configmap; un commit). Despues: C14 (push del configmap), R39 (cierre), R47 (el 56), R40 (push del migrado) y R41 (texto de la PR).
+Hecho: R44 (58 min: tres commits en rescate, un test de arranque por perfil de job, la carga de datos de referencia de la base documental se hace despues del arranque y una comprobacion de listeners; el detalle, en R46); R45 (la variable nueva, env.batch-sftp-allow-..., false por defecto, va a true en cert, pre y pro; el generador del codigo de salida del migrado devolvia siempre 0 y ahora da 1 si el job no acaba COMPLETED; el main sale con 1 si falla al arrancar; tests de cada caso); R37 tercera vez (25 min: tres commits en rescate, SFTP, logs y codigo de salida; el detalle, en R45); R43 (PasoCarpetas con la carpeta de instrucciones de Copilot, copia guardada); R42 (el migrado ya sale con System.exit y un generador del codigo de salida, con tests; el original solo llamaba a SpringApplication.run y acababa con 0 aunque fallase: fallo del original para la PR; R37 compara los detalles con la referencia); R37 segunda vez (sin cambios: Copilot no pudo leer sus ficheros de instrucciones del perfil de usuario y paro); R37 (sin cambios: el texto decia 'solo' + 'leelo' de la referencia y la herramienta le quito la escritura a Copilot; se repite con el codigo de salida); R38 (antes de R37, sin sus cambios: 4 iguales, 0 distintos, 3 sin probar; se repite); R36 (0 marcadores de CI en todo el migrado: sus cd.yml estan fuera de una carpeta cd; la referencia enciende el SFTP y acepta claves desconocidas en sus tres entornos; al migrado le falta la conexion segura a los logs que tiene la referencia; dependencias: nada de la referencia falta en el migrado); C11 (sin cambios: el host del SFTP de pre y pro esta en el fichero cifrado del inventario; se queda en el Secret, como la referencia; sin push); R35 (con el SFTP encendido, el migrado exige al arrancar un fichero de hosts del servidor legible y el configmap no lo da: en pre no arranca; la referencia lo tiene apagado por defecto); R34 (0 marcadores en cd y .github, pero no hay carpeta cd); R33 (el cruce: nada sin valor por defecto queda sin origen; 43 claves de ficheros comunes, 21 del configmap en los tres entornos, 17 con su valor por defecto; el perfil local solo apaga cosas; el SFTP esta encendido por defecto y su fichero de hosts vacio); R32 (fallo del script: el alias ls tapo su funcion; lo unico valido: el original no tiene SFTP y el migrado si, con subida de ficheros y logs de cada job); R31 (correo igual que el viejo: encendido en el fichero comun, apagado solo en local, desvio vacio; el configmap no toca nada de eso); R30 (el migrado lee el desvio de dos claves de desarrollo, vacias por defecto; su clave de apagado vale 'apagado' si nadie la pone; en el original esa clave no tiene valor por defecto); R29 (los Secret casan con lo que lee el migrado; Batch en la base de arquitectura sin prefijo ni creacion, como la referencia; en pre el correo va a destinatarios de negocio sin desvio); R25 a R28 (que cambia cada job, base y correo, perfil, paridad y job de los tests; sin nada que arreglar); R16 tras el push (todos los checks en verde, Quality incluido); R23 (el push del migrado, aceptado: b9100ec..5c42c6b en la misma rama; su PR se actualiza sola); R18 tras el cierre (la misma tabla: solo 16 lineas .java mas); R22 (el cierre, 7 min: 4 commits juntados en la rama del migrado, cobertura 84,3 %, configmap respetado y 0 PENDIENTE; 6 avisos sin IA de la base y del correo para mirar antes de pre); R21 (la prueba completa en el ultimo commit de rescate, 43 min: 42 iguales, 0 distintos y 13 sin probar, como ayer); R24 (los 2 Bug que quedaban ya no estan en el codigo de rescate: la clase Data y el indice fijo desaparecieron en los lotes de R19); R20 (8 min: un commit con los 2 S881 del reader; mvn test 185 en verde; para el Bug de la clase Data no hay commit); R19 (Sonar en rescate: 19 de 23 arregladas en 44 min, compila y tests en verde; queda 1 Bug atascado, 2 Major que el modelo dejo y la clase de 31 campos); R18 (sin unidades JPA en ninguno de los dos; los dos FALTA de siempre, ya explicados en R6); en Sonar, el analisis del push: 12 Bug Major (campos que solo se usan como locales y un indice fijo), 3 Critical de complejidad, 20 Major, 0 Vulnerability; R17 (Quality falla por el quality gate de Sonar del push de las 23:42, sin excepcion; build y 185 tests bien); R16 (el log de Quality guardado; la referencia pasa Quality en development); el texto de las dos PR puesto con gh (R15 y C10); los textos de las dos PR (R14 y C9); los ID de CI del migrado como la referencia (R12, un commit; el configmap ya los tenia) y su push (R13); el trabajo del batch (R4 y R6: la logica esta); la prueba ve el trabajo (R9: 27 casos del original con envios); la Java del despliegue y .github (R5); el properties.env del migrado como la referencia (R10, un commit); la base de Batch en pre, pro y cert como la referencia (R11); los nombres entre configmap y migrado (R8); el push del configmap (C7); -Sonar, S3749, la prueba completa (0 distintos), el cierre y el 56.
 
 == REPO DEL MIGRADO ==
 R18. El trabajo del batch otra vez, con la fila nueva de unidades JPA (comandos/trabajo-del-batch.ps1.txt del scratch tal cual; solo lee; segundos).
@@ -255,21 +255,53 @@ foreach ($c in $cs) {
 ---
 Al acabar: la foto (las dos partes).
 
-R38. La prueba rapida con los commits de R37 y R44 (despues de R44; minutos; lo pide el organizador). Sale con codigo 2 por los 3 jobs cuyo primer caso no se puede preparar (amarillo): ya pasaba. Vale si Distintos es 0.
+R38. La prueba completa con los commits de R37 y R44 (despues de R44; unos 45 min). Completa y no rapida: el cierre no acepta una rapida, y R44 cambio cuando se cargan los datos de referencia de la base documental.
 Donde: PowerShell, en la carpeta java-scripts.
 ---
-.\prueba-local.ps1 -Legacy "<original>" -Migrado "<migrado>" -Rapida
+.\prueba-local.ps1 -Legacy "<original>" -Migrado "<migrado>"
 ---
-Al acabar: la foto del final (la tabla y la linea 'Prueba rapida: N casos de M').
+Al acabar: la foto del final (la tabla). Vale si Distintos es 0 en todos los jobs.
 
-R39. El cierre con los commits de R37 y R44 (despues de R38).
+R46. Lo que dejo R44 en rescate: cual de las tres cosas fallaba, el test nuevo, Maven y lo que cambia cada commit (solo lee; segundos; puede ir a la vez que R38 y C13).
+Donde: PowerShell, en la carpeta java-scripts (otra ventana).
+---
+& {
+$r = '<carpeta de rescate>'
+$d = Join-Path (Get-Location) 'resultados\B1-ls'
+$log = @(Get-ChildItem -LiteralPath $d -Filter 'R44-*.txt' | Sort-Object LastWriteTime | Select-Object -Last 1)
+'== 1. Lo que dijo Copilot en R44 (su log, desde su informe)'
+if ($log.Count -eq 0) { '  (no encuentro el log de R44 en ' + $d + ')' } else {
+  '  ' + $log[0].Name + ' (' + $log[0].LastWriteTime.ToString('dd-MM HH:mm') + ')'
+  $l = @(Get-Content -LiteralPath $log[0].FullName)
+  $ini = 0; for ($k = $l.Count - 1; $k -ge 0; $k--) { if ($l[$k] -match '^---\s*$') { $ini = $k + 1; break } }
+  @($l[$ini..($l.Count - 1)] | Where-Object { $_.Trim() } | Select-Object -Last 40) | ForEach-Object { if ($_ -match 'jaas|pass|pwd|token') { '  (linea oculta)' } else { '  ' + $_.Trim() } }
+}
+'== 2. Rescate: ' + ((@(git -C $r status -sb) | Select-Object -First 1) -join '')
+if ($LASTEXITCODE -ne 0) { throw 'git fallo' }
+$cs = @(git -C $r log --reverse --format=%H 'c1bd252..HEAD'); if ($LASTEXITCODE -ne 0) { throw 'git fallo' }
+foreach ($c in $cs) {
+  '-- ' + ((@(git -C $r log -1 --format='%h %s' $c)) -join '')
+  $st = @(git -C $r show --stat=150 --format= $c); if ($LASTEXITCODE -ne 0) { throw 'git fallo' }
+  $st | ForEach-Object { '    ' + $_ }
+  $df = @(git -C $r show --format= -U0 $c -- src/main); if ($LASTEXITCODE -ne 0) { throw 'git fallo' }
+  @($df | Where-Object { $_ -match '^[+-]' -and $_ -notmatch '^(\+\+\+|---) ' } | Select-Object -First 50) | ForEach-Object { if ($_ -match 'jaas|pass|pwd|token') { '    ' + ($_ -replace '[:=].*$', ': (valor oculto)') } else { '    ' + $_ } }
+}
+}
+---
+Al acabar: la foto (las dos partes).
+
+R39. El cierre con los commits de R37 y R44 (despues de R38 sin distintos).
 Donde: PowerShell, en la carpeta java-scripts.
 ---
 .\migracion.ps1 -Legacy "<original>" -Migrado "<migrado>" -Cierre
 ---
 Al acabar: la foto del final (commits juntados, cobertura y avisos).
 
-R40. El push del migrado a la rama de la PR 7 (despues de R39; lo haces tu, a mano). La PR se actualiza sola y vuelven a pasar los checks: R16 unos 20 min despues.
+R47. El PROMPT 56 (arriba; solo lee) (despues de R39). Lo pide el organizador porque R37 y R44 cambiaron codigo, no solo configuracion.
+Donde: Copilot, ventana NUEVA, en la carpeta del migrado.
+Al acabar: la foto. Su 5c tiene que decir que la variable nueva del SFTP ya esta en el configmap de pre y pro (C13).
+
+R40. El push del migrado a la rama de la PR 7 (despues de R47 limpio; lo haces tu, a mano). La PR se actualiza sola y vuelven a pasar los checks: R16 unos 20 min despues.
 Donde: PowerShell, en la carpeta del migrado.
 ---
 git status -sb
@@ -295,7 +327,7 @@ try {
   $b = @(gh pr view --json body -q .body); if ($LASTEXITCODE -ne 0) { throw 'gh fallo' }
   $antes = $b -join "`n"
   $b = @(Pon $b 'claves de host desconocidas' '- El SFTP acepta claves de host desconocidas, igual que la referencia; lo seguro es que plataforma de el fichero de hosts del servidor y apagarlo.' 'pendiente' 'Pendiente de plataforma')
-  $b = @(Pon $b 'digo de salida' '- El main del original (Application.java:35) llamaba a SpringApplication.run sin System.exit: acababa con 0 aunque fallase el job, y la plataforma solo ve ese codigo. El migrado, como la referencia, sale con 0 solo si el job acaba COMPLETED, y con 1 si falla.' 'digo de salida' 'Codigo de salida: fallo del original, como la referencia')
+  $b = @(Pon $b 'digo de salida' '- El main del original (Application.java:35) llamaba a SpringApplication.run sin System.exit: acababa con 0 aunque fallase el job, y la plataforma solo ve ese codigo. El generador del migrado tambien devolvia siempre 0. Ahora, como la referencia, sale con 0 solo si el estado y el ExitStatus del job son COMPLETED, y con 1 en otro caso o si falla al arrancar (tests de COMPLETED, FAILED, STOPPED y argumentos que faltan).' 'digo de salida' 'Codigo de salida: fallo del original, como la referencia')
   if (($b -join "`n") -ceq $antes) { 'Nada que cambiar' } else {
     $f = Join-Path $env:TEMP 'pr-body-b1.md'; [IO.File]::WriteAllText($f, ($b -join "`n"), (New-Object Text.UTF8Encoding $false))
     gh pr edit --body-file $f; if ($LASTEXITCODE -ne 0) { throw 'gh fallo' }
@@ -350,6 +382,55 @@ $todos = ($raw -join "`n") | ConvertFrom-Json
 Al acabar: la foto de todo lo que sale (puede ser mas de una pantalla). Si algun run sigue en marcha (in_progress), espera 5 min y relanzalo.
 
 == CONFIGMAP ==
+C13. La variable nueva del SFTP a true en el configmap, en cada entorno que ya tiene variables del SFTP (cert, pre y pro), como la referencia (puede ir a la vez que R38). Un commit en la rama de la PR 1, sin push.
+Donde: PowerShell, en la carpeta java-scripts.
+---
+& {
+$cm = '<carpeta del configmap>'; $r = '<carpeta de rescate>'
+$ap = @(git -C $r show 'HEAD:src/main/resources/application.properties'); if ($LASTEXITCODE -ne 0) { throw 'git fallo' }
+$m = @($ap | ForEach-Object { [regex]::Match($_, '^batch\.sftp\.allow[\w.-]*=\$\{(env\.batch-sftp-allow[\w-]*):') } | Where-Object { $_.Success })
+if ($m.Count -ne 1) { throw ('No encuentro en rescate la propiedad nueva del SFTP (encuentro ' + $m.Count + '): mandame la foto') }
+$clave = $m[0].Groups[1].Value; '  Variable nueva (de application.properties de rescate): ' + $clave
+$rama = (@(git -C $cm branch --show-current)) -join ''; if ($LASTEXITCODE -ne 0) { throw 'git fallo' }
+if ($rama -ne 'feature/migracion-java21') { throw ('El configmap esta en la rama ' + $rama + ', no en la de la PR 1: no toco nada') }
+if (@(git -C $cm status --porcelain).Count) { @(git -C $cm status --short) | ForEach-Object { '    ' + $_ }; throw 'El configmap tiene cambios sin commit: no toco nada' }
+$cambiados = @()
+foreach ($e in @(Get-ChildItem -LiteralPath (Join-Path $cm 'config') -Directory | Sort-Object Name)) {
+  $f = @(Get-ChildItem -LiteralPath $e.FullName -File | Where-Object { $_.Name -like '*variables' -and $_.Name -notlike '*secret*' } | Select-Object -First 1)
+  if ($f.Count -eq 0) { '  ' + $e.Name + ': sin fichero de variables'; continue }
+  $by = [IO.File]::ReadAllBytes($f[0].FullName); $bom = ($by.Length -ge 3 -and $by[0] -eq 0xEF -and $by[1] -eq 0xBB -and $by[2] -eq 0xBF); $ini = 0; if ($bom) { $ini = 3 }
+  $t = [Text.Encoding]::UTF8.GetString($by, $ini, $by.Length - $ini)
+  $nl = "`n"; if ($t.Contains("`r`n")) { $nl = "`r`n" }
+  $fin = $t.EndsWith($nl); $l = @($t.TrimEnd("`r", "`n") -split [regex]::Escape($nl))
+  $sf = @(); for ($k = 0; $k -lt $l.Count; $k++) { if ($l[$k] -match '^([a-z]+\.variables\.)env\.batch-sftp-') { $sf += $k } }
+  if ($sf.Count -eq 0) { '  ' + $e.Name + ': sin variables del SFTP; no lo toco'; continue }
+  $pre = [regex]::Match($l[$sf[0]], '^([a-z]+\.variables\.)').Groups[1].Value
+  if (@($l | Where-Object { $_ -like ($pre + $clave + '=*') }).Count) { '  ' + $e.Name + ': ya estaba: ' + (@($l | Where-Object { $_ -like ($pre + $clave + '=*') }) -join ' | '); continue }
+  $u = $sf[-1]; $n = @($l[0..$u]) + ($pre + $clave + '=true'); if ($u + 1 -lt $l.Count) { $n += @($l[($u + 1)..($l.Count - 1)]) }
+  $out = ($n -join $nl); if ($fin) { $out += $nl }
+  [IO.File]::WriteAllText($f[0].FullName, $out, (New-Object Text.UTF8Encoding($bom)))
+  '  ' + $e.Name + ': linea ' + ($u + 2) + ' = ' + $pre + $clave + '=true'
+  $cambiados += $f[0].FullName.Substring($cm.Length + 1)
+}
+if ($cambiados.Count -eq 0) { 'Nada que cambiar'; return }
+git -C $cm add -- $cambiados; if ($LASTEXITCODE -ne 0) { throw 'git fallo' }
+'== Diferencias'
+@(git -C $cm diff --cached -U0) | Where-Object { $_ -match '^(\+\+\+ |[+-][^+-])' } | ForEach-Object { '    ' + $_ }
+git -C $cm commit -q -m 'config: let SFTP accept new host keys, like the reference' -m 'With SFTP enabled, the batch needs either a host-key file or this flag to start. The reference batch sets the same flag to true in cert, pre and pro; platform can later provide the host-key file and turn it off.'; if ($LASTEXITCODE -ne 0) { throw 'git fallo' }
+'  ' + ((@(git -C $cm log -1 --format='%h %s')) -join '') + ' | ' + ((@(git -C $cm status -sb) | Select-Object -First 1) -join '') + '. Sin push: eso es C14.'
+}
+---
+Al acabar: la foto. Tiene que salir la linea nueva en cert, pre y pro, y el commit.
+
+C14. El push del configmap a la rama de la PR 1 (despues de C13; lo haces tu, a mano).
+Donde: PowerShell, en la carpeta del configmap.
+---
+git status -sb
+git log --oneline -3
+git push
+---
+Al acabar: la foto. Tiene que decir que el push se acepta en la rama de la PR 1.
+
 C10. (Hecho: no hace falta repetirlo; su PR no tiene checks, como es normal en el configmap.) Pone en la PR del configmap el texto de C9 con lo que faltaba (sin el numero de tests si lo trae) y ensena sus checks (un cambio en la PR; segundos). Guarda el texto anterior en resultados.
 Donde: PowerShell, en la carpeta java-scripts.
 ---

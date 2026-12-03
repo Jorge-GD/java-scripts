@@ -337,7 +337,13 @@ window.PLAN = {
    {
     "id": "arranque-jar",
     "tipo": "espera",
-    "texto": "Ahora: R44 (arranque real del jar, Copilot en rescate) y R45 (lo que dejo R37). Despues: R38 (prueba rapida), R39 (cierre), R40 (push), R41 (PR 7) y la variable en el configmap con su push.",
+    "texto": "Hecho el 03-12 (R44 y R45): tres commits mas en rescate (test de arranque por perfil, carga de datos de referencia despues del arranque, listeners); el generador del codigo de salida ya no devuelve siempre 0.",
+    "hecho": true
+   },
+   {
+    "id": "prueba-y-configmap",
+    "tipo": "espera",
+    "texto": "Ahora: R38 (prueba completa), R46 (lo que dejo R44) y C13 (la variable del SFTP en el configmap). Despues: C14, R39 (cierre), R47 (el 56), R40 (push), R41 (PR 7).",
     "aLaVez": true
    },
    {
