@@ -1,5 +1,5 @@
 QUE TOCA AHORA (se rehace al publicar; los dos primeros son los activos: los demas, solo cuando los activos esperan algo largo)
-1. BATCH 1 (ls) [ACTIVO]: R38 (prueba completa, unos 75 min; nada en rescate mientras corre) y, a la vez, R53 (mvn verify entero en una copia; unos 40 min). Cuando acabe R53: R49 (mutantes, solo el test de los 8 perfiles; unos 35 min). Despues: R39 (cierre), R47 (el 56), C14 (push del configmap), R40 (push del migrado) y R41.
+1. BATCH 1 (ls) [ACTIVO]: R38 (prueba completa, unos 75 min; nada en rescate mientras corre) y, a la vez, R53 (mvn verify entero en una copia; unos 40 min), R54 (cruce de variables por script; segundos) y R55 (Copilot: de donde sale el fallo de log de los dos jobs de correo; unos 30 min). Cuando acabe R53: R49 (mutantes; unos 35 min). Despues: R39 (cierre), R47 (el 56), C14 (push del configmap), R40 (push del migrado) y R41. Sin mvn verify en verde no hay push.
 2. BATCH 5 (le) [ACTIVO]: R35 (que es la PR 5 y donde esta cada carpeta; solo lee, segundos) y la foto. Al Copilot del arranque: "No tocar el repo real todavia". Despues, cuando te lo diga, R36 (arreglos en rescate) y R37 (puerto 0 en el arnes); a la vez, R38 (inventario frente al migrado, Copilot, solo lee). R34 cuando puedas.
 3. BATCH 2 (cl): a la vez: ventana 3, R39 y despues R33 (sin mutante tiene que salir bien); ventana 2, R40 (segundos) y C11, y despues R41 (segundos) y las lineas de C4; ventana 1, C10 y gh pr edit si no lo has hecho. Cuando acaben R39, R33 y C11: R6 otra vez; despues git status -sb en el configmap (C4 si dice ahead), R8 (push), R34 y, con la CI acabada, R38. R9.
 4. BATCH 3 (ba): R34 (el cierre; de 15 min a 1 h; solo, sin otra prueba local de ningun batch). Despues R33 (segundos) y un 56. El push del migrado NO todavia.
@@ -115,7 +115,7 @@ Si el cierre para por un conflicto: abre una ventana nueva de Copilot en la carp
 TEXTO DE LA PR: ahora es el PROMPT 72 (arriba).
 
 BATCH 1 (ls)
-AHORA: R38 (prueba completa, unos 75 min; nada en rescate mientras corre) y, a la vez, R53 (mvn verify entero en una copia; unos 40 min). Cuando acabe R53: R49 (mutantes, solo el test de los 8 perfiles; unos 35 min). Despues: R39 (cierre), R47 (el 56), C14 (push del configmap), R40 (push del migrado) y R41.
+AHORA: R38 (prueba completa, unos 75 min; nada en rescate mientras corre) y, a la vez, R53 (mvn verify entero en una copia; unos 40 min), R54 (cruce de variables por script; segundos) y R55 (Copilot: de donde sale el fallo de log de los dos jobs de correo; unos 30 min). Cuando acabe R53: R49 (mutantes; unos 35 min). Despues: R39 (cierre), R47 (el 56), C14 (push del configmap), R40 (push del migrado) y R41. Sin mvn verify en verde no hay push.
 Hecho: C15 (cdb51c2 en el configmap: true en cert y pre, false en pro; ahead 1, sin push); R52 (el bean de ficheros elige SFTP o local; el DataSource sale del starter de la plataforma, asi que el mutante b no aplica; los dos @Primary van con perfiles que se excluyen; mvn verify no se lanzo; los tests de dos jobs fallan por LoggingContext nulo con y sin @Primary); R49 (no arranco: ya no encontraba los tests porque ahora usan la construccion del main; arreglado); R50 y R51 (tres commits: 9e5ff3b, los tests arrancan con la construccion del main y fallan con SERVLET; 2989b09, el bean de ficheros: el de SFTP si esta encendido, y fuera el doble de los tests que lo tapaba; be2e640, el borrado de informes leido de una variable; en el original, true en PRE y false en PRO; CERT no tiene config vieja); R47 (el 56: no hacer push: ningun bean da el puerto de ficheros que piden dos clases si el SFTP esta encendido, y pre borraria informes que el original no borra); R48 (el yml del arnes no existia: creado con el puerto a 0; los dos tests ya lo tenian; nada en src/main); R49 (sin mutante bien; c bien; a MAL: los tests se montan su arranque con .web(NONE); b MAL: solo hay @Primary en dos procesadores de correo y sin ellos sigue arrancando); R39 (cierre: juntado en el migrado, 70a4ef6; respeta el configmap; los 6 avisos sin IA de siempre, base documental y correo, ya vistos en R25 a R31); C14 (el configmap ya estaba subido: d62f753 en origin, en la PR 1); R38 (72 min: 42 iguales, 0 distintos, 13 sin probar, como antes; sale con 1 porque rescate cambio durante la prueba: R44 se lanzo otra vez a la vez y anadio dos commits de tests); C13 (d62f753 en el configmap: la variable a true en cert, pre y pro; sin push); R46 (R44 no encontro ninguno de los tres fallos: no-web, listeners y DataSource ya iban como la referencia; anadio tests de arranque por perfil y cargo los datos de referencia de la base documental en la primera consulta, para que el contexto arranque sin ella; 16 tests en verde); R44 (58 min: tres commits en rescate, un test de arranque por perfil de job, la carga de datos de referencia de la base documental se hace despues del arranque y una comprobacion de listeners; el detalle, en R46); R45 (la variable nueva, env.batch-sftp-allow-..., false por defecto, va a true en cert, pre y pro; el generador del codigo de salida del migrado devolvia siempre 0 y ahora da 1 si el job no acaba COMPLETED; el main sale con 1 si falla al arrancar; tests de cada caso); R37 tercera vez (25 min: tres commits en rescate, SFTP, logs y codigo de salida; el detalle, en R45); R43 (PasoCarpetas con la carpeta de instrucciones de Copilot, copia guardada); R42 (el migrado ya sale con System.exit y un generador del codigo de salida, con tests; el original solo llamaba a SpringApplication.run y acababa con 0 aunque fallase: fallo del original para la PR; R37 compara los detalles con la referencia); R37 segunda vez (sin cambios: Copilot no pudo leer sus ficheros de instrucciones del perfil de usuario y paro); R37 (sin cambios: el texto decia 'solo' + 'leelo' de la referencia y la herramienta le quito la escritura a Copilot; se repite con el codigo de salida); R38 (antes de R37, sin sus cambios: 4 iguales, 0 distintos, 3 sin probar; se repite); R36 (0 marcadores de CI en todo el migrado: sus cd.yml estan fuera de una carpeta cd; la referencia enciende el SFTP y acepta claves desconocidas en sus tres entornos; al migrado le falta la conexion segura a los logs que tiene la referencia; dependencias: nada de la referencia falta en el migrado); C11 (sin cambios: el host del SFTP de pre y pro esta en el fichero cifrado del inventario; se queda en el Secret, como la referencia; sin push); R35 (con el SFTP encendido, el migrado exige al arrancar un fichero de hosts del servidor legible y el configmap no lo da: en pre no arranca; la referencia lo tiene apagado por defecto); R34 (0 marcadores en cd y .github, pero no hay carpeta cd); R33 (el cruce: nada sin valor por defecto queda sin origen; 43 claves de ficheros comunes, 21 del configmap en los tres entornos, 17 con su valor por defecto; el perfil local solo apaga cosas; el SFTP esta encendido por defecto y su fichero de hosts vacio); R32 (fallo del script: el alias ls tapo su funcion; lo unico valido: el original no tiene SFTP y el migrado si, con subida de ficheros y logs de cada job); R31 (correo igual que el viejo: encendido en el fichero comun, apagado solo en local, desvio vacio; el configmap no toca nada de eso); R30 (el migrado lee el desvio de dos claves de desarrollo, vacias por defecto; su clave de apagado vale 'apagado' si nadie la pone; en el original esa clave no tiene valor por defecto); R29 (los Secret casan con lo que lee el migrado; Batch en la base de arquitectura sin prefijo ni creacion, como la referencia; en pre el correo va a destinatarios de negocio sin desvio); R25 a R28 (que cambia cada job, base y correo, perfil, paridad y job de los tests; sin nada que arreglar); R16 tras el push (todos los checks en verde, Quality incluido); R23 (el push del migrado, aceptado: b9100ec..5c42c6b en la misma rama; su PR se actualiza sola); R18 tras el cierre (la misma tabla: solo 16 lineas .java mas); R22 (el cierre, 7 min: 4 commits juntados en la rama del migrado, cobertura 84,3 %, configmap respetado y 0 PENDIENTE; 6 avisos sin IA de la base y del correo para mirar antes de pre); R21 (la prueba completa en el ultimo commit de rescate, 43 min: 42 iguales, 0 distintos y 13 sin probar, como ayer); R24 (los 2 Bug que quedaban ya no estan en el codigo de rescate: la clase Data y el indice fijo desaparecieron en los lotes de R19); R20 (8 min: un commit con los 2 S881 del reader; mvn test 185 en verde; para el Bug de la clase Data no hay commit); R19 (Sonar en rescate: 19 de 23 arregladas en 44 min, compila y tests en verde; queda 1 Bug atascado, 2 Major que el modelo dejo y la clase de 31 campos); R18 (sin unidades JPA en ninguno de los dos; los dos FALTA de siempre, ya explicados en R6); en Sonar, el analisis del push: 12 Bug Major (campos que solo se usan como locales y un indice fijo), 3 Critical de complejidad, 20 Major, 0 Vulnerability; R17 (Quality falla por el quality gate de Sonar del push de las 23:42, sin excepcion; build y 185 tests bien); R16 (el log de Quality guardado; la referencia pasa Quality en development); el texto de las dos PR puesto con gh (R15 y C10); los textos de las dos PR (R14 y C9); los ID de CI del migrado como la referencia (R12, un commit; el configmap ya los tenia) y su push (R13); el trabajo del batch (R4 y R6: la logica esta); la prueba ve el trabajo (R9: 27 casos del original con envios); la Java del despliegue y .github (R5); el properties.env del migrado como la referencia (R10, un commit); la base de Batch en pre, pro y cert como la referencia (R11); los nombres entre configmap y migrado (R8); el push del configmap (C7); -Sonar, S3749, la prueba completa (0 distintos), el cierre y el 56.
 
 == REPO DEL MIGRADO ==
@@ -558,6 +558,103 @@ Donde: PowerShell, en la carpeta java-scripts.
 ---
 Mientras corre: R38 si puede ir a la vez (otra copia). Cuando acabe R53, lanza R49.
 Al acabar: la foto, desde 'Rescate en' hasta 'Copia borrada'.
+
+R54. Cruce por script, sin IA: cada variable env. que lee el migrado, con su valor en cert, pre y pro (todos los ficheros del configmap de ese entorno, o su defecto si no esta) frente al original (inventory de ese entorno o su application.properties); y las claves del inventory que el migrado fija o no tiene (segundos; no cambia nada; puede ir a la vez que R38 y R53). Lo pide el organizador: en B3, Copilot dijo 'no hay valor' y era falso.
+Donde: PowerShell, en la carpeta java-scripts.
+---
+& {
+$r = '<carpeta de rescate>'; $cm = '<carpeta del configmap>'; $o = '<original>'
+$tapa = '(?i)pass|pwd|secret|token|uri|jaas|credential|user|key'
+$ver = { param($k, $v) if ($null -eq $v) { return '-' }; if ($k -match $tapa) { return '(oculto)' }; $t = [string]$v; if ($t -eq '') { return "''" }; if ($t.Length -gt 30) { $t = $t.Substring(0, 30) + '..' }; return $t }
+$leer = { param([string[]]$ls) $h = @{}; foreach ($l in $ls) { if ($l -match '^\s*([^#!=:\s][^=:]*?)\s*[=:]\s*(.*)$') { $h[$Matches[1].Trim()] = $Matches[2].Trim() } }; $h }
+'== 0. Ficheros que leo'
+$orig = @{}
+foreach ($f in @(Get-ChildItem -LiteralPath $o -Recurse -File -Filter 'application.properties' | Where-Object { $_.FullName -notmatch '\\(target|\.git)\\' })) {
+  $q = $f.FullName.Substring($o.Length)
+  if ($q -match '\\inventory\\([^\\]+)\\') { $zona = $Matches[1].ToUpper() } elseif ($q -match '\\src\\main\\resources\\') { $zona = 'BASE' } else { continue }
+  if ($orig.ContainsKey($zona)) { '  (otro application.properties de ' + $zona + ' en el original: ' + $q + '; uso el primero)'; continue }
+  $orig[$zona] = & $leer @(Get-Content -LiteralPath $f.FullName); '  original ' + $zona + ': ' + $q + ' (' + $orig[$zona].Count + ' claves)'
+}
+$fs = @(git -C $r ls-tree -r --name-only HEAD -- src/main/resources); if ($LASTEXITCODE -ne 0) { throw 'git fallo' }
+$refs = [ordered]@{}; $fijos = @{}
+foreach ($p in @($fs | Where-Object { $_ -match '\.(properties|ya?ml)$' })) {
+  $ls = @(git -C $r show ('HEAD:' + $p)); if ($LASTEXITCODE -ne 0) { throw 'git fallo' }
+  $n = 0
+  foreach ($l in $ls) {
+    $n++
+    if ($l -match '^\s*#') { continue }
+    $k = $null
+    if ($p -like '*.properties' -and $l -match '^\s*([^#!=:\s][^=:]*?)\s*[=:]\s*(.*)$') { $k = $Matches[1].Trim(); $val = $Matches[2].Trim(); if ($val -notmatch '\$\{') { $fijos[$k] = @($val, ((Split-Path $p -Leaf) + ':' + $n)) } }
+    foreach ($m in [regex]::Matches($l, '\$\{(env\.[\w.-]+)(:([^}]*))?\}')) {
+      $v = $m.Groups[1].Value
+      if (-not $refs.Contains($v)) { $def = $null; if ($m.Groups[2].Success) { $def = $m.Groups[3].Value }; $refs[$v] = @{ def = $def; donde = ((Split-Path $p -Leaf) + ':' + $n); clave = $k } }
+    }
+  }
+}
+'  migrado (rescate HEAD): ' + $refs.Count + ' variables env. en src/main/resources'
+$ents = @('cert', 'pre', 'pro'); $cmv = @{}
+foreach ($ent in $ents) {
+  $cmv[$ent] = @{}
+  $d = Join-Path (Join-Path $cm 'config') $ent
+  if (-not (Test-Path -LiteralPath $d)) { '  configmap: no hay config\' + $ent; continue }
+  $fe = @(Get-ChildItem -LiteralPath $d -File -Recurse)
+  foreach ($f in $fe) {
+    $sec = ($f.Name -like '*secret*')
+    foreach ($l in @(Get-Content -LiteralPath $f.FullName)) { if ($l -match '(env\.[\w.-]+)\s*[=:]\s*(.*)$') { $val = $Matches[2].Trim().Trim('"'); if ($sec) { $val = '(Secret)' }; $cmv[$ent][$Matches[1]] = $val } }
+  }
+  '  configmap ' + $ent + ': ' + $cmv[$ent].Count + ' variables env. en ' + $fe.Count + ' ficheros (' + (($fe | ForEach-Object { $_.Name }) -join ', ') + ')'
+}
+'  otras carpetas en config del configmap: ' + ((@(Get-ChildItem -LiteralPath (Join-Path $cm 'config') -Directory | Where-Object { $ents -notcontains $_.Name } | ForEach-Object { $_.Name })) -join ', ')
+$mal = @(); $pordef = @(); $bien = 0
+foreach ($v in $refs.Keys) {
+  $x = $refs[$v]; $txt = @(); $marcas = @()
+  foreach ($ent in $ents) {
+    $ef = $null; $de = 'cm'
+    if ($cmv[$ent].ContainsKey($v)) { $ef = $cmv[$ent][$v] } elseif ($null -ne $x.def) { $ef = $x.def; $de = 'def' } else { $de = 'FALTA' }
+    $zo = $ent.ToUpper(); if ($zo -eq 'CERT') { $zo = 'PRE' }
+    $or = $null
+    if ($x.clave) { if ($orig.ContainsKey($zo) -and $orig[$zo].ContainsKey($x.clave)) { $or = $orig[$zo][$x.clave] } elseif ($orig.ContainsKey('BASE') -and $orig['BASE'].ContainsKey($x.clave)) { $or = $orig['BASE'][$x.clave] } }
+    $cmp = ''
+    if ($null -ne $or -and $ef -ne '(Secret)' -and $de -ne 'FALTA' -and [string]$ef -ne [string]$or) { $cmp = ' DIFIERE del original: ' + (& $ver $v $or); $marcas += 'difiere' }
+    if ($de -eq 'FALTA') { $marcas += 'falta'; $txt += ($ent + '=FALTA') } else { $s2 = ''; if ($de -eq 'def') { $s2 = '(def)'; $marcas += 'def' }; $txt += ($ent + '=' + (& $ver $v $ef) + $s2 + $cmp) }
+  }
+  if ($marcas -contains 'falta' -or $marcas -contains 'difiere') { $mal += ('  ' + $v + ' [' + $x.donde + '] ' + ($txt -join ' | ')) }
+  elseif ($marcas -contains 'def') { $pordef += ('  ' + $v + ' = ' + (& $ver $v $x.def) + ' (defecto) en ' + ((@($ents | Where-Object { -not $cmv[$_].ContainsKey($v) })) -join ',') + ' [' + $x.donde + ']') }
+  else { $bien++ }
+}
+'== 1. ' + $refs.Count + ' variables: ' + $bien + ' con valor del configmap en los tres entornos e igual al original; ' + $pordef.Count + ' usan su defecto en algun entorno; ' + $mal.Count + ' faltan o difieren (cert se compara con PRE)'
+'== 2. Faltan o difieren del original'
+if ($mal.Count) { $mal } else { '  ninguna' }
+'== 3. Sin valor en el configmap en algun entorno (usan el defecto, igual al original o sin clave en el original)'
+if ($pordef.Count) { $pordef } else { '  ninguna' }
+'== 4. Claves del inventory del original que el migrado fija con otro valor o no tiene con esa clave'
+foreach ($zo in @($orig.Keys | Where-Object { $_ -ne 'BASE' } | Sort-Object)) {
+  foreach ($k in @($orig[$zo].Keys | Sort-Object)) {
+    $vo = $orig[$zo][$k]
+    if (@($refs.Keys | Where-Object { $refs[$_].clave -eq $k }).Count) { continue }
+    if ($fijos.ContainsKey($k)) { if ([string]$fijos[$k][0] -ne [string]$vo) { '  ' + $zo + ' ' + $k + '=' + (& $ver $k $vo) + ' | migrado fijo ' + (& $ver $k $fijos[$k][0]) + ' en ' + $fijos[$k][1] } }
+    else { '  ' + $zo + ' ' + $k + '=' + (& $ver $k $vo) + ' | no esta en el migrado con esa clave' }
+  }
+}
+'== 5. Variables env. del configmap que el migrado no lee'
+foreach ($ent in $ents) { $sob = @($cmv[$ent].Keys | Where-Object { -not $refs.Contains($_) } | Sort-Object); if ($sob.Count) { '  ' + $ent + ': ' + ($sob -join ', ') } }
+}
+---
+Al acabar: la foto (las cinco partes; puede ocupar dos fotos).
+
+R55. El fallo de log (LoggingContext nulo) en los tests de los dos jobs de correo: quien lo provoca, si pasaria en el pod con la config de pre y si lo trajo 07ed1a4 (Copilot; unos 30 min; rescate no cambia: ejecuta en copias de al lado que borra al acabar; a la vez que R38 y R53).
+Donde: Copilot, ventana NUEVA, en la carpeta de rescate.
+---
+En este repo (la carpeta de rescate) no cambies nada: ni ficheros, ni commits, ni ramas, ni target (una prueba lo esta vigilando). Para ejecutar, copia el repo sin .git ni target a una carpeta nueva al lado de esta, con el mismo nombre y -npe al final, y borrala al acabar. No hagas commits en el repo del original y no deshagas el que hay. El repo de la referencia (<carpeta de la referencia>) y el del configmap (<carpeta del configmap>) no los cambies: son para mirarlos. Sin push. No escribas contrasenas. Cita fichero:linea de todo. Si algun fichero de instrucciones de fuera de este repo no se puede leer, sigue sin el y dilo al final: no pares por eso.
+Los tests de los dos jobs de correo por perfiles (los que heredan de su clase base de IT, la que pide el bean del job) fallan con un NullPointerException en LoggingContext.toBuilder(), de la libreria de logging de la plataforma, con y sin @Primary. Contesta con fichero:linea:
+1. Quien llama a toBuilder() y por que su LoggingContext es nulo. Lanza uno de esos tests en la copia con la traza entera (-DtrimStackTrace=false, y mira target/surefire-reports) y sigue la traza dentro de la libreria (su jar en el repositorio local de Maven: javap -c -p, o su jar de fuentes si esta). Di que crea ese LoggingContext en la libreria (listener, interceptor, filtro o autoconfiguracion) y cuando.
+2. Si ese camino corre en el pod con la configuracion de pre o solo con el montaje del test. El pod arranca con Application.applicationBuilder(), el perfil del job y las variables de config/pre del configmap, sin las exclusiones ni los beans de los tests. Mira si el montaje del test quita lo que crea el LoggingContext (exclusiones, beans sustituidos, el job o el paso lanzados a mano sin los listeners de la plataforma...). Si puedes, lanza en la copia el job de uno de esos perfiles como el pod (propiedades de pre y valores de prueba para lo de fuera, sin conectar de verdad) y di si llega al mismo NPE.
+3. Si lo trajo 07ed1a4: git show 07ed1a4 y compara su configuracion de logging con la de la referencia (fichero:linea de las dos). Haz otra copia de al lado, con -npe-antes al final, desde 5c42c6b (es lo que tiene la PR y paso la CI): git clone de este repo a esa carpeta, git checkout 5c42c6b dentro de la copia y borra su .git y lanza alli el mismo test. Si alli pasa y aqui no, di que cambio lo rompe.
+4. No arregles nada. Comprobacion final: una tabla con las tres preguntas (respuesta, fichero:linea, y si lo has leido o ejecutado); que tests fallan y si fallan tambien en 5c42c6b; y que propones: arreglo en src/main, con su test, o solo en el test. Confirma que las dos copias estan borradas y que git status de rescate sigue limpio.
+Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
+---
+Mientras corre: R38, R53 y R54 pueden seguir (las copias de R55 son otras carpetas).
+Al acabar: la foto del final (la tabla y la propuesta).
 
 R40. El push del migrado a la rama de la PR 7 (despues de R47 limpio; lo haces tu, a mano). La PR se actualiza sola y vuelven a pasar los checks: R16 unos 20 min despues.
 Donde: PowerShell, en la carpeta del migrado.

@@ -373,7 +373,7 @@ window.PLAN = {
    {
     "id": "prueba-verify",
     "tipo": "espera",
-    "texto": "Ahora: R38 (prueba completa) y R53 (mvn verify entero), a la vez; luego R49 (mutantes). Despues: cierre, el 56 y los dos push.",
+    "texto": "Ahora: R38 (prueba completa), R53 (mvn verify entero), R54 (cruce de variables) y R55 (el fallo de log de dos jobs), a la vez; luego R49 (mutantes). Despues: cierre, el 56 y los dos push.",
     "aLaVez": true
    },
    {
