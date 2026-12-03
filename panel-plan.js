@@ -1268,9 +1268,19 @@ window.PLAN = {
     "texto": "R10: .\\paso.ps1 4 R10, ya, a la vez que R2: marcadores del ID de CI, lineas de CI y clusters de los CD y properties.env (solo lee). R11 pone los ID reales despues del cierre y de C2."
    },
    {
+    "id": "trabajo",
+    "tipo": "espera",
+    "texto": "R6: .\\paso.ps1 4 R6, ya (solo lee): lo que hace trabajo en el original y en rescate, y los commits de paridad."
+   },
+   {
+    "id": "como-ref",
+    "tipo": "espera",
+    "texto": "R13: Copilot en rescate, despues de R2: arranque real del jar (test y 2 mutantes), codigo de salida, SFTP, logs, puerto de las sondas y restos de la plantilla."
+   },
+   {
     "id": "casos-1",
     "tipo": "espera",
-    "texto": "R3: .\\paso.ps1 4 R3 -Seguido: los 12 casos distintos solos (unos 15 min); sigue con R4, R5 y R6."
+    "texto": "R3: .\\paso.ps1 4 R3 -Seguido, despues de R13: los 12 casos distintos solos (unos 15 min); sigue con R4 y R5."
    },
    {
     "id": "prueba-2",
@@ -1283,11 +1293,6 @@ window.PLAN = {
     "tipo": "comando",
     "comando": "cierre",
     "nota": "R5, si la prueba sale sin distintos. Lleva -ConfigMapSinInventario pre: cert toma los valores de negocio de pre."
-   },
-   {
-    "id": "trabajo",
-    "tipo": "espera",
-    "texto": "R6, despues del cierre (va con -Seguido): lo que hace trabajo en el original y en el migrado. FALTA o menos de la mitad se mira antes del push."
    },
    {
     "id": "ve-trabajo",
@@ -1318,6 +1323,11 @@ window.PLAN = {
     "prompt": "66",
     "aLaVez": true,
     "nota": "C2. Hace falta 0 PENDIENTE en pre y pro."
+   },
+   {
+    "id": "c5",
+    "tipo": "espera",
+    "texto": "C5: Copilot en el configmap, despues de C2: SFTP, logs en los tres entornos y bases de negocio como la referencia."
    },
    {
     "id": "push-configmap",

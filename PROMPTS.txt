@@ -3,7 +3,7 @@ QUE TOCA AHORA (se rehace al publicar; los dos primeros son los activos: los dem
 2. BATCH 5 (le) [ACTIVO]: R35 (que es la PR 5 y donde esta cada carpeta; solo lee, segundos) y la foto. Al Copilot del arranque: "No tocar el repo real todavia". Despues, cuando te lo diga, R36 (los arreglos en rescate) y R37 (puerto 0 en el arnes). R34 cuando puedas.
 3. BATCH 2 (cl): ventana 1: R35 y despues R4 y R6 seguidos (.\paso.ps1 2 R35; .\paso.ps1 2 R4; .\paso.ps1 2 R6). Ventana 3: R33 cuando empiece R4. Ventana 2: git pull; C4 si el configmap dice ahead, y C9 (con la tabla de los 10 Secret). Despues del cierre: R7 (el 56 cerrado a los commits nuevos), C4 si hace falta, R8 y R34. R9.
 4. BATCH 3 (ba): R41 (Copilot en rescate; unos minutos): el test de arranque con la construccion del main, que compruebe que no es web y con el puerto de salud a 0. Despues, R35 otra vez y R23 entero sin otra prueba a la vez. R34 (el cierre) NO todavia. El push del migrado NO.
-5. BATCH 4 (cs): R2 y, a la vez, R10. Listo para push: mvn test en verde, la prueba completa sin diferencias sin explicar y el configmap sin PENDIENTE en pre y pro.
+5. BATCH 4 (cs): R2 y, a la vez, R6 y R10; despues R13. Listo para push: mvn test en verde, la prueba completa sin diferencias sin explicar y el configmap sin PENDIENTE en pre y pro.
 
 
 PROMPT 56 (antes del push; abre Copilot en la carpeta del migrado; solo lee)
@@ -1397,14 +1397,14 @@ Al acabar: la foto del final.
 Nada ahora. C3 hecho (las claves de cada base y del correo; un Secret por base). Su push va despues del cierre.
 
 BATCH 4 (cs)
-AHORA: R2 y, a la vez, R10. Listo para push: mvn test en verde, la prueba completa sin diferencias sin explicar y el configmap sin PENDIENTE en pre y pro.
+AHORA: R2 y, a la vez, R6 y R10; despues R13. Listo para push: mvn test en verde, la prueba completa sin diferencias sin explicar y el configmap sin PENDIENTE en pre y pro.
 Hecho: R1 (36 min, en los arneses): los adjuntos se comparan por sus bytes y el reintento HTTP del migrado va como en el original. Quedan 2 diferencias de codigo: tabuladores cambiados por espacios en una plantilla del correo y el texto del motivo de rechazo con una respuesta vacia. Antes, la prueba completa: 53 iguales, 12 distintos de un job y 23 sin probar.
 
 == REPO DEL MIGRADO ==
 R2. Los dos arreglos de codigo de R1 y dos comprobaciones de Boot 4.
 Donde: Copilot, ventana NUEVA, en la carpeta de rescate.
 ---
-En este repo, la carpeta de rescate del migrado, en su rama de ahora. No hagas commits en el repo del original ni en los de referencia, y no deshagas los commits que hay. Sin push. No escribas contrasenas ni valores de secretos. Cita fichero:linea de todo. La prueba en local la lanzo yo despues: no la lances. La prueba deja casos distintos en un job; las salidas estan en <migrado>\migracion-*\salidas y los casos en <migrado>\migracion-*\datos\prueba-local.json.
+En este repo, la carpeta de rescate del migrado, en su rama de ahora. No hagas commits en el repo del original ni en los de referencia, y no deshagas los commits que hay. Sin push. No escribas contrasenas ni valores de secretos. Cita fichero:linea de todo. La prueba en local la lanzo yo despues: no la lances. Si no puedes leer un fichero de instrucciones de fuera del repo, sigue y dilo. La prueba deja casos distintos en un job; las salidas estan en <migrado>\migracion-*\salidas y los casos en <migrado>\migracion-*\datos\prueba-local.json.
 1. Las plantillas del correo: una plantilla de texto del cuerpo, en src/main/resources (hacia las lineas 2-3), lleva espacios donde la del original (<original>) lleva tabuladores, y el correo sale distinto. Compara todas las plantillas de src/main/resources (no los application*) con las del original: las que solo cambian en espacios, tabuladores o finales de linea, dejalas con los mismos bytes que las del original.
 2. El motivo del rechazo de un pago cuando la respuesta del servicio de agrupacion no trae ni estado ni error: el original escribe en la fila del fichero de rechazados la descripcion y despues "null null" (lo arma su servicio abstracto de consultas, hacia las lineas 130-142); el migrado escribe un mensaje propio (su adaptador REST con reintentos, hacia las lineas 109-113 y 143-150). Mira la fila del caso 01 en las salidas de los dos lados. Primero un test en rojo que fije el texto del original; despues el arreglo, para que el migrado escriba lo mismo. Lo demas del rechazo, igual.
 3. La version de Java del Dockerfile y la del despliegue (technologyVersion o parecido en los ficheros de CD) frente a las de la referencia (<carpeta de la referencia>) y a la del pom.xml. Si no coinciden, el pod no arranca: dejalas como en la referencia.
@@ -1413,9 +1413,57 @@ En este repo, la carpeta de rescate del migrado, en su rama de ahora. No hagas c
 Comprobacion final: una tabla (arreglo | antes | ahora, fichero:linea | test que lo fija); de cada plantilla tocada, el hash de sus bytes y el del original (Get-FileHash); mvn test; git status -sb y git log --oneline -3.
 Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
 ---
+Al acabar: la foto del final. Despues, R13.
+
+R6. Lo que hace trabajo en el original y en rescate, y los jobs que creo rescate.ps1 (solo lee; ya, cuando quieras; un minuto). Antes del cierre se cuenta en rescate: el migrado aun no tiene su codigo.
+Donde: PowerShell, en la carpeta java-scripts.
+---
+& {
+  # Solo lee. Cuenta, en src\main del original y del migrado, lo que hace trabajo de verdad (acceso a datos, lectores, escritores).
+  # Si el migrado tiene mucho menos que el original, puede faltar logica: no se hace push hasta mirarlo (B3, 01-12).
+  $lados = [ordered]@{ original = '<original>'; migrado = '<carpeta de rescate>' }
+  $pat = '@SpringBootApplication|@EnableJpaRepositories|JdbcTemplate|NamedParameterJdbcTemplate|@Repository|JpaRepository|CrudRepository|EntityManagerFactory|\bEntityManager\b|@Query|DataSource|ItemReader|ItemProcessor|ItemWriter|\bSELECT\b|\bINSERT\b|\bUPDATE\b|\bDELETE\b|MERGE INTO|JavaMailSender|MimeMessage|ChannelSftp|RestTemplate|WebClient|RestClient'
+  $tabla = @{}
+  foreach ($l in $lados.Keys) {
+    $raiz = Join-Path $lados[$l] 'src\main'
+    if (-not (Test-Path -LiteralPath $raiz)) { throw "No existe $raiz" }
+    $fs = @(Get-ChildItem -LiteralPath $raiz -Recurse -File | Where-Object { $_.Extension -in '.java', '.xml', '.sql' })
+    $lineas = 0; foreach ($f in $fs) { if ($f.Extension -eq '.java') { $lineas += @(Get-Content -LiteralPath $f.FullName).Count } }
+    $tabla["(lineas .java)|$l"] = $lineas
+    foreach ($m in @($fs | Select-String -Pattern $pat -AllMatches -CaseSensitive | ForEach-Object { $_.Matches })) { $k = "$($m.Value)|$l"; $tabla[$k] = 1 + [int]$tabla[$k] }
+  }
+  $nombres = @($tabla.Keys | ForEach-Object { $_.Split('|')[0] } | Sort-Object -Unique)
+  '{0,-28} {1,9} {2,9}' -f 'que', 'original', 'migrado'
+  foreach ($n in $nombres) {
+    $o = [int]$tabla["$n|original"]; $g = [int]$tabla["$n|migrado"]
+    $marca = ''; if ($n -eq '@SpringBootApplication' -and $g -gt 1) { $marca = '  <- MAS DE UNA: mira cual arranca en el jar (B5, 01-12)' } elseif ($n -eq '@EnableJpaRepositories' -and $o -gt 1 -and $g -lt $o) { $marca = '  <- MENOS UNIDADES JPA: mira a que base va cada repositorio; la prueba local no lo ve (B2, 02-12)' } elseif ($o -gt 0 -and $g -eq 0) { $marca = '  <- FALTA en el migrado' } elseif ($o -ge 4 -and $g * 2 -lt $o) { $marca = '  <- menos de la mitad' }
+    '{0,-28} {1,9} {2,9}{3}' -f $n, $o, $g, $marca
+  }
+  'Commits de paridad (jobs que creo rescate.ps1) en el migrado:'
+  $par = @(git -C "<carpeta de rescate>" log --oneline --grep 'rescate(paridad)')
+  if ($LASTEXITCODE -ne 0) { throw 'git fallo' }
+  if ($par.Count -eq 0) { 'ninguno' } else { $par }
+}
+---
+Al acabar: la foto de la tabla y de los commits de paridad. Una fila con FALTA, menos de la mitad, MAS DE UNA o MENOS UNIDADES JPA, o algun commit de paridad, se mira antes del push: te doy un paso que lo compare con el original.
+
+R13. Antes de la prueba completa, como la referencia: el arranque real del jar, el codigo de salida, el SFTP, los logs, el puerto de las sondas y los restos de la plantilla (despues de R2).
+Donde: Copilot, ventana NUEVA, en la carpeta de rescate.
+---
+En este repo, la carpeta de rescate del migrado, en su rama de ahora. No hagas commits en el repo del original ni en los de referencia, y no deshagas los commits que hay. Sin push. No escribas contrasenas ni valores de secretos. Cita fichero:linea de todo. La prueba en local la lanzo yo despues: no la lances. Si no puedes leer un fichero de instrucciones de fuera del repo, sigue y dilo. La referencia esta en <carpeta de la referencia> (su configmap, al lado) y el original en <original>. Cada arreglo lleva un test que falla antes y pasa despues.
+1. El arranque real del jar: mvn test y la prueba local no arrancan la aplicacion como el pod. Compara con la referencia: (a) que el main diga que no es web (WebApplicationType.NONE o spring.main.web-application-type=none); (b) listeners propios con @Component que repiten los que ya da la autoconfiguracion de Batch de la plataforma (en otro batch: "expected single matching bean but found 2"); (c) con dos DataSource o mas, que uno sea @Primary, como la referencia. Anade un test que arranque el contexto como lo hace el main (la misma clase y la misma construccion), sin el perfil ni las exclusiones del arnes, con las bases en memoria que ya usan los tests. Comprueba que el test sirve con dos mutantes en una copia de esta carpeta, fuera de ella: el main en modo web y quitar el @Primary. Los dos tienen que hacerlo fallar por esa causa, no por un puerto ocupado. Borra la copia al acabar.
+2. El codigo de salida: compara el main y su generador del codigo de salida con los de la referencia (System.exit(SpringApplication.exit(...)): 0 solo si el job acaba COMPLETED). Tests para COMPLETED, FAILED y argumentos que faltan.
+3. El SFTP: si el migrado exige al arrancar un fichero de hosts del servidor o rechaza las claves desconocidas y la referencia las acepta desde su configmap, una propiedad apagada por defecto que el configmap enciende como la referencia. Dime la clave.
+4. Los logs de la plataforma: las properties del bloque de logging que lee la referencia (direccion, validacion del protocolo, autenticacion) y el migrado no. Dime las claves que tiene que dar el configmap en cada entorno.
+5. El puerto de las sondas de salud: si el migrado usa la libreria base de la plataforma que abre un servidor de management, pon management.server.port: 0 solo en el application-prueba-local.yml de <migrado>\migracion-*\prueba-local\arnes\migrado y en los tests que arrancan el contexto entero (tambien el del punto 1). Nunca en src/main ni en el configmap: el pod necesita ese puerto.
+6. Los restos de la plantilla: si queda el paquete, la aplicacion o el job de ejemplo del esqueleto (una segunda clase @SpringBootApplication, un job que el original no tiene), mira si acaba en un bean y quien lo usa. Si nadie lo usa, quitalo.
+7. No cambies lo que hace el batch. mvn test en verde. Un commit (el arnes no es de este repo).
+Comprobacion final: una tabla (punto | la referencia, fichero:linea | antes | ahora, fichero:linea | test que lo fija); los dos mutantes con su causa de fallo; las claves que tiene que dar el configmap por entorno (solo nombres); mvn test; git status -sb y git log --oneline -3.
+Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
+---
 Al acabar: la foto del final. Si mvn test esta en verde y hay commit, R3 -Seguido.
 
-R3. Los casos distintos, solos (despues de R2; unos 15 min). Con -Seguido sigue con R4, R5 y R6.
+R3. Los casos distintos, solos (despues de R13; unos 15 min). Con -Seguido sigue con R4 y R5.
 Donde: PowerShell, en la carpeta java-scripts.
 ---
 & {
@@ -1446,45 +1494,13 @@ Donde: PowerShell, en la carpeta java-scripts.
 ---
 .\migracion.ps1 -Legacy "<original>" -Migrado "<migrado>" -Cierre -ConfigMapSinInventario pre
 ---
-Al acabar: la foto del final. Con -Seguido sigue sola con R6. Despues van a la vez R7 y C1.
-
-R6. Lo que hace trabajo en el original y en el migrado, y los jobs que creo rescate.ps1 (solo lee; despues de R5; un minuto).
-Donde: PowerShell, en la carpeta java-scripts.
----
-& {
-  # Solo lee. Cuenta, en src\main del original y del migrado, lo que hace trabajo de verdad (acceso a datos, lectores, escritores).
-  # Si el migrado tiene mucho menos que el original, puede faltar logica: no se hace push hasta mirarlo (B3, 01-12).
-  $lados = [ordered]@{ original = '<original>'; migrado = '<migrado>' }
-  $pat = '@SpringBootApplication|@EnableJpaRepositories|JdbcTemplate|NamedParameterJdbcTemplate|@Repository|JpaRepository|CrudRepository|EntityManagerFactory|\bEntityManager\b|@Query|DataSource|ItemReader|ItemProcessor|ItemWriter|\bSELECT\b|\bINSERT\b|\bUPDATE\b|\bDELETE\b|MERGE INTO|JavaMailSender|MimeMessage|ChannelSftp|RestTemplate|WebClient|RestClient'
-  $tabla = @{}
-  foreach ($l in $lados.Keys) {
-    $raiz = Join-Path $lados[$l] 'src\main'
-    if (-not (Test-Path -LiteralPath $raiz)) { throw "No existe $raiz" }
-    $fs = @(Get-ChildItem -LiteralPath $raiz -Recurse -File | Where-Object { $_.Extension -in '.java', '.xml', '.sql' })
-    $lineas = 0; foreach ($f in $fs) { if ($f.Extension -eq '.java') { $lineas += @(Get-Content -LiteralPath $f.FullName).Count } }
-    $tabla["(lineas .java)|$l"] = $lineas
-    foreach ($m in @($fs | Select-String -Pattern $pat -AllMatches -CaseSensitive | ForEach-Object { $_.Matches })) { $k = "$($m.Value)|$l"; $tabla[$k] = 1 + [int]$tabla[$k] }
-  }
-  $nombres = @($tabla.Keys | ForEach-Object { $_.Split('|')[0] } | Sort-Object -Unique)
-  '{0,-28} {1,9} {2,9}' -f 'que', 'original', 'migrado'
-  foreach ($n in $nombres) {
-    $o = [int]$tabla["$n|original"]; $g = [int]$tabla["$n|migrado"]
-    $marca = ''; if ($n -eq '@SpringBootApplication' -and $g -gt 1) { $marca = '  <- MAS DE UNA: mira cual arranca en el jar (B5, 01-12)' } elseif ($n -eq '@EnableJpaRepositories' -and $o -gt 1 -and $g -lt $o) { $marca = '  <- MENOS UNIDADES JPA: mira a que base va cada repositorio; la prueba local no lo ve (B2, 02-12)' } elseif ($o -gt 0 -and $g -eq 0) { $marca = '  <- FALTA en el migrado' } elseif ($o -ge 4 -and $g * 2 -lt $o) { $marca = '  <- menos de la mitad' }
-    '{0,-28} {1,9} {2,9}{3}' -f $n, $o, $g, $marca
-  }
-  'Commits de paridad (jobs que creo rescate.ps1) en el migrado:'
-  $par = @(git -C "<migrado>" log --oneline --grep 'rescate(paridad)')
-  if ($LASTEXITCODE -ne 0) { throw 'git fallo' }
-  if ($par.Count -eq 0) { 'ninguno' } else { $par }
-}
----
-Al acabar: la foto de la tabla y de los commits de paridad. Una fila con FALTA, menos de la mitad, MAS DE UNA o MENOS UNIDADES JPA, o algun commit de paridad, se mira antes del push: te doy un paso que lo compare con el original.
+Al acabar: la foto del final. Despues van a la vez R7 y C1.
 
 R7. El PROMPT 56 (arriba; solo lee; despues de R5). Uno solo: se repite solo si arreglamos un fallo real del codigo.
 Donde: Copilot, ventana NUEVA, en la carpeta del migrado.
 Al acabar: la foto. Lo que no sea codigo del migrado va al texto de la PR.
 
-R8. El push del migrado (despues de R7, si no hay fallo de codigo, de R6 y R12 sin nada que mirar y de R11).
+R8. El push del migrado (despues de R7, si no hay fallo de codigo, de R6 y R12 sin nada que mirar, de C5 y de R11).
 Donde: PowerShell, en la carpeta del migrado.
 ---
 & {
@@ -1515,7 +1531,7 @@ Solo lee: sin cambios, sin commits y sin push. Escribe en espanol el texto de la
 - el codigo de salida frente al del original;
 - una seccion "Pendiente de plataforma": como se lanza cada job (el job y la variable, argumento o propiedad que lo elige, con fichero:linea), si cambia frente al original, y que tiene que crear o configurar la plataforma para lanzarlos;
 - lo que queda para despues (cobertura y Sonar).
-Sin contrasenas, hosts, usuarios ni valores de secretos.
+Sin contrasenas, hosts, usuarios ni valores de secretos. Si no puedes leer un fichero de instrucciones de fuera del repo, sigue y dilo.
 Comprobacion final: el texto y, de cada job de la seccion de plataforma, el fichero:linea de donde sale.
 Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
 ---
@@ -1611,7 +1627,20 @@ C2. El PROMPT 66 (despues de C1).
 Donde: Copilot, ventana NUEVA, en la carpeta del configmap.
 Al acabar: la foto. Hace falta 0 PENDIENTE en pre y en pro.
 
-C3. El push del configmap (despues de C2 y de R11).
+C5. Como la referencia en el configmap: el SFTP, los logs en los tres entornos y las bases de negocio (despues de C2; antes de R11 y de C3).
+Donde: Copilot, ventana NUEVA, en la carpeta del configmap.
+---
+En este repo de configmap, en su rama de ahora. No hagas commits en los repos de referencia ni en el del original, y no deshagas los commits que hay. Sin push. No escribas contrasenas ni valores de secretos: de un Secret, solo su nombre y sus claves. Cita fichero:linea de todo. Si no puedes leer un fichero de instrucciones de fuera del repo, sigue y dilo. Compara con el configmap de la referencia (al lado de <carpeta de la referencia>) en cert, pre y pro. El migrado esta en <migrado>: sus claves, en src/main/resources.
+1. El SFTP: la propiedad que hace que se acepten las claves de host desconocidas, como la referencia (con la clave que lee el migrado).
+2. Los logs de la plataforma: las variables del bloque de logging (direccion, validacion del protocolo y autenticacion) que la referencia pone en cada entorno, tambien en cert. Las que salen de un Secret de la plataforma, del mismo Secret y clave que la referencia.
+3. Si el migrado tiene mas de una base de negocio: la URL de cada una por entorno (del inventario o del original) y su usuario y contrasena de un Secret por base, con los nombres que lee el migrado. Si el migrado no tiene el puente desde la clave del configmap hacia la que lee cada base, dilo con fichero:linea; no lo arregles aqui.
+4. Un commit.
+Comprobacion final: una tabla (variable | entorno | referencia, fichero:linea | aqui, fichero:linea); cuantos PENDIENTE quedan por entorno; git status limpio y git log --oneline -3.
+Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
+---
+Al acabar: la foto. Hace falta 0 PENDIENTE en pre y en pro.
+
+C3. El push del configmap (despues de C2, C5 y R11).
 Donde: PowerShell, en la carpeta del configmap.
 ---
 & {
