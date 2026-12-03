@@ -984,6 +984,11 @@ window.PLAN = {
     "hecho": true
    },
    {
+    "id": "mutantes-arranque",
+    "tipo": "espera",
+    "texto": "Ahora, R35 (PowerShell, unos 10 minutos, a la vez que R23): el test de arranque de R32 nunca estuvo en rojo. Dos mutantes en una copia de rescate (el main en modo web; sin @Primary en la base de Spring Batch): con cada uno, el test tiene que fallar. Si alguno pasa, el test no vale: quitarle lo que apaga de mas antes del cierre."
+   },
+   {
     "id": "prueba-completa-2",
     "tipo": "espera",
     "texto": "Ahora, R23 (la prueba completa sobre el codigo final) y R33 (trabajo del batch, segundos) a la vez. Despues, R34 (el cierre), un 56 y los push."

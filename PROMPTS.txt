@@ -2,7 +2,7 @@ QUE TOCA AHORA (se rehace al publicar; los dos primeros son los activos: los dem
 1. BATCH 1 (ls) [ACTIVO]: R44 (Copilot en rescate: arranque real del jar) y, a la vez, R45 (lo que dejo R37; solo lee). Despues, uno detras de otro: R38 (prueba rapida, otra vez), R39 (cierre), R40 (push) y R41 (texto de la PR); y la variable nueva en el configmap.
 2. BATCH 5 (le) [ACTIVO]: R35 (que es la PR 5 y donde esta cada carpeta; solo lee, segundos) y la foto. Al Copilot del arranque: "No tocar el repo real todavia". Despues, cuando te lo diga, R36 (los arreglos en rescate). R34 cuando puedas.
 3. BATCH 2 (cl): R29 y R30 seguidos en una ventana (.\paso.ps1 2 R29; .\paso.ps1 2 R30; unos 40 min) y, a la vez en otra, C8 y C4 en el configmap. Despues: R4 si R29 o R30 cambian src/main; R6. Despues: R8 push del migrado; el PROMPT 72 de las dos PR. R9.
-4. BATCH 3 (ba): R23 (la prueba completa sobre el codigo final; 60 a 90 minutos) y R33 (segundos; no cambia nada), a la vez. Despues, R34 (el cierre). El push del migrado NO.
+4. BATCH 3 (ba): R23 (la prueba completa sobre el codigo final; 60 a 90 minutos), R33 (segundos) y R35 (los mutantes del test de arranque; unos 10 minutos), a la vez. Despues, R34 (el cierre). El push del migrado NO.
 5. BATCH 4 (cs): R2 y, a la vez, R10. Listo para push: mvn test en verde, la prueba completa sin diferencias sin explicar y el configmap sin PENDIENTE en pre y pro.
 
 
@@ -945,7 +945,7 @@ Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un 
 Al acabar: la foto. Si pre o pro no quedan en 0, mandamela antes de R7.
 
 BATCH 3 (ba)
-AHORA: R23 (la prueba completa sobre el codigo final; 60 a 90 minutos) y R33 (segundos; no cambia nada), a la vez. Despues, R34 (el cierre). El push del migrado NO.
+AHORA: R23 (la prueba completa sobre el codigo final; 60 a 90 minutos), R33 (segundos) y R35 (los mutantes del test de arranque; unos 10 minutos), a la vez. Despues, R34 (el cierre). El push del migrado NO.
 Hecho: las dos PR, Sonar, el 70 (Spring Boot 4), -Cobertura, la prueba completa, el cierre, el 56, R4, R5 y R7 (el migrado no procesa: sus pasos de proceso y de correo solo escriben un log; lo puso asi el paso de paridad de rescate), R8 (el plan por piezas), R9 y R10 (la libreria: se usa la 2.0.0, la de Spring Boot 4; rescate tiene una sola clase de arranque), R11, R12 y R13 (la prueba completa siembra la base de negocio, pero solo compara el estado, las entradas y las tablas sembradas: no ve lo que el batch escribe ni el correo; y el original no llego a conectar con su segunda base), R14 (pieza 1: la base de negocio con la libreria 2.0.0 y su repositorio; Spring Boot sigue igual; mvn test en verde; commit), R17 (en la organizacion nadie usa aun la 2.x; los micros toman la version del padre de la empresa), R15 (la prueba del original ya ve el trabajo: en el caso 20 deja el correo en envios/ y cuatro ficheros de salida), R18 (el padre 2.2.0 fija la libreria en la 2.0.0), R19 (la version de la libreria, del padre; y la base de Spring Batch separada de la de negocio: antes el JobRepository escribia en la base de negocio; con su test; 81 tests en verde; dos commits), R16 (caso 20: el original acaba bien, con un correo y 7 ficheros, igual las dos veces; el migrado no arranca: UnsatisfiedDependencyException), R20 (el migrado arranca en la prueba: su arnes excluia una configuracion que la libreria necesita), R16 otra vez (el rojo bueno: el migrado acaba bien, pero sin el correo y sin los 4 ficheros de salida), R21 (pieza 2: el proceso; los 4 ficheros del caso 20 salen iguales que los del original, byte a byte; 91 tests en verde; commit), R22 (pieza 3: el correo, con su base aislada y el sustituto del correo en el arnes del migrado; 98 tests en verde), R16 con las tres piezas (IGUAL: el caso 20 del migrado acaba bien, con el mismo correo y los mismos 7 ficheros que el original), R24 (la prueba y el arranque lanzan los mismos dos jobs, por su nombre de bean; pero hay otra definicion de cada uno con el mismo nombre de job y un job de ejemplo de la plantilla), R25 (un solo job por ruta: las clases de job no son beans, las llama el bean de cada job; sobra el job de ejemplo de la plantilla), R26 (paso a paso: el flujo, el proceso, el correo, los listeners y la eleccion del job, iguales; distinto: el error 2A del diario, mayusculas en los nombres, errores que el original se traga, la limpieza de logs, los saltos de linea y la salida sin argumentos; sobra el job de ejemplo), R23 (la prueba completa: 38 casos, 31 iguales, 0 distintos y 7 sin probar porque necesitan provocar un fallo de fuera; los dos arneses sin tocar; el mismo correo y los mismos 77 ficheros en los dos lados), R27 (como el original: el error 2A del diario, las mayusculas, los errores de E/S que se traga, los saltos de linea de la plataforma y la salida sin argumentos; quitado el job de ejemplo; 104 tests en verde), R28 (el Java del original acaba con 0 aunque el job falle; faltaba ver el resto de sus scripts), R29 (los scripts del original esperaban un error de Java si el job fallaba; la referencia acaba con 1 si el job no acaba COMPLETED), R30 (el codigo de salida como la referencia; 108 tests), R31 (el puente de las claves env.* hacia cada base y el correo; 109 tests), R32 (el jar arranca como en el pod: no fallaba nada; test nuevo; 110 tests), C3 (las claves de cada base en el configmap: pre y pro sin PENDIENTE, cert con 4), R6 (Java 21 y el CI, commit sin push), C1 y C2 (el driver y el STS, con push).
 
 == REPO DEL MIGRADO ==
@@ -1043,6 +1043,72 @@ Donde: PowerShell, en la carpeta java-scripts.
 }
 ---
 Al acabar: la foto. Si sale FALTA, menos de la mitad, MENOS UNIDADES JPA o MAS DE UNA, no hay push hasta mirarlo.
+
+R35. Si el test de arranque de R32 ve un fallo: dos mutantes, de uno en uno, en una copia de rescate que se borra al acabar (unos 10 minutos; no cambia rescate; a la vez que R23).
+Donde: PowerShell, en la carpeta java-scripts.
+---
+& {
+  $ErrorActionPreference = 'Continue'
+  $rescate = '<carpeta de rescate>'
+  if (-not (Test-Path -LiteralPath (Join-Path $rescate 'pom.xml'))) { throw 'No encuentro el pom.xml en la carpeta de rescate.' }
+  if (-not (Get-Command mvn -ErrorAction SilentlyContinue)) { throw 'No encuentro mvn.' }
+  $tests = @(Get-ChildItem -LiteralPath (Join-Path $rescate 'src\test\java') -Recurse -File -Filter '*PodStartup*Test.java')
+  if ($tests.Count -ne 1) { throw ('Espero un test de arranque (PodStartup) y hay ' + $tests.Count + '.') }
+  $test = $tests[0].BaseName
+  '== Lo que pone el test de arranque (' + $test + ')'
+  $n = 0
+  foreach ($l in @(Get-Content -LiteralPath $tests[0].FullName)) { $n++; if ($l -cmatch 'WebApplicationType|web-application-type|\.web\(|exclude|Mock|enabled\W+false|Primary|properties') { $t = $l.Trim(); if ($t.Length -gt 130) { $t = $t.Substring(0, 130) }; '{0,4}: {1}' -f $n, $t } }
+  $copia = Join-Path (Split-Path -Parent $rescate) ((Split-Path -Leaf $rescate) + '-mutantes')
+  $marca = Join-Path $copia 'copia-de-R35.txt'
+  if (Test-Path -LiteralPath $copia) {
+    if (-not (Test-Path -LiteralPath $marca)) { throw ('Ya existe ' + $copia + ' y no es de este paso: mira que es antes de seguir.') }
+    Remove-Item -LiteralPath $copia -Recurse -Force -ErrorAction Stop
+  }
+  New-Item -ItemType Directory -Path $copia -ErrorAction Stop | Out-Null
+  Set-Content -LiteralPath $marca -Value 'Copia de R35. Se borra al acabar.' -ErrorAction Stop
+  try {
+    Get-ChildItem -LiteralPath $rescate -Force | Where-Object { $_.Name -notin 'target', '.git' } | Copy-Item -Destination $copia -Recurse -Force -ErrorAction Stop
+    $utf8 = New-Object System.Text.UTF8Encoding($false)
+    $guardados = @{}
+    $java = @(Get-ChildItem -LiteralPath (Join-Path $copia 'src\main\java') -Recurse -File -Filter *.java)
+    $mutar = { param($f, $patron, $nuevo) $t = [IO.File]::ReadAllText($f.FullName); $guardados[$f.FullName] = $t; [IO.File]::WriteAllText($f.FullName, ($t -creplace $patron, $nuevo), $utf8) }
+    $casos = @(
+      @{ n = 'Sin mutante'; debe = 'PASA'; f = { 'nada' } },
+      @{ n = 'Mutante a, el main en modo web'; debe = 'FALLA'; f = {
+          $fs = @($java | Where-Object { [IO.File]::ReadAllText($_.FullName) -cmatch 'WebApplicationType\.NONE' })
+          if ($fs.Count -gt 0) { foreach ($f in $fs) { & $mutar $f 'WebApplicationType\.NONE' 'WebApplicationType.SERVLET' }; return ('NONE pasa a SERVLET en ' + (($fs | ForEach-Object { $_.Name }) -join ', ')) }
+          $rs = @(Get-ChildItem -LiteralPath (Join-Path $copia 'src\main\resources') -Recurse -File | Where-Object { $_.Extension -in '.yml', '.yaml', '.properties' -and [IO.File]::ReadAllText($_.FullName) -match 'web-application-type\s*[:=]\s*none' })
+          if ($rs.Count -gt 0) { foreach ($f in $rs) { & $mutar $f '(?i)(web-application-type\s*[:=]\s*)none' '${1}servlet' }; return ('none pasa a servlet en ' + (($rs | ForEach-Object { $_.Name }) -join ', ')) }
+          return '' } },
+      @{ n = 'Mutante b, sin @Primary en la base de Spring Batch'; debe = 'FALLA'; f = {
+          $fs = @($java | Where-Object { $t = [IO.File]::ReadAllText($_.FullName); $t -cmatch '@Primary\b' -and $t -cmatch 'DataSource' })
+          $b = @($fs | Where-Object { $_.Name -cmatch 'Batch' }); if ($b.Count -gt 0) { $fs = $b }
+          foreach ($f in $fs) { & $mutar $f '@Primary\b\s*' '' }
+          if ($fs.Count -gt 0) { return ('@Primary fuera en ' + (($fs | ForEach-Object { $_.Name }) -join ', ')) }
+          return '' } }
+    )
+    foreach ($c in $casos) {
+      foreach ($k in @($guardados.Keys)) { [IO.File]::WriteAllText($k, $guardados[$k], $utf8) }
+      $guardados.Clear()
+      $hecho = & $c.f
+      if (-not $hecho) { '== ' + $c.n + ': no encuentro donde hacerlo; no lo pruebo.'; continue }
+      $out = @(& mvn -B -f (Join-Path $copia 'pom.xml') test "-Dtest=$test" 2>&1 | ForEach-Object { "$_" })
+      $rc = $LASTEXITCODE
+      if (@($out | Where-Object { $_ -match 'COMPILATION ERROR' }).Count -gt 0) { $r = 'NO COMPILA' } elseif ($rc -eq 0) { $r = 'PASA' } else { $r = 'FALLA' }
+      $ok = 'MAL'; if ($r -eq $c.debe) { $ok = 'bien' }
+      '== ' + $c.n + ' (' + $hecho + '): el test ' + $r + '; tiene que salir ' + $c.debe + ': ' + $ok
+      $out | Where-Object { $_ -match 'Caused by|Exception:|expected' } | Select-Object -First 4 | ForEach-Object { $t = $_.Trim(); if ($t.Length -gt 160) { $t = $t.Substring(0, 160) }; '   ' + $t }
+      $out | Where-Object { $_ -match 'Tests run:' } | Select-Object -Last 1 | ForEach-Object { '   ' + $_.Trim() }
+    }
+  }
+  finally {
+    try { Remove-Item -LiteralPath $copia -Recurse -Force -ErrorAction Stop; '== Copia borrada.' } catch { '== No he podido borrar la copia; borrala a mano: ' + $copia }
+  }
+  $global:LASTEXITCODE = 0
+}
+---
+Mientras corre: nada. Usa mvn en una copia, al lado de la carpeta de rescate.
+Al acabar: la foto del final. Si algun mutante sale MAL, el test no vale y hay que arreglarlo antes del cierre.
 
 R34. El cierre: junta rescate en la rama del migrado (despues de R23, si no sale ningun distinto sin explicar; no lo lances a la vez que otra cosa).
 Donde: PowerShell, en la carpeta java-scripts.
