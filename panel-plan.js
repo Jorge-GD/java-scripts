@@ -584,7 +584,8 @@ window.PLAN = {
    {
     "id": "logs-cm-b2",
     "tipo": "espera",
-    "texto": "Despues del cierre: las variables de logs de la plataforma en cert (BATCH 2, paso C8; commit en el configmap)."
+    "texto": "A la vez: las variables de logs de la plataforma en cert (BATCH 2, paso C8; commit en el configmap); nunca a la vez que el cierre.",
+    "aLaVez": true
    },
    {
     "id": "ci-id-b2",
