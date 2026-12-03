@@ -1138,7 +1138,7 @@ window.PLAN = {
    {
     "id": "prueba-completa-2",
     "tipo": "espera",
-    "texto": "HECHO (R23, 03-12 13:08; 43 min): codigo 0, ningun distinto. Diario: 17 casos, 13 iguales, 4 sin probar (08, 14, 16 y 17: fallos de disco, de correo o una interrupcion que no se preparan con entradas). Mensual: 21 casos, 18 iguales, 3 sin probar (03, 15 y 19). Iguales que el caso vacio: mensual 02, 04, 14 y 21. Arneses igual que el respaldo. R43 a R47 (solo leen): claves del configmap completas; las reglas de reemplazo no tocan el batch. Falta R34 (el cierre)."
+    "texto": "HECHO (R23, 03-12 13:08; 43 min): codigo 0, ningun distinto. Diario: 17 casos, 13 iguales, 4 sin probar (08, 14, 16 y 17: fallos de disco, de correo o una interrupcion que no se preparan con entradas). Mensual: 21 casos, 18 iguales, 3 sin probar (03, 15 y 19). Iguales que el caso vacio: mensual 02, 04, 14 y 21. Arneses igual que el respaldo. R43 a R47 (solo leen): claves del configmap completas; las reglas de reemplazo no tocan el batch. R34 (el cierre) hecho 03-12 16:00: 11 commits, cobertura 90 %."
    },
    {
     "id": "portar-negocio",
