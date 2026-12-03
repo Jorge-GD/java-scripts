@@ -750,6 +750,18 @@ window.PLAN = {
     "texto": "Ahora: el texto de la PR del migrado (BATCH 2, paso R34) y despues C10 y gh pr edit en la carpeta del migrado."
    },
    {
+    "id": "verify-b2",
+    "tipo": "espera",
+    "texto": "A la vez: mvn verify entero en una copia del migrado subido (BATCH 2, paso R42).",
+    "aLaVez": true
+   },
+   {
+    "id": "p56-4",
+    "tipo": "espera",
+    "texto": "A la vez: el 56 otra vez, tras C11 y R40; su ultima linea tiene que decir LISTO PARA PUSH (BATCH 2, paso R7; solo lee).",
+    "aLaVez": true
+   },
+   {
     "id": "checks-b2",
     "tipo": "espera",
     "texto": "Cuando acabe la CI de la PR: los checks y por que falla cada uno (BATCH 2, paso R38; solo lee)."
