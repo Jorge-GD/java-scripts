@@ -361,7 +361,13 @@ window.PLAN = {
    {
     "id": "arreglos-r50",
     "tipo": "espera",
-    "texto": "Ahora: R50 (el test de arranque con el main, el SFTP como en pre, el @Primary y el borrado de informes en pre). Despues: R49 otra vez, la variable en el configmap, prueba completa, cierre, el 56 y push.",
+    "texto": "Hecho el 03-12 (R50, 71 min): un commit, la construccion no web del main en un solo sitio.",
+    "hecho": true
+   },
+   {
+    "id": "informe-r51",
+    "tipo": "espera",
+    "texto": "Ahora: R51 (lo que dejo R50). Despues: R49 otra vez, la variable en el configmap, prueba completa, cierre, el 56 y push.",
     "aLaVez": true
    },
    {
