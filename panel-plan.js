@@ -1102,7 +1102,7 @@ window.PLAN = {
    {
     "id": "prueba-completa-2",
     "tipo": "espera",
-    "texto": "R43 (a la vez que R23; Copilot; solo lee): los interruptores del test de arranque frente a pre y las claves del inventario del original por entorno frente al migrado (dos fallos de otro batch). R39: el puerto de salud a 0 en el arnes del migrado; los 5 distintos salen iguales con -Caso. R41 cambio src/main (Application.java): ahora R23 entero, sin otra prueba local a la vez. Si sale todo igual, R34 (el cierre)."
+    "texto": "HECHO (R23, 03-12 13:08; 43 min): codigo 0, ningun distinto. Diario: 17 casos, 13 iguales, 4 sin probar (08, 14, 16 y 17: fallos de disco, de correo o una interrupcion que no se preparan con entradas). Mensual: 21 casos, 18 iguales, 3 sin probar (03, 15 y 19). Iguales que el caso vacio: mensual 02, 04, 14 y 21. Arneses igual que el respaldo. Falta R43 (solo lee) y R34 (el cierre)."
    },
    {
     "id": "portar-negocio",
