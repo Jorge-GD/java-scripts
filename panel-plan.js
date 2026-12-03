@@ -629,8 +629,8 @@ window.PLAN = {
    {
     "id": "pr-cm-b2",
     "tipo": "espera",
-    "texto": "A la vez: el texto de la PR del configmap, con la tabla de los 10 Secret (BATCH 2, paso C9); antes, C4 si el configmap dice ahead.",
-    "aLaVez": true
+    "texto": "Hecho el 03-12: el texto de la PR del configmap con la tabla de los 10 Secret (C9); el usuario lo pega en la PR 1.",
+    "hecho": true
    },
    {
     "id": "perfil-b2",
@@ -647,30 +647,14 @@ window.PLAN = {
    {
     "id": "test-main-b2",
     "tipo": "espera",
-    "texto": "Ahora: el test de arranque usa la construccion del main (BATCH 2, paso R35; cambia src/main)."
-   },
-   {
-    "id": "puerto-arnes-b2",
-    "tipo": "espera",
-    "texto": "Antes de la prueba: el puerto de salud a 0 en el arnes del migrado (BATCH 2, paso R36; segundos)."
+    "texto": "Hecho el 03-12: el test de arranque usa la construccion del main; 240 tests (commit en rescate).",
+    "hecho": true
    },
    {
     "id": "prueba-7",
     "tipo": "comando",
     "comando": "prueba",
-    "nota": "Despues de R35, seguida (BATCH 2, paso R4)."
-   },
-   {
-    "id": "puerto-tests-b2",
-    "tipo": "espera",
-    "texto": "A la vez que la prueba: el puerto de salud a 0 en los tests de contexto entero (BATCH 2, paso R37; commit en src/test).",
-    "aLaVez": true
-   },
-   {
-    "id": "mutantes-b2-2",
-    "tipo": "espera",
-    "texto": "A la vez que la prueba: los mutantes otra vez (BATCH 2, paso R33).",
-    "aLaVez": true
+    "nota": "Ahora: la prueba completa con R35 (BATCH 2, paso R4); el cierre va seguido."
    },
    {
     "id": "cierre-7",
@@ -679,15 +663,27 @@ window.PLAN = {
     "nota": "Seguido de la prueba (BATCH 2, paso R6)."
    },
    {
+    "id": "puerto-tests-b2",
+    "tipo": "espera",
+    "texto": "Despues del cierre: el puerto de salud a 0 en los tests de contexto entero (BATCH 2, paso R37; commit en src/test) y los mutantes otra vez (R33)."
+   },
+   {
     "id": "p56-3",
     "tipo": "prompt",
     "prompt": "56",
+    "aLaVez": true,
     "nota": "Despues del cierre: el 56 cerrado a los commits desde el 56 del 02-12; lo que no sea codigo del migrado va a la PR (BATCH 2, paso R7)."
+   },
+   {
+    "id": "cierre-8",
+    "tipo": "comando",
+    "comando": "cierre",
+    "nota": "Despues de R37, R33 y R7: el cierre otra vez para juntar el commit de R37, sin otra prueba (BATCH 2, paso R6)."
    },
    {
     "id": "push-mig-b2",
     "tipo": "espera",
-    "texto": "Despues del 56: el push del migrado (BATCH 2, paso R8)."
+    "texto": "Despues del cierre: el push del migrado (BATCH 2, paso R8)."
    },
    {
     "id": "ci-id-b2",
