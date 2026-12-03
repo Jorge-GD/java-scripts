@@ -343,7 +343,13 @@ window.PLAN = {
    {
     "id": "prueba-y-configmap",
     "tipo": "espera",
-    "texto": "Ahora: R38 (prueba completa), R46 (lo que dejo R44) y C13 (la variable del SFTP en el configmap). Despues: C14, R39 (cierre), R47 (el 56), R40 (push), R41 (PR 7).",
+    "texto": "Hecho el 03-12: prueba completa sin distintos (42 iguales, 13 sin probar), la variable del SFTP en el configmap (d62f753) y lo que dejo R44.",
+    "hecho": true
+   },
+   {
+    "id": "cierre-7",
+    "tipo": "espera",
+    "texto": "Ahora: R39 (cierre) y C14 (push del configmap). Despues: R47 (el 56), R40 (push del migrado) y R41 (PR 7).",
     "aLaVez": true
    },
    {
