@@ -2179,14 +2179,65 @@ R38. Cada clave del inventario de pre y de pro frente al migrado (Copilot; solo 
 Donde: Copilot, ventana NUEVA, en la carpeta del migrado.
 ---
 Solo lee: no cambies nada, sin commits y sin push. No escribas contrasenas ni valores de secretos: de un secreto, solo su clave, "(secreto)" y fichero:linea.
-En este repo (el migrado). El inventario del original es la fuente de verdad de los valores por entorno: su carpeta la da <carpeta del migrado>\migracion-*\datos\configmap.json (campo del inventario). El configmap esta en <carpeta del configmap>.
-1. Haz una tabla con CADA clave del inventario de pre y de pro (tambien las que solo estan en uno de los dos): clave | valor en pre (fichero:linea) | valor en pro (fichero:linea) | donde la toma el migrado: propiedad en src/main/resources, o codigo Java (@Value con valor por defecto, constantes, literales), con su valor fijo o la variable ${env...} (fichero:linea) | si es variable, su valor en el configmap de pre y de pro (fichero:linea) | veredicto.
+En este repo (el migrado). El inventario del original es la fuente de verdad de los valores por entorno: su carpeta la da <carpeta del migrado>\migracion-*\datos\configmap.json (campo del inventario). El configmap esta en <carpeta del configmap>: sus valores estan en los ficheros de propiedades de cada entorno Y en los ficheros de plataforma de cada entorno (la carpeta oculta que tiene cd/, con sus ficheros de pre, cert y pro). Antes de escribir que una clave no tiene valor en el configmap, busca su nombre y su valor con git grep en TODO el configmap (menos .github); en otro batch, Copilot puso "no hay valor" en casi todo y era falso.
+1. Haz una tabla con CADA clave del inventario de pre y de pro (tambien las que solo estan en uno de los dos): clave | valor en pre (fichero:linea) | valor en pro (fichero:linea) | donde la toma el migrado: propiedad en src/main/resources, o codigo Java (@Value con valor por defecto, constantes, literales), con su valor fijo o la variable ${env...} (fichero:linea) | si es variable, su valor en el configmap de pre, cert y pro (fichero:linea; si el inventario no tiene cert, cert lleva los valores de pre) | veredicto.
 2. Veredicto: FALLO si el migrado la fija en src/main (yml, properties o Java) con un valor distinto del de pre o del de pro, o si la clave solo esta en un entorno y el migrado la fija; SIN DESTINO si el migrado no la lee ni como propiedad ni como variable y el original si la usaba; DUDA si no lo ves claro (di por que); OK en lo demas. Busca tambien en src/main/java, no solo en los yml.
 3. Primero las filas con FALLO, SIN DESTINO o DUDA, completas. Despues las OK, una linea cada una (clave y donde la toma el migrado).
 Comprobacion final: cada fila lleva fichero:linea en el inventario y en el migrado, y existen; cuantas claves hay en pre, en pro y en la tabla (tienen que cuadrar).
 Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
 ---
 Al acabar: las fotos de la tabla (primero las filas con FALLO, SIN DESTINO o DUDA).
+
+R39. Cada clave del inventario en los ficheros del configmap, sin IA (solo lee; segundos; despues de R38). Lee el inventario del original (la carpeta que da configmap.json; solo *.properties, sin vault) y TODOS los ficheros del configmap menos .github (propiedades y plataforma), y dice por clave y entorno si esta su nombre (N) o su valor (V). Sirve para no fiarse de un "no hay valor" de Copilot. No ensena valores.
+Donde: PowerShell, en la carpeta java-scripts.
+---
+& {
+$m = '<carpeta del migrado>'; $cm = '<carpeta del configmap>'
+$js = @(Get-ChildItem -LiteralPath $m -Directory -Filter 'migracion-*' | ForEach-Object { [IO.Path]::Combine($_.FullName, 'datos', 'configmap.json') } | Where-Object { Test-Path -LiteralPath $_ })
+if ($js.Count -ne 1) { throw ('Esperaba 1 datos\configmap.json en el migrado y hay ' + $js.Count) }
+$inv = [string]((Get-Content -Raw -LiteralPath $js[0] | ConvertFrom-Json).inventario)
+if (-not $inv -or -not (Test-Path -LiteralPath $inv)) { throw 'configmap.json no da una carpeta de inventario que exista' }
+function EsSecreto([string]$k, [string]$v) { ($k -match '(?i)pass|pwd|secret|token|credential|private|api-?key') -or ($v -match '://[^/\s:@]+:[^@\s]+@') }
+function Entorno([string]$ruta) { if ($ruta -match '(?i)(^|[/._-])(cert)([/._-]|$)') { 'cert' } elseif ($ruta -match '(?i)(^|[/._-])(pre)([/._-]|$)') { 'pre' } elseif ($ruta -match '(?i)(^|[/._-])(pro|prod)([/._-]|$)') { 'pro' } else { 'comun' } }
+$claves = [ordered]@{}; $ents = @()
+foreach ($d in @(Get-ChildItem -LiteralPath $inv -Directory | Sort-Object Name)) {
+  $fs = @(Get-ChildItem -LiteralPath $d.FullName -File -Filter '*.properties' | Where-Object { $_.Name -notlike 'vault*' })
+  if ($fs.Count -eq 0) { continue }
+  $e = $d.Name.ToLowerInvariant(); $ents += $e
+  foreach ($f in $fs) { foreach ($l in [IO.File]::ReadAllLines($f.FullName)) {
+    $t = $l.Trim(); if (-not $t -or $t.StartsWith('#') -or $t.StartsWith('!')) { continue }
+    $i = $t.IndexOfAny([char[]]'=:'); if ($i -lt 1) { continue }
+    $k = $t.Substring(0, $i).Trim(); $v = $t.Substring($i + 1).Trim()
+    if (-not $claves.Contains($k)) { $claves[$k] = @{} }
+    if (-not $claves[$k].ContainsKey($e)) { $claves[$k][$e] = $v }
+  } }
+}
+$lin = @(git -C $cm grep -n -I -e '' HEAD '--' '.' ':!.github' 2>$null | ForEach-Object { $p = $_.Substring(5); $a = $p.IndexOf(':'); $b = $p.IndexOf(':', $a + 1); [pscustomobject]@{ F = $p.Substring(0, $a); N = $p.Substring($a + 1, $b - $a - 1); T = $p.Substring($b + 1); E = (Entorno $p.Substring(0, $a)) } })
+$global:LASTEXITCODE = 0
+'== Inventario: entornos ' + ($ents -join ', ') + ' | ' + $claves.Count + ' claves | configmap (rama ' + ((@(git -C $cm rev-parse --abbrev-ref HEAD)) -join '') + '): ' + @($lin | Select-Object -ExpandProperty F -Unique).Count + ' ficheros, ' + $lin.Count + ' lineas'
+'   Celda: N = el nombre de la clave esta en un fichero de ese entorno; V = su valor de ese entorno esta; - = ni lo uno ni lo otro; s = secreto (solo por nombre); c = valor corto (solo por nombre); . = la clave no esta en el inventario de ese entorno. cert usa el valor de pre si el inventario no tiene cert.'
+'   clave | pre | cert | pro'
+$faltan = @()
+foreach ($k in $claves.Keys) {
+  $rx = '(?i)' + ([regex]::Escape($k) -replace '\\\.|_|-', '[._-]')
+  $celdas = foreach ($e in @('pre', 'cert', 'pro')) {
+    $ve = if ($claves[$k].ContainsKey($e)) { $claves[$k][$e] } elseif ($e -eq 'cert' -and $ents -notcontains 'cert' -and $claves[$k].ContainsKey('pre')) { $claves[$k]['pre'] } else { $null }
+    if ($null -eq $ve) { '.'; continue }
+    $aqui = @($lin | Where-Object { $_.E -eq $e -or $_.E -eq 'comun' })
+    $n = @($aqui | Where-Object { $_.T -match $rx }).Count -gt 0
+    $sec = EsSecreto $k $ve; $corto = ($ve.Length -lt 6) -or ($ve -match '^(?i)(true|false|\d+)$')
+    $v = (-not $sec) -and (-not $corto) -and (@($aqui | Where-Object { $_.T.Contains($ve) }).Count -gt 0)
+    $c = ('' + $(if ($n) { 'N' } else { '' }) + $(if ($v) { 'V' } else { '' })); if (-not $c) { $c = '-' }
+    if ($sec) { $c += 's' } elseif ($corto) { $c += 'c' }
+    if ($c.StartsWith('-')) { $faltan += ($k + ' en ' + $e) }
+    $c
+  }
+  '   ' + $k + ' | ' + ($celdas -join ' | ')
+}
+'== Sin nada en el configmap (' + $faltan.Count + '): ' + $(if ($faltan.Count) { $faltan -join '; ' } else { 'ninguna' })
+}
+---
+Al acabar: las fotos (la tabla y la ultima linea, "Sin nada en el configmap").
 
 R34. SFTP, logs y codigo de salida: tres cosas que en otros batch impedian arrancar en pre o fallar bien, y que la prueba local no ve (solo lee; segundos). Frente a la referencia y su configmap: 1) SFTP: si el migrado exige al arrancar un fichero de hosts del servidor o rechaza claves desconocidas, y que da cada configmap; 2) el bloque de logging de la plataforma: si el migrado lee como la referencia la validacion del protocolo y las propiedades de autenticacion; 3) el codigo de salida: el main y el generador de codigo de salida (la plataforma solo ve el codigo de Java; 0 solo si el job acaba COMPLETED). Los valores que no son ${...} salen ocultos.
 Donde: PowerShell, en la carpeta java-scripts.
