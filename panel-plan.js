@@ -573,7 +573,7 @@ window.PLAN = {
    {
     "id": "salida-b2",
     "tipo": "espera",
-    "texto": "Ahora: el codigo de salida como la referencia, con tests (BATCH 2, paso R29); si cambia src/main, la prueba otra vez.",
+    "texto": "Ahora, y despues R30 en la misma ventana: el codigo de salida como la referencia, con tests (BATCH 2, paso R29); si cambia src/main, la prueba otra vez.",
     "aLaVez": true
    },
    {
