@@ -716,6 +716,11 @@ window.PLAN = {
     "texto": "Despues del push del migrado: el texto de su PR (BATCH 2, paso R34)."
    },
    {
+    "id": "checks-b2",
+    "tipo": "espera",
+    "texto": "Cuando acabe la CI de la PR: los checks y por que falla cada uno (BATCH 2, paso R38; solo lee)."
+   },
+   {
     "id": "sonar-b2-2",
     "tipo": "espera",
     "texto": "Con el analisis nuevo de la PR: el xlsx nuevo y -Sonar otra vez (BATCH 2, paso R9)."

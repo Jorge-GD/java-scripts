@@ -677,7 +677,7 @@ git status -sb
 git push
 ---
 Si git status dice behind o diverged, el push no sube nada: mandame la foto. Si algun commit que vas a subir toca .github (git log --oneline "@{u}..HEAD" -- .github saca algo), no hagas el push: mandame la foto.
-Al acabar: la foto. Su PR se actualiza sola. Despues, R34: el texto de su PR.
+Al acabar: la foto. Su PR se actualiza sola. Despues, R34: el texto de su PR; y cuando acabe la CI (unos 30 min), R38: los checks.
 
 R9. Sonar otra vez, con el analisis nuevo (cuando la CI de la PR haya pasado por Sonar, despues de R8; no frena el push).
 Donde: PowerShell, en la carpeta java-scripts. Antes, baja el xlsx nuevo (mira la fecha del analisis y que Path tenga rutas del migrado).
@@ -1234,6 +1234,32 @@ Comprobacion final: una tabla test | fichero:linea del puerto 0; otra tabla inte
 Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
 ---
 Al acabar: la foto. Despues, R33 en la misma ventana y, cuando acaben R33 y R7, R6 otra vez (junta este commit; no hace falta otra prueba porque no toca src/main ni pom.xml).
+
+R38. Los checks de la PR del migrado y por que falla cada uno (PowerShell; solo lee; segundos; despues de R8, cuando la CI haya acabado).
+Donde: PowerShell, en la carpeta del migrado.
+---
+& {
+  # Solo lee. La PR de la rama de ahora, sus checks y, de cada ejecucion que falla, las lineas que dicen por que.
+  # Quality: las lineas build-status, sonar-status y waiver-status del final del log. Security: si la imagen la bloquea una CVE o falla el build del contenedor.
+  $p = gh pr view --json number,title,isDraft,baseRefName | ConvertFrom-Json
+  'PR {0} hacia {1}; borrador: {2}; [fortify-scan] en el titulo: {3}' -f $p.number, $p.baseRefName, $p.isDraft, $p.title.Contains('[fortify-scan]')
+  '== Checks'
+  gh pr checks
+  $sha = git rev-parse HEAD
+  $runs = @(gh run list --branch (git branch --show-current) --limit 20 --json databaseId,name,status,conclusion,headSha | ConvertFrom-Json | Where-Object { $_.headSha -eq $sha })
+  '== Ejecuciones del ultimo commit: {0}' -f $runs.Count
+  $runs | ForEach-Object { '{0,-40} {1,-12} {2}' -f $_.name, $_.status, $_.conclusion }
+  foreach ($r in @($runs | Where-Object { $_.conclusion -eq 'failure' })) {
+    '== Por que falla: {0}' -f $r.name
+    $l = @(gh run view $r.databaseId --log 2>&1 | ForEach-Object { "$_" })
+    $estado = @($l | Select-String -Pattern 'build-status|sonar-status|waiver-status' | Select-Object -Last 6)
+    $fallos = @($l | Select-String -Pattern 'CVE-\d|vulnerab|blocked|BUILD FAILURE|\[ERROR\]|denied|error:' | Select-Object -Last 15)
+    foreach ($x in @($estado) + @($fallos)) { $t = ($x.Line -split "`t")[-1].Trim(); if ($t.Length -gt 200) { $t = $t.Substring(0, 200) }; $t }
+    if ($estado.Count + $fallos.Count -eq 0) { 'sin lineas de estado ni de error: mandame la foto de gh run view ' + $r.databaseId + ' --log-failed' }
+  }
+}
+---
+Al acabar: la foto. Quality: build-status, sonar-status y waiver-status. Security: una CVE que bloquea la imagen (en B3 era el parent viejo) o un fallo del build del contenedor. Fortify solo corre si el titulo lleva [fortify-scan]. Falta tambien la revision del dueno del codigo: la pides en la PR cuando los checks esten en verde.
 
 == CONFIGMAP ==
 C2. Juntar en un solo commit lo del configmap que no esta en origin/main: GitHub rechaza el push si algun commit toca .github, aunque al final quede igual que en el remoto. Tu main local se queda como estaba (de respaldo).
