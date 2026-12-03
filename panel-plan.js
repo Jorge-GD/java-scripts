@@ -331,7 +331,13 @@ window.PLAN = {
    {
     "id": "arranque-pre",
     "tipo": "espera",
-    "texto": "Ahora: R43 (carpeta de instrucciones de Copilot) y R37 otra vez (SFTP, logs y codigo de salida); luego R44 (arranque real del jar). R42 hecho: el original acababa con 0 aunque fallase; el migrado ya no. Despues: R38 (prueba rapida), R39 (cierre), R40 (push), R41 (pendiente del SFTP en la PR 7) y la variable en el configmap con su push.",
+    "texto": "Hecho el 03-12 (R37, tercera vez): tres commits en rescate (SFTP, logs y codigo de salida); R43 dio a Copilot sus instrucciones.",
+    "hecho": true
+   },
+   {
+    "id": "arranque-jar",
+    "tipo": "espera",
+    "texto": "Ahora: R44 (arranque real del jar, Copilot en rescate) y R45 (lo que dejo R37). Despues: R38 (prueba rapida), R39 (cierre), R40 (push), R41 (PR 7) y la variable en el configmap con su push.",
     "aLaVez": true
    },
    {
