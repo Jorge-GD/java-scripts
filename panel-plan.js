@@ -685,8 +685,7 @@ window.PLAN = {
    {
     "id": "pr-cm-texto-b2",
     "tipo": "espera",
-    "texto": "A la vez: el texto de C9 a la PR 1 del configmap (BATCH 2, paso C10 y gh pr edit, lo tecleas tu).",
-    "aLaVez": true
+    "texto": "Ahora: el texto de C9 ya esta en su fichero (C10); falta gh pr edit 1 en la carpeta del configmap, lo tecleas tu."
    },
    {
     "id": "puerto-tests-b2",
@@ -697,19 +696,19 @@ window.PLAN = {
    {
     "id": "sftp-test-b2",
     "tipo": "espera",
-    "texto": "Ahora: el test de arranque contra un servidor SFTP local (BATCH 2, paso R39; src/test) y los mutantes otra vez (R33)."
+    "texto": "Hecho el 03-12: el test de arranque contra un servidor SFTP local, 240 tests (R39, commit en rescate); los mutantes bien (R33).",
+    "hecho": true
    },
    {
     "id": "hibernate-b2",
     "tipo": "espera",
-    "texto": "A la vez: si la clave hibernate.legacy_limit_handler del original cambia algo (BATCH 2, paso R40; solo lee).",
-    "aLaVez": true
+    "texto": "Hecho el 03-12: la clave de Hibernate no cambia nada; nadie pagina con Hibernate y Hibernate 6 no la tiene (R40; va a la PR con R34).",
+    "hecho": true
    },
    {
     "id": "topics-cert-b2",
     "tipo": "espera",
-    "texto": "A la vez: los topics de logs de cert como la referencia (BATCH 2, paso C11; commit en el configmap), R41 para ver todos los ficheros de cada entorno y el push (C4).",
-    "aLaVez": true
+    "texto": "Ahora: el push del configmap con el commit de C11 (BATCH 2, paso C4; lo tecleas tu). C11 y R41 hechos: los 4 topics de cert como la referencia."
    },
    {
     "id": "p56-3",
@@ -722,7 +721,7 @@ window.PLAN = {
     "id": "cierre-8",
     "tipo": "comando",
     "comando": "cierre",
-    "nota": "Despues de R39, R33 y C11: el cierre otra vez para juntar los commits de src/test, sin otra prueba (BATCH 2, paso R6)."
+    "nota": "Despues del push del configmap: el cierre otra vez para juntar los commits de src/test, sin otra prueba (BATCH 2, paso R6)."
    },
    {
     "id": "push-mig-b2",
@@ -743,7 +742,7 @@ window.PLAN = {
    {
     "id": "pr-mig-b2",
     "tipo": "espera",
-    "texto": "Despues del push del migrado: el texto de su PR (BATCH 2, paso R34)."
+    "texto": "Despues del push del migrado: el texto de su PR (BATCH 2, paso R34) y C10 y gh pr edit en la carpeta del migrado."
    },
    {
     "id": "checks-b2",
