@@ -753,18 +753,18 @@ window.PLAN = {
    {
     "id": "pr-mig-b2",
     "tipo": "espera",
-    "texto": "Ahora: el texto de la PR del migrado (BATCH 2, paso R34) y despues C10 y gh pr edit en la carpeta del migrado."
+    "texto": "Ahora: R34 ya esta; falta C10 (arreglado: busca cualquier log del paso) y gh pr edit en la carpeta del migrado."
    },
    {
     "id": "verify-b2",
     "tipo": "espera",
-    "texto": "A la vez: mvn verify entero en una copia del migrado subido (BATCH 2, paso R42).",
-    "aLaVez": true
+    "texto": "Hecho el 03-12: mvn verify en verde sobre el commit subido, 240 tests, sin fallos de logs (R42).",
+    "hecho": true
    },
    {
     "id": "p56-4",
     "tipo": "espera",
-    "texto": "A la vez: el 56 otra vez, tras C11 y R40; su ultima linea tiene que decir LISTO PARA PUSH (BATCH 2, paso R7; solo lee).",
+    "texto": "A la vez: el 56 otra vez con el criterio aclarado (lo de cert y de plataforma va a la PR); su ultima linea tiene que decir LISTO PARA PUSH (BATCH 2, paso R7; solo lee).",
     "aLaVez": true
    },
    {
