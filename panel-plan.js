@@ -729,7 +729,8 @@ window.PLAN = {
    {
     "id": "push-mig-b2",
     "tipo": "espera",
-    "texto": "Ahora: el push del migrado (BATCH 2, paso R8; lo tecleas tu)."
+    "texto": "Hecho el 03-12: el push del migrado, 34 commits, ninguno toca .github (R8).",
+    "hecho": true
    },
    {
     "id": "ci-id-b2",
@@ -740,13 +741,13 @@ window.PLAN = {
    {
     "id": "push-cm-2",
     "tipo": "espera",
-    "texto": "A la vez: si el configmap dice ahead tras el cierre, otra vez su push (BATCH 2, paso C4).",
-    "aLaVez": true
+    "texto": "Hecho el 03-12: el configmap no dice ahead tras el cierre; nada que subir.",
+    "hecho": true
    },
    {
     "id": "pr-mig-b2",
     "tipo": "espera",
-    "texto": "Despues del push del migrado: el texto de su PR (BATCH 2, paso R34) y C10 y gh pr edit en la carpeta del migrado."
+    "texto": "Ahora: el texto de la PR del migrado (BATCH 2, paso R34) y despues C10 y gh pr edit en la carpeta del migrado."
    },
    {
     "id": "checks-b2",
