@@ -355,7 +355,13 @@ window.PLAN = {
    {
     "id": "p56-3",
     "tipo": "espera",
-    "texto": "Ahora: R47 (el 56), R48 (puerto de salud a 0 en el arnes) y R49 (los tests de arranque con mutantes). Despues, si R49 sale bien: R40 (push del migrado), R41 (PR 7) y R16 (checks).",
+    "texto": "Hecho el 03-12 (R47, R48 y R49): el 56 dice que no hay push; el puerto a 0 en el arnes; el test de arranque no ve un main web.",
+    "hecho": true
+   },
+   {
+    "id": "arreglos-r50",
+    "tipo": "espera",
+    "texto": "Ahora: R50 (el test de arranque con el main, el SFTP como en pre, el @Primary y el borrado de informes en pre). Despues: R49 otra vez, la variable en el configmap, prueba completa, cierre, el 56 y push.",
     "aLaVez": true
    },
    {
