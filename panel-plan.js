@@ -1033,7 +1033,7 @@ window.PLAN = {
    {
     "id": "prueba-completa-2",
     "tipo": "espera",
-    "texto": "R23 hecho el 03-12 (60 min): diario 17 casos, 13 iguales, 0 distintos, 4 sin probar; mensual 21, 13 iguales, 5 distintos, 3 sin probar. Los 5: el migrado no crea un bean por BindException (puerto en uso); el original, COMPLETED. Ahora R36 (segundos) mira que abre el puerto. Despues, un Copilot en rescate y R23 otra vez."
+    "texto": "R23 (03-12): 5 distintos del mensual porque el servidor http de salud de la plataforma no pudo abrir su puerto fijo (otra prueba a la vez). R36 lo vio. Ahora R37 (segundos): la clave del puerto. Despues: el puerto a 0 en el arnes del migrado, el Copilot del test de arranque en rescate, R35 y R23 entero sin otra prueba a la vez (el cierre no cuenta -Caso)."
    },
    {
     "id": "portar-negocio",
