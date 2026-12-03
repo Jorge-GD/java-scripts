@@ -2,7 +2,7 @@ QUE TOCA AHORA (se rehace al publicar; los dos primeros son los activos: los dem
 1. BATCH 1 (ls) [ACTIVO]: R51 (lo que dejo R50; segundos). Despues, segun lo que diga: R49 otra vez, la variable nueva en el configmap, R38 (prueba completa), R39 (cierre), R47 (el 56), R40 (push) y R41. Sin push hasta entonces.
 2. BATCH 5 (le) [ACTIVO]: R35 (que es la PR 5 y donde esta cada carpeta; solo lee, segundos) y la foto. Al Copilot del arranque: "No tocar el repo real todavia". Despues, cuando te lo diga, R36 (arreglos en rescate) y R37 (puerto 0 en el arnes); a la vez, R38 (inventario frente al migrado, Copilot, solo lee). R34 cuando puedas.
 3. BATCH 2 (cl): a la vez: ventana 3, R37 y despues R33; ventana 2, R7; ventana 1, C10 y gh pr edit (el texto de C9 a la PR 1 del configmap). Cuando acaben R37, R33 y R7: R6 otra vez (12 a 20 min); despues, git status -sb en el configmap (C4 si dice ahead), R8 (push, lo tecleas tu) y R34. R9.
-4. BATCH 3 (ba): R45 (segundos; solo lee): cada clave que lee el migrado frente al configmap por entorno. Con eso decido si hay algo que arreglar antes de R34 (el cierre). El push del migrado NO todavia.
+4. BATCH 3 (ba): R46 (segundos; solo lee): los valores que lee el migrado frente al configmap por entorno, y las reglas de reemplazo de consultas. Con eso decido que hay que arreglar antes de R34 (el cierre). El push del migrado NO todavia.
 5. BATCH 4 (cs): R2 y, a la vez, R6 y R10; despues R13. Listo para push: mvn test en verde, la prueba completa sin diferencias sin explicar y el configmap sin PENDIENTE en pre y pro.
 
 
@@ -1444,8 +1444,8 @@ Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un 
 Al acabar: la foto. Si pre o pro no quedan en 0, mandamela antes de R7.
 
 BATCH 3 (ba)
-AHORA: R45 (segundos; solo lee): cada clave que lee el migrado frente al configmap por entorno. Con eso decido si hay algo que arreglar antes de R34 (el cierre). El push del migrado NO todavia.
-Hecho: las dos PR, Sonar, el 70 (Spring Boot 4), -Cobertura, la prueba completa, el cierre, el 56, R4, R5 y R7 (el migrado no procesa: sus pasos de proceso y de correo solo escriben un log; lo puso asi el paso de paridad de rescate), R8 (el plan por piezas), R9 y R10 (la libreria: se usa la 2.0.0, la de Spring Boot 4; rescate tiene una sola clase de arranque), R11, R12 y R13 (la prueba completa siembra la base de negocio, pero solo compara el estado, las entradas y las tablas sembradas: no ve lo que el batch escribe ni el correo; y el original no llego a conectar con su segunda base), R14 (pieza 1: la base de negocio con la libreria 2.0.0 y su repositorio; Spring Boot sigue igual; mvn test en verde; commit), R17 (en la organizacion nadie usa aun la 2.x; los micros toman la version del padre de la empresa), R15 (la prueba del original ya ve el trabajo: en el caso 20 deja el correo en envios/ y cuatro ficheros de salida), R18 (el padre 2.2.0 fija la libreria en la 2.0.0), R19 (la version de la libreria, del padre; y la base de Spring Batch separada de la de negocio: antes el JobRepository escribia en la base de negocio; con su test; 81 tests en verde; dos commits), R16 (caso 20: el original acaba bien, con un correo y 7 ficheros, igual las dos veces; el migrado no arranca: UnsatisfiedDependencyException), R20 (el migrado arranca en la prueba: su arnes excluia una configuracion que la libreria necesita), R16 otra vez (el rojo bueno: el migrado acaba bien, pero sin el correo y sin los 4 ficheros de salida), R21 (pieza 2: el proceso; los 4 ficheros del caso 20 salen iguales que los del original, byte a byte; 91 tests en verde; commit), R22 (pieza 3: el correo, con su base aislada y el sustituto del correo en el arnes del migrado; 98 tests en verde), R16 con las tres piezas (IGUAL: el caso 20 del migrado acaba bien, con el mismo correo y los mismos 7 ficheros que el original), R24 (la prueba y el arranque lanzan los mismos dos jobs, por su nombre de bean; pero hay otra definicion de cada uno con el mismo nombre de job y un job de ejemplo de la plantilla), R25 (un solo job por ruta: las clases de job no son beans, las llama el bean de cada job; sobra el job de ejemplo de la plantilla), R26 (paso a paso: el flujo, el proceso, el correo, los listeners y la eleccion del job, iguales; distinto: el error 2A del diario, mayusculas en los nombres, errores que el original se traga, la limpieza de logs, los saltos de linea y la salida sin argumentos; sobra el job de ejemplo), R23 (la prueba completa: 38 casos, 31 iguales, 0 distintos y 7 sin probar porque necesitan provocar un fallo de fuera; los dos arneses sin tocar; el mismo correo y los mismos 77 ficheros en los dos lados), R27 (como el original: el error 2A del diario, las mayusculas, los errores de E/S que se traga, los saltos de linea de la plataforma y la salida sin argumentos; quitado el job de ejemplo; 104 tests en verde), R28 (el Java del original acaba con 0 aunque el job falle; faltaba ver el resto de sus scripts), R29 (los scripts del original esperaban un error de Java si el job fallaba; la referencia acaba con 1 si el job no acaba COMPLETED), R30 (el codigo de salida como la referencia; 108 tests), R31 (el puente de las claves env.* hacia cada base y el correo; 109 tests), R32 (el jar arranca como en el pod: no fallaba nada; test nuevo; 110 tests), C3 (las claves de cada base en el configmap: pre y pro sin PENDIENTE, cert con 4), R23 (5 distintos del job mensual: el migrado no pudo abrir un puerto), R33 (miraba el migrado sin el cierre), R35 (el test de arranque no ve el main en modo web), R23 (03-12 13:08, con el puerto a 0 y el test nuevo: codigo 0, ningun distinto; diario 13 iguales y 4 sin probar, mensual 18 iguales y 3 sin probar; los arneses, igual que el respaldo), R42 (110 tests bien; los dos mutantes fallan, ninguno por el puerto), R41 (commit 9041af4 en rescate: el test de arranque con la construccion del main, la comprobacion de que no es web y el puerto de salud a 0), R40 (la clave es management.server.port; sin ella, el 8080), R39 (el puerto de salud a 0 en el arnes del migrado: los 5 distintos de R23 salen iguales con el puerto de siempre ocupado), R37 y R38 (la clase de salud de la plataforma lee el puerto con getPort; sin clave en sus metadatos), R36 (el puerto lo abre el servidor http de salud de la plataforma; el trabajo esta en rescate), R6 (Java 21 y el CI, commit sin push), C1 y C2 (el driver y el STS, con push).
+AHORA: R46 (segundos; solo lee): los valores que lee el migrado frente al configmap por entorno, y las reglas de reemplazo de consultas. Con eso decido que hay que arreglar antes de R34 (el cierre). El push del migrado NO todavia.
+Hecho: R45 (0 claves: buscaba otra forma; las reglas de reemplazo estan en el original y no en el migrado ni en el configmap). las dos PR, Sonar, el 70 (Spring Boot 4), -Cobertura, la prueba completa, el cierre, el 56, R4, R5 y R7 (el migrado no procesa: sus pasos de proceso y de correo solo escriben un log; lo puso asi el paso de paridad de rescate), R8 (el plan por piezas), R9 y R10 (la libreria: se usa la 2.0.0, la de Spring Boot 4; rescate tiene una sola clase de arranque), R11, R12 y R13 (la prueba completa siembra la base de negocio, pero solo compara el estado, las entradas y las tablas sembradas: no ve lo que el batch escribe ni el correo; y el original no llego a conectar con su segunda base), R14 (pieza 1: la base de negocio con la libreria 2.0.0 y su repositorio; Spring Boot sigue igual; mvn test en verde; commit), R17 (en la organizacion nadie usa aun la 2.x; los micros toman la version del padre de la empresa), R15 (la prueba del original ya ve el trabajo: en el caso 20 deja el correo en envios/ y cuatro ficheros de salida), R18 (el padre 2.2.0 fija la libreria en la 2.0.0), R19 (la version de la libreria, del padre; y la base de Spring Batch separada de la de negocio: antes el JobRepository escribia en la base de negocio; con su test; 81 tests en verde; dos commits), R16 (caso 20: el original acaba bien, con un correo y 7 ficheros, igual las dos veces; el migrado no arranca: UnsatisfiedDependencyException), R20 (el migrado arranca en la prueba: su arnes excluia una configuracion que la libreria necesita), R16 otra vez (el rojo bueno: el migrado acaba bien, pero sin el correo y sin los 4 ficheros de salida), R21 (pieza 2: el proceso; los 4 ficheros del caso 20 salen iguales que los del original, byte a byte; 91 tests en verde; commit), R22 (pieza 3: el correo, con su base aislada y el sustituto del correo en el arnes del migrado; 98 tests en verde), R16 con las tres piezas (IGUAL: el caso 20 del migrado acaba bien, con el mismo correo y los mismos 7 ficheros que el original), R24 (la prueba y el arranque lanzan los mismos dos jobs, por su nombre de bean; pero hay otra definicion de cada uno con el mismo nombre de job y un job de ejemplo de la plantilla), R25 (un solo job por ruta: las clases de job no son beans, las llama el bean de cada job; sobra el job de ejemplo de la plantilla), R26 (paso a paso: el flujo, el proceso, el correo, los listeners y la eleccion del job, iguales; distinto: el error 2A del diario, mayusculas en los nombres, errores que el original se traga, la limpieza de logs, los saltos de linea y la salida sin argumentos; sobra el job de ejemplo), R23 (la prueba completa: 38 casos, 31 iguales, 0 distintos y 7 sin probar porque necesitan provocar un fallo de fuera; los dos arneses sin tocar; el mismo correo y los mismos 77 ficheros en los dos lados), R27 (como el original: el error 2A del diario, las mayusculas, los errores de E/S que se traga, los saltos de linea de la plataforma y la salida sin argumentos; quitado el job de ejemplo; 104 tests en verde), R28 (el Java del original acaba con 0 aunque el job falle; faltaba ver el resto de sus scripts), R29 (los scripts del original esperaban un error de Java si el job fallaba; la referencia acaba con 1 si el job no acaba COMPLETED), R30 (el codigo de salida como la referencia; 108 tests), R31 (el puente de las claves env.* hacia cada base y el correo; 109 tests), R32 (el jar arranca como en el pod: no fallaba nada; test nuevo; 110 tests), C3 (las claves de cada base en el configmap: pre y pro sin PENDIENTE, cert con 4), R23 (5 distintos del job mensual: el migrado no pudo abrir un puerto), R33 (miraba el migrado sin el cierre), R35 (el test de arranque no ve el main en modo web), R23 (03-12 13:08, con el puerto a 0 y el test nuevo: codigo 0, ningun distinto; diario 13 iguales y 4 sin probar, mensual 18 iguales y 3 sin probar; los arneses, igual que el respaldo), R42 (110 tests bien; los dos mutantes fallan, ninguno por el puerto), R41 (commit 9041af4 en rescate: el test de arranque con la construccion del main, la comprobacion de que no es web y el puerto de salud a 0), R40 (la clave es management.server.port; sin ella, el 8080), R39 (el puerto de salud a 0 en el arnes del migrado: los 5 distintos de R23 salen iguales con el puerto de siempre ocupado), R37 y R38 (la clase de salud de la plataforma lee el puerto con getPort; sin clave en sus metadatos), R36 (el puerto lo abre el servidor http de salud de la plataforma; el trabajo esta en rescate), R6 (Java 21 y el CI, commit sin push), C1 y C2 (el driver y el STS, con push).
 
 == REPO DEL MIGRADO ==
 R16. El caso 20 del job mensual con la prueba arreglada: compara el original y el migrado. Antes de las piezas 2 y 3 salia DISTINTO; con las tres piezas tiene que salir IGUAL (unos minutos).
@@ -1543,83 +1543,83 @@ Donde: PowerShell, en la carpeta java-scripts.
 ---
 Al acabar: la foto. Si sale FALTA, menos de la mitad, MENOS UNIDADES JPA o MAS DE UNA, no hay push hasta mirarlo.
 
-R45. Cada clave env.* que lee el migrado y si la ponen los ficheros de pre, cert y pro del configmap (y lo mismo en la referencia), y las reglas de reemplazo de consultas de la libreria (segundos; solo lee).
+R46. Los valores de fuera que lee el migrado frente a los ficheros de pre, cert y pro del configmap, las claves del configmap que el migrado no lee, y las reglas de reemplazo de consultas del original, de su inventario, de rescate y del configmap (segundos; solo lee). Sustituye a R45, que buscaba otra forma de clave y no encontro ninguna.
 Donde: PowerShell, en la carpeta java-scripts.
 ---
 & {
-  # Solo lee. Cada clave env.* que lee el migrado (rescate) y si la ponen los ficheros de pre, cert y pro del configmap; lo mismo en la referencia; y las reglas de reemplazo de consultas de la libreria.
-  Add-Type -AssemblyName System.IO.Compression.FileSystem
-  function Get-Claves([string]$Raiz) {
-    $r = [ordered]@{}
-    $res = Join-Path (Join-Path (Join-Path $Raiz 'src') 'main') 'resources'
-    foreach ($f in @(Get-ChildItem -LiteralPath $res -File -ErrorAction SilentlyContinue | Where-Object { $_.Name -match '^application.*\.(ya?ml|properties)$' })) {
-      foreach ($m in [regex]::Matches([IO.File]::ReadAllText($f.FullName), '\$\{env\.([A-Za-z0-9_.\[\]-]+)(:[^}]*)?\}')) {
-        $k = $m.Groups[1].Value
-        if (-not $r.Contains($k)) { $d = 'OBLIGATORIA'; if ($m.Groups[2].Success) { $d = 'def=' + $m.Groups[2].Value.Substring(1) }; $r[$k] = $d }
+  # Solo lee. Los valores de fuera que lee rescate frente a config, pre, cert y pro del configmap; las claves del configmap que nadie lee; y las reglas de reemplazo de consultas del original y de su inventario.
+  function Norm([string]$t) { return ($t.ToLowerInvariant() -replace '[^a-z0-9]', '') }
+  $resc = '<carpeta de rescate>'; $cm = '<carpeta del configmap>'; $orig = '<original>'
+  $res = Join-Path (Join-Path (Join-Path $resc 'src') 'main') 'resources'
+  $fs = @(Get-ChildItem -LiteralPath $res -Recurse -File -ErrorAction SilentlyContinue | Where-Object { $_.Extension -in '.yml', '.yaml', '.properties' })
+  '== Configuracion de rescate: ' + $fs.Count + ' ficheros'
+  if ($fs.Count -eq 0) { @(Get-ChildItem -LiteralPath $resc -Recurse -File -ErrorAction SilentlyContinue | Where-Object { $_.FullName -notmatch '[\\/]([.]git|target)[\\/]' -and $_.Name -match '^application' }) | Select-Object -First 8 | ForEach-Object { '   no estan en src/main/resources; hay: ' + $_.FullName.Substring($resc.Length) } }
+  $ph = [ordered]@{}
+  foreach ($f in $fs) {
+    $n = 0; $c = 0
+    foreach ($l in [IO.File]::ReadAllLines($f.FullName)) {
+      $n++
+      foreach ($m in [regex]::Matches($l, '\$\{([^}:]+)(:[^}]*)?\}')) {
+        $c++; $k = $m.Groups[1].Value.Trim()
+        if (-not $ph.Contains($k)) { $d = 'OBLIGATORIA'; if ($m.Groups[2].Success) { $d = 'def=' + $m.Groups[2].Value.Substring(1) }; $ph[$k] = @($d, ($f.Name + ':' + $n)) }
       }
     }
-    return $r
+    '   ' + $f.FullName.Substring($res.Length) + ': ' + $c + ' valores de fuera'
   }
-  function Get-PorEntorno([string]$Raiz) {
-    $r = @{ pre = @(); cert = @(); pro = @() }
-    foreach ($f in @(Get-ChildItem -LiteralPath $Raiz -Recurse -File -ErrorAction SilentlyContinue | Where-Object { $_.FullName -notmatch '[\\/][.]git[\\/]' -and $_.Extension -in '.yml', '.yaml', '.json', '.properties', '.env', '.conf', '.txt' })) {
-      $rel = $f.FullName.Substring($Raiz.TrimEnd('\', '/').Length)
-      foreach ($e in 'pre', 'cert', 'pro') { if ($rel -match ('(?i)(^|[\\/._-])' + $e + '([\\/._-]|$)')) { $r[$e] += $f } }
+  $env = @{}; $otros = @{}
+  foreach ($e in 'pre', 'cert', 'pro') {
+    $p = Join-Path (Join-Path (Join-Path $cm 'config') $e) ('application-' + $e + '.properties')
+    $env[$e] = [ordered]@{}
+    $otros[$e] = ''
+    foreach ($o in @(Get-ChildItem -LiteralPath $cm -Recurse -File -Force -ErrorAction SilentlyContinue | Where-Object { $_.FullName -notmatch '[\\/][.]git[\\/]' -and $_.FullName -ne $p -and $_.FullName.Substring($cm.Length) -match ('(?i)[\\/]' + $e + '[\\/]') })) { $otros[$e] += Norm ([IO.File]::ReadAllText($o.FullName)) }
+    if (Test-Path -LiteralPath $p) { foreach ($l in [IO.File]::ReadAllLines($p)) { if ($l -match '^\s*([^#!=:\s][^=:]*?)\s*[=:]\s*(.*)$') { $env[$e][(Norm $Matches[1])] = @($Matches[1], $Matches[2]) } } }
+    '== Configmap, ' + $e + ': ' + $env[$e].Count + ' claves'
+  }
+  $todas = 0
+  '== Lo que lee rescate y falta en algun entorno, o lo que borra, enciende o elige (con su valor de pre)'
+  foreach ($k in $ph.Keys) {
+    $nk = Norm $k
+    $est = @('pre', 'cert', 'pro' | ForEach-Object { if ($env[$_].Contains($nk)) { 'si' } elseif ($otros[$_].Contains($nk)) { 'fuera' } else { 'NO' } })
+    $ver = $k -match '(?i)retention|days|enabled|option|log-?type|sleep|init|port|path|dir'
+    if (($est -contains 'NO') -or $ver) {
+      $l = '   ' + $k + ' | ' + $ph[$k][0] + ' | ' + $ph[$k][1] + ' | pre ' + $est[0] + ', cert ' + $est[1] + ', pro ' + $est[2]
+      if ($ver -and $k -notmatch '(?i)pass|secret|token|key' -and $env['pre'].Contains($nk)) { $v = [string]$env['pre'][$nk][1]; if ($v.Length -gt 50) { $v = $v.Substring(0, 50) }; $l += ' | pre=' + $v }
+      $l
+    } else { $todas++ }
+  }
+  '   (' + $todas + ' mas, en los tres entornos. fuera = no esta en el properties del entorno, pero si en otro fichero de su carpeta, p. ej. un Secret)'
+  '== Claves del configmap que rescate no lee (puede ser un nombre que no casa)'
+  $leidas = @{}; foreach ($k in $ph.Keys) { $leidas[(Norm $k)] = 1 }
+  $sobran = [ordered]@{}
+  foreach ($e in 'pre', 'cert', 'pro') { foreach ($nk in $env[$e].Keys) { if (-not $leidas.ContainsKey($nk)) { if (-not $sobran.Contains($nk)) { $sobran[$nk] = @($env[$e][$nk][0], '') }; $sobran[$nk][1] += $e + ' ' } } }
+  foreach ($nk in $sobran.Keys) { '   ' + $sobran[$nk][0] + ' (' + $sobran[$nk][1].Trim() + ')' }
+  '== Reglas de reemplazo de consultas'
+  function Show-Reglas([string]$Titulo, $Hs) {
+    '   -- ' + $Titulo + ': ' + @($Hs).Count + ' lineas'
+    foreach ($h in @($Hs)) { $t = $h.Line.Trim(); if ($t.Length -gt 110) { $t = $t.Substring(0, 110) + '...' }; '      ' + $h.LineNumber + ': ' + $t }
+  }
+  foreach ($f in @(Get-ChildItem -LiteralPath (Join-Path (Join-Path (Join-Path $orig 'src') 'main') 'resources') -Recurse -File -ErrorAction SilentlyContinue)) {
+    $h = @($f | Select-String -Pattern '(?i)query-?replace')
+    if ($h.Count -gt 0) { Show-Reglas ('original ' + $f.Name) $h }
+  }
+  $cj = @(Get-ChildItem -Path (Join-Path ('<carpeta del migrado>').TrimEnd('\', '/') 'migracion-*') -Directory -ErrorAction SilentlyContinue | ForEach-Object { Join-Path (Join-Path $_.FullName 'datos') 'configmap.json' } | Where-Object { Test-Path -LiteralPath $_ }) | Select-Object -Last 1
+  $inv = ''
+  if ($cj) { $inv = [string](Get-Content -LiteralPath $cj -Raw | ConvertFrom-Json).inventario }
+  if (-not $inv -or -not (Test-Path -LiteralPath $inv)) { '   No encuentro el inventario (la clave inventario de datos\configmap.json del migrado).' }
+  else {
+    foreach ($f in @(Get-ChildItem -LiteralPath $inv -Recurse -File -ErrorAction SilentlyContinue | Where-Object { $_.FullName -notmatch '[\\/][.]git[\\/]' })) {
+      $h = @($f | Select-String -Pattern '(?i)query-?replace')
+      if ($h.Count -gt 0) { Show-Reglas ('inventario ' + $f.FullName.Substring($inv.TrimEnd('\', '/').Length)) $h }
     }
-    return $r
   }
-  function Norm([string]$t) { return ($t.ToLowerInvariant() -replace '[^a-z0-9]', '') }
-  function Test-Clave($Fs, [string]$K) {
-    if ($Fs.Count -eq 0) { return '-' }
-    $n = Norm $K
-    foreach ($f in $Fs) { if ((Norm ([IO.File]::ReadAllText($f.FullName))).Contains($n)) { return 'si' } }
-    return 'NO'
-  }
-  function Get-Valor($Fs, [string]$K) {
-    $n = Norm (($K -split '\.')[-1])
-    foreach ($f in $Fs) { foreach ($l in [IO.File]::ReadAllLines($f.FullName)) { if ((Norm $l).Contains($n) -and $l -match '[:=]') { $t = $l.Trim(); if ($t.Length -gt 60) { $t = $t.Substring(0, 60) }; return $t } } }
-    return ''
-  }
-  $resc = '<carpeta de rescate>'; $cm = '<carpeta del configmap>'; $ref = '<carpeta de la referencia>'; $cmref = '<carpeta del configmap de referencia>'
-  $cmE = Get-PorEntorno $cm; $refE = Get-PorEntorno $cmref
-  foreach ($x in @(@('configmap', $cm, $cmE), @('configmap de la referencia', $cmref, $refE))) {
-    '== Ficheros por entorno en el ' + $x[0] + ': pre ' + $x[2].pre.Count + ', cert ' + $x[2].cert.Count + ', pro ' + $x[2].pro.Count
-    foreach ($e in 'pre', 'cert', 'pro') { $x[2][$e] | Select-Object -First 3 | ForEach-Object { '   ' + $e + ': ' + $_.FullName.Substring($x[1].TrimEnd('\', '/').Length) } }
-  }
-  $cl = Get-Claves $resc; $clRef = Get-Claves $ref
-  '== Claves env.* que lee rescate: ' + $cl.Count + ' (obligatorias: ' + @($cl.Values | Where-Object { $_ -eq 'OBLIGATORIA' }).Count + '). La referencia lee ' + $clRef.Count
-  '   clave | rescate | configmap pre cert pro | la referencia la lee | configmap de la referencia pre'
-  foreach ($k in $cl.Keys) {
-    $l = '   ' + $k + ' | ' + $cl[$k] + ' | ' + (Test-Clave $cmE.pre $k) + ' ' + (Test-Clave $cmE.cert $k) + ' ' + (Test-Clave $cmE.pro $k) + ' | '
-    $l += $(if ($clRef.Contains($k)) { 'si' } else { 'no' }) + ' | ' + (Test-Clave $refE.pre $k)
-    if ($k -match '(?i)retention|days|enabled|option|log|sleep|init') { $v = Get-Valor $cmE.pre $k; if ($v) { $l += ' | pre: ' + $v } }
-    $l
-  }
-  '== Las reglas de reemplazo de consultas de la libreria (query-replace)'
-  $copia = ('<carpeta del migrado>').TrimEnd('\', '/') + '-prueba-local'
-  $xml = @(Get-ChildItem -LiteralPath (Join-Path (Join-Path $copia 'target') 'surefire-reports') -File -Filter 'TEST-*.xml' -ErrorAction SilentlyContinue) | Select-Object -First 1
-  if ($xml) {
-    $cp = [regex]::Match((Get-Content -LiteralPath $xml.FullName -Raw), 'name="java\.class\.path" value="([^"]*)"').Groups[1].Value
-    foreach ($j in @($cp -split ';' | Where-Object { $_ -match '\.jar$' -and (Test-Path -LiteralPath $_) })) {
-      $z = [IO.Compression.ZipFile]::OpenRead($j)
-      try {
-        foreach ($meta in @($z.Entries | Where-Object { $_.FullName -match 'spring-configuration-metadata\.json$' })) {
-          $rd = New-Object IO.StreamReader($meta.Open()); $json = $rd.ReadToEnd(); $rd.Dispose()
-          $ns = @([regex]::Matches($json, '"name"\s*:\s*"([^"]*(?i:replace)[^"]*)"') | ForEach-Object { $_.Groups[1].Value } | Select-Object -Unique)
-          if ($ns.Count -gt 0) { '   en ' + (Split-Path -Leaf $j) + ': ' + ($ns -join ', ') }
-        }
-      } finally { $z.Dispose() }
-    }
-  } else { '   No encuentro el informe de surefire de la copia de la prueba: no miro los jar.' }
-  foreach ($x in @(@('rescate', $resc), @('el configmap', $cm), @('el original', '<original>'))) {
-    $h = @(Get-ChildItem -LiteralPath $x[1] -Recurse -File -ErrorAction SilentlyContinue | Where-Object { $_.FullName -notmatch '[\\/]([.]git|target)[\\/]' -and $_.Extension -in '.yml', '.yaml', '.json', '.properties', '.java' } | Select-String -Pattern '(?i)query-?replace')
-    '   ' + $x[0] + ': ' + $h.Count + ' lineas'
-    $h | Group-Object Path | ForEach-Object { '      ' + $_.Group[0].Path.Substring($x[1].TrimEnd('\', '/').Length) + ': ' + $_.Count + ' (lineas ' + (($_.Group | ForEach-Object { $_.LineNumber }) -join ',') + ')' } | Select-Object -First 8
+  foreach ($x in @(@('rescate', $resc), @('el configmap', $cm))) {
+    $h = @(Get-ChildItem -LiteralPath $x[1] -Recurse -File -Force -ErrorAction SilentlyContinue | Where-Object { $_.FullName -notmatch '[\\/]([.]git|target)[\\/]' } | Select-String -Pattern '(?i)query-?replace')
+    Show-Reglas $x[0] $h
   }
   $global:LASTEXITCODE = 0
 }
 ---
-Al acabar: las fotos (que se vea todo; dos si no cabe). No lances R34 (el cierre) todavia.
+Al acabar: las fotos (que se vea todo; dos o tres si no cabe). No lances R34 (el cierre) todavia.
 
 R34. El cierre: junta rescate en la rama del migrado (despues de R23, si no sale ningun distinto sin explicar; no lo lances a la vez que otra cosa).
 Donde: PowerShell, en la carpeta java-scripts.
