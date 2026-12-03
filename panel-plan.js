@@ -685,7 +685,8 @@ window.PLAN = {
    {
     "id": "pr-cm-texto-b2",
     "tipo": "espera",
-    "texto": "Ahora: el texto de C9 ya esta en su fichero (C10); falta gh pr edit 1 en la carpeta del configmap, lo tecleas tu."
+    "texto": "Hecho el 03-12: el texto de C9 en la PR 1 del configmap (C10 y gh pr edit).",
+    "hecho": true
    },
    {
     "id": "puerto-tests-b2",
@@ -708,7 +709,8 @@ window.PLAN = {
    {
     "id": "topics-cert-b2",
     "tipo": "espera",
-    "texto": "Ahora: el push del configmap con el commit de C11 (BATCH 2, paso C4; lo tecleas tu). C11 y R41 hechos: los 4 topics de cert como la referencia."
+    "texto": "Hecho el 03-12: los 4 topics de cert como la referencia (C11 y R41) y su push (C4).",
+    "hecho": true
    },
    {
     "id": "p56-3",
@@ -721,7 +723,7 @@ window.PLAN = {
     "id": "cierre-8",
     "tipo": "comando",
     "comando": "cierre",
-    "nota": "Despues del push del configmap: el cierre otra vez para juntar los commits de src/test, sin otra prueba (BATCH 2, paso R6)."
+    "nota": "Ahora: el cierre otra vez para juntar los commits de src/test, sin otra prueba (BATCH 2, paso R6)."
    },
    {
     "id": "push-mig-b2",
