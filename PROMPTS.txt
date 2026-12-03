@@ -385,7 +385,7 @@ Donde: PowerShell, en la carpeta java-scripts.
           foreach ($f in @($fuentes | Where-Object { $_.Extension -ne '.java' -and [IO.File]::ReadAllText($_.FullName) -match '(?i)web-application-type\s*[:=]\s*none' })) { & $mutar $f '(?i)(web-application-type\s*[:=]\s*)none' '${1}servlet' -1; $h += ('none a servlet en ' + $f.Name) }
           return ($h -join ', ') } },
       @{ n = 'b) sin el @Primary del DataSource'; debe = 'FALLA'; nada = 'no aplica: ningun @Primary de src/main es de un DataSource (el principal sale de las dependencias)'; f = {
-          $p = '@Primary\b\s*(?=[^;{}]*\bDataSource\b)'
+          $p = '@Primary\b\s*(?=[^;{}]*DataSource\b)'
           $fs = @($java | Where-Object { [IO.File]::ReadAllText($_.FullName) -cmatch $p })
           foreach ($f in $fs) { & $mutar $f $p '' -1 }
           return (($fs | ForEach-Object { '@Primary fuera en ' + $_.Name }) -join ', ') } },
