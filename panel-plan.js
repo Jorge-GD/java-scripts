@@ -623,7 +623,7 @@ window.PLAN = {
    {
     "id": "pr-cm-b2",
     "tipo": "espera",
-    "texto": "A la vez: el texto de la PR del configmap (BATCH 2, paso C9); antes, C4 si el configmap dice ahead.",
+    "texto": "A la vez: el texto de la PR del configmap, con la tabla de los 10 Secret (BATCH 2, paso C9); antes, C4 si el configmap dice ahead.",
     "aLaVez": true
    },
    {
@@ -665,7 +665,7 @@ window.PLAN = {
     "id": "p56-3",
     "tipo": "prompt",
     "prompt": "56",
-    "nota": "Despues del cierre: el 56 otra vez, porque se arreglaron fallos reales del codigo (BATCH 2, paso R7)."
+    "nota": "Despues del cierre: el 56 cerrado a los commits desde el 56 del 02-12; lo que no sea codigo del migrado va a la PR (BATCH 2, paso R7)."
    },
    {
     "id": "push-mig-b2",
