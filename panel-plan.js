@@ -1094,7 +1094,7 @@ window.PLAN = {
    {
     "id": "prueba-completa-2",
     "tipo": "espera",
-    "texto": "R39: el puerto de salud a 0 en el arnes del migrado; los 5 distintos salen iguales con -Caso. R41 cambio src/main (Application.java): ahora R23 entero, sin otra prueba local a la vez. Si sale todo igual, R34 (el cierre)."
+    "texto": "R43 (a la vez que R23; Copilot; solo lee): los interruptores del test de arranque frente a pre y las claves del inventario del original por entorno frente al migrado (dos fallos de otro batch). R39: el puerto de salud a 0 en el arnes del migrado; los 5 distintos salen iguales con -Caso. R41 cambio src/main (Application.java): ahora R23 entero, sin otra prueba local a la vez. Si sale todo igual, R34 (el cierre)."
    },
    {
     "id": "portar-negocio",
