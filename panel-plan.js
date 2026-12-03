@@ -598,13 +598,15 @@ window.PLAN = {
     "id": "prueba-6",
     "tipo": "comando",
     "comando": "prueba",
-    "nota": "Ahora: la prueba completa, porque R29 cambio el codigo (BATCH 2, paso R4); el cierre va seguido."
+    "hecho": true,
+    "nota": "Hecha el 03-12: 25 de 25 iguales con R29 y R30."
    },
    {
     "id": "cierre-6",
     "tipo": "comando",
     "comando": "cierre",
-    "nota": "Seguido de la prueba (BATCH 2, paso R6); despues, C8 y C4 en el configmap y el push del migrado (R8)."
+    "hecho": true,
+    "nota": "Hecho el 03-12: 5 commits juntados, cobertura 88,8 %."
    },
    {
     "id": "logs-cm-b2",
@@ -615,20 +617,60 @@ window.PLAN = {
    {
     "id": "push-cm-c4",
     "tipo": "espera",
-    "texto": "A la vez: el push del configmap (BATCH 2, paso C4) y el texto de su PR (paso C9).",
+    "texto": "Hecho el 03-12: el push del configmap con las variables de logs de cert (C4).",
+    "hecho": true
+   },
+   {
+    "id": "pr-cm-b2",
+    "tipo": "espera",
+    "texto": "A la vez: el texto de la PR del configmap (BATCH 2, paso C9); antes, C4 si el configmap dice ahead.",
     "aLaVez": true
    },
    {
     "id": "perfil-b2",
     "tipo": "espera",
-    "texto": "A la vez: el perfil con el que arranca el pod (BATCH 2, paso R32; segundos).",
-    "aLaVez": true
+    "texto": "Hecho el 03-12: el CD pone el perfil de cada entorno, como la referencia.",
+    "hecho": true
    },
    {
     "id": "mutantes-b2",
     "tipo": "espera",
-    "texto": "A la vez: dos mutantes del test de arranque en una copia de rescate (BATCH 2, paso R33; 10 min).",
+    "texto": "Hecho el 03-12: el test de arranque ve el @Primary del listener de step, pero no el main en modo web.",
+    "hecho": true
+   },
+   {
+    "id": "test-main-b2",
+    "tipo": "espera",
+    "texto": "Ahora: el test de arranque usa la construccion del main (BATCH 2, paso R35; cambia src/main)."
+   },
+   {
+    "id": "prueba-7",
+    "tipo": "comando",
+    "comando": "prueba",
+    "nota": "Despues de R35, seguida (BATCH 2, paso R4)."
+   },
+   {
+    "id": "mutantes-b2-2",
+    "tipo": "espera",
+    "texto": "A la vez que la prueba: los mutantes otra vez (BATCH 2, paso R33).",
     "aLaVez": true
+   },
+   {
+    "id": "cierre-7",
+    "tipo": "comando",
+    "comando": "cierre",
+    "nota": "Seguido de la prueba (BATCH 2, paso R6)."
+   },
+   {
+    "id": "p56-3",
+    "tipo": "prompt",
+    "prompt": "56",
+    "nota": "Despues del cierre: el 56 otra vez, porque se arreglaron fallos reales del codigo (BATCH 2, paso R7)."
+   },
+   {
+    "id": "push-mig-b2",
+    "tipo": "espera",
+    "texto": "Despues del 56: el push del migrado (BATCH 2, paso R8)."
    },
    {
     "id": "ci-id-b2",
