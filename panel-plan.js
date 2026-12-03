@@ -1087,12 +1087,12 @@ window.PLAN = {
    {
     "id": "mutantes-arranque",
     "tipo": "espera",
-    "texto": "R35 (03-12): el mutante del main en modo web pasaba (MAL). R41 (commit 9041af4 en rescate): el main y el test usan el mismo metodo de construccion; el test comprueba que el contexto no es web y pone management.server.port=0. Ahora R42: todos los tests sin mutante y los dos mutantes con su causa (uno por el puerto no cuenta). Despues R23 entero."
+    "texto": "HECHO (R42, 03-12): sin mutante, 110 tests bien y 0 errores del puerto; el main en modo web falla (el contexto no arranca como servlet: una autoconfiguracion de log de la plataforma no deduce su bean); sin @Primary en la base de Batch falla (mas de un DataSource). Ninguno por el puerto. El test de arranque usa la construccion del main (Application.java:65 y :87; test :81, no web :84; management.server.port=0 en tres tests)."
    },
    {
     "id": "prueba-completa-2",
     "tipo": "espera",
-    "texto": "R23 (03-12): 5 distintos del mensual por el puerto fijo del servidor http de salud de la plataforma (otra prueba a la vez). R39: ese puerto a 0 en el arnes del migrado; con -Caso y el puerto de siempre ocupado, los 5 salen iguales y sin el error. Falta: el Copilot del test de arranque en rescate, R35 y R23 entero sin otra prueba a la vez (el cierre no cuenta -Caso)."
+    "texto": "R39: el puerto de salud a 0 en el arnes del migrado; los 5 distintos salen iguales con -Caso. R41 cambio src/main (Application.java): ahora R23 entero, sin otra prueba local a la vez. Si sale todo igual, R34 (el cierre)."
    },
    {
     "id": "portar-negocio",
