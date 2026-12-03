@@ -2,7 +2,7 @@ QUE TOCA AHORA (se rehace al publicar; los dos primeros son los activos: los dem
 1. BATCH 1 (ls) [ACTIVO]: R47 (el 56: Copilot en la carpeta del migrado, solo lee) y, a la vez, R48 (el puerto de salud a 0 en el arnes; segundos) y R49 (los tests de arranque con mutantes; unos 15 min). Despues: si R49 sale bien, R40 (push del migrado, a mano) y R41 (texto de la PR 7).
 2. BATCH 5 (le) [ACTIVO]: R35 (que es la PR 5 y donde esta cada carpeta; solo lee, segundos) y la foto. Al Copilot del arranque: "No tocar el repo real todavia". Despues, cuando te lo diga, R36 (los arreglos en rescate) y R37 (puerto 0 en el arnes). R34 cuando puedas.
 3. BATCH 2 (cl): ventana 1: R35, R4 y R6 seguidos. Ventana 3: R36 ya, si la ventana 1 sigue en R35 (si ya empezo R4, no); cuando empiece R4, R37 y despues R33 (antes de R6). Ventana 2: C9. Despues del cierre: R7 (el 56 cerrado), C4 si hace falta, R8 y R34. R9.
-4. BATCH 3 (ba): R41 (Copilot en rescate; unos minutos): el test de arranque con la construccion del main, que compruebe que no es web y con el puerto de salud a 0. Despues, R35 otra vez y R23 entero sin otra prueba a la vez. R34 (el cierre) NO todavia. El push del migrado NO.
+4. BATCH 3 (ba): R42 (unos 10 minutos): los mutantes otra vez, con el test de arranque nuevo, y todos los tests. Despues, R23 entero sin otra prueba a la vez. R34 (el cierre) NO todavia. El push del migrado NO.
 5. BATCH 4 (cs): R2 y, a la vez, R6 y R10; despues R13. Listo para push: mvn test en verde, la prueba completa sin diferencias sin explicar y el configmap sin PENDIENTE en pre y pro.
 
 
@@ -1338,8 +1338,8 @@ Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un 
 Al acabar: la foto. Si pre o pro no quedan en 0, mandamela antes de R7.
 
 BATCH 3 (ba)
-AHORA: R41 (Copilot en rescate; unos minutos): el test de arranque con la construccion del main, que compruebe que no es web y con el puerto de salud a 0. Despues, R35 otra vez y R23 entero sin otra prueba a la vez. R34 (el cierre) NO todavia. El push del migrado NO.
-Hecho: las dos PR, Sonar, el 70 (Spring Boot 4), -Cobertura, la prueba completa, el cierre, el 56, R4, R5 y R7 (el migrado no procesa: sus pasos de proceso y de correo solo escriben un log; lo puso asi el paso de paridad de rescate), R8 (el plan por piezas), R9 y R10 (la libreria: se usa la 2.0.0, la de Spring Boot 4; rescate tiene una sola clase de arranque), R11, R12 y R13 (la prueba completa siembra la base de negocio, pero solo compara el estado, las entradas y las tablas sembradas: no ve lo que el batch escribe ni el correo; y el original no llego a conectar con su segunda base), R14 (pieza 1: la base de negocio con la libreria 2.0.0 y su repositorio; Spring Boot sigue igual; mvn test en verde; commit), R17 (en la organizacion nadie usa aun la 2.x; los micros toman la version del padre de la empresa), R15 (la prueba del original ya ve el trabajo: en el caso 20 deja el correo en envios/ y cuatro ficheros de salida), R18 (el padre 2.2.0 fija la libreria en la 2.0.0), R19 (la version de la libreria, del padre; y la base de Spring Batch separada de la de negocio: antes el JobRepository escribia en la base de negocio; con su test; 81 tests en verde; dos commits), R16 (caso 20: el original acaba bien, con un correo y 7 ficheros, igual las dos veces; el migrado no arranca: UnsatisfiedDependencyException), R20 (el migrado arranca en la prueba: su arnes excluia una configuracion que la libreria necesita), R16 otra vez (el rojo bueno: el migrado acaba bien, pero sin el correo y sin los 4 ficheros de salida), R21 (pieza 2: el proceso; los 4 ficheros del caso 20 salen iguales que los del original, byte a byte; 91 tests en verde; commit), R22 (pieza 3: el correo, con su base aislada y el sustituto del correo en el arnes del migrado; 98 tests en verde), R16 con las tres piezas (IGUAL: el caso 20 del migrado acaba bien, con el mismo correo y los mismos 7 ficheros que el original), R24 (la prueba y el arranque lanzan los mismos dos jobs, por su nombre de bean; pero hay otra definicion de cada uno con el mismo nombre de job y un job de ejemplo de la plantilla), R25 (un solo job por ruta: las clases de job no son beans, las llama el bean de cada job; sobra el job de ejemplo de la plantilla), R26 (paso a paso: el flujo, el proceso, el correo, los listeners y la eleccion del job, iguales; distinto: el error 2A del diario, mayusculas en los nombres, errores que el original se traga, la limpieza de logs, los saltos de linea y la salida sin argumentos; sobra el job de ejemplo), R23 (la prueba completa: 38 casos, 31 iguales, 0 distintos y 7 sin probar porque necesitan provocar un fallo de fuera; los dos arneses sin tocar; el mismo correo y los mismos 77 ficheros en los dos lados), R27 (como el original: el error 2A del diario, las mayusculas, los errores de E/S que se traga, los saltos de linea de la plataforma y la salida sin argumentos; quitado el job de ejemplo; 104 tests en verde), R28 (el Java del original acaba con 0 aunque el job falle; faltaba ver el resto de sus scripts), R29 (los scripts del original esperaban un error de Java si el job fallaba; la referencia acaba con 1 si el job no acaba COMPLETED), R30 (el codigo de salida como la referencia; 108 tests), R31 (el puente de las claves env.* hacia cada base y el correo; 109 tests), R32 (el jar arranca como en el pod: no fallaba nada; test nuevo; 110 tests), C3 (las claves de cada base en el configmap: pre y pro sin PENDIENTE, cert con 4), R23 (5 distintos del job mensual: el migrado no pudo abrir un puerto), R33 (miraba el migrado sin el cierre), R35 (el test de arranque no ve el main en modo web), R40 (la clave es management.server.port; sin ella, el 8080), R39 (el puerto de salud a 0 en el arnes del migrado: los 5 distintos de R23 salen iguales con el puerto de siempre ocupado), R37 y R38 (la clase de salud de la plataforma lee el puerto con getPort; sin clave en sus metadatos), R36 (el puerto lo abre el servidor http de salud de la plataforma; el trabajo esta en rescate), R6 (Java 21 y el CI, commit sin push), C1 y C2 (el driver y el STS, con push).
+AHORA: R42 (unos 10 minutos): los mutantes otra vez, con el test de arranque nuevo, y todos los tests. Despues, R23 entero sin otra prueba a la vez. R34 (el cierre) NO todavia. El push del migrado NO.
+Hecho: las dos PR, Sonar, el 70 (Spring Boot 4), -Cobertura, la prueba completa, el cierre, el 56, R4, R5 y R7 (el migrado no procesa: sus pasos de proceso y de correo solo escriben un log; lo puso asi el paso de paridad de rescate), R8 (el plan por piezas), R9 y R10 (la libreria: se usa la 2.0.0, la de Spring Boot 4; rescate tiene una sola clase de arranque), R11, R12 y R13 (la prueba completa siembra la base de negocio, pero solo compara el estado, las entradas y las tablas sembradas: no ve lo que el batch escribe ni el correo; y el original no llego a conectar con su segunda base), R14 (pieza 1: la base de negocio con la libreria 2.0.0 y su repositorio; Spring Boot sigue igual; mvn test en verde; commit), R17 (en la organizacion nadie usa aun la 2.x; los micros toman la version del padre de la empresa), R15 (la prueba del original ya ve el trabajo: en el caso 20 deja el correo en envios/ y cuatro ficheros de salida), R18 (el padre 2.2.0 fija la libreria en la 2.0.0), R19 (la version de la libreria, del padre; y la base de Spring Batch separada de la de negocio: antes el JobRepository escribia en la base de negocio; con su test; 81 tests en verde; dos commits), R16 (caso 20: el original acaba bien, con un correo y 7 ficheros, igual las dos veces; el migrado no arranca: UnsatisfiedDependencyException), R20 (el migrado arranca en la prueba: su arnes excluia una configuracion que la libreria necesita), R16 otra vez (el rojo bueno: el migrado acaba bien, pero sin el correo y sin los 4 ficheros de salida), R21 (pieza 2: el proceso; los 4 ficheros del caso 20 salen iguales que los del original, byte a byte; 91 tests en verde; commit), R22 (pieza 3: el correo, con su base aislada y el sustituto del correo en el arnes del migrado; 98 tests en verde), R16 con las tres piezas (IGUAL: el caso 20 del migrado acaba bien, con el mismo correo y los mismos 7 ficheros que el original), R24 (la prueba y el arranque lanzan los mismos dos jobs, por su nombre de bean; pero hay otra definicion de cada uno con el mismo nombre de job y un job de ejemplo de la plantilla), R25 (un solo job por ruta: las clases de job no son beans, las llama el bean de cada job; sobra el job de ejemplo de la plantilla), R26 (paso a paso: el flujo, el proceso, el correo, los listeners y la eleccion del job, iguales; distinto: el error 2A del diario, mayusculas en los nombres, errores que el original se traga, la limpieza de logs, los saltos de linea y la salida sin argumentos; sobra el job de ejemplo), R23 (la prueba completa: 38 casos, 31 iguales, 0 distintos y 7 sin probar porque necesitan provocar un fallo de fuera; los dos arneses sin tocar; el mismo correo y los mismos 77 ficheros en los dos lados), R27 (como el original: el error 2A del diario, las mayusculas, los errores de E/S que se traga, los saltos de linea de la plataforma y la salida sin argumentos; quitado el job de ejemplo; 104 tests en verde), R28 (el Java del original acaba con 0 aunque el job falle; faltaba ver el resto de sus scripts), R29 (los scripts del original esperaban un error de Java si el job fallaba; la referencia acaba con 1 si el job no acaba COMPLETED), R30 (el codigo de salida como la referencia; 108 tests), R31 (el puente de las claves env.* hacia cada base y el correo; 109 tests), R32 (el jar arranca como en el pod: no fallaba nada; test nuevo; 110 tests), C3 (las claves de cada base en el configmap: pre y pro sin PENDIENTE, cert con 4), R23 (5 distintos del job mensual: el migrado no pudo abrir un puerto), R33 (miraba el migrado sin el cierre), R35 (el test de arranque no ve el main en modo web), R41 (commit 9041af4 en rescate: el test de arranque con la construccion del main, la comprobacion de que no es web y el puerto de salud a 0), R40 (la clave es management.server.port; sin ella, el 8080), R39 (el puerto de salud a 0 en el arnes del migrado: los 5 distintos de R23 salen iguales con el puerto de siempre ocupado), R37 y R38 (la clase de salud de la plataforma lee el puerto con getPort; sin clave en sus metadatos), R36 (el puerto lo abre el servidor http de salud de la plataforma; el trabajo esta en rescate), R6 (Java 21 y el CI, commit sin push), C1 y C2 (el driver y el STS, con push).
 
 == REPO DEL MIGRADO ==
 R16. El caso 20 del job mensual con la prueba arreglada: compara el original y el migrado. Antes de las piezas 2 y 3 salia DISTINTO; con las tres piezas tiene que salir IGUAL (unos minutos).
@@ -1437,7 +1437,7 @@ Donde: PowerShell, en la carpeta java-scripts.
 ---
 Al acabar: la foto. Si sale FALTA, menos de la mitad, MENOS UNIDADES JPA o MAS DE UNA, no hay push hasta mirarlo.
 
-R35. Si el test de arranque de R32 ve un fallo: dos mutantes, de uno en uno, en una copia de rescate que se borra al acabar (unos 10 minutos; no cambia rescate; a la vez que R23).
+R42. Los mutantes otra vez, con el test de arranque de R41: primero la tabla de R41; despues todos los tests sin mutante y el test de arranque con cada mutante, de uno en uno, en una copia de rescate que se borra al acabar. De cada fallo, la causa: un fallo por el puerto no cuenta (unos 10 minutos; no cambia rescate).
 Donde: PowerShell, en la carpeta java-scripts.
 ---
 & {
@@ -1448,6 +1448,11 @@ Donde: PowerShell, en la carpeta java-scripts.
   $tests = @(Get-ChildItem -LiteralPath (Join-Path $rescate 'src\test\java') -Recurse -File -Filter '*PodStartup*Test.java')
   if ($tests.Count -ne 1) { throw ('Espero un test de arranque (PodStartup) y hay ' + $tests.Count + '.') }
   $test = $tests[0].BaseName
+  $f41 = Get-ChildItem -Path 'resultados\B3-ba' -Filter 'R41-*.txt' -ErrorAction SilentlyContinue | Sort-Object LastWriteTime | Select-Object -Last 1
+  if ($f41) {
+    '== Lo que dijo Copilot en R41 (la tabla)'
+    Get-Content -LiteralPath $f41.FullName | Where-Object { $_ -match '^\s*\|' -or $_ -match 'Tests run:|Could not setup' } | Select-Object -Last 14 | ForEach-Object { $t = $_.Trim(); if ($t.Length -gt 170) { $t = $t.Substring(0, 170) }; '   ' + $t }
+  }
   '== Lo que pone el test de arranque (' + $test + ')'
   $n = 0
   foreach ($l in @(Get-Content -LiteralPath $tests[0].FullName)) { $n++; if ($l -cmatch 'WebApplicationType|web-application-type|\.web\(|exclude|Mock|enabled\W+false|Primary|properties') { $t = $l.Trim(); if ($t.Length -gt 130) { $t = $t.Substring(0, 130) }; '{0,4}: {1}' -f $n, $t } }
@@ -1458,7 +1463,7 @@ Donde: PowerShell, en la carpeta java-scripts.
     Remove-Item -LiteralPath $copia -Recurse -Force -ErrorAction Stop
   }
   New-Item -ItemType Directory -Path $copia -ErrorAction Stop | Out-Null
-  Set-Content -LiteralPath $marca -Value 'Copia de R35. Se borra al acabar.' -ErrorAction Stop
+  Set-Content -LiteralPath $marca -Value 'Copia de R35 o R42. Se borra al acabar.' -ErrorAction Stop
   try {
     Get-ChildItem -LiteralPath $rescate -Force | Where-Object { $_.Name -notin 'target', '.git' } | Copy-Item -Destination $copia -Recurse -Force -ErrorAction Stop
     $utf8 = New-Object System.Text.UTF8Encoding($false)
@@ -1466,7 +1471,7 @@ Donde: PowerShell, en la carpeta java-scripts.
     $java = @(Get-ChildItem -LiteralPath (Join-Path $copia 'src\main\java') -Recurse -File -Filter *.java)
     $mutar = { param($f, $patron, $nuevo) $t = [IO.File]::ReadAllText($f.FullName); $guardados[$f.FullName] = $t; [IO.File]::WriteAllText($f.FullName, ($t -creplace $patron, $nuevo), $utf8) }
     $casos = @(
-      @{ n = 'Sin mutante'; debe = 'PASA'; f = { 'nada' } },
+      @{ n = 'Sin mutante, todos los tests'; debe = 'PASA'; todos = $true; f = { 'nada' } },
       @{ n = 'Mutante a, el main en modo web'; debe = 'FALLA'; f = {
           $fs = @($java | Where-Object { [IO.File]::ReadAllText($_.FullName) -cmatch 'WebApplicationType\.NONE' })
           if ($fs.Count -gt 0) { foreach ($f in $fs) { & $mutar $f 'WebApplicationType\.NONE' 'WebApplicationType.SERVLET' }; return ('NONE pasa a SERVLET en ' + (($fs | ForEach-Object { $_.Name }) -join ', ')) }
@@ -1485,13 +1490,21 @@ Donde: PowerShell, en la carpeta java-scripts.
       $guardados.Clear()
       $hecho = & $c.f
       if (-not $hecho) { '== ' + $c.n + ': no encuentro donde hacerlo; no lo pruebo.'; continue }
-      $out = @(& mvn -B -f (Join-Path $copia 'pom.xml') test "-Dtest=$test" 2>&1 | ForEach-Object { "$_" })
+      $rep = Join-Path (Join-Path $copia 'target') 'surefire-reports'
+      if (Test-Path -LiteralPath $rep) { Remove-Item -LiteralPath $rep -Recurse -Force -ErrorAction Stop }
+      $margs = @('-B', '-f', (Join-Path $copia 'pom.xml'), 'test')
+      if (-not $c.todos) { $margs += "-Dtest=$test" }
+      $out = @(& mvn @margs 2>&1 | ForEach-Object { "$_" })
       $rc = $LASTEXITCODE
+      $pto = @(Get-ChildItem -LiteralPath $rep -File -ErrorAction SilentlyContinue | Where-Object { [IO.File]::ReadAllText($_.FullName) -match 'BindException|Could not setup http server' }).Count
+      if (@($out | Where-Object { $_ -match 'BindException|Could not setup http server' }).Count -gt 0 -and $pto -eq 0) { $pto = 1 }
       if (@($out | Where-Object { $_ -match 'COMPILATION ERROR' }).Count -gt 0) { $r = 'NO COMPILA' } elseif ($rc -eq 0) { $r = 'PASA' } else { $r = 'FALLA' }
       $ok = 'MAL'; if ($r -eq $c.debe) { $ok = 'bien' }
+      if ($r -eq 'FALLA' -and $pto -gt 0) { $r = 'FALLA POR EL PUERTO (no cuenta; repitelo)'; $ok = 'MAL' }
       '== ' + $c.n + ' (' + $hecho + '): el test ' + $r + '; tiene que salir ' + $c.debe + ': ' + $ok
       $out | Where-Object { $_ -match 'Caused by|Exception:|expected' } | Select-Object -First 4 | ForEach-Object { $t = $_.Trim(); if ($t.Length -gt 160) { $t = $t.Substring(0, 160) }; '   ' + $t }
       $out | Where-Object { $_ -match 'Tests run:' } | Select-Object -Last 1 | ForEach-Object { '   ' + $_.Trim() }
+      '   Ficheros de surefire con el error del puerto: ' + $pto + ' (0 = bien)'
     }
   }
   finally {
@@ -1500,18 +1513,8 @@ Donde: PowerShell, en la carpeta java-scripts.
   $global:LASTEXITCODE = 0
 }
 ---
-Mientras corre: nada. Usa mvn en una copia, al lado de la carpeta de rescate.
-Al acabar: la foto del final. Si algun mutante sale MAL, el test no vale y hay que arreglarlo antes del cierre.
-
-R41. El test de arranque con la construccion del main, que compruebe que la aplicacion no es web y con el puerto de salud a 0 (Copilot; unos minutos; un commit en rescate).
-Donde: Copilot, ventana NUEVA, en la carpeta de rescate.
----
-En esta carpeta de rescate (sin cambios pendientes antes de empezar; si los hay, para y dimelo), el test ApplicationPodStartupTest arranca la aplicacion con su propia construccion (pone el mismo .web(WebApplicationType.NONE)), no con la del main: si el main cambiara de tipo de aplicacion, el test no lo veria. Haz tres cosas. 1) Un metodo estatico en la clase con @SpringBootApplication y main que devuelve la SpringApplication ya construida como la construye ahora el main (el tipo de aplicacion con WebApplicationType.NONE en Java y lo demas que ponga ahora; si el yml tambien fija el tipo, dejalo); el main usa ese metodo y despues hace lo mismo que ahora (mismos argumentos y mismo codigo de salida). Nada mas cambia en src/main. 2) El test usa ese metodo, sin quitarle nada, y solo le anade lo suyo (las propiedades que ya pone para no ir a la configuracion remota, al log de la cola, a las trazas ni a la seguridad, y su forma de no lanzar el job); ademas comprueba que el contexto que arranca no es web (no es un WebServerApplicationContext), para que un cambio a SERVLET falle por esa comprobacion y no por otra cosa. 3) La libreria base de la plataforma (HealthCheckAutoConfig) abre un servidor http para las sondas en management.server.port, o en el 8080 si no esta: pon management.server.port=0 en este test, para que no choque con otra prueba ni con otro proceso. Si otros tests arrancan el contexto entero y abren ese servidor, lo mismo en sus propiedades de test (no con un application.yml nuevo en src/test/resources, que taparia el de src/main). Despues, mvn -B test con todos los tests y un solo commit que empiece por "rescate(arranque):". Sin push.
-Comprobacion final: una tabla que | fichero:linea con el metodo estatico, el main que lo usa, el test que lo usa, la comprobacion de que no es web y el management.server.port=0; el resumen de mvn -B test (tests, fallos, errores); cuantos ficheros de target/surefire-reports tienen "Could not setup http server" (tiene que ser 0); y git show --stat del commit.
-Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
----
-Mientras corre: nada de PowerShell de pruebas en la carpeta de rescate.
-Al acabar: la foto de la tabla y del final. Despues toca R35 otra vez (los mutantes) y R23 entero. No lances R34 (el cierre) todavia.
+Mientras corre: nada en la carpeta de rescate. Usa mvn en una copia, al lado.
+Al acabar: la foto del final (dos si no cabe). Si todo sale bien, R23 entero, sin otra prueba a la vez. No lances R34 (el cierre) todavia.
 
 R34. El cierre: junta rescate en la rama del migrado (despues de R23, si no sale ningun distinto sin explicar; no lo lances a la vez que otra cosa).
 Donde: PowerShell, en la carpeta java-scripts.

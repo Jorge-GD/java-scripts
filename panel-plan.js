@@ -1087,7 +1087,7 @@ window.PLAN = {
    {
     "id": "mutantes-arranque",
     "tipo": "espera",
-    "texto": "R35 (03-12): sin @Primary en la base de Batch falla (bien); con el main en modo web pasa (MAL): el test se construia con .web(NONE) por su cuenta. R40: el puerto de salud es management.server.port (8080 si no esta). Ahora R41 (Copilot en rescate): el test con la construccion del main, la comprobacion de que no es web y management.server.port=0. Despues R35 otra vez, mirando la causa de cada fallo (uno por BindException no cuenta)."
+    "texto": "R35 (03-12): el mutante del main en modo web pasaba (MAL). R41 (commit 9041af4 en rescate): el main y el test usan el mismo metodo de construccion; el test comprueba que el contexto no es web y pone management.server.port=0. Ahora R42: todos los tests sin mutante y los dos mutantes con su causa (uno por el puerto no cuenta). Despues R23 entero."
    },
    {
     "id": "prueba-completa-2",
