@@ -1,7 +1,7 @@
 QUE TOCA AHORA (se rehace al publicar; los dos primeros son los activos: los demas, solo cuando los activos esperan algo largo)
 1. BATCH 1 (ls) [ACTIVO]: R51 (lo que dejo R50; segundos). Despues, segun lo que diga: R49 otra vez, la variable nueva en el configmap, R38 (prueba completa), R39 (cierre), R47 (el 56), R40 (push) y R41. Sin push hasta entonces.
 2. BATCH 5 (le) [ACTIVO]: R35 (que es la PR 5 y donde esta cada carpeta; solo lee, segundos) y la foto. Al Copilot del arranque: "No tocar el repo real todavia". Despues, cuando te lo diga, R36 (arreglos en rescate) y R37 (puerto 0 en el arnes); a la vez, R38 (inventario frente al migrado, Copilot, solo lee). R34 cuando puedas.
-3. BATCH 2 (cl): a la vez: ventana 3, R37 y despues R33; ventana 2, R7; ventana 1, C10 y gh pr edit (el texto de C9 a la PR 1 del configmap). Cuando acaben R37, R33 y R7: R6 otra vez (12 a 20 min); despues, git status -sb en el configmap (C4 si dice ahead), R8 (push, lo tecleas tu) y R34. R9.
+3. BATCH 2 (cl): a la vez: ventana 3, R39 y despues R33 (sin mutante tiene que salir bien); ventana 2, R40 (segundos) y C11, y despues las lineas de C4; ventana 1, C10 y gh pr edit si no lo has hecho. Cuando acaben R39, R33 y C11: R6 otra vez; despues git status -sb en el configmap (C4 si dice ahead), R8 (push), R34 y, con la CI acabada, R38. R9.
 4. BATCH 3 (ba): R46 (segundos; solo lee): los valores que lee el migrado frente al configmap por entorno, y las reglas de reemplazo de consultas. Con eso decido que hay que arreglar antes de R34 (el cierre). El push del migrado NO todavia.
 5. BATCH 4 (cs): R2 y, a la vez, R6 y R10; despues R13. Listo para push: mvn test en verde, la prueba completa sin diferencias sin explicar y el configmap sin PENDIENTE en pre y pro.
 
@@ -651,8 +651,8 @@ $global:LASTEXITCODE = 0
 Al acabar: la foto. Tiene que decir "Texto puesto en la PR" y la lista de checks. Abre la PR en el navegador y mira que el texto se ve bien.
 
 BATCH 2 (cl)
-AHORA: a la vez: ventana 3, R37 y despues R33; ventana 2, R7; ventana 1, C10 y gh pr edit (el texto de C9 a la PR 1 del configmap). Cuando acaben R37, R33 y R7: R6 otra vez (12 a 20 min); despues, git status -sb en el configmap (C4 si dice ahead), R8 (push, lo tecleas tu) y R34. R9.
-Hecho: -Sonar (404 resueltas); la Vulnerability del constructor; los dos Bug de recursos (220 tests en verde); el parent ya es el de la referencia; el 66 (0 PENDIENTE); PasoCarpetas; la prueba completa (25 de 25 iguales); R17 (24 casos del original con envios: la prueba ve el trabajo); R12 y R18 (falta la unidad JPA de cada base de negocio: R19); R19 (b95a90d: una unidad JPA por base y la de Spring Batch @Primary; test en rojo y en verde; 223 tests); R21 (lectores JDBC a la base de festivos como en el original, dialecto de z/OS; 224 tests); C5 (claves de las dos bases; falta el nombre de un Secret: C6); R23 (el arnes del migrado con las dos bases de negocio); R6 el cierre (25 de 25 iguales, cobertura 87,1 %, 22 commits juntados); C6 (Secret de la base de festivos; PENDIENTE: pre 0, cert 1, pro 0); R10 (technologyVersion 17 y la imagen fijada: R11); R13 (un commit de paridad: R14); R15; R11 (commit aparte); R14 (5 diferencias con el original: R25); R25 (commit en rescate); C2 (un commit encima de origin/main, sin .github); R24 (ID de la referencia en el CD del migrado); R10 y R15 (como la referencia); R6 cierre 5 (25 de 25 iguales con el job de produccion, cobertura 87,3 %); R26 (el configmap IGUAL que los de los otros batch, tambien la Java de la CI); R7 el 56 (las bases de negocio sin puente desde el configmap: R27; el README del configmap con otro fin de linea: C7); R27 (commit en rescate); C7 (README como en git); C2 otra vez (un commit, sin .github); C3 (push del configmap); R28 (dos commits en rescate: el SFTP con claves desconocidas sin fichero de hosts y el bloque de logs de la plataforma como la referencia; en cert faltan cuatro variables de logs: C8); R4 la prueba 5 (25 de 25 iguales; caso-22 FAILED en los dos lados, como antes; 58 min); R31 (R29 no llego a lanzarse; rescate limpio, el ultimo commit es el de R28); R29 (fix(salida): 0 solo con COMPLETED, como la referencia; cambia src/main; 239 tests); R30 (solo un test: el contexto arranca como el main, sin el arnes; los listeners y los tres DataSource arrancan; el jar no se lanzo, H2 solo esta en test; 240 tests); C8 (las cuatro variables de logs en cert, de la referencia; el servidor de logs de cert no es el de la referencia; PENDIENTE: pre 0, pro 0, cert 1); R4 prueba 6 (25 de 25; 77 min); R6 cierre 6 (5 commits juntados; cobertura 88,8 %; 13 avisos Javadoc; configmap: 1 PENDIENTE, 10 secretos por pedir, 61 avisos de inventario); C4 (push del configmap con C8; la PR del configmap es la 1); R32 (el CD pone el perfil de cada entorno, como la referencia: bien); R33 (sin mutante bien; a bien: falla en el post-procesador de step de la plataforma, asi que el test carga su autoconfiguracion; b MAL: R35); C4 tras el cierre 6: el configmap no tenia nada que subir; R35 (el test usa la construccion del main; con SERVLET falla al arrancar; 240 tests; quito del test los argumentos que no hacian falta); C9 (32 lineas, tabla de 10 Secret); R4 prueba 7 (25 de 25; 65 min); R6 cierre 7 (junta el commit de R35; cobertura 88,9 %; 13 avisos Javadoc; configmap igual: 1 PENDIENTE, 10 secretos, 61 avisos).
+AHORA: a la vez: ventana 3, R39 y despues R33 (sin mutante tiene que salir bien); ventana 2, R40 (segundos) y C11, y despues las lineas de C4; ventana 1, C10 y gh pr edit si no lo has hecho. Cuando acaben R39, R33 y C11: R6 otra vez; despues git status -sb en el configmap (C4 si dice ahead), R8 (push), R34 y, con la CI acabada, R38. R9.
+Hecho: -Sonar (404 resueltas); la Vulnerability del constructor; los dos Bug de recursos (220 tests en verde); el parent ya es el de la referencia; el 66 (0 PENDIENTE); PasoCarpetas; la prueba completa (25 de 25 iguales); R17 (24 casos del original con envios: la prueba ve el trabajo); R12 y R18 (falta la unidad JPA de cada base de negocio: R19); R19 (b95a90d: una unidad JPA por base y la de Spring Batch @Primary; test en rojo y en verde; 223 tests); R21 (lectores JDBC a la base de festivos como en el original, dialecto de z/OS; 224 tests); C5 (claves de las dos bases; falta el nombre de un Secret: C6); R23 (el arnes del migrado con las dos bases de negocio); R6 el cierre (25 de 25 iguales, cobertura 87,1 %, 22 commits juntados); C6 (Secret de la base de festivos; PENDIENTE: pre 0, cert 1, pro 0); R10 (technologyVersion 17 y la imagen fijada: R11); R13 (un commit de paridad: R14); R15; R11 (commit aparte); R14 (5 diferencias con el original: R25); R25 (commit en rescate); C2 (un commit encima de origin/main, sin .github); R24 (ID de la referencia en el CD del migrado); R10 y R15 (como la referencia); R6 cierre 5 (25 de 25 iguales con el job de produccion, cobertura 87,3 %); R26 (el configmap IGUAL que los de los otros batch, tambien la Java de la CI); R7 el 56 (las bases de negocio sin puente desde el configmap: R27; el README del configmap con otro fin de linea: C7); R27 (commit en rescate); C7 (README como en git); C2 otra vez (un commit, sin .github); C3 (push del configmap); R28 (dos commits en rescate: el SFTP con claves desconocidas sin fichero de hosts y el bloque de logs de la plataforma como la referencia; en cert faltan cuatro variables de logs: C8); R4 la prueba 5 (25 de 25 iguales; caso-22 FAILED en los dos lados, como antes; 58 min); R31 (R29 no llego a lanzarse; rescate limpio, el ultimo commit es el de R28); R29 (fix(salida): 0 solo con COMPLETED, como la referencia; cambia src/main; 239 tests); R30 (solo un test: el contexto arranca como el main, sin el arnes; los listeners y los tres DataSource arrancan; el jar no se lanzo, H2 solo esta en test; 240 tests); C8 (las cuatro variables de logs en cert, de la referencia; el servidor de logs de cert no es el de la referencia; PENDIENTE: pre 0, pro 0, cert 1); R4 prueba 6 (25 de 25; 77 min); R6 cierre 6 (5 commits juntados; cobertura 88,8 %; 13 avisos Javadoc; configmap: 1 PENDIENTE, 10 secretos por pedir, 61 avisos de inventario); C4 (push del configmap con C8; la PR del configmap es la 1); R32 (el CD pone el perfil de cada entorno, como la referencia: bien); R33 (sin mutante bien; a bien: falla en el post-procesador de step de la plataforma, asi que el test carga su autoconfiguracion; b MAL: R35); C4 tras el cierre 6: el configmap no tenia nada que subir; R35 (el test usa la construccion del main; con SERVLET falla al arrancar; 240 tests; quito del test los argumentos que no hacian falta); C9 (32 lineas, tabla de 10 Secret); R4 prueba 7 (25 de 25; 65 min); R6 cierre 7 (junta el commit de R35; cobertura 88,9 %; 13 avisos Javadoc; configmap igual: 1 PENDIENTE, 10 secretos, 61 avisos); R7 (NO: cert sin topics de logs, C11; la URL de cert es PENDIENTE, va a la PR; hibernate.legacy_limit_handler, R40; inventario de pre y pro igual que el migrado; salida y arranque bien); R37 (puerto 0 e interruptores de pre: el test falla porque el bean del job lista el SFTP al crearse, R39); R33 (sin mutante MAL por eso; a y b bien).
 
 == REPO DEL MIGRADO ==
 R4. La prueba completa.
@@ -1205,7 +1205,7 @@ Solo lee: sin cambios, sin commits y sin push. El repo del original (<original>)
 3. El codigo de salida: "fallo del original: acababa con 0 aunque fallase el job; el migrado sale como la referencia", con fichero:linea del original, de la referencia y del migrado.
 4. Los fallos del original que se mantienen por paridad: busca en src el comentario "por paridad" y pon cada uno con fichero:linea y la frase "fallo del original, se mantiene por paridad; lo decide negocio". Si no hay ninguno, dilo.
 5. Lo que hay que confirmar en pre: los avisos del cierre de migracion-*\datos\estado.json.
-6. Pendiente de plataforma: como se lanza cada job (perfil o argumento); que la libreria de doble ejecucion del original no tiene version para Java 21 (el migrado lee directamente de la base de festivos) y que sus claves del inventario no tienen destino; que las credenciales en claro de la configuracion del original hay que rotarlas; que el configmap acepta claves de host SFTP desconocidas con una propiedad apagada por defecto, como la referencia, y no da fichero de hosts conocidos: lo seguro es que la plataforma de ese fichero.
+6. Pendiente de plataforma: como se lanza cada job (perfil o argumento; el perfil de cada entorno lo pone el CD en sus values-<entorno>.yaml, como la referencia); que en cert la URL de la base de negocio es PENDIENTE y el original no tiene inventario de cert, asi que los valores de cert no estan comprobados; que los logs van al bloque de logs de la plataforma y no a fichero como el original (2 MB y 30 dias), y que las claves de logs antiguas del inventario no tienen lector: que plataforma confirme el Secret de logs y la retencion; que el SFTP se autentica con clave privada (la referencia, con contrasena): que plataforma confirme ese Secret; que las rutas antiguas del despliegue del original (las de deploy, logs y la de pro) no las lee el migrado; lo que diga R40 de la clave hibernate.legacy_limit_handler del original, con su fichero:linea; que la libreria de doble ejecucion del original no tiene version para Java 21 (el migrado lee directamente de la base de festivos) y que sus claves del inventario no tienen destino; que las credenciales en claro de la configuracion del original hay que rotarlas; que el configmap acepta claves de host SFTP desconocidas con una propiedad apagada por defecto, como la referencia, y no da fichero de hosts conocidos: lo seguro es que la plataforma de ese fichero.
 7. Lo que queda para despues: cobertura y Sonar.
 Sin contrasenas, hosts, usuarios ni valores de secretos.
 Comprobacion final: el numero de lineas del texto y que no lleva ninguna contrasena, host ni usuario.
@@ -1292,6 +1292,56 @@ Donde: PowerShell, en la carpeta del migrado.
 }
 ---
 Al acabar: la foto. Quality: build-status, sonar-status y waiver-status. Security: una CVE que bloquea la imagen (en B3 era el parent viejo) o un fallo del build del contenedor. Fortify solo corre si el titulo lleva [fortify-scan]. Falta tambien la revision del dueno del codigo: la pides en la PR cuando los checks esten en verde.
+
+R39. El test de arranque con el SFTP encendido como pre, contra un servidor SFTP local (Copilot en rescate; unos 30 min; un commit solo en src/test; antes de R33 y del cierre; nunca con R4 ni R6 en marcha).
+Donde: Copilot, ventana NUEVA, en la carpeta de rescate.
+---
+En este repo (la carpeta de rescate), en su rama de ahora; no cambies de rama. Sin push. No cambies src/main, pom.xml ni el configmap (<carpeta del configmap>; no lo cambies). No hagas commits en el repo del original y no deshagas el que hay. No escribas contrasenas reales.
+Antes de empezar: git status --short y git log --oneline -3. El paso anterior dejo el test de arranque (ApplicationStartupContextTest) con los interruptores de pre y el puerto de salud a 0, y mvn test con 1 error: con la clave files.mode=sftp, el bean del job lista el directorio remoto al crearse (la clase de configuracion del job, linea 271, RemoteFilePort.java:37) y no hay SFTP en localhost:22. Si esos cambios estan sin commit, sigue desde ahi; si estan en un commit, sigue encima.
+1. Mira si el classpath de test ya trae un servidor SFTP (Apache MINA SSHD: org.apache.sshd.server.SshServer y org.apache.sshd.sftp.server.SftpSubsystemFactory; mvn -B dependency:tree -Dincludes=org.apache.sshd) y como simula el SFTP el arnes de la prueba en local (<carpeta del migrado>\migracion-*\prueba-local\arnes\migrado; no lo cambies).
+2. Si lo trae: que el test arranque un servidor SFTP en localhost, puerto 0, sobre una carpeta temporal con las carpetas que espera el job, y que pase al migrado su host, su puerto y un usuario y una clave de prueba (si el migrado se autentica con clave privada, genera el par en el test). Los demas interruptores, como pre. Sin sustituir beans: ni @MockBean, ni @MockitoBean, ni @TestConfiguration, ni un @Primary de test.
+3. Si no lo trae y haria falta tocar pom.xml: no lo toques. Para y dime la dependencia que haria falta, con su version.
+4. Di tambien si el original lista el directorio remoto al crear el job o al ejecutar el paso (fichero:linea del original, <original>). Solo eso: no lo cambies.
+5. mvn -B test en verde. Un commit "test(arranque): el SFTP encendido como pre contra un servidor SFTP local", solo con ficheros de src/test. Si el paso anterior ya hizo su commit, este va aparte.
+Comprobacion final: git status --short vacio; git log --oneline -4; el resumen de mvn -B test (tests, fallos, errores); fichero:linea del servidor SFTP del test, del puerto de salud a 0 y de cada interruptor de pre.
+Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
+---
+Al acabar: la foto. Despues, R33 en la misma ventana: sin mutante tiene que salir bien.
+
+R40. La clave hibernate.legacy_limit_handler del original: si cambia algo en el migrado (PowerShell; solo lee; segundos; a la vez que cualquier paso).
+Donde: PowerShell, en la carpeta java-scripts.
+---
+& {
+  # Solo lee. Si la clave hibernate.legacy_limit_handler del original cambia algo en el migrado: quien pagina con Hibernate en cada lado y si el hibernate-core de cada lado trae esa clave.
+  $pat = 'legacy_limit_handler|setMaxResults|setFirstResult|JpaPagingItemReader|HibernatePagingItemReader|PageRequest|Pageable|findTop|findFirst|FETCH FIRST|ROWNUM|ROW_NUMBER'
+  foreach ($r in @('<original>', '<carpeta del migrado>')) {
+    "--- Quien pagina con Hibernate en $r (src\main)"
+    $h = @(Get-ChildItem -LiteralPath (Join-Path $r 'src\main') -Recurse -File -ErrorAction SilentlyContinue | Where-Object { $_.Extension -in @('.java', '.xml', '.properties', '.yml', '.yaml', '.sql') } | Select-String -Pattern $pat | Select-Object -First 30)
+    if ($h.Count -eq 0) { 'nada' }
+    $h | ForEach-Object { '{0}:{1}: {2}' -f $_.Path.Substring($r.Length).TrimStart('\', '/'), $_.LineNumber, $_.Line.Trim() }
+  }
+  '--- hibernate-core en el repositorio de Maven: si trae la clave legacy_limit_handler'
+  Add-Type -AssemblyName System.IO.Compression.FileSystem
+  $m2 = Join-Path $HOME '.m2\repository\org\hibernate'
+  $jars = @(Get-ChildItem -LiteralPath $m2 -Recurse -File -Filter 'hibernate-core-*.jar' -ErrorAction SilentlyContinue | Where-Object { $_.Name -notmatch 'sources|javadoc|tests' } | Sort-Object Name)
+  if ($jars.Count -eq 0) { "No encuentro hibernate-core en $m2 (si tu Maven guarda las dependencias en otra carpeta, mandame la foto)" }
+  foreach ($j in $jars) {
+    $z = [IO.Compression.ZipFile]::OpenRead($j.FullName)
+    try {
+      $hay = $false
+      foreach ($x in @($z.Entries | Where-Object { $_.FullName -like 'org/hibernate/cfg/*.class' })) {
+        $s = New-Object IO.StreamReader($x.Open(), [Text.Encoding]::GetEncoding(28591))
+        if ($s.ReadToEnd().Contains('legacy_limit_handler')) { $hay = $true }
+        $s.Close()
+      }
+      '{0}: {1}' -f $j.Name, $(if ($hay) { 'trae la clave' } else { 'NO trae la clave (no hace nada)' })
+    } finally { $z.Dispose() }
+  }
+  '--- El dialecto de cada base de negocio del migrado'
+  Get-ChildItem -LiteralPath (Join-Path '<carpeta del migrado>' 'src\main') -Recurse -File -ErrorAction SilentlyContinue | Where-Object { $_.Extension -in @('.java', '.yml', '.properties') } | Select-String -Pattern 'Dialect' | Select-Object -First 8 | ForEach-Object { '{0}:{1}: {2}' -f $_.Path.Substring('<carpeta del migrado>'.Length).TrimStart('\', '/'), $_.LineNumber, $_.Line.Trim() }
+}
+---
+Al acabar: la foto. Si el migrado no pagina con Hibernate o su hibernate-core no trae esa clave, se cierra en el texto de la PR (R34), sin tocar codigo.
 
 == CONFIGMAP ==
 C2. Juntar en un solo commit lo del configmap que no esta en origin/main: GitHub rechaza el push si algun commit toca .github, aunque al final quede igual que en el remoto. Tu main local se queda como estaba (de respaldo).
@@ -1405,6 +1455,20 @@ gh pr edit 1 --body-file ..\java-scripts\resultados\B2-cl\C9-pr-configmap.md
 gh pr view 1
 cd ..\java-scripts
 La foto de gh pr view.
+
+C11. Los topics de logs de la plataforma en cert, como la referencia (Copilot en el configmap; unos 10 min; un commit; nunca a la vez que el cierre).
+Donde: Copilot, ventana NUEVA, en la carpeta del configmap.
+---
+En este repo (la carpeta del configmap), en su rama de ahora. Sin push. README.md tiene un cambio de finales de linea: no lo toques ni lo subas. El configmap de la referencia (<carpeta del configmap de referencia>) no lo cambies: es para mirarlo. Sin valores de secretos.
+La revision dice que en cert faltan las variables de los topics de logs de la plataforma que tiene la referencia en su cert, y que en pre y pro ya estan igual que la referencia.
+1. Una tabla de las variables de logs de la plataforma (topics y brokers) de cert, pre y pro: variable | aqui (fichero:linea) | referencia (fichero:linea).
+2. Anade al fichero de variables de entorno de config/cert las variables de topics que faltan, con el valor de la referencia en cert. No cambies la de los brokers: que el servidor de logs de cert no es el de la referencia ya va a la PR.
+3. Nada mas: ni pre, ni pro, ni otros ficheros.
+4. Un commit "fix(cert): los topics de logs de la plataforma como la referencia", solo con ese fichero.
+Comprobacion final: la tabla despues del cambio, git show --stat HEAD y git status --short (solo README.md).
+Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
+---
+Al acabar: la foto. Despues, las lineas de C4 en la carpeta del configmap (el push lo tecleas tu).
 
 C4. Otra vez el push del configmap, si despues de C3 hay commits nuevos en el configmap (despues de C8, y otra vez si el cierre hace un commit en el configmap; sin commits que toquen .github).
 Donde: PowerShell, en la carpeta del configmap.

@@ -685,20 +685,38 @@ window.PLAN = {
    {
     "id": "puerto-tests-b2",
     "tipo": "espera",
-    "texto": "Ahora: el puerto de salud a 0 y el test de arranque con los interruptores de pre (BATCH 2, paso R37; commit en src/test) y los mutantes otra vez (R33)."
+    "texto": "Hecho el 03-12: el puerto de salud a 0 y los interruptores de pre en el test de arranque; falla con el SFTP encendido (R37).",
+    "hecho": true
+   },
+   {
+    "id": "sftp-test-b2",
+    "tipo": "espera",
+    "texto": "Ahora: el test de arranque contra un servidor SFTP local (BATCH 2, paso R39; src/test) y los mutantes otra vez (R33)."
+   },
+   {
+    "id": "hibernate-b2",
+    "tipo": "espera",
+    "texto": "A la vez: si la clave hibernate.legacy_limit_handler del original cambia algo (BATCH 2, paso R40; solo lee).",
+    "aLaVez": true
+   },
+   {
+    "id": "topics-cert-b2",
+    "tipo": "espera",
+    "texto": "A la vez: los topics de logs de cert como la referencia (BATCH 2, paso C11; commit en el configmap) y su push (C4).",
+    "aLaVez": true
    },
    {
     "id": "p56-3",
     "tipo": "prompt",
     "prompt": "56",
-    "aLaVez": true,
-    "nota": "Ahora, a la vez que R37: el 56 cerrado a los commits desde el 56 del 02-12; lo que no sea codigo del migrado va a la PR (BATCH 2, paso R7)."
+    "hecho": true,
+    "nota": "Hecho el 03-12: NO por los topics de cert (C11) y la clave de Hibernate (R40); lo demas va a la PR (R7)."
    },
    {
     "id": "cierre-8",
     "tipo": "comando",
     "comando": "cierre",
-    "nota": "Despues de R37, R33 y R7: el cierre otra vez para juntar el commit de R37, sin otra prueba (BATCH 2, paso R6)."
+    "nota": "Despues de R39, R33 y C11: el cierre otra vez para juntar los commits de src/test, sin otra prueba (BATCH 2, paso R6)."
    },
    {
     "id": "push-mig-b2",
