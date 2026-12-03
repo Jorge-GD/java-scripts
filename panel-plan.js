@@ -619,6 +619,12 @@ window.PLAN = {
     "aLaVez": true
    },
    {
+    "id": "mutantes-b2",
+    "tipo": "espera",
+    "texto": "A la vez: dos mutantes del test de arranque en una copia de rescate (BATCH 2, paso R33; 10 min).",
+    "aLaVez": true
+   },
+   {
     "id": "ci-id-b2",
     "tipo": "espera",
     "texto": "Hecho el 02-12: los ID de CI de la referencia en el CD del migrado (commit en tu rama).",

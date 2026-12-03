@@ -1,7 +1,7 @@
 QUE TOCA AHORA (se rehace al publicar; los dos primeros son los activos: los demas, solo cuando los activos esperan algo largo)
 1. BATCH 1 (ls) [ACTIVO]: R38 (la prueba completa, unos 45 min) y, a la vez, R46 (lo que dejo R44; solo lee) y C13 (la variable nueva del SFTP en el configmap; un commit). Despues: C14 (push del configmap), R39 (cierre), R47 (el 56), R40 (push del migrado) y R41 (texto de la PR).
 2. BATCH 5 (le) [ACTIVO]: R35 (que es la PR 5 y donde esta cada carpeta; solo lee, segundos) y la foto. Al Copilot del arranque: "No tocar el repo real todavia". Despues, cuando te lo diga, R36 (los arreglos en rescate). R34 cuando puedas.
-3. BATCH 2 (cl): R4 y R6 seguidos en una ventana (.\paso.ps1 2 R4; .\paso.ps1 2 R6; unos 100 min). A la vez, antes de que acabe R4: C4 (lo tecleas tu en el configmap), C9 (texto de la PR del configmap) y R32 (segundos). Despues del cierre: C4 otra vez si hizo commit en el configmap; R8 push del migrado y el PROMPT 72 de su PR. R9.
+3. BATCH 2 (cl): R4 y R6 seguidos en una ventana (unos 100 min). A la vez, antes de que acabe R4: C4 (lo tecleas tu en el configmap), C9 (texto de la PR del configmap), R32 (segundos) y R33 (mutantes del test de arranque, 10 min). Despues del cierre: C4 otra vez si hizo commit en el configmap; R8 push del migrado y el PROMPT 72 de su PR. R9.
 4. BATCH 3 (ba): R23 (la prueba completa sobre el codigo final; 60 a 90 minutos), R33 (segundos) y R35 (los mutantes del test de arranque; unos 10 minutos), a la vez. Despues, R34 (el cierre). El push del migrado NO.
 5. BATCH 4 (cs): R2 y, a la vez, R10. Listo para push: mvn test en verde, la prueba completa sin diferencias sin explicar y el configmap sin PENDIENTE en pre y pro.
 
@@ -472,7 +472,7 @@ $global:LASTEXITCODE = 0
 Al acabar: la foto. Tiene que decir "Texto puesto en la PR" y la lista de checks. Abre la PR en el navegador y mira que el texto se ve bien.
 
 BATCH 2 (cl)
-AHORA: R4 y R6 seguidos en una ventana (.\paso.ps1 2 R4; .\paso.ps1 2 R6; unos 100 min). A la vez, antes de que acabe R4: C4 (lo tecleas tu en el configmap), C9 (texto de la PR del configmap) y R32 (segundos). Despues del cierre: C4 otra vez si hizo commit en el configmap; R8 push del migrado y el PROMPT 72 de su PR. R9.
+AHORA: R4 y R6 seguidos en una ventana (unos 100 min). A la vez, antes de que acabe R4: C4 (lo tecleas tu en el configmap), C9 (texto de la PR del configmap), R32 (segundos) y R33 (mutantes del test de arranque, 10 min). Despues del cierre: C4 otra vez si hizo commit en el configmap; R8 push del migrado y el PROMPT 72 de su PR. R9.
 Hecho: -Sonar (404 resueltas); la Vulnerability del constructor; los dos Bug de recursos (220 tests en verde); el parent ya es el de la referencia; el 66 (0 PENDIENTE); PasoCarpetas; la prueba completa (25 de 25 iguales); R17 (24 casos del original con envios: la prueba ve el trabajo); R12 y R18 (falta la unidad JPA de cada base de negocio: R19); R19 (b95a90d: una unidad JPA por base y la de Spring Batch @Primary; test en rojo y en verde; 223 tests); R21 (lectores JDBC a la base de festivos como en el original, dialecto de z/OS; 224 tests); C5 (claves de las dos bases; falta el nombre de un Secret: C6); R23 (el arnes del migrado con las dos bases de negocio); R6 el cierre (25 de 25 iguales, cobertura 87,1 %, 22 commits juntados); C6 (Secret de la base de festivos; PENDIENTE: pre 0, cert 1, pro 0); R10 (technologyVersion 17 y la imagen fijada: R11); R13 (un commit de paridad: R14); R15; R11 (commit aparte); R14 (5 diferencias con el original: R25); R25 (commit en rescate); C2 (un commit encima de origin/main, sin .github); R24 (ID de la referencia en el CD del migrado); R10 y R15 (como la referencia); R6 cierre 5 (25 de 25 iguales con el job de produccion, cobertura 87,3 %); R26 (el configmap IGUAL que los de los otros batch, tambien la Java de la CI); R7 el 56 (las bases de negocio sin puente desde el configmap: R27; el README del configmap con otro fin de linea: C7); R27 (commit en rescate); C7 (README como en git); C2 otra vez (un commit, sin .github); C3 (push del configmap); R28 (dos commits en rescate: el SFTP con claves desconocidas sin fichero de hosts y el bloque de logs de la plataforma como la referencia; en cert faltan cuatro variables de logs: C8); R4 la prueba 5 (25 de 25 iguales; caso-22 FAILED en los dos lados, como antes; 58 min); R31 (R29 no llego a lanzarse; rescate limpio, el ultimo commit es el de R28); R29 (fix(salida): 0 solo con COMPLETED, como la referencia; cambia src/main; 239 tests); R30 (solo un test: el contexto arranca como el main, sin el arnes; los listeners y los tres DataSource arrancan; el jar no se lanzo, H2 solo esta en test; 240 tests); C8 (las cuatro variables de logs en cert, de la referencia; el servidor de logs de cert no es el de la referencia; PENDIENTE: pre 0, pro 0, cert 1).
 
 == REPO DEL MIGRADO ==
@@ -504,7 +504,7 @@ R7. El PROMPT 56 (arriba; solo lee) (despues de R11, R25 y el cierre de R25, R6)
 Donde: Copilot, ventana NUEVA, en la carpeta del migrado.
 Al acabar: la foto. Un solo 56: lo que diga y no sea codigo del migrado va al texto de la PR como pendiente de plataforma y no frena el push.
 
-R8. El push del migrado (despues de R7, R11, R12, R13, R14, R17, R24, R25, R27, R28, R29, R30 y su cierre: mvn test en verde, la prueba sin diferencias sin explicar y el configmap sin PENDIENTE en pre y pro).
+R8. El push del migrado (despues de R7, R11, R12, R13, R14, R17, R24, R25, R27, R28, R29, R30, R33 y su cierre: mvn test en verde, la prueba sin diferencias sin explicar y el configmap sin PENDIENTE en pre y pro).
 Donde: PowerShell, en la carpeta del migrado.
 ---
 git status -sb
@@ -931,6 +931,72 @@ Donde: PowerShell, en la carpeta java-scripts.
 }
 ---
 Al acabar: la foto. El application.yml del migrado pone el perfil local por defecto (R30); en otro batch el CD de cada entorno lo cambiaba. Esto mira que aqui tambien.
+
+R33. Si el test de arranque de R30 ve un fallo: dos mutantes, de uno en uno, en una copia de rescate que se borra al acabar (unos 10 minutos; no cambia rescate; a la vez que R4 y R6; antes de R8).
+Donde: PowerShell, en la carpeta java-scripts.
+---
+& {
+  $ErrorActionPreference = 'Continue'
+  $rescate = '<carpeta de rescate>'
+  if (-not (Test-Path -LiteralPath (Join-Path $rescate 'pom.xml'))) { throw 'No encuentro el pom.xml en la carpeta de rescate.' }
+  if (-not (Get-Command mvn -ErrorAction SilentlyContinue)) { throw 'No encuentro mvn.' }
+  $tests = @(Get-ChildItem -LiteralPath (Join-Path $rescate 'src\test\java') -Recurse -File -Filter '*StartupContext*Test.java')
+  if ($tests.Count -ne 1) { throw ('Espero un test de arranque (StartupContext) y hay ' + $tests.Count + '.') }
+  $test = $tests[0].BaseName
+  '== Lo que pone el test de arranque (' + $test + ')'
+  $n = 0
+  foreach ($l in @(Get-Content -LiteralPath $tests[0].FullName)) { $n++; if ($l -cmatch 'WebApplicationType|web-application-type|\.web\(|exclude|Mock|enabled\W+false|Primary|properties') { $t = $l.Trim(); if ($t.Length -gt 130) { $t = $t.Substring(0, 130) }; '{0,4}: {1}' -f $n, $t } }
+  $copia = Join-Path (Split-Path -Parent $rescate) ((Split-Path -Leaf $rescate) + '-mutantes')
+  $marca = Join-Path $copia 'copia-de-R33.txt'
+  if (Test-Path -LiteralPath $copia) {
+    if (-not (Test-Path -LiteralPath $marca)) { throw ('Ya existe ' + $copia + ' y no es de este paso: mira que es antes de seguir.') }
+    Remove-Item -LiteralPath $copia -Recurse -Force -ErrorAction Stop
+  }
+  New-Item -ItemType Directory -Path $copia -ErrorAction Stop | Out-Null
+  Set-Content -LiteralPath $marca -Value 'Copia de R33. Se borra al acabar.' -ErrorAction Stop
+  try {
+    Get-ChildItem -LiteralPath $rescate -Force | Where-Object { $_.Name -notin 'target', '.git' } | Copy-Item -Destination $copia -Recurse -Force -ErrorAction Stop
+    $utf8 = New-Object System.Text.UTF8Encoding($false)
+    $guardados = @{}
+    $java = @(Get-ChildItem -LiteralPath (Join-Path $copia 'src\main\java') -Recurse -File -Filter *.java)
+    $mutar = { param($f, $patron, $nuevo) $t = [IO.File]::ReadAllText($f.FullName); $guardados[$f.FullName] = $t; [IO.File]::WriteAllText($f.FullName, ($t -creplace $patron, $nuevo), $utf8) }
+    $casos = @(
+      @{ n = 'Sin mutante'; debe = 'PASA'; f = { 'nada' } },
+      @{ n = 'Mutante a, sin @Primary en el listener compuesto de step'; debe = 'FALLA'; f = {
+          $fs = @($java | Where-Object { $t = [IO.File]::ReadAllText($_.FullName); $t -cmatch '@Primary\b' -and $t -cmatch 'Step\w*Listener' })
+          $b = @($fs | Where-Object { $_.Name -cmatch 'StepListener' }); if ($b.Count -gt 0) { $fs = $b }
+          foreach ($f in $fs) { & $mutar $f '@Primary\b\s*' '' }
+          if ($fs.Count -gt 0) { return ('@Primary fuera en ' + (($fs | ForEach-Object { $_.Name }) -join ', ')) }
+          return '' } },
+      @{ n = 'Mutante b, el main en modo web'; debe = 'FALLA'; f = {
+          $fs = @($java | Where-Object { [IO.File]::ReadAllText($_.FullName) -cmatch 'WebApplicationType\.NONE' })
+          if ($fs.Count -gt 0) { foreach ($f in $fs) { & $mutar $f 'WebApplicationType\.NONE' 'WebApplicationType.SERVLET' }; return ('NONE pasa a SERVLET en ' + (($fs | ForEach-Object { $_.Name }) -join ', ')) }
+          $rs = @(Get-ChildItem -LiteralPath (Join-Path $copia 'src\main\resources') -Recurse -File | Where-Object { $_.Extension -in '.yml', '.yaml', '.properties' -and [IO.File]::ReadAllText($_.FullName) -match 'web-application-type\s*[:=]\s*none' })
+          if ($rs.Count -gt 0) { foreach ($f in $rs) { & $mutar $f '(?i)(web-application-type\s*[:=]\s*)none' '${1}servlet' }; return ('none pasa a servlet en ' + (($rs | ForEach-Object { $_.Name }) -join ', ')) }
+          return '' } }
+    )
+    foreach ($c in $casos) {
+      foreach ($k in @($guardados.Keys)) { [IO.File]::WriteAllText($k, $guardados[$k], $utf8) }
+      $guardados.Clear()
+      $hecho = & $c.f
+      if (-not $hecho) { '== ' + $c.n + ': no encuentro donde hacerlo; no lo pruebo.'; continue }
+      $out = @(& mvn -B -f (Join-Path $copia 'pom.xml') test "-Dtest=$test" 2>&1 | ForEach-Object { "$_" })
+      $rc = $LASTEXITCODE
+      if (@($out | Where-Object { $_ -match 'COMPILATION ERROR' }).Count -gt 0) { $r = 'NO COMPILA' } elseif ($rc -eq 0) { $r = 'PASA' } else { $r = 'FALLA' }
+      $ok = 'MAL'; if ($r -eq $c.debe) { $ok = 'bien' }
+      '== ' + $c.n + ' (' + $hecho + '): el test ' + $r + '; tiene que salir ' + $c.debe + ': ' + $ok
+      $out | Where-Object { $_ -match 'Caused by|Exception:|expected' } | Select-Object -First 4 | ForEach-Object { $t = $_.Trim(); if ($t.Length -gt 160) { $t = $t.Substring(0, 160) }; '   ' + $t }
+      $out | Where-Object { $_ -match 'Tests run:' } | Select-Object -Last 1 | ForEach-Object { '   ' + $_.Trim() }
+    }
+  }
+  finally {
+    try { Remove-Item -LiteralPath $copia -Recurse -Force -ErrorAction Stop; '== Copia borrada.' } catch { '== No he podido borrar la copia; borrala a mano: ' + $copia }
+  }
+  $global:LASTEXITCODE = 0
+}
+---
+Mientras corre: nada. Usa mvn en una copia, al lado de la carpeta de rescate.
+Al acabar: la foto del final. Si algun mutante sale MAL, el test no vale: hay que arreglarlo antes del push (si el cierre ya paso, otro cierre; si solo cambia el test, sin otra prueba).
 
 == CONFIGMAP ==
 C2. Juntar en un solo commit lo del configmap que no esta en origin/main: GitHub rechaza el push si algun commit toca .github, aunque al final quede igual que en el remoto. Tu main local se queda como estaba (de respaldo).
