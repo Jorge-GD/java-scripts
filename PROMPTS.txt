@@ -2,7 +2,7 @@ QUE TOCA AHORA (se rehace al publicar; los dos primeros son los activos: los dem
 1. BATCH 1 (ls) [ACTIVO]: R38 (prueba completa, unos 75 min; nada en rescate mientras corre) y, a la vez, R53 (mvn verify entero en una copia; unos 40 min), R54 (cruce de variables por script; segundos) y R55 (Copilot: de donde sale el fallo de log de los dos jobs de correo; unos 30 min). Cuando acabe R53: R49 (mutantes; unos 35 min). Despues: R39 (cierre), R47 (el 56), C14 (push del configmap), R40 (push del migrado) y R41. Sin mvn verify en verde no hay push.
 2. BATCH 5 (le) [ACTIVO]: R35 (que es la PR 5 y donde esta cada carpeta; solo lee, segundos) y la foto. Al Copilot del arranque: "No tocar el repo real todavia". Despues, cuando te lo diga, R36 (arreglos en rescate) y R37 (puerto 0 en el arnes); a la vez, R38 (inventario frente al migrado, Copilot, solo lee). R34 cuando puedas.
 3. BATCH 2 (cl): a la vez: ventana 1, R34 y despues C10 y gh pr edit en el migrado (las lineas de R34); ventana 2, R42 (mvn verify entero en una copia); ventana 3, R7 otra vez (su ultima linea tiene que decir LISTO PARA PUSH). Con la CI acabada (hacia las 16:45): R38. R9.
-4. BATCH 3 (ba): R49 (el PROMPT 56; Copilot en la carpeta del migrado; solo lee; unos 15 min). Despues, el push de los dos. El push todavia no.
+4. BATCH 3 (ba): R49 (el PROMPT 56; Copilot en la carpeta del migrado; solo lee; unos 15 min) y R50 (mvn clean verify en rescate; unos 10 min), a la vez. El push, solo con el 56 en LISTO y verify en verde.
 5. BATCH 4 (cs): R2 y, a la vez, R6 y R10; despues R13. Listo para push: mvn test en verde, la prueba completa sin diferencias sin explicar y el configmap sin PENDIENTE en pre y pro.
 
 
@@ -1644,6 +1644,125 @@ Donde: PowerShell, en la carpeta java-scripts.
 ---
 Al acabar: la foto, desde 'El migrado en' hasta 'Copia borrada'.
 
+R43. Sondeo del entorno para otra herramienta: gh, Copilot, plugins de Maven, el xlsx de Sonar, un puerto libre y los navegadores (PowerShell; solo lee; de 1 a 3 min; solo escribe 5 jar en el repositorio local de Maven; a la vez que cualquier paso).
+Donde: PowerShell, en la carpeta java-scripts.
+---
+& {
+ # Ningun error sin capturar sale por pantalla (llevaria rutas o usuarios): cada dato tiene su try y su linea ERROR.
+ $ErrorActionPreference = 'SilentlyContinue'
+ $mig = '<carpeta del migrado>'; $res = '<carpeta de rescate>'
+ function Err($p, $e) { "$p ERROR " + $e.Exception.GetType().Name }
+ function SiNo($b) { if ($b) { 'si' } else { 'no' } }
+ function Ver($t) { $m = [regex]::Match("$t", '\d+(\.\d+)+'); if ($m.Success) { $m.Value } else { '?' } }
+ function Pleg($t) { ("$t".Normalize('FormD') -replace '\p{Mn}', '').Trim().ToLowerInvariant() }
+ $aj = $null
+ try { $f = Join-Path $(if ($env:RESCATE_HOME) { $env:RESCATE_HOME } else { Join-Path ([Environment]::GetFolderPath('UserProfile')) '.rescate' }) 'ajustes.json'; if (Test-Path -LiteralPath $f) { $aj = Get-Content -LiteralPath $f -Raw | ConvertFrom-Json } } catch { }
+ $gh = [bool](Get-Command gh -ErrorAction SilentlyContinue)
+ try { if (-not $gh) { 'GH: instalado no' } else { $v = Ver ((& gh --version 2>&1) -join ' '); $null = & gh auth status 2>&1; "GH: instalado si; version $v; sesion $(SiNo ($LASTEXITCODE -eq 0)) (codigo $LASTEXITCODE)" } } catch { Err 'GH:' $_ }
+ if (-not $gh) { 'GH-CHECKS: ERROR CommandNotFoundException'; 'GH-RUN: ERROR CommandNotFoundException' } else {
+  try {
+   Push-Location -LiteralPath $mig -ErrorAction Stop
+   try {
+    $o = @(& gh pr checks --json 'name,state,bucket,workflow' 2>&1); $c = $LASTEXITCODE; $o = @($o | Where-Object { $_ -isnot [System.Management.Automation.ErrorRecord] }) -join "`n"
+    $l = @(); if ($o.Trim()) { try { $l = @(($o | ConvertFrom-Json) | ForEach-Object { $_ }) } catch { $l = $null } }
+    if ($null -eq $l) { "GH-CHECKS: codigo $c; checks ? (salida sin JSON)" } else { "GH-CHECKS: codigo $c; checks $($l.Count); bucket " + (@($l | Group-Object bucket | Sort-Object Name | ForEach-Object { "$($_.Name)=$($_.Count)" }) -join ' ') }
+    $null = & gh run list --limit 1 --json 'databaseId,conclusion,status' 2>&1; "GH-RUN: codigo $LASTEXITCODE"
+   } finally { Pop-Location }
+  } catch { Err 'GH-CHECKS y GH-RUN:' $_ }
+ }
+ try {
+  $cop = 'copilot'; if ($aj.CopilotExe) { $cop = $aj.CopilotExe }
+  $v = Ver ((& $cop --version 2>&1) -join ' '); $h = (& $cop --help 2>&1) -join "`n"
+  "COPILOT: version $v; " + (@('--output-format', '--max-ai-credits', '--usage-output-file', '--deny-tool', '--available-tools', '--no-ask-user' | ForEach-Object { "$_ $(SiNo ($h -match ([regex]::Escape($_) + '\b')))" }) -join '; ')
+ } catch { Err 'COPILOT:' $_ }
+ $mvn = 'mvn'; if ($aj.MvnExe) { $mvn = $aj.MvnExe }
+ $arts = [ordered]@{ PIT = 'org.pitest:pitest-maven:1.15.8'; PMD = 'org.apache.maven.plugins:maven-pmd-plugin:3.21.2'; SPOTBUGS = 'com.github.spotbugs:spotbugs-maven-plugin:4.8.3.1'; SBCONTRIB = 'com.mebigfatguy.sb-contrib:sb-contrib:7.6.4'; FINDSECBUGS = 'com.h3xstream.findsecbugs:findsecbugs-plugin:1.12.0' }
+ foreach ($k in $arts.Keys) { try { $null = & $mvn -q 'dependency:get' '-Dtransitive=false' "-Dartifact=$($arts[$k])" 2>&1; "MVN-${k}: $(SiNo ($LASTEXITCODE -eq 0)) (codigo $LASTEXITCODE)" } catch { Err "MVN-${k}:" $_ } }
+ # Un .xlsx: sus hojas en orden, con sus celdas (fila, columna, texto) y las celdas con fecha de sus 20 primeras filas.
+ # El tipo del zip sale de lo que devuelve ZipFile.OpenRead; se abre aparte para leer aunque Excel lo tenga abierto.
+ Add-Type -AssemblyName System.IO.Compression, System.IO.Compression.FileSystem
+ $zt = [System.IO.Compression.ZipFile].GetMethod('OpenRead').ReturnType
+ function Xml($z, $n) { $e = $z.GetEntry($n); if ($e) { $r = New-Object System.IO.StreamReader($e.Open()); try { $d = New-Object System.Xml.XmlDocument; $d.XmlResolver = $null; $d.LoadXml(($r.ReadToEnd() -replace '\sxmlns="[^"]*"', '')); , $d } finally { $r.Dispose() } } }
+ function Libro($ruta) {
+  $z = $zt::new([System.IO.File]::Open($ruta, 'Open', 'Read', 'ReadWrite'))
+  try {
+   $ss = @(Xml $z 'xl/sharedStrings.xml' | ForEach-Object { $_.SelectNodes('//si') } | ForEach-Object { (@($_.SelectNodes('.//t[not(ancestor::rPh)]') | ForEach-Object InnerText)) -join '' })
+   $fmt = @{}; $xf = @(); $d = Xml $z 'xl/styles.xml'
+   if ($d) { foreach ($n in $d.SelectNodes('//numFmt')) { $fmt[$n.numFmtId] = $n.formatCode }; $xf = @($d.SelectNodes('//cellXfs/xf') | ForEach-Object { $i = [int]$_.numFmtId; ($i -ge 14 -and $i -le 22) -or ($i -ge 45 -and $i -le 47) -or ("$($fmt["$i"])" -replace '"[^"]*"|\[[^\]]*\]' -match '[dmy]') }) }
+   $rel = @{}; $d = Xml $z 'xl/_rels/workbook.xml.rels'
+   if ($d) { foreach ($n in $d.SelectNodes('//Relationship')) { $rel[$n.Id] = $(if ($n.Target -like '/*') { $n.Target.TrimStart('/') } else { 'xl/' + $n.Target }) } }
+   $k = 0
+   foreach ($sh in (Xml $z 'xl/workbook.xml').SelectNodes('//sheet')) {
+    $k++; $id = ($sh.Attributes | Where-Object LocalName -eq 'id').Value; $m = "xl/worksheets/sheet$k.xml"; if ($id -and $rel[$id]) { $m = $rel[$id] }
+    $filas = @{}; $fe = @(); $d = Xml $z $m
+    if ($d) {
+     foreach ($c in $d.SelectNodes('//sheetData/row/c')) {
+      if ($c.r -notmatch '^([A-Z]+)(\d+)$') { continue }
+      $col = 0; foreach ($ch in $Matches[1].ToCharArray()) { $col = $col * 26 + [int]$ch - 64 }
+      $r = [int]$Matches[2]; $t = "$($c.t)"; $tx = $null; $v = $c.SelectSingleNode('v')
+      if ($t -eq 'inlineStr') { $tx = (@($c.SelectNodes('.//t') | ForEach-Object InnerText)) -join '' } elseif ($v) { $tx = $v.InnerText; if ($t -eq 's') { $tx = $ss[[int]$tx] } }
+      if ($null -eq $tx) { continue }
+      if (-not $filas[$r]) { $filas[$r] = @{} }; $filas[$r][$col] = $tx
+      if ($r -le 20 -and (($t -in '', 'n' -and $xf[[int]$c.s]) -or ($t -ne 'n' -and $tx -match '^\s*(\d{4}-\d\d-\d\d|\d\d?/\d\d?/\d{2,4})'))) { $fe += , @($r, $col) }
+     }
+    }
+    [pscustomobject]@{ Nombre = $sh.name; Filas = $filas; Fechas = $fe }
+   }
+  } finally { $z.Dispose() }
+ }
+ # La cabecera de una hoja: de sus 30 primeras filas, la que tiene mas nombres de columna de incidencias.
+ $rxc = '^(severity|severidad|gravedad|message|mensaje|descripcion|issue type|type|tipo|path|ruta|component|componente|file|fichero|archivo|line number|line|linea|resource|recurso|tags|etiquetas|language|lenguaje|rule|regla|key)$'
+ function Cab($h) { $b = $null; $n = 0; foreach ($r in @($h.Filas.Keys | Where-Object { $_ -le 30 } | Sort-Object)) { $x = @($h.Filas[$r].Values | Where-Object { (Pleg $_) -match $rxc }).Count; if ($x -gt $n) { $n = $x; $b = $r } }; [pscustomobject]@{ Fila = $b; Cuenta = $n } }
+ try {
+  $hs = @(foreach ($d in $res, $mig) { $p = Join-Path $d '.rescate/sonar-base.json'; if (Test-Path -LiteralPath $p) { (Get-Content -LiteralPath $p -Raw | ConvertFrom-Json).hash } })
+  $dirs = @((Join-Path ([Environment]::GetFolderPath('UserProfile')) 'Downloads'), [Environment]::GetFolderPath('Desktop'), [Environment]::GetFolderPath('MyDocuments'), $PWD.Path) | Where-Object { $_ -and (Test-Path -LiteralPath $_) }
+  $xs = @($dirs | ForEach-Object { Get-ChildItem -LiteralPath $_ -Filter *.xlsx -Recurse -Depth 2 -File -ErrorAction SilentlyContinue } | Where-Object { $_.Name -notlike '~$*' -and -not ([int]$_.Attributes -band 0x441000) } | Sort-Object FullName -Unique | Sort-Object LastWriteTime -Descending | Select-Object -First 300)
+  $lb = $null; $org = 'sin el de -Sonar: el mas reciente con hoja de incidencias'
+  if ($hs.Count) { $x = $xs | Where-Object { $_.Length -lt 50MB -and $hs -contains (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256 -ErrorAction SilentlyContinue).Hash } | Select-Object -First 1; if ($x) { $lb = @(Libro $x.FullName); $org = 'el de -Sonar (mismo hash)' } }
+  if (-not $lb) { foreach ($x in @($xs | Select-Object -First 10)) { try { $t = @(Libro $x.FullName); if (@($t | Where-Object { (Cab $_).Cuenta -ge 2 }).Count) { $lb = $t; break } } catch { } } }
+  "XLSX: mirados $($xs.Count) .xlsx; hash de -Sonar $(SiNo $hs.Count); " + $(if ($lb) { $org } else { 'ninguno con hoja de incidencias' })
+  if ($lb) {
+   'XLSX-HOJAS: ' + (@($lb | ForEach-Object Nombre) -join ' | ')
+   $h = @(@($lb | Where-Object { (Pleg $_.Nombre) -eq 'issues breakdown' }) + @($lb | Sort-Object { -(Cab $_).Cuenta }) | Where-Object { (Cab $_).Cuenta -ge 2 })[0]
+   if (-not $h) { 'XLSX-CABECERA: ninguna hoja tiene cabecera de incidencias' } else {
+    $cf = (Cab $h).Fila; $cab = $h.Filas[$cf]; $cols = @($cab.Keys | Sort-Object)
+    'XLSX-CABECERA: ' + (@($cols | ForEach-Object { $cab[$_] }) -join ' | ')
+    $cp = @(@($cols | Where-Object { (Pleg $cab[$_]) -match '^(path|ruta|component|componente|file|fichero|archivo)$' }) + 0)[0]
+    $cl = @(@($cols | Where-Object { (Pleg $cab[$_]) -match '^(line number|line|linea|numero de linea)$' }) + 0)[0]
+    $dat = @($h.Filas.Keys | Where-Object { $_ -gt $cf -and ($h.Filas[$_].Values -join '').Trim() })
+    $np = 0; $nl = 0; $nj = 0; $fl = [ordered]@{ '9' = 0; 'L9' = 0; '9L' = 0; vacio = 0; otro = 0 }
+    foreach ($r in $dat) {
+     $p = "$($h.Filas[$r][$cp])".Trim(); $li = "$($h.Filas[$r][$cl])".Trim()
+     if ($p) { $np++; if ($p -match '\.java$') { $nj++ } }
+     if ($li) { $nl++; if ($li -match '^\d+$') { $fl['9']++ } elseif ($li -match '^L\d+$') { $fl['L9']++ } elseif ($li -match '^\d+L$') { $fl['9L']++ } else { $fl.otro++ } } else { $fl.vacio++ }
+    }
+    $pc = { param($a, $b) if ($b) { [math]::Round(100 * $a / $b) } else { 0 } }
+    "XLSX-FILAS: $($dat.Count); con Path $(& $pc $np $dat.Count) %; con linea $(& $pc $nl $dat.Count) %; Path en .java $(& $pc $nj $np) %"
+    'XLSX-LINEA: ' + (@($fl.Keys | ForEach-Object { "$_=$($fl[$_])" }) -join ' ')
+   }
+   $rg = @(@(foreach ($s in $lb) { $r = (Cab $s).Fila; if (-not $r) { $r = @($s.Filas.Keys | Sort-Object)[0] }; if ($r -and $s.Filas[$r].Count -ge 2) { $s.Filas[$r].Values | Where-Object { $_ -match 'rule|regla|key' -and $_.Length -le 40 } } }) | Select-Object -Unique)
+   "XLSX-REGLA: $(SiNo $rg.Count)" + $(if ($rg.Count) { '; ' + ($rg -join ' | ') })
+   # La fecha: antes en una hoja sin tabla de incidencias (un resumen); en una tabla, la etiqueta es el nombre de su columna, nunca otra celda.
+   $fx = @(@($lb | Where-Object { $_.Fechas.Count -and (Cab $_).Cuenta -lt 2 }) + @($lb | Where-Object { $_.Fechas.Count }))[0]
+   if (-not $fx) { 'XLSX-FECHA: no' } else {
+    $r, $c = $fx.Fechas[0]; $cb = Cab $fx
+    $et = if ($cb.Cuenta -ge 2 -and $cb.Fila -lt $r) { $fx.Filas[$cb.Fila][$c] } elseif ($fx.Filas[$r][$c - 1]) { $fx.Filas[$r][$c - 1] } elseif ($fx.Filas[$r - 1]) { $fx.Filas[$r - 1][$c] }
+    $et = "$et".Trim() -replace '[^\x20-\x7E]', '?'; if ($et.Length -gt 40) { $et = $et.Substring(0, 40) }
+    "XLSX-FECHA: si; hoja $($fx.Nombre); etiqueta '$et'"
+   }
+  }
+ } catch { Err 'XLSX:' $_ }
+ try { $t = New-Object System.Net.Sockets.TcpListener([System.Net.IPAddress]::Loopback, 0); $t.Start(); $t.Stop(); 'PUERTO: si' } catch { Err 'PUERTO: no;' $_ }
+ try {
+  $pf = @($env:ProgramFiles, ${env:ProgramFiles(x86)}, $env:LOCALAPPDATA) | Where-Object { $_ }
+  'NAVEGADOR: ' + (@(foreach ($n in @(@('msedge', 'Microsoft\Edge\Application'), @('chrome', 'Google\Chrome\Application'))) { "$($n[0]) " + (SiNo ((Get-Command "$($n[0]).exe" -ErrorAction SilentlyContinue) -or @($pf | Where-Object { Test-Path -LiteralPath (Join-Path $_ "$($n[1])\$($n[0]).exe") }).Count)) }) -join '; ')
+ } catch { Err 'NAVEGADOR:' $_ }
+ 'FIN: el paso acaba en 0'
+ $global:LASTEXITCODE = 0
+}
+---
+Al acabar: la foto, desde la linea GH hasta FIN.
+
 == CONFIGMAP ==
 C2. Juntar en un solo commit lo del configmap que no esta en origin/main: GitHub rechaza el push si algun commit toca .github, aunque al final quede igual que en el remoto. Tu main local se queda como estaba (de respaldo).
 Donde: PowerShell, en la carpeta del configmap.
@@ -1815,7 +1934,7 @@ Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un 
 Al acabar: la foto. Si pre o pro no quedan en 0, mandamela antes de R7.
 
 BATCH 3 (ba)
-AHORA: R49 (el PROMPT 56; Copilot en la carpeta del migrado; solo lee; unos 15 min). Despues, el push de los dos. El push todavia no.
+AHORA: R49 (el PROMPT 56; Copilot en la carpeta del migrado; solo lee; unos 15 min) y R50 (mvn clean verify en rescate; unos 10 min), a la vez. El push, solo con el 56 en LISTO y verify en verde.
 Hecho: C4 (no hacia falta nada: el configmap ya tenia los valores de la referencia y los nombres de Secret; 0 PENDIENTE en cada entorno). R48 (los dos repos limpios: 23 commits por subir en el migrado y 1 en el configmap, ninguno toca .github; el trabajo del batch cuadra salvo JPA, que paso a JDBC). R34 (el cierre, 25,8 min: 11 commits juntados en la rama del migrado, cobertura 90 %, sin repetir la prueba; el configmap rehecho respetando tus cambios). R47 (las reglas de reemplazo del original no tocan ninguna consulta del batch: a la PR, no se portan). R46 (todas las claves obligatorias del migrado estan en el configmap de los tres entornos). R45. las dos PR, Sonar, el 70 (Spring Boot 4), -Cobertura, la prueba completa, el cierre, el 56, R4, R5 y R7 (el migrado no procesa: sus pasos de proceso y de correo solo escriben un log; lo puso asi el paso de paridad de rescate), R8 (el plan por piezas), R9 y R10 (la libreria: se usa la 2.0.0, la de Spring Boot 4; rescate tiene una sola clase de arranque), R11, R12 y R13 (la prueba completa siembra la base de negocio, pero solo compara el estado, las entradas y las tablas sembradas: no ve lo que el batch escribe ni el correo; y el original no llego a conectar con su segunda base), R14 (pieza 1: la base de negocio con la libreria 2.0.0 y su repositorio; Spring Boot sigue igual; mvn test en verde; commit), R17 (en la organizacion nadie usa aun la 2.x; los micros toman la version del padre de la empresa), R15 (la prueba del original ya ve el trabajo: en el caso 20 deja el correo en envios/ y cuatro ficheros de salida), R18 (el padre 2.2.0 fija la libreria en la 2.0.0), R19 (la version de la libreria, del padre; y la base de Spring Batch separada de la de negocio: antes el JobRepository escribia en la base de negocio; con su test; 81 tests en verde; dos commits), R16 (caso 20: el original acaba bien, con un correo y 7 ficheros, igual las dos veces; el migrado no arranca: UnsatisfiedDependencyException), R20 (el migrado arranca en la prueba: su arnes excluia una configuracion que la libreria necesita), R16 otra vez (el rojo bueno: el migrado acaba bien, pero sin el correo y sin los 4 ficheros de salida), R21 (pieza 2: el proceso; los 4 ficheros del caso 20 salen iguales que los del original, byte a byte; 91 tests en verde; commit), R22 (pieza 3: el correo, con su base aislada y el sustituto del correo en el arnes del migrado; 98 tests en verde), R16 con las tres piezas (IGUAL: el caso 20 del migrado acaba bien, con el mismo correo y los mismos 7 ficheros que el original), R24 (la prueba y el arranque lanzan los mismos dos jobs, por su nombre de bean; pero hay otra definicion de cada uno con el mismo nombre de job y un job de ejemplo de la plantilla), R25 (un solo job por ruta: las clases de job no son beans, las llama el bean de cada job; sobra el job de ejemplo de la plantilla), R26 (paso a paso: el flujo, el proceso, el correo, los listeners y la eleccion del job, iguales; distinto: el error 2A del diario, mayusculas en los nombres, errores que el original se traga, la limpieza de logs, los saltos de linea y la salida sin argumentos; sobra el job de ejemplo), R23 (la prueba completa: 38 casos, 31 iguales, 0 distintos y 7 sin probar porque necesitan provocar un fallo de fuera; los dos arneses sin tocar; el mismo correo y los mismos 77 ficheros en los dos lados), R27 (como el original: el error 2A del diario, las mayusculas, los errores de E/S que se traga, los saltos de linea de la plataforma y la salida sin argumentos; quitado el job de ejemplo; 104 tests en verde), R28 (el Java del original acaba con 0 aunque el job falle; faltaba ver el resto de sus scripts), R29 (los scripts del original esperaban un error de Java si el job fallaba; la referencia acaba con 1 si el job no acaba COMPLETED), R30 (el codigo de salida como la referencia; 108 tests), R31 (el puente de las claves env.* hacia cada base y el correo; 109 tests), R32 (el jar arranca como en el pod: no fallaba nada; test nuevo; 110 tests), C3 (las claves de cada base en el configmap: pre y pro sin PENDIENTE, cert con 4), R23 (5 distintos del job mensual: el migrado no pudo abrir un puerto), R33 (miraba el migrado sin el cierre), R35 (el test de arranque no ve el main en modo web), R23 (03-12 13:08, con el puerto a 0 y el test nuevo: codigo 0, ningun distinto; diario 13 iguales y 4 sin probar, mensual 18 iguales y 3 sin probar; los arneses, igual que el respaldo), R42 (110 tests bien; los dos mutantes fallan, ninguno por el puerto), R41 (commit 9041af4 en rescate: el test de arranque con la construccion del main, la comprobacion de que no es web y el puerto de salud a 0), R40 (la clave es management.server.port; sin ella, el 8080), R39 (el puerto de salud a 0 en el arnes del migrado: los 5 distintos de R23 salen iguales con el puerto de siempre ocupado), R37 y R38 (la clase de salud de la plataforma lee el puerto con getPort; sin clave en sus metadatos), R36 (el puerto lo abre el servidor http de salud de la plataforma; el trabajo esta en rescate), R6 (Java 21 y el CI, commit sin push), C1 y C2 (el driver y el STS, con push).
 
 == REPO DEL MIGRADO ==
@@ -1887,7 +2006,31 @@ Al acabar: la foto del final (dos si no cabe). Despues, si no sale ningun distin
 
 R49. El PROMPT 56 (arriba; solo lee; unos 15 min). Uno solo: se repite solo si arreglamos un fallo real del codigo.
 Donde: Copilot, ventana NUEVA, en la carpeta del migrado.
-Al acabar: las fotos del 5 (sobre todo 5c, 5e y 5f) y del 6 (lo que falta antes del push). Si dice que algo falta, no hagas push: mandamelo.
+Al acabar: las fotos del 5 (sobre todo 5c, 5e y 5f), del 6 (lo que falta antes del push) y de la ultima linea (LISTO o no). Si no dice LISTO, no hagas push: mandamelo.
+
+R50. mvn clean verify entero, en la carpeta de rescate (unos 10 min; puede ir a la vez que R49: son carpetas distintas). Comprueba antes que rescate esta en el mismo commit que el migrado y sin cambios. El push necesita verify en verde.
+Donde: PowerShell, en la carpeta java-scripts.
+---
+& {
+  # mvn clean verify entero en la carpeta de rescate, que tiene que estar en el mismo commit que el migrado y sin cambios (lo pide el organizador antes del push: a B1 y B2 se les escapo un fallo que solo salia con verify).
+  $r = '<carpeta de rescate>'; $m = '<migrado>'
+  $hr = git -C $r rev-parse HEAD; if ($LASTEXITCODE -ne 0) { throw 'git fallo' }
+  $hm = git -C $m rev-parse HEAD; if ($LASTEXITCODE -ne 0) { throw 'git fallo' }
+  if ($hr -ne $hm) { throw ('Rescate (' + $hr + ') y el migrado (' + $hm + ') no estan en el mismo commit: no seria el codigo que se sube. Mandame la foto.') }
+  $st = @(git -C $r status --short); if ($LASTEXITCODE -ne 0) { throw 'git fallo' }
+  if ($st.Count -gt 0) { throw ('Rescate tiene cambios sin commit: ' + ($st -join '; ')) }
+  $dir = Join-Path 'resultados' 'B3-ba'
+  New-Item -ItemType Directory -Force -Path $dir -ErrorAction Stop | Out-Null
+  $log = Join-Path $dir 'R50-mvn-verify.log'
+  'mvn clean verify en rescate, commit ' + $hr.Substring(0, 7) + ' (el del migrado). Log completo: ' + $log
+  & mvn -B -f (Join-Path $r 'pom.xml') clean verify *> $log
+  $rc = $LASTEXITCODE
+  Select-String -LiteralPath $log -Pattern 'Tests run:|BUILD (SUCCESS|FAILURE)|\[ERROR\]|FAILED|Total time|jacoco|Rule violated' | Select-Object -Last 25 | ForEach-Object { $_.Line }
+  if ($rc -eq 0) { 'VERIFY EN VERDE (codigo 0)' } else { 'VERIFY EN ROJO (codigo ' + $rc + '): mandame la foto; no hay push' }
+  $global:LASTEXITCODE = 0
+}
+---
+Al acabar: la foto del final (VERIFY EN VERDE o EN ROJO). Mientras corre: nada de Copilot ni de git en la carpeta de rescate.
 
 == CONFIGMAP ==
 Nada ahora. C4 hecho: no hacia falta nada (los ficheros ya tienen los valores de la referencia y los nombres de Secret; 0 PENDIENTE por entorno). El push del configmap va despues del 56.
