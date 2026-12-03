@@ -723,12 +723,13 @@ window.PLAN = {
     "id": "cierre-8",
     "tipo": "comando",
     "comando": "cierre",
-    "nota": "Ahora: el cierre otra vez para juntar los commits de src/test, sin otra prueba (BATCH 2, paso R6)."
+    "hecho": true,
+    "nota": "Hecho el 03-12: junta los 2 commits de src/test (R37 y R39); cobertura 89,1 %."
    },
    {
     "id": "push-mig-b2",
     "tipo": "espera",
-    "texto": "Despues del cierre: el push del migrado (BATCH 2, paso R8)."
+    "texto": "Ahora: el push del migrado (BATCH 2, paso R8; lo tecleas tu)."
    },
    {
     "id": "ci-id-b2",
@@ -739,7 +740,8 @@ window.PLAN = {
    {
     "id": "push-cm-2",
     "tipo": "espera",
-    "texto": "Solo si el cierre hace un commit en el configmap: otra vez su push (BATCH 2, paso C4)."
+    "texto": "A la vez: si el configmap dice ahead tras el cierre, otra vez su push (BATCH 2, paso C4).",
+    "aLaVez": true
    },
    {
     "id": "pr-mig-b2",
