@@ -1028,12 +1028,12 @@ window.PLAN = {
    {
     "id": "mutantes-arranque",
     "tipo": "espera",
-    "texto": "Ahora, R35 (PowerShell, unos 10 minutos, a la vez que R23): el test de arranque de R32 nunca estuvo en rojo. Dos mutantes en una copia de rescate (el main en modo web; sin @Primary en la base de Spring Batch): con cada uno, el test tiene que fallar. Si alguno pasa, el test no vale: quitarle lo que apaga de mas antes del cierre."
+    "texto": "R35 hecho el 03-12: sin mutante pasa (bien); sin @Primary en la base de Batch falla (bien); con el main en modo web pasa (MAL): el test arranca con .web(NONE) el mismo. Arreglo: el test tiene que arrancar con la construccion del main (cambia src/main: luego R35 y R23 otra vez)."
    },
    {
     "id": "prueba-completa-2",
     "tipo": "espera",
-    "texto": "Ahora, R23 (la prueba completa sobre el codigo final) y R33 (trabajo del batch, segundos) a la vez. Despues, R34 (el cierre), un 56 y los push."
+    "texto": "R23 hecho el 03-12 (60 min): diario 17 casos, 13 iguales, 0 distintos, 4 sin probar; mensual 21, 13 iguales, 5 distintos, 3 sin probar. Los 5: el migrado no crea un bean por BindException (puerto en uso); el original, COMPLETED. Ahora R36 (segundos) mira que abre el puerto. Despues, un Copilot en rescate y R23 otra vez."
    },
    {
     "id": "portar-negocio",
