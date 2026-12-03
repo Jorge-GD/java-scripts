@@ -355,7 +355,7 @@ window.PLAN = {
    {
     "id": "p56-3",
     "tipo": "espera",
-    "texto": "Ahora: R47 (el 56). Despues: R40 (push del migrado), R41 (PR 7) y R16 (checks).",
+    "texto": "Ahora: R47 (el 56) y R48 (puerto de salud a 0 en el arnes). Despues: R40 (push del migrado), R41 (PR 7) y R16 (checks).",
     "aLaVez": true
    },
    {
