@@ -923,7 +923,7 @@ Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un 
 ---
 Al acabar: la foto. Lo que sea pendiente de plataforma lo pongo yo en R34, sin otro 56. Si dice NO, lo arreglamos en rescate.
 
-R8. El push del migrado (despues de R7, R11, R12, R13, R14, R17, R24, R25, R27, R28, R29, R30, R33 y su cierre: mvn test en verde, la prueba sin diferencias sin explicar y el configmap sin PENDIENTE en pre y pro).
+R8. El push del migrado. Solo con la ultima linea de R7 en LISTO PARA PUSH y R42 (mvn verify entero) en verde, ademas de la prueba y el cierre sin diferencias sin explicar y el configmap sin PENDIENTE en pre y pro (el organizador, 03-12: el primer push salio con R7 en NO y sin verify). Si R7 o R42 sacan algo de src/main: el arreglo va por rescate, con prueba y cierre, y otro push a la misma rama.
 Donde: PowerShell, en la carpeta del migrado.
 ---
 git status -sb
