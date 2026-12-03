@@ -1016,6 +1016,20 @@ Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un 
 ---
 Al acabar: copia el texto entre las dos lineas --- y pegalo en la descripcion de la PR del migrado (en GitHub, editar la descripcion). La foto.
 
+R35. Solo si R33 sale MAL en el mutante b (el main en modo web): el test de arranque usa la construccion del main (Copilot en rescate; unos 15 min; despues, R33 otra vez y R4 y R6 seguidos).
+Donde: Copilot, ventana NUEVA, en la carpeta de rescate.
+---
+En este repo (la carpeta de rescate), en su rama de ahora; no cambies de rama. No hagas commits en el repo del original y no deshagas el que hay. Sin push. Cita fichero:linea de todo.
+Contexto: el test que arranca el contexto como el main (el de StartupContext) construye su SpringApplication por su cuenta, con su propio modo no web. Por eso, si el main pasara a modo web, el test seguiria en verde: no vigila el main. En otro batch paso lo mismo.
+1. Saca la construccion de la SpringApplication del main (la clase, el modo no web y lo demas que le ponga el main) a un metodo del main que no la arranca, y que el main y el test usen ese mismo metodo. El main tiene que hacer lo mismo que hoy, tambien el codigo de salida.
+2. El test arranca con ese metodo, sin perfil, sin lanzar el job y con las mismas bases en memoria y localhost que ya usa. Anade una comprobacion de que el contexto no es web.
+3. Comprueba que vigila el main: cambia en el main el modo no web por SERVLET y el test tiene que fallar; despues deshaz ese cambio.
+4. mvn test en verde. Un commit: "fix(arranque): el test de arranque usa la construccion del main".
+Comprobacion final: fichero:linea del metodo nuevo, del main y del test; el resultado del paso 3 (si falla, con su error); el numero de tests de mvn test; git status limpio y git log --oneline -3.
+Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
+---
+Al acabar: la foto. Despues, R33 otra vez (el mutante b tiene que salir bien) y R4 y R6 seguidos.
+
 == CONFIGMAP ==
 C2. Juntar en un solo commit lo del configmap que no esta en origin/main: GitHub rechaza el push si algun commit toca .github, aunque al final quede igual que en el remoto. Tu main local se queda como estaba (de respaldo).
 Donde: PowerShell, en la carpeta del configmap.
