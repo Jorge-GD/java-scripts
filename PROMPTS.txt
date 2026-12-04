@@ -1,5 +1,5 @@
 QUE TOCA AHORA (se rehace al publicar; los dos primeros son los activos: los demas, solo cuando los activos esperan algo largo)
-1. BATCH 1 (ls) [ACTIVO]: lanza ya R60 (segundos; no toca nada; puede ir a la vez que R59). Cuando acabe R59, mandame su foto y lanza R61 (unos 6 min; mvn en una copia: no a la vez que otro mvn). Si R59 y R61 salen bien: R53 (mvn verify, otra vez; unos 10 min) y R38 (prueba completa, porque R59 cambia src/main; unos 70 min), a la vez y en ventanas distintas. Si R61 sale MAL: antes va un test nuevo con el SFTP encendido. Despues: R39 (cierre), R47 (el 56), C14 (push del configmap), R40 (push del migrado) y R41. Sin mvn verify en verde no hay push.
+1. BATCH 1 (ls) [ACTIVO]: lanza ya R60 (segundos; no toca nada; puede ir a la vez que R59). Cuando acabe R59, mandame su foto y lanza en la misma ventana R61 y despues R62 (.\paso.ps1 1 R61; .\paso.ps1 1 R62; unos 8 min; no a la vez que otro mvn). Si R59 y R61 salen bien y R62 deja snappy-java en 1.1.10.9 (o no hace falta): R53 (mvn verify, otra vez; unos 10 min) y R38 (prueba completa, porque R59 cambia src/main; unos 70 min), a la vez y en ventanas distintas. Si R61 sale MAL: antes va un test nuevo con el SFTP encendido. Despues: R39 (cierre), R47 (el 56), C14 (push del configmap), R40 (push del migrado) y R41. Sin mvn verify en verde no hay push.
 2. BATCH 5 (le) [ACTIVO]: R35 (que es la PR 5 y donde esta cada carpeta; solo lee, segundos) y la foto. Al Copilot del arranque: "No tocar el repo real todavia". Despues, cuando te lo diga, R36 (arreglos en rescate) y R37 (puerto 0 en el arnes); a la vez, R38 (inventario frente al migrado, Copilot, solo lee). R34 cuando puedas.
 3. BATCH 2 (cl): en marcha R9 y R7. A la vez: ventana 1, R44 (que los ficheros de R9 sean de este batch; segundos); y en el navegador, las condiciones de la puerta y la lista de duplicados (las direcciones van en el chat). Despues de R9: los duplicados si el JSON de la puerta los pide, R4, R6, R7, R42 y otro push a la misma rama.
 4. BATCH 3 (ba): R57 (rescate -Sonar; en marcha, de 1 a 3 h). Cuando acabe, R58 (trivy: snappy-java 1.1.10.9 en el pom de rescate; unos 2 min). En el navegador: la foto del recuadro de la puerta en el Overview de Sonar del proyecto. Sin juntar ninguna PR.
@@ -115,7 +115,7 @@ Si el cierre para por un conflicto: abre una ventana nueva de Copilot en la carp
 TEXTO DE LA PR: ahora es el PROMPT 72 (arriba).
 
 BATCH 1 (ls)
-AHORA: lanza ya R60 (segundos; no toca nada; puede ir a la vez que R59). Cuando acabe R59, mandame su foto y lanza R61 (unos 6 min; mvn en una copia: no a la vez que otro mvn). Si R59 y R61 salen bien: R53 (mvn verify, otra vez; unos 10 min) y R38 (prueba completa, porque R59 cambia src/main; unos 70 min), a la vez y en ventanas distintas. Si R61 sale MAL: antes va un test nuevo con el SFTP encendido. Despues: R39 (cierre), R47 (el 56), C14 (push del configmap), R40 (push del migrado) y R41. Sin mvn verify en verde no hay push.
+AHORA: lanza ya R60 (segundos; no toca nada; puede ir a la vez que R59). Cuando acabe R59, mandame su foto y lanza en la misma ventana R61 y despues R62 (.\paso.ps1 1 R61; .\paso.ps1 1 R62; unos 8 min; no a la vez que otro mvn). Si R59 y R61 salen bien y R62 deja snappy-java en 1.1.10.9 (o no hace falta): R53 (mvn verify, otra vez; unos 10 min) y R38 (prueba completa, porque R59 cambia src/main; unos 70 min), a la vez y en ventanas distintas. Si R61 sale MAL: antes va un test nuevo con el SFTP encendido. Despues: R39 (cierre), R47 (el 56), C14 (push del configmap), R40 (push del migrado) y R41. Sin mvn verify en verde no hay push.
 Hecho: R58 (los dos commits de R57 solo cambian src/test: 0 comprobaciones quitadas, 0 @Disabled; el perfil test apaga el SFTP y pone el puerto 0; los tests de perfil lanzan con una ayuda nueva y ya no ponen el contexto de log a mano); R54 tercera version (solo el asunto del aviso de envio difiere: mismo texto en UTF-8; el borrado de informes, como se decidio; no hay inventory cerca del original); R49 (sin mutante bien; a) main web: bien; b) no aplica; c) @Component en listeners propios: bien; 8 min); R57 (el de antes: dos commits solo en src/test, bf4a953 los tests de perfil con el perfil test y f0797cf los dos jobs de correo lanzados por Application.applicationBuilder(); mvn verify en verde segun Copilot: surefire 218, 0 fallos; failsafe 0); R54 (salio la segunda version otra vez, falto el git pull; el asunto del aviso de envio esta en UTF-8 en el migrado y en ISO-8859-1 en el original); R56 (los 21 *ProfileTest pasan en 5c42c6b, 70a4ef6 y 9e5ff3b y fallan desde 2989b09; los 8 errors: no se crea la plantilla de ficheros remotos del SFTP; la CI usa workflows de la plataforma); R54 segunda version (sin inventory en el original copiado; 25 variables iguales, 14 con su defecto; los asuntos de correo salian distintos por las llaves y por la codificacion); R38 (70,8 min: 42 iguales, 0 distintos, 13 sin probar, como antes); R53 (mvn verify en rojo: 214 tests, 6 failures y 8 errors, todos en los *ProfileTest; 0 BindException; failsafe no llego a correr); R55 (el NPE del log es del montaje del test, que se salta el lanzador de la plataforma; tambien en 5c42c6b; 07ed1a4 no lo trajo; en el pod no pasa); R54 primera version (avisos falsos: no encontro el inventory, leia mal los acentos y no veia el fichero de Secret); C15 (cdb51c2 en el configmap: true en cert y pre, false en pro; ahead 1, sin push); R52 (el bean de ficheros elige SFTP o local; el DataSource sale del starter de la plataforma, asi que el mutante b no aplica; los dos @Primary van con perfiles que se excluyen; mvn verify no se lanzo; los tests de dos jobs fallan por LoggingContext nulo con y sin @Primary); R49 (no arranco: ya no encontraba los tests porque ahora usan la construccion del main; arreglado); R50 y R51 (tres commits: 9e5ff3b, los tests arrancan con la construccion del main y fallan con SERVLET; 2989b09, el bean de ficheros: el de SFTP si esta encendido, y fuera el doble de los tests que lo tapaba; be2e640, el borrado de informes leido de una variable; en el original, true en PRE y false en PRO; CERT no tiene config vieja); R47 (el 56: no hacer push: ningun bean da el puerto de ficheros que piden dos clases si el SFTP esta encendido, y pre borraria informes que el original no borra); R48 (el yml del arnes no existia: creado con el puerto a 0; los dos tests ya lo tenian; nada en src/main); R49 (sin mutante bien; c bien; a MAL: los tests se montan su arranque con .web(NONE); b MAL: solo hay @Primary en dos procesadores de correo y sin ellos sigue arrancando); R39 (cierre: juntado en el migrado, 70a4ef6; respeta el configmap; los 6 avisos sin IA de siempre, base documental y correo, ya vistos en R25 a R31); C14 (el configmap ya estaba subido: d62f753 en origin, en la PR 1); R38 (72 min: 42 iguales, 0 distintos, 13 sin probar, como antes; sale con 1 porque rescate cambio durante la prueba: R44 se lanzo otra vez a la vez y anadio dos commits de tests); C13 (d62f753 en el configmap: la variable a true en cert, pre y pro; sin push); R46 (R44 no encontro ninguno de los tres fallos: no-web, listeners y DataSource ya iban como la referencia; anadio tests de arranque por perfil y cargo los datos de referencia de la base documental en la primera consulta, para que el contexto arranque sin ella; 16 tests en verde); R44 (58 min: tres commits en rescate, un test de arranque por perfil de job, la carga de datos de referencia de la base documental se hace despues del arranque y una comprobacion de listeners; el detalle, en R46); R45 (la variable nueva, env.batch-sftp-allow-..., false por defecto, va a true en cert, pre y pro; el generador del codigo de salida del migrado devolvia siempre 0 y ahora da 1 si el job no acaba COMPLETED; el main sale con 1 si falla al arrancar; tests de cada caso); R37 tercera vez (25 min: tres commits en rescate, SFTP, logs y codigo de salida; el detalle, en R45); R43 (PasoCarpetas con la carpeta de instrucciones de Copilot, copia guardada); R42 (el migrado ya sale con System.exit y un generador del codigo de salida, con tests; el original solo llamaba a SpringApplication.run y acababa con 0 aunque fallase: fallo del original para la PR; R37 compara los detalles con la referencia); R37 segunda vez (sin cambios: Copilot no pudo leer sus ficheros de instrucciones del perfil de usuario y paro); R37 (sin cambios: el texto decia 'solo' + 'leelo' de la referencia y la herramienta le quito la escritura a Copilot; se repite con el codigo de salida); R38 (antes de R37, sin sus cambios: 4 iguales, 0 distintos, 3 sin probar; se repite); R36 (0 marcadores de CI en todo el migrado: sus cd.yml estan fuera de una carpeta cd; la referencia enciende el SFTP y acepta claves desconocidas en sus tres entornos; al migrado le falta la conexion segura a los logs que tiene la referencia; dependencias: nada de la referencia falta en el migrado); C11 (sin cambios: el host del SFTP de pre y pro esta en el fichero cifrado del inventario; se queda en el Secret, como la referencia; sin push); R35 (con el SFTP encendido, el migrado exige al arrancar un fichero de hosts del servidor legible y el configmap no lo da: en pre no arranca; la referencia lo tiene apagado por defecto); R34 (0 marcadores en cd y .github, pero no hay carpeta cd); R33 (el cruce: nada sin valor por defecto queda sin origen; 43 claves de ficheros comunes, 21 del configmap en los tres entornos, 17 con su valor por defecto; el perfil local solo apaga cosas; el SFTP esta encendido por defecto y su fichero de hosts vacio); R32 (fallo del script: el alias ls tapo su funcion; lo unico valido: el original no tiene SFTP y el migrado si, con subida de ficheros y logs de cada job); R31 (correo igual que el viejo: encendido en el fichero comun, apagado solo en local, desvio vacio; el configmap no toca nada de eso); R30 (el migrado lee el desvio de dos claves de desarrollo, vacias por defecto; su clave de apagado vale 'apagado' si nadie la pone; en el original esa clave no tiene valor por defecto); R29 (los Secret casan con lo que lee el migrado; Batch en la base de arquitectura sin prefijo ni creacion, como la referencia; en pre el correo va a destinatarios de negocio sin desvio); R25 a R28 (que cambia cada job, base y correo, perfil, paridad y job de los tests; sin nada que arreglar); R16 tras el push (todos los checks en verde, Quality incluido); R23 (el push del migrado, aceptado: b9100ec..5c42c6b en la misma rama; su PR se actualiza sola); R18 tras el cierre (la misma tabla: solo 16 lineas .java mas); R22 (el cierre, 7 min: 4 commits juntados en la rama del migrado, cobertura 84,3 %, configmap respetado y 0 PENDIENTE; 6 avisos sin IA de la base y del correo para mirar antes de pre); R21 (la prueba completa en el ultimo commit de rescate, 43 min: 42 iguales, 0 distintos y 13 sin probar, como ayer); R24 (los 2 Bug que quedaban ya no estan en el codigo de rescate: la clase Data y el indice fijo desaparecieron en los lotes de R19); R20 (8 min: un commit con los 2 S881 del reader; mvn test 185 en verde; para el Bug de la clase Data no hay commit); R19 (Sonar en rescate: 19 de 23 arregladas en 44 min, compila y tests en verde; queda 1 Bug atascado, 2 Major que el modelo dejo y la clase de 31 campos); R18 (sin unidades JPA en ninguno de los dos; los dos FALTA de siempre, ya explicados en R6); en Sonar, el analisis del push: 12 Bug Major (campos que solo se usan como locales y un indice fijo), 3 Critical de complejidad, 20 Major, 0 Vulnerability; R17 (Quality falla por el quality gate de Sonar del push de las 23:42, sin excepcion; build y 185 tests bien); R16 (el log de Quality guardado; la referencia pasa Quality en development); el texto de las dos PR puesto con gh (R15 y C10); los textos de las dos PR (R14 y C9); los ID de CI del migrado como la referencia (R12, un commit; el configmap ya los tenia) y su push (R13); el trabajo del batch (R4 y R6: la logica esta); la prueba ve el trabajo (R9: 27 casos del original con envios); la Java del despliegue y .github (R5); el properties.env del migrado como la referencia (R10, un commit); la base de Batch en pre, pro y cert como la referencia (R11); los nombres entre configmap y migrado (R8); el push del configmap (C7); -Sonar, S3749, la prueba completa (0 distintos), el cierre y el 56.
 
 == REPO DEL MIGRADO ==
@@ -1024,6 +1024,80 @@ Donde: PowerShell, en la carpeta java-scripts. Lanzalo cuando acabe R59 (no a la
 ---
 Mientras corre: no lances otro mvn (R60 si puede ir a la vez).
 Al acabar: la foto del final, desde 'Donde elige' hasta 'RESULTADO'. Si d) sale MAL o 'sin probar', el SFTP encendido no se prueba: antes de R53 y R38 va un test nuevo en rescate.
+
+R62. Trivy: snappy-java en el arbol de rescate y, si llega una version vieja, la fija en 1.1.10.9 (script, sin IA; unos 2 min; despues de R59 y R61, nunca a la vez que otro mvn; si cambia el pom, hace un commit en rescate). Lo avisa B3: la CI de seguridad bloquea 2 CVE HIGH de snappy-java 1.1.10.7, que llega por el cliente de la cola de mensajes. Solo parche: ni el padre ni Boot cambian. Si el arbol no queda en 1.1.10.9, deja el pom como estaba.
+Donde: PowerShell, en la carpeta java-scripts.
+---
+& {
+  $r = '<carpeta de rescate>'
+  $pom = Join-Path $r 'pom.xml'
+  if (-not (Test-Path -LiteralPath $pom)) { throw 'No encuentro el pom.xml en la carpeta de rescate.' }
+  if (-not (Get-Command mvn -ErrorAction SilentlyContinue)) { throw 'No encuentro mvn.' }
+  $st = @(git -C $r status --porcelain); if ($LASTEXITCODE -ne 0) { throw 'git fallo' }
+  if ($st.Count -gt 0) { throw ('Rescate tiene cambios sin commit: ' + ($st -join '; ') + '. No empiezo.') }
+  $head = @(git -C $r log --oneline -1); if ($LASTEXITCODE -ne 0) { throw 'git fallo' }
+  '== Rescate en ' + ($head -join '')
+  $dir = Join-Path 'resultados' 'B1-ls'; if (-not (Test-Path -LiteralPath $dir)) { New-Item -ItemType Directory -Path $dir -ErrorAction Stop | Out-Null }
+  $arbol = {
+    param([string]$log, [hashtable]$est)
+    & mvn -B -f $pom dependency:tree '-Dincludes=org.xerial.snappy:snappy-java' *> $log
+    $est.rc = $LASTEXITCODE
+    $est.vers = @(Select-String -LiteralPath $log -Pattern 'snappy-java:jar:([\d.]+\d)' | ForEach-Object { $_.Matches[0].Groups[1].Value })
+    '== dependency:tree de snappy-java (codigo de mvn ' + $est.rc + '; log: ' + $log + ')'
+    $lin = @(Select-String -LiteralPath $log -Pattern ':jar:' | Select-Object -First 8 | ForEach-Object { '  ' + ($_.Line -replace '^\[INFO\] ', '') })
+    if ($lin.Count -eq 0) { '  (no aparece ningun jar)' } else { $lin }
+    if ($est.rc -ne 0) { Select-String -LiteralPath $log -Pattern '\[ERROR\]' | Select-Object -First 5 | ForEach-Object { '  ' + $_.Line } }
+  }
+  $antes = @{}
+  & $arbol (Join-Path $dir 'R62-arbol-antes.log') $antes
+  if ($antes.rc -ne 0) { throw 'mvn dependency:tree fallo: no cambio nada. Mandame la foto.' }
+  if ($antes.vers.Count -eq 0) { '== RESULTADO: a rescate no llega snappy-java: no hace falta cambiar nada.'; $global:LASTEXITCODE = 0; return }
+  $viejas = @($antes.vers | Where-Object { [version]$_ -lt [version]'1.1.10.9' })
+  if ($viejas.Count -eq 0) { '== RESULTADO: snappy-java ya esta en ' + ($antes.vers -join ', ') + ': no hace falta cambiar nada.'; $global:LASTEXITCODE = 0; return }
+  $b = [IO.File]::ReadAllBytes($pom)
+  $bom = ($b.Length -ge 3 -and $b[0] -eq 0xEF -and $b[1] -eq 0xBB -and $b[2] -eq 0xBF)
+  $t = [IO.File]::ReadAllText($pom)
+  if ($t.Contains([string][char]0xFFFD)) { throw 'El pom de rescate no esta en UTF-8: mandame la foto.' }
+  if ($t -match 'snappy-java') { throw 'El pom de rescate ya nombra snappy-java: mandame la foto.' }
+  $nl = "`n"; if ($t.Contains("`r`n")) { $nl = "`r`n" }
+  $mp = [regex]::Match($t, '(?m)^([ \t]*)<parent>'); if (-not $mp.Success) { throw 'No encuentro <parent> en el pom.' }
+  $i = $mp.Groups[1].Value; $u = $i; if (-not $u) { $u = '  ' }
+  $dep = @(
+    ($i + $u + $u + '<!-- trivy: snappy-java 1.1.10.7 tiene CVE-2026-108106 y CVE-2026-93451; la 1.1.10.9 las arregla -->'),
+    ($i + $u + $u + '<dependency>'), ($i + $u + $u + $u + '<groupId>org.xerial.snappy</groupId>'),
+    ($i + $u + $u + $u + '<artifactId>snappy-java</artifactId>'), ($i + $u + $u + $u + '<version>1.1.10.9</version>'),
+    ($i + $u + $u + '</dependency>')
+  ) -join $nl
+  $mm = @([regex]::Matches($t, '<dependencyManagement>'))
+  if ($mm.Count -gt 1) { throw 'El pom tiene mas de un dependencyManagement: mandame la foto.' }
+  if ($mm.Count -eq 1) {
+    $fin = $t.IndexOf('</dependencyManagement>', $mm[0].Index)
+    $md = [regex]::Match($t.Substring($mm[0].Index), '<dependencies>[ \t]*\r?\n')
+    if ($fin -lt 0 -or -not $md.Success -or ($mm[0].Index + $md.Index) -gt $fin) { throw 'No encuentro el <dependencies> dentro del dependencyManagement: mandame la foto.' }
+    $nuevo = $t.Insert($mm[0].Index + $md.Index + $md.Length, $dep + $nl)
+  } else {
+    $md = @([regex]::Matches($t, '(?m)^([ \t]*)<dependencies>') | Where-Object { $_.Groups[1].Value -eq $i })
+    if ($md.Count -eq 0) { throw 'No encuentro el <dependencies> del proyecto en el pom.' }
+    $bloque = @(($i + '<dependencyManagement>'), ($i + $u + '<dependencies>'), $dep, ($i + $u + '</dependencies>'), ($i + '</dependencyManagement>')) -join $nl
+    $nuevo = $t.Insert($md[0].Index, $bloque + $nl + $nl)
+  }
+  [IO.File]::WriteAllText($pom, $nuevo, (New-Object System.Text.UTF8Encoding($bom)))
+  '== Puesto snappy-java 1.1.10.9 en el dependencyManagement del pom.xml'
+  git -C $r diff -U0 -- pom.xml | Where-Object { $_ -match '^[-+]' -and $_ -notmatch '^(\+\+\+|---) ' } | ForEach-Object { '  ' + $_ }
+  $despues = @{}
+  & $arbol (Join-Path $dir 'R62-arbol-despues.log') $despues
+  if ($despues.rc -ne 0 -or $despues.vers.Count -eq 0 -or @($despues.vers | Where-Object { [version]$_ -lt [version]'1.1.10.9' }).Count -gt 0) {
+    git -C $r checkout -- pom.xml; if ($LASTEXITCODE -ne 0) { throw 'git fallo al dejar el pom como estaba' }
+    throw 'snappy-java no queda en 1.1.10.9: he dejado el pom como estaba. Mandame la foto.'
+  }
+  git -C $r add -- pom.xml; if ($LASTEXITCODE -ne 0) { throw 'git fallo' }
+  git -C $r commit -q -m 'fix(deps): snappy-java 1.1.10.9 for CVE-2026-108106 and CVE-2026-93451 (trivy)'; if ($LASTEXITCODE -ne 0) { throw 'git fallo' }
+  git -C $r log --oneline -1; if ($LASTEXITCODE -ne 0) { throw 'git fallo' }
+  '== RESULTADO: TRIVY ARREGLADO EN RESCATE: snappy-java ' + ($viejas -join ', ') + ' pasa a 1.1.10.9 en el arbol, con commit.'
+  $global:LASTEXITCODE = 0
+}
+---
+Al acabar: la foto, desde 'Rescate en' hasta 'RESULTADO'. Si cambia el pom, R53 y R38 ya lo prueban despues.
 
 R40. El push del migrado a la rama de la PR 7 (despues de R47 limpio; lo haces tu, a mano). La PR se actualiza sola y vuelven a pasar los checks: R16 unos 20 min despues.
 Donde: PowerShell, en la carpeta del migrado.

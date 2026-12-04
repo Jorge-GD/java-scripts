@@ -385,7 +385,7 @@ window.PLAN = {
    {
     "id": "asunto-r59",
     "tipo": "espera",
-    "texto": "R58, R54 y R49 hechos el 04-12: R57 solo cambia tests y no los debilita; los mutantes, bien. Ahora: R59 (el asunto con los acentos mal), R60 (los tests y el SFTP, por texto) y R61 (un mutante: el test de arranque tiene que ver el SFTP encendido). Despues: verify, prueba completa, cierre, el 56 y los dos push.",
+    "texto": "R58, R54 y R49 hechos el 04-12: R57 solo cambia tests y no los debilita; los mutantes, bien. Ahora: R59 (el asunto con los acentos mal), R60 (los tests y el SFTP, por texto) R61 (un mutante: el test de arranque tiene que ver el SFTP encendido) y R62 (snappy-java, que la CI de seguridad bloquea). Despues: verify, prueba completa, cierre, el 56 y los dos push.",
     "aLaVez": true
    },
    {
