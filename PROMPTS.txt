@@ -2231,10 +2231,16 @@ Donde: PowerShell, en la carpeta java-scripts.
       '== ' + $x[0] + ': descripcion puesta (' + @(Get-Content -LiteralPath $f).Count + ' lineas), PR contra ' + $x[3] + ': ' + $url
     } finally { Pop-Location }
   }
+  # Si cambiar el titulo lanza la CI: solo si un workflow del migrado lista edited en los types de pull_request (por defecto, solo opened, synchronize y reopened).
+  $wf = @(Get-ChildItem -LiteralPath (Join-Path (Join-Path $mig '.github') 'workflows') -File -Force -ErrorAction SilentlyContinue | Where-Object { $_.Extension -in '.yml', '.yaml' })
+  '== Workflows del migrado: ' + $wf.Count
+  foreach ($w in $wf) { Select-String -LiteralPath $w.FullName -Pattern '^\s*pull_request(_target)?\s*:|^\s*types\s*:|^\s*-\s*(opened|edited|synchronize|reopened)\b' | ForEach-Object { $w.Name + ':' + $_.LineNumber + ': ' + $_.Line.Trim() } }
+  $ed = @($wf | Where-Object { Select-String -LiteralPath $_.FullName -Pattern '\bedited\b' -Quiet })
+  if ($ed.Count -gt 0) { 'El cambio de titulo lanza la CI (edited en ' + (($ed | ForEach-Object { $_.Name }) -join ', ') + '): espera a que acabe y lanza R54.' } else { 'Ningun workflow lanza la CI al cambiar el titulo: cierra y reabre la PR del migrado a mano en GitHub (no anade commits). Despues, cuando acabe la CI, R54.' }
   $global:LASTEXITCODE = 0
 }
 ---
-Al acabar: la foto (el titulo y los dos 'descripcion puesta'). Si gh pide entrar en GitHub, haz gh auth login y repite.
+Al acabar: la foto (el titulo, los dos 'descripcion puesta' y la ultima linea, que dice si hay que cerrar y reabrir la PR del migrado a mano). Si gh pide entrar en GitHub, haz gh auth login y repite.
 
 R54. Los checks de la CI de las dos PR y por que falla cada uno (segundos; despues de R53, cuando la CI haya acabado). No cambia nada. Sin juntar ninguna PR hasta verlos.
 Donde: PowerShell, en la carpeta java-scripts.
