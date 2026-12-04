@@ -818,12 +818,13 @@ window.PLAN = {
    {
     "id": "push-mig-3",
     "tipo": "espera",
-    "texto": "Ahora: R8, el push del migrado (lo teclea el usuario, con la comprobacion de .github y de detras). Despues, con la CI acabada, R38; y R34 otra vez para el texto de la PR."
+    "texto": "Ahora: R8, el push del migrado (lo teclea el usuario, con la comprobacion de .github y de detras). Despues R34 (texto de la PR) y, con la CI acabada, R38 (Quality en verde). Al final, la prueba del usuario contra pre."
    },
    {
     "id": "jar-b2",
     "tipo": "espera",
-    "texto": "Despues de R8 y antes de juntar la PR: el jar de verdad sobre el commit subido. R47 prepara el properties y dice LANZAR o NO LANZAR; R48 lo arranca en una copia limpia y dice PASA o NO PASA (BATCH 2, pasos R47 y R48)."
+    "texto": "Descartado el 05-12 (el organizador con el usuario): R47 y R48 no se lanzan. La meta es la CI en verde y la prueba del usuario contra pre.",
+    "hecho": true
    }
   ],
   "3": [
