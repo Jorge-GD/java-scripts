@@ -1191,7 +1191,7 @@ window.PLAN = {
    {
     "id": "push-app-2",
     "tipo": "espera",
-    "texto": "Push del migrado: NO todavia. Antes, R23 y R26 y lo que salga de ellos; despues el configmap, el cierre y un 56."
+    "texto": "Push del migrado y del configmap: R51 (con guardas), despues del 56 LISTO (OK del organizador) y de R50 en verde (04-12). Despues, el PROMPT 72 de las dos PR."
    },
    {
     "id": "p72-app",
