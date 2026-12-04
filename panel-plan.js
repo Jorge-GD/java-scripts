@@ -812,7 +812,13 @@ window.PLAN = {
    {
     "id": "p56-6",
     "tipo": "espera",
-    "texto": "Ahora: R4, R6, R42 y R7 en una linea. R7 tiene que acabar en LISTO PARA PUSH y R42 en verde (BATCH 2). Despues R8 y R38."
+    "texto": "Hecho el 05-12: R4 25 de 25 iguales; R6 junta el arreglo de R46; R42 verde con 241 tests y el test de arranque corrido; R7 en LISTO PARA PUSH.",
+    "hecho": true
+   },
+   {
+    "id": "push-mig-3",
+    "tipo": "espera",
+    "texto": "Ahora: R8, el push del migrado (lo teclea el usuario, con la comprobacion de .github y de detras). Despues, con la CI acabada, R38; y R34 otra vez para el texto de la PR."
    },
    {
     "id": "jar-b2",
