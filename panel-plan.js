@@ -825,6 +825,11 @@ window.PLAN = {
     "tipo": "espera",
     "texto": "Descartado el 05-12 (el organizador con el usuario): R47 y R48 no se lanzan. La meta es la CI en verde y la prueba del usuario contra pre.",
     "hecho": true
+   },
+   {
+    "id": "pre-b2",
+    "tipo": "espera",
+    "texto": "Despues de R38: la prueba contra pre en el PC del usuario, como B5 (opcion b): el jar del commit de R8, perfil de pre como variable de entorno, sin argumentos del programa, las variables y claves de pre del configmap puestas a mano. Escribe en pre: correo a buzones de prueba. La linea esta en el AHORA."
    }
   ],
   "3": [
