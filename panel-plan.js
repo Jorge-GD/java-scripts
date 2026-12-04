@@ -800,7 +800,13 @@ window.PLAN = {
    {
     "id": "p56-5",
     "tipo": "espera",
-    "texto": "Ahora: R7 otra vez. La respuesta del 04-12 se corto a mitad de frase: solo dice que hay un bloqueo de codigo en el archivado de ficheros, sin detalle ni veredicto. R7 pide ahora el veredicto y los hallazgos lo primero. Tiene que acabar en LISTO PARA PUSH (BATCH 2, paso R7). Despues R8."
+    "texto": "Hecho el 04-12: NO solo por el SQL por consola de la unidad de correo (R7). Lo demas va a la PR.",
+    "hecho": true
+   },
+   {
+    "id": "sql-b2",
+    "tipo": "espera",
+    "texto": "Ahora: el SQL por consola de la unidad de correo como en el original, si el original se lo pasa (BATCH 2, paso R46). Si hay commit: R4, R6, R42 y R7; despues R8."
    }
   ],
   "3": [
