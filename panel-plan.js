@@ -385,7 +385,7 @@ window.PLAN = {
    {
     "id": "asunto-r59",
     "tipo": "espera",
-    "texto": "Hechos el 04-12: verify en verde, la prueba completa sin distintos, el cierre, el push del configmap y su texto en la PR. El 56 no dice listo: R64 mira con datos el perfil por defecto, las carpetas por defecto y una clave de la libreria de logs. Despues: el push del migrado y el texto de su PR.",
+    "texto": "Hechos el 04-12: verify en verde, la prueba completa sin distintos, el cierre, el push del configmap y su texto, el 56 y su revision con datos (nada frena). Ahora: el push del migrado y el texto de las dos PR. Despues: los checks y la peticion de pre.",
     "aLaVez": true
    },
    {
