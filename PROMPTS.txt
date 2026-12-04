@@ -2,7 +2,7 @@ QUE TOCA AHORA (se rehace al publicar; los dos primeros son los activos: los dem
 1. BATCH 1 (ls) [ACTIVO]: lanza ya R60 (segundos; no toca nada; puede ir a la vez que R59). Cuando acabe R59, mandame su foto y lanza R61 (unos 6 min; mvn en una copia: no a la vez que otro mvn). Si R59 y R61 salen bien: R53 (mvn verify, otra vez; unos 10 min) y R38 (prueba completa, porque R59 cambia src/main; unos 70 min), a la vez y en ventanas distintas. Si R61 sale MAL: antes va un test nuevo con el SFTP encendido. Despues: R39 (cierre), R47 (el 56), C14 (push del configmap), R40 (push del migrado) y R41. Sin mvn verify en verde no hay push.
 2. BATCH 5 (le) [ACTIVO]: R35 (que es la PR 5 y donde esta cada carpeta; solo lee, segundos) y la foto. Al Copilot del arranque: "No tocar el repo real todavia". Despues, cuando te lo diga, R36 (arreglos en rescate) y R37 (puerto 0 en el arnes); a la vez, R38 (inventario frente al migrado, Copilot, solo lee). R34 cuando puedas.
 3. BATCH 2 (cl): en marcha R9 y R7 (el xlsx dice main porque este Sonar no tiene ramas: vale el analisis del 03-12 16:20). Mientras: en el navegador, las condiciones de la puerta y la lista de duplicados del codigo nuevo (las direcciones van en el chat). Despues de R9: los duplicados si la puerta los pide, R4, R6, R7, R42 y otro push a la misma rama.
-4. BATCH 3 (ba): R52 (Copilot en la carpeta del migrado: el texto de las dos PR en dos ficheros; solo lee; unos 20 min). Despues, con su foto vista, R53 (los pone en las PR y [fortify-scan] en el titulo del migrado; segundos) y, cuando acabe la CI, R54 (los checks de las dos PR).
+4. BATCH 3 (ba): R55 (por que fallan Quality y Security en la PR del migrado; segundos; no cambia nada). Sin juntar ninguna PR.
 5. BATCH 4 (cs): R2 y, a la vez, R6 y R10; despues R13. Listo para push: mvn test en verde, la prueba completa sin diferencias sin explicar y el configmap sin PENDIENTE en pre y pro.
 
 
@@ -2303,8 +2303,8 @@ Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un 
 Al acabar: la foto. Si pre o pro no quedan en 0, mandamela antes de R7.
 
 BATCH 3 (ba)
-AHORA: R52 (Copilot en la carpeta del migrado: el texto de las dos PR en dos ficheros; solo lee; unos 20 min). Despues, con su foto vista, R53 (los pone en las PR y [fortify-scan] en el titulo del migrado; segundos) y, cuando acabe la CI, R54 (los checks de las dos PR).
-Hecho: R51 (push de los dos: migrado d69181d, 23 commits; configmap 7adb641, 1 commit; guardas bien). R50 (mvn clean verify en verde: 110 tests, 7,5 min; el test de arranque en verde). R49 (el 56: LISTO con el OK del organizador; lo abierto va a la PR). C4 (no hacia falta nada: el configmap ya tenia los valores de la referencia y los nombres de Secret; 0 PENDIENTE en cada entorno). R48 (los dos repos limpios: 23 commits por subir en el migrado y 1 en el configmap, ninguno toca .github; el trabajo del batch cuadra salvo JPA, que paso a JDBC). R34 (el cierre, 25,8 min: 11 commits juntados en la rama del migrado, cobertura 90 %, sin repetir la prueba; el configmap rehecho respetando tus cambios). R47 (las reglas de reemplazo del original no tocan ninguna consulta del batch: a la PR, no se portan). R46 (todas las claves obligatorias del migrado estan en el configmap de los tres entornos). R45. las dos PR, Sonar, el 70 (Spring Boot 4), -Cobertura, la prueba completa, el cierre, el 56, R4, R5 y R7 (el migrado no procesa: sus pasos de proceso y de correo solo escriben un log; lo puso asi el paso de paridad de rescate), R8 (el plan por piezas), R9 y R10 (la libreria: se usa la 2.0.0, la de Spring Boot 4; rescate tiene una sola clase de arranque), R11, R12 y R13 (la prueba completa siembra la base de negocio, pero solo compara el estado, las entradas y las tablas sembradas: no ve lo que el batch escribe ni el correo; y el original no llego a conectar con su segunda base), R14 (pieza 1: la base de negocio con la libreria 2.0.0 y su repositorio; Spring Boot sigue igual; mvn test en verde; commit), R17 (en la organizacion nadie usa aun la 2.x; los micros toman la version del padre de la empresa), R15 (la prueba del original ya ve el trabajo: en el caso 20 deja el correo en envios/ y cuatro ficheros de salida), R18 (el padre 2.2.0 fija la libreria en la 2.0.0), R19 (la version de la libreria, del padre; y la base de Spring Batch separada de la de negocio: antes el JobRepository escribia en la base de negocio; con su test; 81 tests en verde; dos commits), R16 (caso 20: el original acaba bien, con un correo y 7 ficheros, igual las dos veces; el migrado no arranca: UnsatisfiedDependencyException), R20 (el migrado arranca en la prueba: su arnes excluia una configuracion que la libreria necesita), R16 otra vez (el rojo bueno: el migrado acaba bien, pero sin el correo y sin los 4 ficheros de salida), R21 (pieza 2: el proceso; los 4 ficheros del caso 20 salen iguales que los del original, byte a byte; 91 tests en verde; commit), R22 (pieza 3: el correo, con su base aislada y el sustituto del correo en el arnes del migrado; 98 tests en verde), R16 con las tres piezas (IGUAL: el caso 20 del migrado acaba bien, con el mismo correo y los mismos 7 ficheros que el original), R24 (la prueba y el arranque lanzan los mismos dos jobs, por su nombre de bean; pero hay otra definicion de cada uno con el mismo nombre de job y un job de ejemplo de la plantilla), R25 (un solo job por ruta: las clases de job no son beans, las llama el bean de cada job; sobra el job de ejemplo de la plantilla), R26 (paso a paso: el flujo, el proceso, el correo, los listeners y la eleccion del job, iguales; distinto: el error 2A del diario, mayusculas en los nombres, errores que el original se traga, la limpieza de logs, los saltos de linea y la salida sin argumentos; sobra el job de ejemplo), R23 (la prueba completa: 38 casos, 31 iguales, 0 distintos y 7 sin probar porque necesitan provocar un fallo de fuera; los dos arneses sin tocar; el mismo correo y los mismos 77 ficheros en los dos lados), R27 (como el original: el error 2A del diario, las mayusculas, los errores de E/S que se traga, los saltos de linea de la plataforma y la salida sin argumentos; quitado el job de ejemplo; 104 tests en verde), R28 (el Java del original acaba con 0 aunque el job falle; faltaba ver el resto de sus scripts), R29 (los scripts del original esperaban un error de Java si el job fallaba; la referencia acaba con 1 si el job no acaba COMPLETED), R30 (el codigo de salida como la referencia; 108 tests), R31 (el puente de las claves env.* hacia cada base y el correo; 109 tests), R32 (el jar arranca como en el pod: no fallaba nada; test nuevo; 110 tests), C3 (las claves de cada base en el configmap: pre y pro sin PENDIENTE, cert con 4), R23 (5 distintos del job mensual: el migrado no pudo abrir un puerto), R33 (miraba el migrado sin el cierre), R35 (el test de arranque no ve el main en modo web), R23 (03-12 13:08, con el puerto a 0 y el test nuevo: codigo 0, ningun distinto; diario 13 iguales y 4 sin probar, mensual 18 iguales y 3 sin probar; los arneses, igual que el respaldo), R42 (110 tests bien; los dos mutantes fallan, ninguno por el puerto), R41 (commit 9041af4 en rescate: el test de arranque con la construccion del main, la comprobacion de que no es web y el puerto de salud a 0), R40 (la clave es management.server.port; sin ella, el 8080), R39 (el puerto de salud a 0 en el arnes del migrado: los 5 distintos de R23 salen iguales con el puerto de siempre ocupado), R37 y R38 (la clase de salud de la plataforma lee el puerto con getPort; sin clave en sus metadatos), R36 (el puerto lo abre el servidor http de salud de la plataforma; el trabajo esta en rescate), R6 (Java 21 y el CI, commit sin push), C1 y C2 (el driver y el STS, con push).
+AHORA: R55 (por que fallan Quality y Security en la PR del migrado; segundos; no cambia nada). Sin juntar ninguna PR.
+Hecho: R54 (Fortify corre y pasa; fallan Quality, por el quality gate de Sonar, y Security, por sca-trivy; el configmap no tiene checks). R53 (los dos textos puestos; [fortify-scan] en el titulo del migrado). R52 (los dos textos: 11 de 12 puntos SI; el 3 sale NO solo porque Copilot no ve el verify de R50). R51 (push de los dos: migrado d69181d, 23 commits; configmap 7adb641, 1 commit; guardas bien). R50 (mvn clean verify en verde: 110 tests, 7,5 min; el test de arranque en verde). R49 (el 56: LISTO con el OK del organizador; lo abierto va a la PR). C4 (no hacia falta nada: el configmap ya tenia los valores de la referencia y los nombres de Secret; 0 PENDIENTE en cada entorno). R48 (los dos repos limpios: 23 commits por subir en el migrado y 1 en el configmap, ninguno toca .github; el trabajo del batch cuadra salvo JPA, que paso a JDBC). R34 (el cierre, 25,8 min: 11 commits juntados en la rama del migrado, cobertura 90 %, sin repetir la prueba; el configmap rehecho respetando tus cambios). R47 (las reglas de reemplazo del original no tocan ninguna consulta del batch: a la PR, no se portan). R46 (todas las claves obligatorias del migrado estan en el configmap de los tres entornos). R45. las dos PR, Sonar, el 70 (Spring Boot 4), -Cobertura, la prueba completa, el cierre, el 56, R4, R5 y R7 (el migrado no procesa: sus pasos de proceso y de correo solo escriben un log; lo puso asi el paso de paridad de rescate), R8 (el plan por piezas), R9 y R10 (la libreria: se usa la 2.0.0, la de Spring Boot 4; rescate tiene una sola clase de arranque), R11, R12 y R13 (la prueba completa siembra la base de negocio, pero solo compara el estado, las entradas y las tablas sembradas: no ve lo que el batch escribe ni el correo; y el original no llego a conectar con su segunda base), R14 (pieza 1: la base de negocio con la libreria 2.0.0 y su repositorio; Spring Boot sigue igual; mvn test en verde; commit), R17 (en la organizacion nadie usa aun la 2.x; los micros toman la version del padre de la empresa), R15 (la prueba del original ya ve el trabajo: en el caso 20 deja el correo en envios/ y cuatro ficheros de salida), R18 (el padre 2.2.0 fija la libreria en la 2.0.0), R19 (la version de la libreria, del padre; y la base de Spring Batch separada de la de negocio: antes el JobRepository escribia en la base de negocio; con su test; 81 tests en verde; dos commits), R16 (caso 20: el original acaba bien, con un correo y 7 ficheros, igual las dos veces; el migrado no arranca: UnsatisfiedDependencyException), R20 (el migrado arranca en la prueba: su arnes excluia una configuracion que la libreria necesita), R16 otra vez (el rojo bueno: el migrado acaba bien, pero sin el correo y sin los 4 ficheros de salida), R21 (pieza 2: el proceso; los 4 ficheros del caso 20 salen iguales que los del original, byte a byte; 91 tests en verde; commit), R22 (pieza 3: el correo, con su base aislada y el sustituto del correo en el arnes del migrado; 98 tests en verde), R16 con las tres piezas (IGUAL: el caso 20 del migrado acaba bien, con el mismo correo y los mismos 7 ficheros que el original), R24 (la prueba y el arranque lanzan los mismos dos jobs, por su nombre de bean; pero hay otra definicion de cada uno con el mismo nombre de job y un job de ejemplo de la plantilla), R25 (un solo job por ruta: las clases de job no son beans, las llama el bean de cada job; sobra el job de ejemplo de la plantilla), R26 (paso a paso: el flujo, el proceso, el correo, los listeners y la eleccion del job, iguales; distinto: el error 2A del diario, mayusculas en los nombres, errores que el original se traga, la limpieza de logs, los saltos de linea y la salida sin argumentos; sobra el job de ejemplo), R23 (la prueba completa: 38 casos, 31 iguales, 0 distintos y 7 sin probar porque necesitan provocar un fallo de fuera; los dos arneses sin tocar; el mismo correo y los mismos 77 ficheros en los dos lados), R27 (como el original: el error 2A del diario, las mayusculas, los errores de E/S que se traga, los saltos de linea de la plataforma y la salida sin argumentos; quitado el job de ejemplo; 104 tests en verde), R28 (el Java del original acaba con 0 aunque el job falle; faltaba ver el resto de sus scripts), R29 (los scripts del original esperaban un error de Java si el job fallaba; la referencia acaba con 1 si el job no acaba COMPLETED), R30 (el codigo de salida como la referencia; 108 tests), R31 (el puente de las claves env.* hacia cada base y el correo; 109 tests), R32 (el jar arranca como en el pod: no fallaba nada; test nuevo; 110 tests), C3 (las claves de cada base en el configmap: pre y pro sin PENDIENTE, cert con 4), R23 (5 distintos del job mensual: el migrado no pudo abrir un puerto), R33 (miraba el migrado sin el cierre), R35 (el test de arranque no ve el main en modo web), R23 (03-12 13:08, con el puerto a 0 y el test nuevo: codigo 0, ningun distinto; diario 13 iguales y 4 sin probar, mensual 18 iguales y 3 sin probar; los arneses, igual que el respaldo), R42 (110 tests bien; los dos mutantes fallan, ninguno por el puerto), R41 (commit 9041af4 en rescate: el test de arranque con la construccion del main, la comprobacion de que no es web y el puerto de salud a 0), R40 (la clave es management.server.port; sin ella, el 8080), R39 (el puerto de salud a 0 en el arnes del migrado: los 5 distintos de R23 salen iguales con el puerto de siempre ocupado), R37 y R38 (la clase de salud de la plataforma lee el puerto con getPort; sin clave en sus metadatos), R36 (el puerto lo abre el servidor http de salud de la plataforma; el trabajo esta en rescate), R6 (Java 21 y el CI, commit sin push), C1 y C2 (el driver y el STS, con push).
 
 == REPO DEL MIGRADO ==
 R16. El caso 20 del job mensual con la prueba arreglada: compara el original y el migrado. Antes de las piezas 2 y 3 salia DISTINTO; con las tres piezas tiene que salir IGUAL (unos minutos).
@@ -2373,84 +2373,6 @@ Donde: PowerShell, en la carpeta java-scripts.
 Antes y mientras corre: ninguna otra prueba local a la vez (ni completa ni con -Caso), de ningun batch; los Copilot y los pasos que solo miran de otros batch, si. Nada de Copilot ni de git en la carpeta de rescate. Si la prueba pregunta si llama a Copilot para escribir otra vez un arnes, contesta que no y mandame la foto. Si pregunta si prepara con la IA unos casos sin probar, contesta que si.
 Al acabar: la foto del final (dos si no cabe). Despues, si no sale ningun distinto sin explicar, R34 (el cierre).
 
-R52. El texto de las dos PR, el del migrado y el del configmap, en dos ficheros (Copilot; solo lee; solo escribe esos dos ficheros; unos 20 min).
-Donde: Copilot, ventana NUEVA, en la carpeta del migrado.
----
-Solo lee el codigo: sin cambios, sin commits y sin push en ningun repo. No hagas commits en el repo del original y no deshagas el que hay. Solo escribes dos ficheros nuevos, pr-migrado.md y pr-configmap.md, en la carpeta migracion-* de <migrado> (la unica que hay; no entra en git). Son los textos de las dos PR de la rama de ahora: la del migrado (este repo) contra development y la del configmap (<carpeta del configmap>) contra main. En espanol, para el revisor: frases cortas y listas; menos de 60 lineas el del migrado y de 45 el del configmap. Sin contrasenas, hosts, usuarios ni valores de secretos: de un Secret, solo su nombre y sus claves. Cita fichero:linea donde ayude.
-PR DEL MIGRADO (pr-migrado.md):
-1. Que hace la migracion: version de Java y de Spring Boot (pom.xml y su padre) y mismo comportamiento que el original. La libreria del DataSource pasa de la 1.1.8 a la 2.0.0, la que fija el padre (el pom ya no pone version), porque la 1.1.8 es de Spring Boot 2.7. El despliegue (Dockerfile y CD) en Java 21, como el proyecto.
-2. Lo que se porto del original y como: el proceso de los dos jobs (diario y mensual) y el correo, con tests; JPA pasa a JDBC (el esquema de Spring Batch ya existe en la base: no se crea); la base de Spring Batch va aparte de la de negocio (test de aislamiento de bases); un solo job por tipo. Los arreglos de paridad con el original, uno por linea (git log --oneline --grep "rescate(paridad)" y los commits fix de la rama).
-3. Como se ha probado: mvn clean verify en verde (cuantos tests, de target\surefire-reports si esta) y el test de arranque, que arranca el contexto como el main. La prueba completa frente al original (migracion-*\datos\prueba-local.json): casos iguales, distintos y sin probar, por job. Los sin probar, uno a uno, y por que no se preparan en local (un fallo de disco, del servidor de correo o una interrupcion). Ademas, el caso 02 del mensual sale igual que el caso vacio: en local no se ejercita.
-4. El codigo de salida frente al original: 0 solo si el job acaba COMPLETED; 1 si falla, falta un argumento, el tipo de job no existe o no se puede lanzar, como la referencia. El original acababa con 0 tras un fallo (no usa el codigo de SpringApplication.exit) y sus scripts esperaban otro: es un fallo del original, no un cambio de negocio.
-5. Lo que el original hace mal y se deja igual a proposito: los errores de entrada y salida (copia, limpieza, escritura y tamano del adjunto) se registran y no paran el job, como en el original (fichero:linea del migrado).
-6. Lo que queda abierto, grupo a grupo, con su motivo:
-a. Las claves del inventario del original que no van al configmap (cuentalas en migracion-*\datos\comprobaciones-configmap.json, avisos inventario-sin-destino; deberian ser 53): 9 reglas de reemplazo de consultas de la libreria (no se portan: ninguna consulta del batch nombra las tablas o columnas que piden; comprobado por script en el original y en el migrado); 22 de log (7 del envio del log a la cola de mensajes, 5 de sus appenders y 10 de log a fichero: en el pod el log va a la salida estandar, como la referencia); 10 del pool de conexiones (ya en application.yml, con los mismos valores que pre y pro); 5 de Spring y JPA (JPA paso a JDBC); 6 de ficheros y retencion (la retencion de la copia, 180 dias, esta). Si tus cuentas no dan esto, pon las tuyas y dilo en la comprobacion final.
-b. La limpieza de logs de mas de 180 dias la hacian los scripts del original, no Java. En la plataforma el log va a la consola: queda para la plataforma.
-c. Las carpetas locales de entrada y salida no tienen clave en el configmap: su defecto es la carpeta actual (con SFTP el job no escribe en el disco del contenedor). El puerto del SFTP, por defecto 22. A confirmar con el responsable del batch.
-d. Pendiente de plataforma: los Secret que hay que crear (solo sus nombres; el detalle, en la PR del configmap); los PENDIENTE de cert del configmap; el lanzador tiene que pasar dos argumentos, la fecha y el tipo de job (diario o mensual), como los scripts del original.
-e. Antes del merge: los marcadores del ID de CI de la CI y del CD, con los ID reales del batch.
-f. Para despues: cobertura (jacoco) y Sonar.
-7. Lo que hay que confirmar en pre: los avisos del cierre de migracion-*\datos\estado.json, uno por linea.
-PR DEL CONFIGMAP (pr-configmap.md):
-8. Que cambia: un resumen de los commits de su rama frente a main (git -C <carpeta del configmap> log --oneline origin/main..HEAD), uno por linea, en palabras: las claves que lee el migrado (<migrado>, src/main/resources/config/application.yml) por entorno; de donde sale cada valor (pre y pro, del inventario del original: la clave inventario de migracion-*\datos\configmap.json; cert, del original).
-9. Los Secret que tiene que crear la plataforma, por entorno: el nombre de cada uno y sus claves, de los ficheros de referencias a Secret de cada entorno (en config). Di cuales siguen el patron de la referencia (<carpeta del configmap de referencia>).
-10. Lo que queda PENDIENTE: cuenta y nombra las claves con PENDIENTE por entorno (deberian ser 0 en pre y pro y 4 en cert) y por que falta cada una.
-11. Lo que dice PENDIENTE.md (en la carpeta del configmap; no esta en git): sus hallazgos, uno por linea, y si sigue siendo verdad en los ficheros de ahora (fichero:linea). Si ya no lo es, dilo: ese resumen no mira los ficheros cambiados a mano.
-12. Las claves del inventario que no van al configmap: los grupos del punto 6a con su motivo, y 6b y 6c.
-Comprobacion final: la ruta de los dos ficheros y cuantas lineas tiene cada uno; una lista SI/NO de los puntos 1 a 12 (SI si el texto lo dice); tus cuentas del punto 6a y de los PENDIENTE por entorno; y git status -sb sin cambios en los dos repos.
-Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
----
-Al acabar: las fotos de la comprobacion final (la lista SI/NO de 1 a 12, las cuentas y git status). Si algun punto sale NO o las cuentas no casan, mandamelo antes de R53.
-
-R53. Pone los dos textos de R52 en la descripcion de su PR, y [fortify-scan] en el titulo de la PR del migrado: sin esa marca, Fortify no corre (segundos; despues de R52 y de que yo vea su foto). Antes comprueba los dos ficheros y que la PR del migrado va contra development y la del configmap contra main; si algo falla, no pone ninguno.
-Donde: PowerShell, en la carpeta java-scripts.
----
-& {
-  # Pone pr-migrado.md y pr-configmap.md (de la carpeta migracion-* del migrado, los de R52) como descripcion de la PR de la rama de la migracion de cada repo, y [fortify-scan] en el titulo de la del migrado (sin esa marca, Fortify no corre). Antes comprueba los dos ficheros y que cada PR va contra su base; si algo falla, no pone ninguno.
-  $rama = 'feature/migracion-java21'
-  $mig = '<migrado>'
-  $dm = @(Get-ChildItem -LiteralPath $mig -Directory -Force -Filter 'migracion-*' -ErrorAction Stop)
-  if ($dm.Count -ne 1) { throw ('Espero una sola carpeta migracion-* en el migrado y hay ' + $dm.Count + '.') }
-  $pares = @(@('migrado', $mig, 'pr-migrado.md', 'development'), @('configmap', '<carpeta del configmap>', 'pr-configmap.md', 'main'))
-  foreach ($x in $pares) {
-    $f = Join-Path $dm[0].FullName $x[2]
-    if (-not (Test-Path -LiteralPath $f)) { throw ('Falta ' + $f + ': antes, R52.') }
-    $n = @(Get-Content -LiteralPath $f -ErrorAction Stop).Count
-    if ($n -lt 10) { throw ($f + ' tiene ' + $n + ' lineas: parece incompleto. No pongo nada.') }
-    Push-Location -LiteralPath $x[1]
-    try {
-      $base = gh pr view $rama --json baseRefName --template '{{.baseRefName}}'; if ($LASTEXITCODE -ne 0) { throw ($x[0] + ': no encuentro la PR de ' + $rama + '. No pongo nada.') }
-    } finally { Pop-Location }
-    if ($base -ne $x[3]) { throw ($x[0] + ': la PR va contra ' + $base + ', no contra ' + $x[3] + '. No pongo nada.') }
-  }
-  foreach ($x in $pares) {
-    $f = Join-Path $dm[0].FullName $x[2]
-    Push-Location -LiteralPath $x[1]
-    try {
-      if ($x[0] -eq 'migrado') {
-        $tit = gh pr view $rama --json title --template '{{.title}}'; if ($LASTEXITCODE -ne 0) { throw 'gh fallo' }
-        if (-not $tit.Contains('[fortify-scan]')) { $tit = '[fortify-scan] ' + $tit }
-        if ($tit.Contains('"')) { throw ('El titulo de la PR del migrado lleva comillas dobles: quitalas a mano en GitHub y repite. Titulo: ' + $tit) }
-        gh pr edit $rama --body-file $f --title $tit; if ($LASTEXITCODE -ne 0) { throw ($x[0] + ': gh pr edit ha fallado (arriba).') }
-        '== migrado: titulo: ' + $tit
-      } else {
-        gh pr edit $rama --body-file $f; if ($LASTEXITCODE -ne 0) { throw ($x[0] + ': gh pr edit ha fallado (arriba).') }
-      }
-      $url = gh pr view $rama --json url --template '{{.url}}'; if ($LASTEXITCODE -ne 0) { throw 'gh fallo' }
-      '== ' + $x[0] + ': descripcion puesta (' + @(Get-Content -LiteralPath $f).Count + ' lineas), PR contra ' + $x[3] + ': ' + $url
-    } finally { Pop-Location }
-  }
-  # Si cambiar el titulo lanza la CI: solo si un workflow del migrado lista edited en los types de pull_request (por defecto, solo opened, synchronize y reopened).
-  $wf = @(Get-ChildItem -LiteralPath (Join-Path (Join-Path $mig '.github') 'workflows') -File -Force -ErrorAction SilentlyContinue | Where-Object { $_.Extension -in '.yml', '.yaml' })
-  '== Workflows del migrado: ' + $wf.Count
-  foreach ($w in $wf) { Select-String -LiteralPath $w.FullName -Pattern '^\s*pull_request(_target)?\s*:|^\s*types\s*:|^\s*-\s*(opened|edited|synchronize|reopened)\b' | ForEach-Object { $w.Name + ':' + $_.LineNumber + ': ' + $_.Line.Trim() } }
-  $ed = @($wf | Where-Object { Select-String -LiteralPath $_.FullName -Pattern '\bedited\b' -Quiet })
-  if ($ed.Count -gt 0) { 'El cambio de titulo lanza la CI (edited en ' + (($ed | ForEach-Object { $_.Name }) -join ', ') + '): espera a que acabe y lanza R54.' } else { 'Ningun workflow lanza la CI al cambiar el titulo: cierra y reabre la PR del migrado a mano en GitHub (no anade commits). Despues, cuando acabe la CI, R54.' }
-  $global:LASTEXITCODE = 0
-}
----
-Al acabar: la foto (el titulo, los dos 'descripcion puesta' y la ultima linea, que dice si hay que cerrar y reabrir la PR del migrado a mano). Si gh pide entrar en GitHub, haz gh auth login y repite.
-
 R54. Los checks de la CI de las dos PR y por que falla cada uno (segundos; despues de R53, cuando la CI haya acabado). No cambia nada. Sin juntar ninguna PR hasta verlos.
 Donde: PowerShell, en la carpeta java-scripts.
 ---
@@ -2488,6 +2410,42 @@ Donde: PowerShell, en la carpeta java-scripts.
 }
 ---
 Al acabar: la foto. Quality: build-status, sonar-status y waiver-status. Security: una CVE que bloquea la imagen o un fallo del build del contenedor. Fortify en los checks tiene que salir True en el migrado. El configmap puede no tener checks en su rama: no es un fallo.
+
+R55. Por que fallan Quality (Sonar) y Security (sca-trivy) en la PR del migrado (segundos). No cambia nada: el log entero de cada job que falla va a un fichero, y en pantalla salen las CVE, el quality gate y la excepcion (waiver).
+Donde: PowerShell, en la carpeta java-scripts.
+---
+& {
+  # Por que fallan Security (sca-trivy) y Quality (Sonar) en el ultimo commit del migrado: de cada job que falla, el log entero a un fichero y en pantalla las lineas de CVE, del quality gate y de la excepcion (waiver). No cambia nada.
+  $rama = 'feature/migracion-java21'
+  $dir = Join-Path 'resultados' 'B3-ba'
+  New-Item -ItemType Directory -Force -Path $dir -ErrorAction Stop | Out-Null
+  $dir = (Resolve-Path -LiteralPath $dir).Path
+  Push-Location -LiteralPath '<migrado>'
+  try {
+    $sha = git rev-parse HEAD; if ($LASTEXITCODE -ne 0) { throw 'git fallo' }
+    $runs = @(gh run list --branch $rama --limit 20 --json 'databaseId,name,conclusion,headSha' | ConvertFrom-Json | ForEach-Object { $_ } | Where-Object { $_.headSha -eq $sha -and $_.conclusion -eq 'failure' })
+    if ($LASTEXITCODE -ne 0) { throw 'gh fallo' }
+    'Ejecuciones que fallan en ' + $sha.Substring(0, 7) + ': ' + (($runs | ForEach-Object { $_.name }) -join ', ')
+    $pat = 'CVE-\d{4}-\d+|GHSA-|Total: \d|QUALITY GATE|[Qq]uality [Gg]ate|new_[a-z_]+|View details|dashboard\?id=|waiver|[Ee]xception (not )?found|[Vv]ulnerabilit'
+    foreach ($r in $runs) {
+      $jobs = @((gh run view $r.databaseId --json 'jobs' | ConvertFrom-Json).jobs | ForEach-Object { $_ } | Where-Object { $_.conclusion -eq 'failure' })
+      if ($LASTEXITCODE -ne 0) { throw 'gh fallo' }
+      foreach ($j in $jobs) {
+        '======== ' + $r.name + ' / ' + $j.name
+        $l = @(gh run view --job $j.databaseId --log 2>&1 | ForEach-Object { ("$_" -split "`t")[-1] -replace '^\d{4}-\d\d-\d\dT[\d:.]+Z ?', '' })
+        $f = Join-Path $dir ('R55-job-' + $j.databaseId + '.log')
+        $l | Set-Content -LiteralPath $f -Encoding UTF8 -ErrorAction Stop
+        'Log entero (' + $l.Count + ' lineas): ' + $f
+        $hits = @($l | Where-Object { $_ -match $pat -and $_ -notmatch '^\s*(echo |#|if |elif |then|else|fi\b|\$|local )' } | Select-Object -Unique)
+        if ($hits.Count -eq 0) { 'sin lineas de CVE ni de quality gate: abre el log entero y mandame la foto del final' }
+        $hits | Select-Object -Last 40 | ForEach-Object { if ($_.Length -gt 220) { $_.Substring(0, 220) } else { $_ } }
+      }
+    }
+  } finally { Pop-Location }
+  $global:LASTEXITCODE = 0
+}
+---
+Al acabar: la foto. Si sale un enlace View details de Sonar, abrelo en el navegador y mandame la foto de las condiciones del quality gate que fallan (Overall Code o New Code, la que salga en rojo).
 
 == CONFIGMAP ==
 Nada ahora. C4 hecho: no hacia falta nada (los ficheros ya tienen los valores de la referencia y los nombres de Secret; 0 PENDIENTE por entorno). El push del configmap ya esta (R51). El texto de su PR va en R52 y R53.
