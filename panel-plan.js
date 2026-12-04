@@ -753,7 +753,8 @@ window.PLAN = {
    {
     "id": "pr-mig-b2",
     "tipo": "espera",
-    "texto": "Ahora: R34 ya esta; falta C10 (arreglado: busca cualquier log del paso) y gh pr edit en la carpeta del migrado."
+    "texto": "Hecho el 04-12: el texto de R34 en la PR del migrado (C10 y gh pr edit).",
+    "hecho": true
    },
    {
     "id": "verify-b2",
@@ -770,7 +771,7 @@ window.PLAN = {
    {
     "id": "checks-b2",
     "tipo": "espera",
-    "texto": "Cuando acabe la CI de la PR: los checks y por que falla cada uno (BATCH 2, paso R38; solo lee)."
+    "texto": "Ahora: Security en verde y Quality en rojo; falta por que falla Quality (las lineas del chat o R38, ya arreglado para PowerShell 5.1)."
    },
    {
     "id": "sonar-b2-2",
