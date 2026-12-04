@@ -1,7 +1,7 @@
 QUE TOCA AHORA (se rehace al publicar; los dos primeros son los activos: los demas, solo cuando los activos esperan algo largo)
-1. BATCH 1 (ls) [ACTIVO]: en java-scripts: .\paso.ps1 1 R41; if ($LASTEXITCODE -eq 0) { .\paso.ps1 1 C17 } y mandame la foto del final de cada uno. Desde las 23:45 (20 min despues del push), R16 (los checks). No se junta ninguna PR hasta ver R16 en verde.
+1. BATCH 1 (ls) [ACTIVO]: R41 -> C17 en marcha (en el hueco, escribe (perfil del job) y Enter). Desde las 23:45, R16 (los checks). Despues, antes de juntar la PR 7: .\paso.ps1 1 R65; if ($LASTEXITCODE -eq 0) { .\paso.ps1 1 R66 } (el jar real arrancado de verdad; unos 20 min). No se junta ninguna PR hasta ver R16 en verde y R66 con ARRANCA.
 2. BATCH 5 (le) [ACTIVO]: R35 (que es la PR 5 y donde esta cada carpeta; solo lee, segundos) y la foto. Al Copilot del arranque: "No tocar el repo real todavia". Despues, cuando te lo diga, R36 (arreglos en rescate) y R37 (puerto 0 en el arnes); a la vez, R38 (inventario frente al migrado, Copilot, solo lee). R34 cuando puedas.
-3. BATCH 2 (cl): git pull y, en una linea que para si un paso falla: .\paso.ps1 2 R4; if ($LASTEXITCODE -eq 0) { .\paso.ps1 2 R6 }; if ($LASTEXITCODE -eq 0) { .\paso.ps1 2 R42 }; if ($LASTEXITCODE -eq 0) { .\paso.ps1 2 R7 }  (unas 2 h; R42 ya para la linea si mvn falla). Despues, las fotos de los cuatro finales. R8 (el push) solo con R7 en LISTO PARA PUSH y R42 en verde; despues, R38.
+3. BATCH 2 (cl): git pull y, en una linea que para si un paso falla: .\paso.ps1 2 R4; if ($LASTEXITCODE -eq 0) { .\paso.ps1 2 R6 }; if ($LASTEXITCODE -eq 0) { .\paso.ps1 2 R42 }; if ($LASTEXITCODE -eq 0) { .\paso.ps1 2 R7 }  (unas 2 h; R42 ya para la linea si mvn falla). Despues, las fotos de los cuatro finales. R8 (el push) solo con R7 en LISTO PARA PUSH y R42 en verde; despues, R38. Antes de juntar la PR (no antes del push): R47 y, si dice LANZAR, R48 (el jar de verdad).
 4. BATCH 3 (ba): R62 (el arranque del jar de verdad sobre 55cd3bb, en una copia limpia; Copilot, unos 25 min), cuando puedas. Despues, los CI-ID. Sin juntar ninguna PR.
 5. BATCH 4 (cs): R2 y, a la vez, R6 y R10; despues R13 y R14 -Seguido. Listo para push: mvn test en verde, la prueba completa sin diferencias sin explicar y el configmap sin PENDIENTE en pre y pro.
 
@@ -115,7 +115,7 @@ Si el cierre para por un conflicto: abre una ventana nueva de Copilot en la carp
 TEXTO DE LA PR: ahora es el PROMPT 72 (arriba).
 
 BATCH 1 (ls)
-AHORA: en java-scripts: .\paso.ps1 1 R41; if ($LASTEXITCODE -eq 0) { .\paso.ps1 1 C17 } y mandame la foto del final de cada uno. Desde las 23:45 (20 min despues del push), R16 (los checks). No se junta ninguna PR hasta ver R16 en verde.
+AHORA: R41 -> C17 en marcha (en el hueco, escribe (perfil del job) y Enter). Desde las 23:45, R16 (los checks). Despues, antes de juntar la PR 7: .\paso.ps1 1 R65; if ($LASTEXITCODE -eq 0) { .\paso.ps1 1 R66 } (el jar real arrancado de verdad; unos 20 min). No se junta ninguna PR hasta ver R16 en verde y R66 con ARRANCA.
 Hecho: R40 (push del migrado a las 23:23: 5c42c6b..f9b5ec1 aceptado en la rama de la PR 7; HEAD f9b5ec1, el del verify de R53, sin cambios sin commit); R64 (con datos, nada del 56 frena: el perfil local por defecto es igual que la referencia y lo sustituye SPRING_PROFILES_ACTIVE; las rutas tienen su valor o defecto; la clave jaas es igual que la referencia en los tres entornos y no lleva password; R39 de las 16:39 acabo con codigo 0); R39 (el cierre: el migrado ya lleva los commits de rescate, HEAD f9b5ec1, 14 por delante; la foto se perdio, R64 ensena el final del log); R47 (el 56, 31,2 min: no dice LISTO; ver ESTADO 04-12 19:00); C16 (texto puesto en la PR 1: apartados nuevos SFTP y Configuracion, con los valores de cert, pre y pro y sus commits); C14 (push del configmap con el bloque que para solo: d62f753..cdb51c2 aceptado en feature/migracion-java21, la rama de la PR 1); R38 (31,4 min sobre f9b5ec1: Distintos 0 en los 7 jobs; 55 casos, 42 iguales y 13 sin probar, los que piden cambiar codigo o configuracion del batch); R60 version corta (la ayuda nueva de los tests lanza el job por Application.applicationBuilder con spring.batch.job.enabled=true y el lanzador de la plataforma; no pone el contexto de log a mano; R57 quito --management.server.port=0 de dos tests y lo puso en el perfil test); R53 sobre f9b5ec1 (mvn verify BUILD SUCCESS en 10 min: 219 tests, 0 fallos, 0 BindException, 0 lineas de LoggingContext); R63 (el test de R59 lee el asunto por el Environment de Spring; con el arreglo pasa y sin el falla: bien); R59 (f9b5ec1, arreglo del asunto del aviso de envio; su mvn -B verify BUILD SUCCESS, surefire 219 tests y 0 fallos; failsafe no esta enganchado en el pom y sus 9 IT, lanzados aparte, 0 fallos; los otros 5 asuntos se quedan como en el original, que tambien los sacaba con los acentos mal; el configmap no pisa el asunto; git status limpio); R61 (sin mutante 16 de 16; con el mutante d, 8 errors, los 8 casos con el SFTP encendido: el test de arranque ve el SFTP encendido, no hace falta test nuevo); R62 (snappy-java ya llega en 1.1.10.9: no cambia nada); R58 (los dos commits de R57 solo cambian src/test: 0 comprobaciones quitadas, 0 @Disabled; el perfil test apaga el SFTP y pone el puerto 0; los tests de perfil lanzan con una ayuda nueva y ya no ponen el contexto de log a mano); R54 tercera version (solo el asunto del aviso de envio difiere: mismo texto en UTF-8; el borrado de informes, como se decidio; no hay inventory cerca del original); R49 (sin mutante bien; a) main web: bien; b) no aplica; c) @Component en listeners propios: bien; 8 min); R57 (el de antes: dos commits solo en src/test, bf4a953 los tests de perfil con el perfil test y f0797cf los dos jobs de correo lanzados por Application.applicationBuilder(); mvn verify en verde segun Copilot: surefire 218, 0 fallos; failsafe 0); R54 (salio la segunda version otra vez, falto el git pull; el asunto del aviso de envio esta en UTF-8 en el migrado y en ISO-8859-1 en el original); R56 (los 21 *ProfileTest pasan en 5c42c6b, 70a4ef6 y 9e5ff3b y fallan desde 2989b09; los 8 errors: no se crea la plantilla de ficheros remotos del SFTP; la CI usa workflows de la plataforma); R54 segunda version (sin inventory en el original copiado; 25 variables iguales, 14 con su defecto; los asuntos de correo salian distintos por las llaves y por la codificacion); R38 (70,8 min: 42 iguales, 0 distintos, 13 sin probar, como antes); R53 (mvn verify en rojo: 214 tests, 6 failures y 8 errors, todos en los *ProfileTest; 0 BindException; failsafe no llego a correr); R55 (el NPE del log es del montaje del test, que se salta el lanzador de la plataforma; tambien en 5c42c6b; 07ed1a4 no lo trajo; en el pod no pasa); R54 primera version (avisos falsos: no encontro el inventory, leia mal los acentos y no veia el fichero de Secret); C15 (cdb51c2 en el configmap: true en cert y pre, false en pro; ahead 1, sin push); R52 (el bean de ficheros elige SFTP o local; el DataSource sale del starter de la plataforma, asi que el mutante b no aplica; los dos @Primary van con perfiles que se excluyen; mvn verify no se lanzo; los tests de dos jobs fallan por LoggingContext nulo con y sin @Primary); R49 (no arranco: ya no encontraba los tests porque ahora usan la construccion del main; arreglado); R50 y R51 (tres commits: 9e5ff3b, los tests arrancan con la construccion del main y fallan con SERVLET; 2989b09, el bean de ficheros: el de SFTP si esta encendido, y fuera el doble de los tests que lo tapaba; be2e640, el borrado de informes leido de una variable; en el original, true en PRE y false en PRO; CERT no tiene config vieja); R47 (el 56: no hacer push: ningun bean da el puerto de ficheros que piden dos clases si el SFTP esta encendido, y pre borraria informes que el original no borra); R48 (el yml del arnes no existia: creado con el puerto a 0; los dos tests ya lo tenian; nada en src/main); R49 (sin mutante bien; c bien; a MAL: los tests se montan su arranque con .web(NONE); b MAL: solo hay @Primary en dos procesadores de correo y sin ellos sigue arrancando); R39 (cierre: juntado en el migrado, 70a4ef6; respeta el configmap; los 6 avisos sin IA de siempre, base documental y correo, ya vistos en R25 a R31); C14 (el configmap ya estaba subido: d62f753 en origin, en la PR 1); R38 (72 min: 42 iguales, 0 distintos, 13 sin probar, como antes; sale con 1 porque rescate cambio durante la prueba: R44 se lanzo otra vez a la vez y anadio dos commits de tests); C13 (d62f753 en el configmap: la variable a true en cert, pre y pro; sin push); R46 (R44 no encontro ninguno de los tres fallos: no-web, listeners y DataSource ya iban como la referencia; anadio tests de arranque por perfil y cargo los datos de referencia de la base documental en la primera consulta, para que el contexto arranque sin ella; 16 tests en verde); R44 (58 min: tres commits en rescate, un test de arranque por perfil de job, la carga de datos de referencia de la base documental se hace despues del arranque y una comprobacion de listeners; el detalle, en R46); R45 (la variable nueva, env.batch-sftp-allow-..., false por defecto, va a true en cert, pre y pro; el generador del codigo de salida del migrado devolvia siempre 0 y ahora da 1 si el job no acaba COMPLETED; el main sale con 1 si falla al arrancar; tests de cada caso); R37 tercera vez (25 min: tres commits en rescate, SFTP, logs y codigo de salida; el detalle, en R45); R43 (PasoCarpetas con la carpeta de instrucciones de Copilot, copia guardada); R42 (el migrado ya sale con System.exit y un generador del codigo de salida, con tests; el original solo llamaba a SpringApplication.run y acababa con 0 aunque fallase: fallo del original para la PR; R37 compara los detalles con la referencia); R37 segunda vez (sin cambios: Copilot no pudo leer sus ficheros de instrucciones del perfil de usuario y paro); R37 (sin cambios: el texto decia 'solo' + 'leelo' de la referencia y la herramienta le quito la escritura a Copilot; se repite con el codigo de salida); R38 (antes de R37, sin sus cambios: 4 iguales, 0 distintos, 3 sin probar; se repite); R36 (0 marcadores de CI en todo el migrado: sus cd.yml estan fuera de una carpeta cd; la referencia enciende el SFTP y acepta claves desconocidas en sus tres entornos; al migrado le falta la conexion segura a los logs que tiene la referencia; dependencias: nada de la referencia falta en el migrado); C11 (sin cambios: el host del SFTP de pre y pro esta en el fichero cifrado del inventario; se queda en el Secret, como la referencia; sin push); R35 (con el SFTP encendido, el migrado exige al arrancar un fichero de hosts del servidor legible y el configmap no lo da: en pre no arranca; la referencia lo tiene apagado por defecto); R34 (0 marcadores en cd y .github, pero no hay carpeta cd); R33 (el cruce: nada sin valor por defecto queda sin origen; 43 claves de ficheros comunes, 21 del configmap en los tres entornos, 17 con su valor por defecto; el perfil local solo apaga cosas; el SFTP esta encendido por defecto y su fichero de hosts vacio); R32 (fallo del script: el alias ls tapo su funcion; lo unico valido: el original no tiene SFTP y el migrado si, con subida de ficheros y logs de cada job); R31 (correo igual que el viejo: encendido en el fichero comun, apagado solo en local, desvio vacio; el configmap no toca nada de eso); R30 (el migrado lee el desvio de dos claves de desarrollo, vacias por defecto; su clave de apagado vale 'apagado' si nadie la pone; en el original esa clave no tiene valor por defecto); R29 (los Secret casan con lo que lee el migrado; Batch en la base de arquitectura sin prefijo ni creacion, como la referencia; en pre el correo va a destinatarios de negocio sin desvio); R25 a R28 (que cambia cada job, base y correo, perfil, paridad y job de los tests; sin nada que arreglar); R16 tras el push (todos los checks en verde, Quality incluido); R23 (el push del migrado, aceptado: b9100ec..5c42c6b en la misma rama; su PR se actualiza sola); R18 tras el cierre (la misma tabla: solo 16 lineas .java mas); R22 (el cierre, 7 min: 4 commits juntados en la rama del migrado, cobertura 84,3 %, configmap respetado y 0 PENDIENTE; 6 avisos sin IA de la base y del correo para mirar antes de pre); R21 (la prueba completa en el ultimo commit de rescate, 43 min: 42 iguales, 0 distintos y 13 sin probar, como ayer); R24 (los 2 Bug que quedaban ya no estan en el codigo de rescate: la clase Data y el indice fijo desaparecieron en los lotes de R19); R20 (8 min: un commit con los 2 S881 del reader; mvn test 185 en verde; para el Bug de la clase Data no hay commit); R19 (Sonar en rescate: 19 de 23 arregladas en 44 min, compila y tests en verde; queda 1 Bug atascado, 2 Major que el modelo dejo y la clase de 31 campos); R18 (sin unidades JPA en ninguno de los dos; los dos FALTA de siempre, ya explicados en R6); en Sonar, el analisis del push: 12 Bug Major (campos que solo se usan como locales y un indice fijo), 3 Critical de complejidad, 20 Major, 0 Vulnerability; R17 (Quality falla por el quality gate de Sonar del push de las 23:42, sin excepcion; build y 185 tests bien); R16 (el log de Quality guardado; la referencia pasa Quality en development); el texto de las dos PR puesto con gh (R15 y C10); los textos de las dos PR (R14 y C9); los ID de CI del migrado como la referencia (R12, un commit; el configmap ya los tenia) y su push (R13); el trabajo del batch (R4 y R6: la logica esta); la prueba ve el trabajo (R9: 27 casos del original con envios); la Java del despliegue y .github (R5); el properties.env del migrado como la referencia (R10, un commit); la base de Batch en pre, pro y cert como la referencia (R11); los nombres entre configmap y migrado (R8); el push del configmap (C7); -Sonar, S3749, la prueba completa (0 distintos), el cierre y el 56.
 
 == REPO DEL MIGRADO ==
@@ -1116,7 +1116,7 @@ try {
   $b = @(Pon $b 'no engancha failsafe' '- mvn verify: 219 tests en verde. El pom no engancha failsafe (pom.xml:220-257): ni mvn verify ni la CI corren los *IT; lanzados aparte, 9 tests en verde. Queda por decidir si se engancha.' 'Pruebas' 'Pruebas')
   $b = @(Pon $b 'Mutantes del test de arranque' '- Mutantes del test de arranque: con el main en modo web el test falla (bien); con @Component en los listeners propios, tambien (bien); quitar el @Primary del DataSource no aplica: el DataSource principal sale de las dependencias.' 'Pruebas' 'Pruebas')
   $b = @(Pon $b 'snappy-java llega' '- trivy: snappy-java llega en 1.1.10.9 (las 2 CVE HIGH son de la 1.1.10.7).' 'Pruebas' 'Pruebas')
-  $b = @(Pon $b 'Perfil por defecto local' '- Perfil por defecto local (config/application.yml:1, spring.profiles.active), igual que la referencia. Cada job se elige por su perfil: cada ejecucion lleva SPRING_PROFILES_ACTIVE=<entorno>,<perfil del job>, que sustituye a local.' 'Abierto' 'Abierto tras la revision final')
+  $b = @(Pon $b 'Perfil por defecto local' '- Perfil por defecto local (config/application.yml:1, spring.profiles.active), igual que la referencia. Cada job se elige por su perfil: cada ejecucion lleva SPRING_PROFILES_ACTIVE=(entorno),(perfil del job), que sustituye a local.' 'Abierto' 'Abierto tras la revision final')
   $b = @(Pon $b 'Rutas de informes y logs' '- Rutas de informes y logs: los informes van a la ruta del SFTP del configmap (batch.report.folder = batch.sftp.report-path; sin ella el job falla con batch.report.folder is not configured) y los logs a batch.sftp.log-path, que tiene defecto. El original usaba carpetas locales.' 'Abierto' 'Abierto tras la revision final')
   $b = @(Pon $b 'Limpieza para despues' '- Limpieza para despues, sin efecto en pre: batch.local.file-folder (application.properties:57) no lo lee nadie, y batch.local.log-folder (:56) el codigo lo lee como propiedad del sistema (la clase de sesion de log, linea 235), no del properties.' 'Abierto' 'Abierto tras la revision final')
   if (($b -join "`n") -ceq $antes) { 'Nada que cambiar' } else {
@@ -1252,6 +1252,168 @@ $global:LASTEXITCODE = 0
 }
 ---
 Al acabar: la foto (dos si no cabe). Las cuatro partes: el final de R39, las lineas de profiles, las carpetas con sus usos y las claves sasl o jaas.
+
+R65. Los argumentos para arrancar el jar real sin salir de la maquina (Copilot en rescate; unos 10 min; no cambia el repo: solo escribe R65-args.txt en los resultados). Los usa R66, que arranca el jar de verdad de f9b5ec1 antes de juntar la PR 7 (lo pide el organizador: hecho solo vale con el jar arrancado de verdad).
+Donde: Copilot, ventana NUEVA, en la carpeta de rescate. Despues de R16; nunca a la vez que otro mvn.
+---
+En este repo (la carpeta de rescate), en su rama de ahora; no cambies de rama. No cambies ningun fichero de este repo, del original, de la referencia (<carpeta de la referencia>) ni del configmap (<carpeta del configmap>). Sin commits y sin push. No escribas contrasenas. Cita fichero:linea de todo. Si algun fichero de instrucciones de fuera de este repo no se puede leer, sigue sin el y dilo al final: no pares por eso.
+Para que es: un script (R66) va a arrancar el jar de verdad del commit f9b5ec1, sin IA: mvn package sin tests y java con el lanzador de Spring Boot (PropertiesLauncher) y el H2 del pom anadido con loader.path. Lo arranca una vez por perfil de job, con --spring.profiles.active=(perfil), --spring.batch.job.enabled=false y --management.server.port=0, y lo da por bueno si sale la linea Started de la clase de arranque, sin trazas, y acaba solo con el codigo que tu esperas (punto 5). Esos tres los pone el script: no los escribas tu. Tiene que arrancar sin salir de la maquina. Tu escribes el resto de argumentos.
+1. git log -1 --format=%h tiene que dar f9b5ec1 y git status -sb sin cambios. Si no, para y dilo.
+2. Lee la clase main, src/main/resources (properties y yml: el general y los de cada perfil) y el test que arranca el contexto como el main por perfil de job (RuntimeStartupContextTest o el que haga eso). Ese test ya arranca con bases en memoria y localhost: parte de sus propiedades.
+3. Escribe el fichero R65-args.txt en la misma carpeta que el fichero de este texto, en ASCII, con:
+   - una linea PERFILES=perfil1,perfil2 con los perfiles de job que prueba el test de arranque (como en el pod, pero sin el perfil de entorno);
+   - una linea ESPERADO=n con el codigo de salida sin job (punto 5);
+   - una linea por argumento, --clave=valor, sin comillas y sin espacios en el valor;
+   - encima de cada argumento, una linea que empiece por # con el motivo y fichero:linea.
+4. Reglas de los valores:
+   - Cada DataSource (el de Spring Batch y los de negocio): url jdbc:h2:mem:(nombre);DB_CLOSE_DELAY=-1 (con MODE si el test lo usa), usuario sa y contrasena vacia; y el driver org.h2.Driver si la configuracion lo pide.
+   - Correo, SFTP y URL HTTP: a localhost o 127.0.0.1, con un puerto en el que no escuche nadie. Ningun host de verdad.
+   - Toda clave del jar (properties o yml, general o del perfil) cuyo valor o valor por defecto lleve un host que no sea localhost: sobrescribela aqui con su nombre completo, aunque no haga falta para arrancar. El script para si queda alguna.
+   - Toda clave sin valor que el arranque necesite (la que da el configmap en el pod): un valor de prueba. Ningun valor del configmap, de cert, de pre ni de pro: el script los compara y para si coincide alguno.
+   - Carpetas: una ruta de prueba dentro de la carpeta temporal del sistema.
+   - La conexion segura de los logs de la plataforma (protocolo, mecanismo, jaas): como en el test de arranque. Si el test la apaga, apagala igual y dilo.
+5. El codigo de salida sin job: que hace el main cuando no se lanza ningun job (fichero:linea; el migrado sale con el estado del job, asi que puede no ser 0) y con que codigo sale. Escribelo en la linea ESPERADO=n, con una linea # encima con el motivo y fichero:linea. R66 lo compara con el codigo que salga.
+Comprobacion final: el contenido de R65-args.txt (sin contrasenas); una tabla clave | de donde sale en el jar (fichero:linea) | valor de prueba | por que; las claves con host de fuera que sobrescribes; lo que hace el main sin job y el codigo ESPERADO, con fichero:linea; git status -sb sin cambios.
+Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
+---
+Al acabar: la foto de la comprobacion final. Despues, R66.
+
+R66. El arranque real del jar de f9b5ec1, antes de juntar la PR 7 (script, sin IA; unos 10 min; clona f9b5ec1 de rescate en una copia que se borra; rescate no cambia; nunca a la vez que otro mvn). mvn package sin tests y, por cada perfil de R65, java con el jar de verdad, el H2 del pom, sin job y con un tope de 2 min por perfil. Antes comprueba R65-args.txt: solo H2 en memoria y localhost, ningun valor del configmap, y que se sobrescriben todos los hosts de fuera que trae el jar. Pasa si sale la linea Started de la clase de arranque (Start-Class), sin trazas, el proceso acaba solo antes del tope y sale con el codigo ESPERADO de R65 (sin job, el migrado sale con el estado del job: no tiene por que ser 0).
+Donde: PowerShell, en la carpeta java-scripts. Despues de R65.
+---
+& {
+  $ErrorActionPreference = 'Continue'
+  $rescate = '<carpeta de rescate>'
+  $configmap = '<carpeta del configmap>'
+  $sha = 'f9b5ec1'
+  $tope = 120
+  $logs = Join-Path (Get-Location).Path 'resultados\B1-ls'
+  $fargs = Join-Path $logs 'R65-args.txt'
+  $oculta = { param([string]$t) $t -replace '(?i)((password|passwd|pwd|secret|token|jaas[\w.-]*)\s*[:=]\s*)\S+', '$1(oculto)' }
+  $corta = { param([string]$t, [int]$n) $t = (& $oculta $t).TrimEnd(); if ($t.Length -gt $n) { $t = $t.Substring(0, $n) + '..' }; '  ' + $t }
+  $local = '^(?i)(localhost|127\.0\.0\.1|\[?::1\]?)$'
+  $hosts = { param([string]$t)
+    $h = @()
+    foreach ($m in [regex]::Matches($t, '(?i)[a-z][a-z0-9+.-]*://(?:[^\s/@]*@)?([a-z0-9_.-]+)')) { $h += $m.Groups[1].Value }
+    foreach ($m in [regex]::Matches($t, '(?i)(?<![\w.-])([a-z0-9-]+(?:\.[a-z0-9-]+)+):\d{2,5}\b')) { $h += $m.Groups[1].Value }
+    if ($t -match '(?i)^\s*[\w.\[\]-]*host\s*[:=]\s*(\S+)') { $v = ($Matches[1] -replace '\$\{[^:}]*:?', '') -replace '\}', ''; if ($v -match '^[a-z0-9-]+(\.[a-z0-9-]+)+$') { $h += $v } }
+    @($h | Where-Object { $_ -and $_ -notmatch $local } | Select-Object -Unique)
+  }
+  foreach ($o in 'mvn', 'java', 'git') { if (-not (Get-Command $o -ErrorAction SilentlyContinue)) { throw ('Para: falta ' + $o) } }
+  if (-not (Test-Path -LiteralPath $fargs)) { throw 'Para: falta resultados\B1-ls\R65-args.txt. Lanza antes R65.' }
+  & git -C $rescate cat-file -e ($sha + '^{commit}') 2>&1 | Out-Null; if ($LASTEXITCODE -ne 0) { throw ('Para: no encuentro el commit ' + $sha + ' en rescate.') }
+  $perfiles = @(); $extra = @(); $malas = @(); $n = 0; $esperado = $null
+  foreach ($l in [IO.File]::ReadAllLines($fargs)) {
+    $n++; $t = $l.Trim()
+    if (-not $t -or $t.StartsWith('#')) { continue }
+    if ($t -match '^PERFILES=([\w.,-]+)$') { $perfiles = @($Matches[1].Split(',') | Where-Object { $_ }); continue }
+    if ($t -match '^ESPERADO=(\d+)$') { $esperado = [int]$Matches[1]; continue }
+    if ($t -match '^--([A-Za-z][\w.\[\]-]*)=(\S*)$') { $extra += [pscustomobject]@{ k = $Matches[1]; v = $Matches[2] }; continue }
+    $malas += ('R65-args.txt:' + $n + ' no es PERFILES= ni --clave=valor: ' + (& $oculta $t))
+  }
+  if ($perfiles.Count -eq 0) { $malas += 'R65-args.txt no tiene la linea PERFILES=' }
+  if ($null -eq $esperado) { $malas += 'R65-args.txt no tiene la linea ESPERADO=' }
+  $cmv = @()
+  foreach ($f in @(Get-ChildItem -LiteralPath (Join-Path $configmap 'config') -Recurse -File -ErrorAction SilentlyContinue | Where-Object { $_.Name -match 'variables' })) {
+    foreach ($l in [IO.File]::ReadAllLines($f.FullName)) { if ($l -match '^\s*[\w.-]+\s*[:=]\s*[''"]?([^''"#]+?)[''"]?\s*$') { $v = $Matches[1].Trim(); if ($v.Length -ge 8 -and $v -notmatch '^(?i)(true|false|\d+|localhost\S*)$') { $cmv += $v } } }
+  }
+  if ($cmv.Count -eq 0) { throw 'Para: no leo valores del configmap (config\<entorno>\*variables*). ' }
+  foreach ($x in $extra) {
+    if ($x.k -match '^(?i)(spring\.batch\.job\.enabled|spring\.profiles\.active|management\.server\.port)$') { $malas += ('--' + $x.k + ' lo pone el script') }
+    if ($x.v -match '(?i)^jdbc:' -and $x.v -notmatch '(?i)^jdbc:h2:mem:') { $malas += ('--' + $x.k + ' no es una base H2 en memoria') }
+    $h = @(& $hosts ($x.k + '=' + $x.v)); if ($h.Count) { $malas += ('--' + $x.k + ' lleva un host de fuera: ' + ($h -join ', ')) }
+    foreach ($v in $cmv) { if ($x.v.Contains($v)) { $malas += ('--' + $x.k + ' lleva un valor del configmap'); break } }
+  }
+  if ($malas.Count) { $malas | ForEach-Object { & $corta $_ 170 }; throw 'Para: R65-args.txt no vale (lineas de arriba). Mandame la foto.' }
+  $base = Join-Path (Split-Path -Parent $rescate) ((Split-Path -Leaf $rescate) + '-r66')
+  $marca = Join-Path $base 'copia-de-R66.txt'
+  if (Test-Path -LiteralPath $base) {
+    if (-not (Test-Path -LiteralPath $marca)) { throw ('Para: ya existe ' + $base + ' y no es de R66: mira que es.') }
+    Remove-Item -LiteralPath $base -Recurse -Force -ErrorAction Stop
+  }
+  New-Item -ItemType Directory -Path $base -ErrorAction Stop | Out-Null
+  Set-Content -LiteralPath $marca -Value 'R66' -ErrorAction Stop
+  $copia = Join-Path $base 'repo'
+  $utf8 = New-Object System.Text.UTF8Encoding($false)
+  $fallos = @()
+  try {
+    & git clone -q --no-checkout $rescate $copia 2>&1 | Out-Null; if ($LASTEXITCODE -ne 0) { throw 'git fallo' }
+    & git -C $copia checkout -q $sha 2>&1 | Out-Null; if ($LASTEXITCODE -ne 0) { throw 'git fallo' }
+    $head = "$(& git -C $copia rev-parse HEAD)".Trim(); if ($LASTEXITCODE -ne 0) { throw 'git fallo' }
+    if ($head -notlike ($sha + '*')) { throw ('Para: la copia esta en ' + $head + ', no en ' + $sha + '.') }
+    Remove-Item -LiteralPath (Join-Path $copia '.git') -Recurse -Force -ErrorAction Stop
+    '== Commit probado: ' + $head.Substring(0, 7) + ' | ' + "$(& java -version 2>&1 | Select-Object -First 1)".Trim()
+    $pom = Join-Path $copia 'pom.xml'
+    $ini = Get-Date
+    $out = @(& mvn -B -f $pom package '-DskipTests' 2>&1 | ForEach-Object { "$_" }); $rc = $LASTEXITCODE
+    if (Test-Path -LiteralPath $logs) { [IO.File]::WriteAllLines((Join-Path $logs 'R66-mvn.txt'), [string[]]@($out | ForEach-Object { & $oculta $_ }), $utf8) }
+    if ($rc -ne 0) { $out | Where-Object { $_ -match '\[ERROR\]' } | Select-Object -First 8 | ForEach-Object { & $corta $_ 170 }; throw 'Para: mvn package fallo (lineas de arriba; log en R66-mvn.txt).' }
+    '== mvn package sin tests: bien [' + [int]((Get-Date) - $ini).TotalMinutes + ' min]'
+    Add-Type -AssemblyName System.IO.Compression.FileSystem
+    $jar = $null; $lanzador = $null; $h2dentro = $false; $cfg = @(); $clase = $null
+    foreach ($f in @(Get-ChildItem -LiteralPath (Join-Path $copia 'target') -Filter '*.jar' -File | Where-Object { $_.Name -notmatch '(?i)-(plain|sources|javadoc|tests)\.jar$' })) {
+      $z = [IO.Compression.ZipFile]::OpenRead($f.FullName)
+      try {
+        $nom = @($z.Entries | ForEach-Object { $_.FullName })
+        if (-not @($nom -like 'BOOT-INF/*').Count) { continue }
+        $jar = $f.FullName
+        if ($nom -contains 'org/springframework/boot/loader/launch/PropertiesLauncher.class') { $lanzador = 'org.springframework.boot.loader.launch.PropertiesLauncher' } elseif ($nom -contains 'org/springframework/boot/loader/PropertiesLauncher.class') { $lanzador = 'org.springframework.boot.loader.PropertiesLauncher' }
+        $h2dentro = (@($nom -match '^BOOT-INF/lib/h2-[\d.]+\.jar$').Count -gt 0)
+        $e = $z.GetEntry('META-INF/MANIFEST.MF'); if ($e) { $sr = New-Object IO.StreamReader($e.Open()); if ($sr.ReadToEnd() -match '(?m)^Start-Class:\s*(\S+)') { $clase = $Matches[1].Split('.')[-1] }; $sr.Dispose() }
+        foreach ($e in @($z.Entries | Where-Object { $_.FullName -match '^BOOT-INF/classes/application(-[\w.-]+)?\.(properties|ya?ml)$' })) {
+          $p = ''; if ($e.Name -match '^application-([\w.-]+)\.') { $p = $Matches[1] }
+          if ($p -and $perfiles -notcontains $p) { continue }
+          $sr = New-Object IO.StreamReader($e.Open()); $txt = $sr.ReadToEnd(); $sr.Dispose()
+          $k = 0; foreach ($l in ($txt -split "`r?`n")) { $k++; if ($l -match '^\s*#') { continue }; $h = @(& $hosts $l); if ($h.Count -and $l -match '^\s*([\w.\[\]-]+)\s*[:=]') { $cfg += [pscustomobject]@{ k = $Matches[1]; d = ($e.Name + ':' + $k + ' ' + $Matches[1] + ' (' + ($h -join ', ') + ')') } } }
+        }
+      } finally { $z.Dispose() }
+      break
+    }
+    if (-not $jar) { throw 'Para: en target no hay un jar de Spring Boot (con BOOT-INF).' }
+    if (-not $lanzador -or -not $clase) { throw 'Para: el jar no trae PropertiesLauncher o Start-Class.' }
+    $sin = @($cfg | Where-Object { $k = $_.k; -not @($extra | Where-Object { $_.k -eq $k -or $_.k.EndsWith('.' + $k) }).Count })
+    if ($sin.Count) { $sin | ForEach-Object { & $corta ('sin sobrescribir: ' + $_.d) 170 }; throw 'Para: el jar trae hosts de fuera que R65-args.txt no sobrescribe (lineas de arriba).' }
+    $h2 = ''
+    if (-not $h2dentro) {
+      $cp = Join-Path $base 'h2.txt'
+      & mvn -B -q -f $pom dependency:build-classpath '-Dmdep.includeScope=test' '-Dmdep.includeArtifactIds=h2' "-Dmdep.outputFile=$cp" 2>&1 | Out-Null
+      if (Test-Path -LiteralPath $cp) { $h2 = ([IO.File]::ReadAllText($cp)).Trim() }
+      if (-not $h2 -or -not (Test-Path -LiteralPath $h2)) { throw 'Para: no encuentro el jar de H2 del pom (ni en test).' }
+    }
+    '== Jar: ' + (Split-Path -Leaf $jar) + ' | H2: ' + $(if ($h2dentro) { 'dentro del jar' } else { Split-Path -Leaf $h2 }) + ' | ' + $extra.Count + ' args de R65 | ' + $cfg.Count + ' hosts de fuera del jar, sobrescritos'
+    foreach ($p in $perfiles) {
+      $so = Join-Path $base ('salida-' + $p + '.txt'); $se = Join-Path $base ('error-' + $p + '.txt')
+      $a = @(); if ($h2) { $a += ('-Dloader.path=' + $h2) }
+      $a += @('-cp', $jar, $lanzador, ('--spring.profiles.active=' + $p), '--spring.batch.job.enabled=false', '--management.server.port=0')
+      foreach ($x in $extra) { $a += ('--' + $x.k + '=' + $x.v) }
+      $ini = Get-Date
+      $pr = Start-Process -FilePath 'java' -ArgumentList @($a | ForEach-Object { '"' + $_ + '"' }) -WorkingDirectory $base -RedirectStandardOutput $so -RedirectStandardError $se -NoNewWindow -PassThru
+      $null = $pr.Handle
+      $acabo = $pr.WaitForExit($tope * 1000)
+      if (-not $acabo) { try { $pr.Kill() } catch { }; $null = $pr.WaitForExit(10000) }
+      $lin = @(); foreach ($f in $so, $se) { if (Test-Path -LiteralPath $f) { $lin += @([IO.File]::ReadAllLines($f)) } }
+      if (Test-Path -LiteralPath $logs) { [IO.File]::WriteAllLines((Join-Path $logs ('R66-' + $p + '.txt')), [string[]]@($lin | ForEach-Object { & $oculta $_ }), $utf8) }
+      $st = @($lin | Where-Object { $_ -match ('Started ' + $clase + ' in [\d.,]+ seconds') } | Select-Object -First 1)
+      $tr = @($lin | Where-Object { $_ -match '^\s+at \S|Caused by|APPLICATION FAILED TO START' }).Count
+      $seg = [int]((Get-Date) - $ini).TotalSeconds
+      if (-not $acabo) { $r = 'NO ACABA: parado a los ' + $tope + ' s' } elseif ($st.Count -and -not $tr -and $pr.ExitCode -eq $esperado) { $r = 'ARRANCA' } else { $r = 'NO ARRANCA' }
+      '== Perfil ' + $p + ': ' + $r + ' | codigo ' + $(if ($acabo) { $pr.ExitCode } else { '-' }) + ' (esperado ' + $esperado + ') | trazas: ' + $tr + ' [' + $seg + ' s]'
+      if ($st.Count) { & $corta ($st[0] -replace '^.*(Started )', '$1') 170 } else { '  (no sale la linea Started de ' + $clase + ')' }
+      if ($r -ne 'ARRANCA') {
+        $fallos += $p
+        $lin | Where-Object { $_ -match 'APPLICATION FAILED|Description:|Reason:|Caused by|Exception:' } | Select-Object -First 6 | ForEach-Object { & $corta $_ 170 }
+      }
+    }
+  } finally {
+    Remove-Item -LiteralPath $base -Recurse -Force -ErrorAction SilentlyContinue
+    if (Test-Path -LiteralPath $base) { '  Aviso: borra a mano ' + $base }
+  }
+  if ($fallos.Count) { throw ('Para: el jar de ' + $sha + ' no arranca con: ' + ($fallos -join ', ') + '. No se junta la PR 7: mandame la foto (logs en R66-<perfil>.txt).') }
+  '== Resultado: ' + $sha + ' ARRANCA con los ' + $perfiles.Count + ' perfiles (Started de ' + $clase + ', sin trazas, codigo ' + $esperado + ' = esperado). Se junta la PR 7 con R16 en verde.'
+  $global:LASTEXITCODE = 0
+}
+---
+Al acabar: la foto con el commit probado y, por cada perfil, la linea Started, el codigo (y el esperado) y las trazas. Si no arranca, la foto: el arreglo va en rescate con un test en rojo.
 
 == CONFIGMAP ==
 C13. La variable nueva del SFTP a true en el configmap, en cada entorno que ya tiene variables del SFTP (cert, pre y pro), como la referencia (puede ir a la vez que R38). Un commit en la rama de la PR 1, sin push.
@@ -1497,7 +1659,7 @@ $global:LASTEXITCODE = 0
 Al acabar: la foto. Tiene que decir "Texto puesto en la PR" y la lista de checks. Abre la PR en el navegador y mira que el texto se ve bien.
 
 BATCH 2 (cl)
-AHORA: git pull y, en una linea que para si un paso falla: .\paso.ps1 2 R4; if ($LASTEXITCODE -eq 0) { .\paso.ps1 2 R6 }; if ($LASTEXITCODE -eq 0) { .\paso.ps1 2 R42 }; if ($LASTEXITCODE -eq 0) { .\paso.ps1 2 R7 }  (unas 2 h; R42 ya para la linea si mvn falla). Despues, las fotos de los cuatro finales. R8 (el push) solo con R7 en LISTO PARA PUSH y R42 en verde; despues, R38.
+AHORA: git pull y, en una linea que para si un paso falla: .\paso.ps1 2 R4; if ($LASTEXITCODE -eq 0) { .\paso.ps1 2 R6 }; if ($LASTEXITCODE -eq 0) { .\paso.ps1 2 R42 }; if ($LASTEXITCODE -eq 0) { .\paso.ps1 2 R7 }  (unas 2 h; R42 ya para la linea si mvn falla). Despues, las fotos de los cuatro finales. R8 (el push) solo con R7 en LISTO PARA PUSH y R42 en verde; despues, R38. Antes de juntar la PR (no antes del push): R47 y, si dice LANZAR, R48 (el jar de verdad).
 Hecho: -Sonar (404 resueltas); la Vulnerability del constructor; los dos Bug de recursos (220 tests en verde); el parent ya es el de la referencia; el 66 (0 PENDIENTE); PasoCarpetas; la prueba completa (25 de 25 iguales); R17 (24 casos del original con envios: la prueba ve el trabajo); R12 y R18 (falta la unidad JPA de cada base de negocio: R19); R19 (b95a90d: una unidad JPA por base y la de Spring Batch @Primary; test en rojo y en verde; 223 tests); R21 (lectores JDBC a la base de festivos como en el original, dialecto de z/OS; 224 tests); C5 (claves de las dos bases; falta el nombre de un Secret: C6); R23 (el arnes del migrado con las dos bases de negocio); R6 el cierre (25 de 25 iguales, cobertura 87,1 %, 22 commits juntados); C6 (Secret de la base de festivos; PENDIENTE: pre 0, cert 1, pro 0); R10 (technologyVersion 17 y la imagen fijada: R11); R13 (un commit de paridad: R14); R15; R11 (commit aparte); R14 (5 diferencias con el original: R25); R25 (commit en rescate); C2 (un commit encima de origin/main, sin .github); R24 (ID de la referencia en el CD del migrado); R10 y R15 (como la referencia); R6 cierre 5 (25 de 25 iguales con el job de produccion, cobertura 87,3 %); R26 (el configmap IGUAL que los de los otros batch, tambien la Java de la CI); R7 el 56 (las bases de negocio sin puente desde el configmap: R27; el README del configmap con otro fin de linea: C7); R27 (commit en rescate); C7 (README como en git); C2 otra vez (un commit, sin .github); C3 (push del configmap); R28 (dos commits en rescate: el SFTP con claves desconocidas sin fichero de hosts y el bloque de logs de la plataforma como la referencia; en cert faltan cuatro variables de logs: C8); R4 la prueba 5 (25 de 25 iguales; caso-22 FAILED en los dos lados, como antes; 58 min); R31 (R29 no llego a lanzarse; rescate limpio, el ultimo commit es el de R28); R29 (fix(salida): 0 solo con COMPLETED, como la referencia; cambia src/main; 239 tests); R30 (solo un test: el contexto arranca como el main, sin el arnes; los listeners y los tres DataSource arrancan; el jar no se lanzo, H2 solo esta en test; 240 tests); C8 (las cuatro variables de logs en cert, de la referencia; el servidor de logs de cert no es el de la referencia; PENDIENTE: pre 0, pro 0, cert 1); R4 prueba 6 (25 de 25; 77 min); R6 cierre 6 (5 commits juntados; cobertura 88,8 %; 13 avisos Javadoc; configmap: 1 PENDIENTE, 10 secretos por pedir, 61 avisos de inventario); C4 (push del configmap con C8; la PR del configmap es la 1); R32 (el CD pone el perfil de cada entorno, como la referencia: bien); R33 (sin mutante bien; a bien: falla en el post-procesador de step de la plataforma, asi que el test carga su autoconfiguracion; b MAL: R35); C4 tras el cierre 6: el configmap no tenia nada que subir; R35 (el test usa la construccion del main; con SERVLET falla al arrancar; 240 tests; quito del test los argumentos que no hacian falta); C9 (32 lineas, tabla de 10 Secret); R4 prueba 7 (25 de 25; 65 min); R6 cierre 7 (junta el commit de R35; cobertura 88,9 %; 13 avisos Javadoc; configmap igual: 1 PENDIENTE, 10 secretos, 61 avisos); R7 (NO: cert sin topics de logs, C11; la URL de cert es PENDIENTE, va a la PR; hibernate.legacy_limit_handler, R40; inventario de pre y pro igual que el migrado; salida y arranque bien); R37 (puerto 0 e interruptores de pre: el test falla porque el bean del job lista el SFTP al crearse, R39); R33 (sin mutante MAL por eso; a y b bien); C10; R40 (la clave de Hibernate no cambia nada: nadie pagina con Hibernate y Hibernate 6 no la tiene; va a la PR con R34); C11 y R41 (los 4 topics de cert como la referencia, solo en el fichero de variables de entorno; el perfil del CD igual que la referencia); R39 (el test de arranque contra un servidor SFTP local, 240 tests, solo src/test; el original tambien lee los ficheros al crear el job); R33 (sin mutante, a y b bien); gh pr edit 1 en el configmap y su push con C11; cierre 8 (2 commits de src/test juntados, cobertura 89,1 %, 35 incidencias, 13 avisos de Javadoc); R8 (el push del migrado, 34 commits; el configmap sin nada que subir); R34 (24 lineas); R42 (mvn verify en verde: 240 tests, 14 min, sin fallos de logs); R7 otra vez (NO solo por cosas de cert y de plataforma: la URL de cert, el vinculo del Secret de la mensajeria y la direccion de logs de cert); C10 y gh pr edit (la PR del migrado ya lleva el texto de R34); R38 (Security en verde; solo falla Quality, Maven build and Sonar scan; R38 no saco el motivo por un fallo suyo en Windows PowerShell 5.1, ya arreglado); el motivo de Quality: falla la puerta de Sonar (en codigo nuevo, 2 bugs, 1 vulnerabilidad y 120 majors); R9 (94 resueltas en 147 min, tests en verde; los 2 Bug resueltos; quedan 1 Vulnerability, que va a R45, y 25 Major) y R44 (120 incidencias, todas con fichero de este batch); R7 otra vez (NO solo por la clave de Hibernate, ya decidida en R40; lo demas va a la PR); la puerta de Sonar: una sola condicion, Reliability Rating peor que A en el codigo entero; R45 (el campo del listener, asignado en el constructor; 240 tests antes y despues, en verde; sin cambiar lo que hace); R4 (25 de 25 iguales) y R6 (junta los 9 commits de Sonar y R45; cobertura 88,9 %); R42 en verde sobre el HEAD juntado (240 tests, 0 fallos); R7 con el veredicto primero (NO solo por el SQL por consola de la unidad de correo; lo demas, a la PR); R46 (el original pasa el SQL por consola a las dos unidades: test en rojo y la unidad de correo como el original; 241 tests en verde).
 
 == REPO DEL MIGRADO ==
@@ -1968,7 +2130,7 @@ Contexto: ni mvn test ni la prueba local arrancan la aplicacion como el pod, por
    c. hay varios DataSource (el de Spring Batch y los de las dos bases de negocio): mira cual es @Primary y si alguna configuracion pide EntityManagerFactoryBuilder o algo que Boot solo crea con un DataSource @Primary.
 2. Primero un test en rojo que arranque el contexto como lo hace el main (la misma clase y la misma configuracion de SpringApplication), sin el perfil ni las exclusiones del arnes ni de los demas tests, y sin lanzar el job. Las claves env.* que pide el configmap, con valores de prueba (bases en memoria). Si el test ya pasa sin cambiar nada, dilo: no hay que arreglar nada.
 3. Si falla, arreglalo como la referencia, sin cambiar lo que hacen los jobs, y el test en verde.
-4. El jar de verdad (mvn package sin tests y java -jar), solo si puedes garantizar todo esto: con --spring.batch.job.enabled=false; las tres bases en H2 en memoria; el correo, el SFTP y las URL HTTP apuntando a localhost; ningun valor de pre, cert, pro ni del configmap; y un tope de 2 minutos (pasado ese tiempo, paralo). Sin el perfil local, el correo esta encendido y las URL pueden ser de verdad. Si no puedes garantizarlo, no lo lances: basta el test del punto 2, y dime por que.
+4. El jar de verdad (mvn package sin tests y java -jar), solo si puedes asegurar todo esto: con --spring.batch.job.enabled=false; las tres bases en H2 en memoria; el correo, el SFTP y las URL HTTP apuntando a localhost; ningun valor de pre, cert, pro ni del configmap; y un tope de 2 minutos (pasado ese tiempo, paralo). Sin el perfil local, el correo esta encendido y las URL pueden ser de verdad. Si no puedes asegurarlo, no lo lances: basta el test del punto 2, y dime por que.
 5. mvn test en verde. Si cambiaste src/main, un commit "fix(arranque): el jar arranca como la referencia". Si solo anadiste el test, un commit "test(arranque): el contexto arranca como el main".
 Comprobacion final: una tabla punto (a, b, c, jar) | referencia fichero:linea | migrado antes fichero:linea | arreglo fichero:linea o "ya estaba" | test y resultado; si el test estuvo en rojo antes del arreglo (si/no, con el error); el numero de tests de mvn test; si el commit cambia src/main (si/no); git status limpio y git log --oneline -3.
 Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
@@ -2466,6 +2628,132 @@ Comprobacion final: una tabla unidad | en el original (fichero:linea) | en el mi
 Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
 ---
 Al acabar: la foto de la tabla. Si hay commit: R4, R6, R42 y R7 en una linea, y despues R8. Si no hay commit: R7 otra vez, con esto como decidido.
+
+R47. Lo que necesita el arranque del jar real (R48): el properties de prueba, las conexiones que pueden salir y el codigo esperado sin job (el organizador, 04-12; Copilot en el migrado; no hace commits; unos 20 min; despues de R8, sobre el commit subido; antes de juntar la PR).
+Donde: Copilot, ventana NUEVA, en la carpeta del migrado.
+---
+No hagas commits, push ni cambios en src, pom.xml ni ningun fichero del repo. Solo puedes escribir en target (lo borra mvn clean) y en un fichero: migracion-*\datos\arranque-jar.properties de esta carpeta. No escribas contrasenas ni valores de secretos. Cita fichero:linea de todo.
+Contexto: despues, R48 arranca el jar de verdad en una copia limpia: mvn package sin tests, y java con PropertiesLauncher, H2 por loader.path, --spring.batch.job.enabled=false y este properties con --spring.config.additional-location, con un tope de 2 minutos. Nada puede salir de la maquina.
+1. El codigo de salida del main cuando no corre ningun job (con --spring.batch.job.enabled=false), con fichero:linea de donde sale. Y la linea de log que dice que la aplicacion ha arrancado (en Spring Boot, "Started <clase> in N seconds"); si el formato de log de la plataforma la cambia, la equivalente, con fichero:linea.
+2. Lo que puede abrir una conexion de red: mvn -B -q dependency:copy-dependencies -DincludeScope=runtime -DoutputDirectory=target/deps-arranque y, en esos jars, las autoconfiguraciones que no son de org.springframework (META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports y META-INF/spring.factories), sobre todo las del starter de la plataforma. De cada una que pueda conectar (logs, mensajeria, HTTP, metricas, trazas, descubrimiento, configuracion remota): jar, clase, la clave que la apunta o la apaga y su valor por defecto. Y lo mismo de lo que enciende este repo (correo, SFTP, clientes HTTP, actuator, mensajeria).
+3. Escribe migracion-*\datos\arranque-jar.properties:
+   - los valores que usa el test de arranque (el que arranca el contexto como el main; fichero:linea), sin cambiarlos: las tres bases en H2 en memoria, y el SFTP, el correo y las URL HTTP en localhost;
+   - cada conexion del punto 2 apuntada a localhost o apagada;
+   - las credenciales vacias o de mentira (x), para que, si algo se escapa, no pueda entrar en ningun sitio; los correos, x@localhost;
+   - el perfil como en el test de arranque;
+   - ningun valor de pre, cert, pro ni del configmap.
+   Encima de cada clave, un comentario con donde se lee (fichero:linea). spring.batch.job.enabled=false no hace falta: lo pone R48.
+4. Comprobacion final: git status --short igual que al principio, y en el properties ninguna direccion que no sea localhost, 127.0.0.1 o H2 en memoria.
+5. La ultima linea, una de estas dos: LANZAR: codigo esperado N (fichero:linea); linea de arranque: <la del punto 1>. O: NO LANZAR: <lo que no se puede apuntar a localhost ni apagar>.
+Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
+---
+Al acabar: la foto del final. Si dice LANZAR, con el codigo esperado y la linea de arranque que tiene R48 arriba ($esperado y $arranque), R48. Si son otros, mandame la foto antes. Si dice NO LANZAR, no se lanza: la foto al organizador.
+
+R48. El jar de verdad sobre el commit subido, en una copia limpia (el organizador, 04-12; PowerShell; unos 5 a 10 min; despues de R8 y de R47 en LANZAR; antes de juntar la PR; nunca a la vez que R4, R6 ni R42). Crea la copia limpia en una ruta fija, la carpeta del migrado con -jar detras (un clon local en el commit subido), y la borra al acabar; no borra nada mas. El migrado no cambia. Pasa si sale que arranca el Start-Class del manifiesto, sale la linea de arranque, no sale APPLICATION FAILED TO START ni ninguna traza, el proceso acaba solo antes del tope y el codigo de salida es el esperado sin job.
+Donde: PowerShell, en la carpeta java-scripts.
+---
+& {
+  # R48 (el organizador, 04-12): el jar de verdad sobre el commit subido. Generico: B1, B3 y B5 lo copian cambiando estas lineas de arriba.
+  $ErrorActionPreference = 'Continue'
+  $mig = '<carpeta del migrado>'
+  $esperado = 1            # codigo de salida sin job, el que cita R47 (B2: el listener de job empieza en 1)
+  $arranque = 'Started \S+ in [\d.]+ seconds'   # la linea de arranque; si el log de la plataforma no la saca, la equivalente que cite R47
+  $tope = 120              # segundos; pasado el tope, lo paro
+  $logs = Join-Path (Get-Location).Path 'resultados\B2-cl'
+  $copia = $mig + '-jar'   # la ruta fija de la copia limpia: se borra al acabar, y no se borra nada mas
+  $marca = Join-Path $copia 'copia-de-R48.txt'
+  $props = @(Get-ChildItem -Path (Join-Path $mig 'migracion-*\datos\arranque-jar.properties') -File -ErrorAction SilentlyContinue)
+  if ($props.Count -ne 1) { throw ('Espero un arranque-jar.properties de R47 en migracion-*\datos y hay ' + $props.Count + '.') }
+  $props = $props[0].FullName
+  # Red de mas: en el properties, toda direccion tiene que ser localhost o 127.0.0.1.
+  $malas = @(Get-Content -LiteralPath $props | Where-Object { $_ -match '^\s*[^#!\s]' } | Where-Object {
+    $kv = $_ -split '\s*[=:]\s*', 2; $v = if ($kv.Count -gt 1) { $kv[1] } else { '' }
+    $hosts = @([regex]::Matches($v, '(?i)(?:://|@)([a-z0-9._-]+)') | ForEach-Object { $_.Groups[1].Value })
+    if ($kv[0] -match '(?i)(^|[._-])(host|server|servers|address|addresses|endpoint)$') { $hosts += @($v -split '[,;\s]+' | ForEach-Object { ($_ -replace '^[a-z0-9+.-]*://', '' -replace '^[^@/]*@', '' -replace '[:/].*$', '') }) }
+    @($hosts | Where-Object { $_ -and $_ -notmatch '^(localhost|127\.0\.0\.1)$' }).Count -gt 0
+  })
+  if ($malas.Count) { throw ('El properties tiene direcciones que no son locales; no lanzo: ' + ($malas -join ' | ')) }
+  # porcelain: no cambia con el idioma de git (en espanol, status -sb dice [adelante 1]).
+  $ab = @(git -C $mig status --porcelain=v2 --branch) | Where-Object { $_ -match '^# branch\.ab ' } | Select-Object -First 1
+  if ($LASTEXITCODE -ne 0) { throw 'git fallo' }
+  if ("$ab" -notmatch '^# branch\.ab \+0 -0$') { throw ('La rama del migrado no esta igual que la subida (' + $(if ($ab) { $ab } else { 'no tiene rama remota' }) + ').') }
+  $commit = (@(git -C $mig rev-parse HEAD) -join '').Trim()
+  '== El commit: ' + (@(git -C $mig log -1 --oneline) -join '')
+  if (Test-Path -LiteralPath $copia) {
+    if (-not (Test-Path -LiteralPath $marca)) { throw ('Ya existe ' + $copia + ' y no es de este paso: mira que es antes de seguir.') }
+    Remove-Item -LiteralPath $copia -Recurse -Force -ErrorAction Stop
+  }
+  New-Item -ItemType Directory -Path $copia -ErrorAction Stop | Out-Null
+  Set-Content -LiteralPath $marca -Value 'Copia de R48. Se borra al acabar.' -ErrorAction Stop
+  $res = 1; $p = $null
+  try {
+    $repo = Join-Path $copia 'repo'; $h2dir = Join-Path $copia 'h2'
+    # La copia limpia como B3 en R62: clon local y el commit subido; target y migracion-* no estan en git, asi que no vienen.
+    git clone --quiet --no-hardlinks $mig $repo; if ($LASTEXITCODE -ne 0) { throw 'git clone fallo' }
+    git -C $repo checkout --quiet --detach $commit; if ($LASTEXITCODE -ne 0) { throw 'git checkout fallo' }
+    $headCopia = (@(git -C $repo rev-parse HEAD) -join '').Trim()
+    if ($headCopia -ne $commit) { throw ('La copia no esta en el commit subido: ' + $headCopia) }
+    $pom = Join-Path $repo 'pom.xml'
+    $out = @(& mvn -B -q -f $pom '-DskipTests' package 2>&1 | ForEach-Object { "$_" })
+    if ($LASTEXITCODE -ne 0) { $out | Select-Object -Last 15; throw 'mvn package fallo' }
+    # H2 solo esta en test y no entra en el jar: va aparte, por loader.path.
+    $out = @(& mvn -B -q -f $pom dependency:copy-dependencies '-DincludeGroupIds=com.h2database' '-DincludeArtifactIds=h2' "-DoutputDirectory=$h2dir" 2>&1 | ForEach-Object { "$_" })
+    if ($LASTEXITCODE -ne 0) { $out | Select-Object -Last 15; throw 'mvn dependency:copy-dependencies fallo' }
+    $h2 = @(Get-ChildItem -LiteralPath $h2dir -Filter 'h2-*.jar' -File -ErrorAction SilentlyContinue)
+    if ($h2.Count -ne 1) { throw ('Espero un jar de H2 y hay ' + $h2.Count + ': H2 tiene que estar en el pom, aunque sea en test.') }
+    $jars = @(Get-ChildItem -LiteralPath (Join-Path $repo 'target') -Filter '*.jar' -File | Where-Object { $_.Name -notmatch '-(plain|sources|javadoc|tests)\.jar$' })
+    if ($jars.Count -ne 1) { throw ('Espero un jar en target y hay ' + $jars.Count + ': ' + (($jars | ForEach-Object { $_.Name }) -join ', ')) }
+    $jar = $jars[0].FullName
+    Add-Type -AssemblyName System.IO.Compression.FileSystem
+    $z = [IO.Compression.ZipFile]::OpenRead($jar)
+    try { $s = New-Object IO.StreamReader($z.GetEntry('META-INF/MANIFEST.MF').Open()); try { $mf = $s.ReadToEnd() } finally { $s.Dispose() } } finally { $z.Dispose() }
+    $mf = $mf -replace '\r?\n ', ''
+    $main = if ($mf -match '(?m)^Main-Class:\s*(\S+)') { $Matches[1] } else { '' }
+    $start = if ($mf -match '(?m)^Start-Class:\s*(\S+)') { $Matches[1] } else { '' }
+    if ($main -notmatch '\.JarLauncher$' -or -not $start) { throw ('El manifiesto no es de un jar de Spring Boot: Main-Class=' + $main + '; Start-Class=' + $start) }
+    # PropertiesLauncher va dentro del propio jar, en el paquete de su JarLauncher (Boot 3.2 lo movio a ...loader.launch).
+    $lanzador = $main -replace 'JarLauncher$', 'PropertiesLauncher'
+    $simple = $start.Substring($start.LastIndexOf('.') + 1)
+    '== Jar: ' + $jars[0].Name + '; Start-Class: ' + $start + '; H2: ' + $h2[0].Name
+    '== ' + (@(& java -version 2>&1 | ForEach-Object { "$_" }) | Select-Object -First 1)
+    $so = Join-Path $copia 'salida.txt'; $se = Join-Path $copia 'errores.txt'
+    # El proxy SOCKS a un puerto cerrado es red de mas para los sockets clasicos; no cubre NIO: no cuenta como proteccion.
+    $a = @("-Dloader.path=$($h2[0].FullName)", "-Dloader.main=$start", '-DsocksProxyHost=127.0.0.1', '-DsocksProxyPort=9', '-cp', $jar, $lanzador,
+      ('--spring.config.additional-location=file:' + ($props -replace '\\', '/')), '--spring.batch.job.enabled=false')
+    $p = Start-Process -FilePath 'java' -ArgumentList (($a | ForEach-Object { '"' + $_ + '"' }) -join ' ') -WorkingDirectory $copia -NoNewWindow -PassThru -RedirectStandardOutput $so -RedirectStandardError $se
+    $null = $p.Handle
+    $acabo = $p.WaitForExit($tope * 1000)
+    if (-not $acabo) { Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue; $p.WaitForExit() }
+    $codigo = $p.ExitCode
+    $sal = @(Get-Content -LiteralPath $so) + @(Get-Content -LiteralPath $se)
+    if (Test-Path -LiteralPath $logs) { [IO.File]::WriteAllLines((Join-Path $logs 'R48-salida-del-jar.txt'), [string[]]$sal, (New-Object System.Text.UTF8Encoding($false))); '== Salida entera: resultados\B2-cl\R48-salida-del-jar.txt' }
+    $empieza = @($sal | Where-Object { $_ -match ('Starting ' + [regex]::Escape($simple) + '\b') }) | Select-Object -First 1
+    $arranco = @($sal | Where-Object { $_ -match $arranque }) | Select-Object -First 1
+    $fallo = @($sal | Where-Object { $_ -match 'APPLICATION FAILED TO START' }).Count
+    $trazas = @($sal | Where-Object { $_ -match '^\s+at [\w$.<>/-]+\(|^Caused by: |^Exception in thread ' })
+    '== Start-Class: ' + $(if ($empieza) { $empieza.Trim() } else { 'no sale "Starting ' + $simple + '"' })
+    '== Arranque: ' + $(if ($arranco) { $arranco.Trim() } else { 'no sale la linea de arranque' })
+    '== Codigo de salida: ' + $(if ($acabo) { $codigo } else { 'parado al tope' }) + ' (esperado: ' + $esperado + ')'
+    $motivos = @()
+    if (-not $acabo) { $motivos += "no acabo solo en $tope s y lo he parado" }
+    if (-not $empieza) { $motivos += "no arranca el Start-Class ($simple)" }
+    if (-not $arranco) { $motivos += 'no sale la linea de arranque' }
+    if ($fallo) { $motivos += 'sale APPLICATION FAILED TO START' }
+    if ($trazas.Count) { $motivos += "$($trazas.Count) lineas de traza" }
+    if ($acabo -and $codigo -ne $esperado) { $motivos += "sale con $codigo y se esperaba $esperado" }
+    if ($motivos.Count) {
+      $sal | Where-Object { $_ -match 'APPLICATION FAILED TO START|^Description:|^Reason:|^Caused by: |^Exception in thread |Exception: ' } | Select-Object -First 10 | ForEach-Object { $t = $_.Trim(); if ($t.Length -gt 200) { $t = $t.Substring(0, 200) }; '  ' + $t }
+      '== ARRANQUE DEL JAR: NO PASA: ' + ($motivos -join '; ')
+    } else { $res = 0; '== ARRANQUE DEL JAR: PASA' }
+  }
+  finally {
+    if ($p -and -not $p.HasExited) { Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue }
+    try { Remove-Item -LiteralPath $copia -Recurse -Force -ErrorAction Stop; '== Copia borrada.' } catch { '== No he podido borrar la copia; borrala a mano: ' + $copia }
+  }
+  $global:LASTEXITCODE = $res
+}
+---
+Al acabar: la foto, desde 'El commit' hasta 'Copia borrada'. Si no dice 'ARRANQUE DEL JAR: PASA', la foto: la PR no se junta.
 
 == CONFIGMAP ==
 C2. Juntar en un solo commit lo del configmap que no esta en origin/main: GitHub rechaza el push si algun commit toca .github, aunque al final quede igual que en el remoto. Tu main local se queda como estaba (de respaldo).

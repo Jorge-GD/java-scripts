@@ -813,6 +813,11 @@ window.PLAN = {
     "id": "p56-6",
     "tipo": "espera",
     "texto": "Ahora: R4, R6, R42 y R7 en una linea. R7 tiene que acabar en LISTO PARA PUSH y R42 en verde (BATCH 2). Despues R8 y R38."
+   },
+   {
+    "id": "jar-b2",
+    "tipo": "espera",
+    "texto": "Despues de R8 y antes de juntar la PR: el jar de verdad sobre el commit subido. R47 prepara el properties y dice LANZAR o NO LANZAR; R48 lo arranca en una copia limpia y dice PASA o NO PASA (BATCH 2, pasos R47 y R48)."
    }
   ],
   "3": [
