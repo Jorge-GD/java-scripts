@@ -771,8 +771,8 @@ window.PLAN = {
    {
     "id": "p56-4",
     "tipo": "espera",
-    "texto": "A la vez: el 56 otra vez con el criterio aclarado (lo de cert y de plataforma va a la PR); su ultima linea tiene que decir LISTO PARA PUSH (BATCH 2, paso R7; solo lee).",
-    "aLaVez": true
+    "texto": "Hecho el 04-12: NO solo por la clave de Hibernate, ya decidida con datos (R40) y explicada en la PR; lo demas, a la PR (R7).",
+    "hecho": true
    },
    {
     "id": "xlsx-b2",
@@ -783,7 +783,7 @@ window.PLAN = {
    {
     "id": "checks-b2",
     "tipo": "espera",
-    "texto": "Ahora: Quality cae por la puerta de Sonar. Codigo nuevo: fiabilidad C (2 bugs), seguridad C (1 vulnerabilidad), mantenibilidad A, cobertura 85,0 %, duplicados 4,02 % en 11k lineas. Faltan las condiciones exactas de la puerta y la lista de duplicados."
+    "texto": "La puerta de Sonar tiene una sola condicion: Reliability Rating peor que A en el codigo entero (C por los 2 bugs, que R9 ya arreglo). Seguridad y duplicados (4,0 %) no son condicion. Se comprueba con la CI del push siguiente (R38)."
    },
    {
     "id": "sonar-b2-2",
@@ -795,6 +795,11 @@ window.PLAN = {
     "id": "vuln-b2",
     "tipo": "espera",
     "texto": "Ahora: la Vulnerability S3749 del listener, con el campo asignado en el constructor (BATCH 2, paso R45; Copilot en rescate; unos 15 min)."
+   },
+   {
+    "id": "p56-5",
+    "tipo": "espera",
+    "texto": "Despues de R45, R4 y R6: el 56 otra vez, con los commits de Sonar y la clave de Hibernate como decidida; tiene que acabar en LISTO PARA PUSH (BATCH 2, paso R7). Despues R42 y R8."
    }
   ],
   "3": [
