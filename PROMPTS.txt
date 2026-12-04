@@ -1427,17 +1427,20 @@ $rama = "$(git branch --show-current)".Trim(); if ($LASTEXITCODE -ne 0 -or -not 
 $sha = "$(git rev-parse HEAD)".Trim(); if ($LASTEXITCODE -ne 0) { throw 'git fallo' }
 $raw = @(gh run list --branch $rama --limit 30 --json 'databaseId,workflowName,conclusion,headSha')
 if ($LASTEXITCODE -ne 0) { throw 'gh run list fallo: mandame la foto' }
-$r = @(($raw -join "`n") | ConvertFrom-Json | Where-Object { $_.headSha -eq $sha -and $_.workflowName -match 'Quality' } | Select-Object -First 1)
+# En PS 5.1, ConvertFrom-Json saca el array como un solo objeto: primero a una variable, y despues por la tuberia (como R16).
+$todos = ($raw -join "`n") | ConvertFrom-Json
+$r = @($todos | Where-Object { $_.headSha -eq $sha -and $_.workflowName -match 'Quality' } | Select-Object -First 1)
 if (-not $r.Count) { throw ('Para: no hay run de Quality para ' + $sha.Substring(0, 7) + '.') }
-'== Quality de ' + $sha.Substring(0, 7) + ': ' + $r[0].conclusion
-$jr = @(gh run view $r[0].databaseId --json jobs)
+$id = [string]$r[0].databaseId
+'== Quality de ' + $sha.Substring(0, 7) + ': ' + $r[0].conclusion + ' (run ' + $id + ')'
+$jr = @(gh run view $id --json jobs)
 if ($LASTEXITCODE -ne 0) { throw 'gh run view fallo: mandame la foto' }
 '== Jobs, y sus pasos que no acaban en success'
 foreach ($x in (($jr -join "`n") | ConvertFrom-Json).jobs) {
   '  {0,-55} {1}' -f $x.name, $x.conclusion
   foreach ($s in @($x.steps | Where-Object { $_.conclusion -and $_.conclusion -notin @('success', 'skipped') })) { '      paso ' + $s.number + ': ' + $s.name + ' -> ' + $s.conclusion }
 }
-$log = @(gh run view $r[0].databaseId --log-failed)
+$log = @(gh run view $id --log-failed)
 if ($LASTEXITCODE -ne 0) { throw 'gh run view --log-failed fallo: mandame la foto' }
 [IO.File]::WriteAllLines((Join-Path $res 'R67-log-Quality.txt'), [string[]]$log, (New-Object Text.UTF8Encoding $false))
 $filas = @($log | ForEach-Object { $c = "$_" -split "`t", 3; if ($c.Count -eq 3) { [pscustomobject]@{ p = $c[0] + ' / ' + $c[1]; t = ($c[2] -replace '^\S*\d{4}-\d\d-\d\dT[\d:.]+Z\s?', '') } } else { [pscustomobject]@{ p = '?'; t = "$_" } } })
