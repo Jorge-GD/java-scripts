@@ -385,7 +385,7 @@ window.PLAN = {
    {
     "id": "asunto-r59",
     "tipo": "espera",
-    "texto": "Hechos el 04-12: verify en verde (219 tests), el asunto arreglado y probado, el test de arranque ve el SFTP encendido, snappy-java bien y la prueba completa sin distintos. Ahora: el push del configmap (en su carpeta) y el cierre. Despues: el 56, el push del migrado y el texto de la PR.",
+    "texto": "Hechos el 04-12: verify en verde (219 tests), el asunto arreglado y probado, la prueba completa sin distintos y el push del configmap. Ahora: el cierre. Despues: el texto de la PR del configmap, el 56, el push del migrado y el texto de su PR.",
     "aLaVez": true
    },
    {
