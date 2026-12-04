@@ -1369,9 +1369,14 @@ window.PLAN = {
     "texto": "R13: Copilot en rescate, despues de R2: arranque real del jar (test y 3 mutantes), codigo de salida, SFTP, logs, puerto de las sondas y restos de la plantilla."
    },
    {
+    "id": "trivy",
+    "tipo": "espera",
+    "texto": "R14: .\\paso.ps1 4 R14 -Seguido, despues de R13: snappy-java 1.1.10.9 si llega la 1.1.10.7 (CVE HIGH de trivy); sigue con R3, R4 y R5."
+   },
+   {
     "id": "casos-1",
     "tipo": "espera",
-    "texto": "R3: .\\paso.ps1 4 R3 -Seguido, despues de R13: los 12 casos distintos solos (unos 15 min); sigue con R4 y R5."
+    "texto": "R3: va con R14 -Seguido: los 12 casos distintos solos (unos 15 min); sigue con R4 y R5."
    },
    {
     "id": "prueba-2",

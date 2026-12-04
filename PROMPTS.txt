@@ -3,7 +3,7 @@ QUE TOCA AHORA (se rehace al publicar; los dos primeros son los activos: los dem
 2. BATCH 5 (le) [ACTIVO]: R35 (que es la PR 5 y donde esta cada carpeta; solo lee, segundos) y la foto. Al Copilot del arranque: "No tocar el repo real todavia". Despues, cuando te lo diga, R36 (arreglos en rescate) y R37 (puerto 0 en el arnes); a la vez, R38 (inventario frente al migrado, Copilot, solo lee). R34 cuando puedas.
 3. BATCH 2 (cl): en marcha R9 y R7. A la vez: ventana 1, R44 (que los ficheros de R9 sean de este batch; segundos); y en el navegador, las condiciones de la puerta y la lista de duplicados (las direcciones van en el chat). Despues de R9: los duplicados si el JSON de la puerta los pide, R4, R6, R7, R42 y otro push a la misma rama.
 4. BATCH 3 (ba): R57 (rescate -Sonar; en marcha, de 1 a 3 h). Cuando acabe, R58 (trivy: snappy-java 1.1.10.9 en el pom de rescate; unos 2 min). En el navegador: la foto del recuadro de la puerta en el Overview de Sonar del proyecto. Sin juntar ninguna PR.
-5. BATCH 4 (cs): R2 y, a la vez, R6 y R10; despues R13. Listo para push: mvn test en verde, la prueba completa sin diferencias sin explicar y el configmap sin PENDIENTE en pre y pro.
+5. BATCH 4 (cs): R2 y, a la vez, R6 y R10; despues R13 y R14 -Seguido. Listo para push: mvn test en verde, la prueba completa sin diferencias sin explicar y el configmap sin PENDIENTE en pre y pro.
 
 
 PROMPT 56 (antes del push; abre Copilot en la carpeta del migrado; solo lee)
@@ -2567,7 +2567,7 @@ Al acabar: la foto (tiene que salir TRIVY ARREGLADO EN RESCATE). Despues va lo q
 Nada ahora. C4 hecho: no hacia falta nada (los ficheros ya tienen los valores de la referencia y los nombres de Secret; 0 PENDIENTE por entorno). El push del configmap ya esta (R51). El texto de su PR va en R52 y R53.
 
 BATCH 4 (cs)
-AHORA: R2 y, a la vez, R6 y R10; despues R13. Listo para push: mvn test en verde, la prueba completa sin diferencias sin explicar y el configmap sin PENDIENTE en pre y pro.
+AHORA: R2 y, a la vez, R6 y R10; despues R13 y R14 -Seguido. Listo para push: mvn test en verde, la prueba completa sin diferencias sin explicar y el configmap sin PENDIENTE en pre y pro.
 Hecho: R1 (36 min, en los arneses): los adjuntos se comparan por sus bytes y el reintento HTTP del migrado va como en el original. Quedan 2 diferencias de codigo: tabuladores cambiados por espacios en una plantilla del correo y el texto del motivo de rechazo con una respuesta vacia. Antes, la prueba completa: 53 iguales, 12 distintos de un job y 23 sin probar.
 
 == REPO DEL MIGRADO ==
@@ -2632,9 +2632,65 @@ En este repo, la carpeta de rescate del migrado, en su rama de ahora. No hagas c
 Comprobacion final: una tabla (punto | la referencia, fichero:linea | antes | ahora, fichero:linea | test que lo fija); los tres mutantes con la causa de su fallo; las claves que tiene que dar el configmap por entorno (solo nombres), tambien las del punto 7; mvn test; git status -sb y git log --oneline -3.
 Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un mensaje o un comando) para hacerlo mas rapido o sin equivocarte.
 ---
-Al acabar: la foto del final. Si mvn test esta en verde y hay commit, R3 -Seguido.
+Al acabar: la foto del final. Si mvn test esta en verde y hay commit, R14 -Seguido.
 
-R3. Los casos distintos, solos (despues de R13; unos 15 min). Con -Seguido sigue con R4 y R5.
+R14. Trivy: fija snappy-java 1.1.10.9 en el pom de rescate (despues de R13, nunca a la vez con Copilot en rescate; unos 2 min). Si no llega snappy-java 1.1.10.7, no toca nada y, con -Seguido, sigue con R3, R4 y R5. Las 2 CVE HIGH son de snappy-java 1.1.10.7, que llega por el cliente de la cola de mensajes. Solo parche: ni el padre ni Boot cambian. Lo comprueba con dependency:tree y hace un commit en rescate; si el arbol no queda en 1.1.10.9, deja el pom como estaba.
+Donde: PowerShell, en la carpeta java-scripts.
+---
+& {
+  # Las 2 CVE de trivy (CVE-2026-108106 y CVE-2026-93451, HIGH) son de snappy-java 1.1.10.7, que llega de forma transitiva por el cliente de la cola de mensajes. Fija la 1.1.10.9 (solo parche: ni el padre ni Boot cambian) en dependencyManagement del pom de rescate, lo comprueba con dependency:tree y hace un commit. Si el arbol no queda bien, deja el pom como estaba.
+  $r = '<carpeta de rescate>'
+  $pom = Join-Path $r 'pom.xml'
+  $st = @(git -C $r status --porcelain | Where-Object { $_ -notmatch '^\?\? \.rescate[\\/]' }); if ($LASTEXITCODE -ne 0) { throw 'git fallo' }
+  if ($st.Count -gt 0) { throw ('Rescate tiene cambios sin commit: ' + ($st -join '; ') + '. No empiezo.') }
+  $log0 = Join-Path (Join-Path 'resultados' 'B4-cs') 'R14-arbol-snappy-antes.log'
+  & mvn -B -f $pom dependency:tree '-Dincludes=org.xerial.snappy:snappy-java' *> $log0
+  if ($LASTEXITCODE -ne 0) { Select-String -LiteralPath $log0 -Pattern '\[ERROR\]' | Select-Object -First 5 | ForEach-Object { $_.Line }; throw "mvn dependency:tree fallo (log: $log0)" }
+  $antes = @(Select-String -LiteralPath $log0 -Pattern 'snappy-java:jar:' | ForEach-Object { $_.Line -replace '^\[INFO\] ', '' })
+  if ($antes.Count -eq 0) { '== snappy-java antes: no esta en el arbol' } else { '== snappy-java antes: ' + ($antes -join ' | ') }
+  if (@($antes | Where-Object { $_ -match ':1\.1\.10\.7:' }).Count -eq 0) { 'TRIVY: no hace falta tocar el pom (no llega snappy-java 1.1.10.7).'; $global:LASTEXITCODE = 0; return }
+  $b = [System.IO.File]::ReadAllBytes($pom)
+  $bom = ($b.Length -ge 3 -and $b[0] -eq 0xEF -and $b[1] -eq 0xBB -and $b[2] -eq 0xBF)
+  $t = [System.IO.File]::ReadAllText($pom)
+  if ($t.Contains([string][char]0xFFFD)) { throw 'El pom de rescate no esta en UTF-8: mandame la foto.' }
+  if ($t -match 'snappy-java') { throw 'El pom de rescate ya nombra snappy-java: mandame la foto.' }
+  if ($t -match '<dependencyManagement>') { throw 'El pom de rescate ya tiene dependencyManagement: mandame la foto.' }
+  $nl = "`n"; if ($t.Contains("`r`n")) { $nl = "`r`n" }
+  $mp = [regex]::Match($t, '(?m)^([ \t]*)<parent>'); if (-not $mp.Success) { throw 'No encuentro <parent> en el pom.' }
+  $i = $mp.Groups[1].Value; $u = $i; if (-not $u) { $u = '  ' }
+  $md = @([regex]::Matches($t, '(?m)^([ \t]*)<dependencies>') | Where-Object { $_.Groups[1].Value -eq $i })
+  if ($md.Count -eq 0) { throw 'No encuentro el <dependencies> del proyecto en el pom.' }
+  $bloque = @(
+    ($i + '<dependencyManagement>'), ($i + $u + '<dependencies>'),
+    ($i + $u + $u + '<!-- trivy: snappy-java 1.1.10.7 tiene CVE-2026-108106 y CVE-2026-93451; la 1.1.10.9 las arregla -->'),
+    ($i + $u + $u + '<dependency>'), ($i + $u + $u + $u + '<groupId>org.xerial.snappy</groupId>'),
+    ($i + $u + $u + $u + '<artifactId>snappy-java</artifactId>'), ($i + $u + $u + $u + '<version>1.1.10.9</version>'),
+    ($i + $u + $u + '</dependency>'), ($i + $u + '</dependencies>'), ($i + '</dependencyManagement>')
+  ) -join $nl
+  [System.IO.File]::WriteAllText($pom, $t.Insert($md[0].Index, $bloque + $nl + $nl), (New-Object System.Text.UTF8Encoding($bom)))
+  'dependencyManagement con snappy-java 1.1.10.9 puesto en pom.xml, linea ' + @($t.Substring(0, $md[0].Index) -split "`n").Count + '.'
+  $log = Join-Path (Join-Path 'resultados' 'B4-cs') 'R14-arbol-snappy.log'
+  & mvn -B -f $pom dependency:tree '-Dincludes=org.xerial.snappy:snappy-java' *> $log
+  $rc = $LASTEXITCODE
+  $lin = @(Select-String -LiteralPath $log -Pattern 'snappy-java:jar:' | ForEach-Object { $_.Line -replace '^\[INFO\] ', '' })
+  '== dependency:tree de snappy-java (codigo de mvn ' + $rc + '; log: ' + $log + ')'
+  $lin
+  if ($rc -ne 0 -or @($lin | Where-Object { $_ -match ':1\.1\.10\.9:' }).Count -eq 0 -or @($lin | Where-Object { $_ -match ':1\.1\.10\.7:' }).Count -gt 0) {
+    Select-String -LiteralPath $log -Pattern '\[ERROR\]' | Select-Object -First 5 | ForEach-Object { $_.Line }
+    git -C $r checkout -- pom.xml; if ($LASTEXITCODE -ne 0) { throw 'git fallo al dejar el pom como estaba' }
+    throw 'snappy-java no queda en 1.1.10.9: he dejado el pom como estaba. Mandame la foto.'
+  }
+  git -C $r add -- pom.xml; if ($LASTEXITCODE -ne 0) { throw 'git fallo' }
+  git -C $r commit -q -m 'fix(deps): snappy-java 1.1.10.9 for CVE-2026-108106 and CVE-2026-93451 (trivy)'; if ($LASTEXITCODE -ne 0) { throw 'git fallo' }
+  git -C $r log --oneline -1; if ($LASTEXITCODE -ne 0) { throw 'git fallo' }
+  git -C $r show --stat --format= HEAD
+  'TRIVY ARREGLADO EN RESCATE: snappy-java 1.1.10.9 en el arbol y commit hecho.'
+  $global:LASTEXITCODE = 0
+}
+---
+Al acabar: la foto. Tiene que salir TRIVY ARREGLADO EN RESCATE o TRIVY: no hace falta tocar el pom. Con -Seguido sigue sola con R3.
+
+R3. Los casos distintos, solos (despues de R14; unos 15 min). Con -Seguido sigue con R4 y R5.
 Donde: PowerShell, en la carpeta java-scripts.
 ---
 & {
