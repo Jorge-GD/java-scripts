@@ -1,5 +1,5 @@
 QUE TOCA AHORA (se rehace al publicar; los dos primeros son los activos: los demas, solo cuando los activos esperan algo largo)
-1. BATCH 1 (ls) [ACTIVO]: acaba R59 (el asunto con los acentos mal) y mandame su foto; lanza ya R60 (segundos; no toca nada). Si R59 sale bien: R53 (mvn verify, otra vez; unos 10 min) y R38 (prueba completa, porque R59 cambia src/main; unos 70 min), a la vez y en ventanas distintas. Despues: R39 (cierre), R47 (el 56), C14 (push del configmap), R40 (push del migrado) y R41. Sin mvn verify en verde no hay push.
+1. BATCH 1 (ls) [ACTIVO]: lanza ya R60 (segundos; no toca nada; puede ir a la vez que R59). Cuando acabe R59, mandame su foto y lanza R61 (unos 6 min; mvn en una copia: no a la vez que otro mvn). Si R59 y R61 salen bien: R53 (mvn verify, otra vez; unos 10 min) y R38 (prueba completa, porque R59 cambia src/main; unos 70 min), a la vez y en ventanas distintas. Si R61 sale MAL: antes va un test nuevo con el SFTP encendido. Despues: R39 (cierre), R47 (el 56), C14 (push del configmap), R40 (push del migrado) y R41. Sin mvn verify en verde no hay push.
 2. BATCH 5 (le) [ACTIVO]: R35 (que es la PR 5 y donde esta cada carpeta; solo lee, segundos) y la foto. Al Copilot del arranque: "No tocar el repo real todavia". Despues, cuando te lo diga, R36 (arreglos en rescate) y R37 (puerto 0 en el arnes); a la vez, R38 (inventario frente al migrado, Copilot, solo lee). R34 cuando puedas.
 3. BATCH 2 (cl): en marcha R9 y R7 (el xlsx dice main porque este Sonar no tiene ramas: vale el analisis del 03-12 16:20). Mientras: en el navegador, las condiciones de la puerta y la lista de duplicados del codigo nuevo (las direcciones van en el chat). Despues de R9: los duplicados si la puerta los pide, R4, R6, R7, R42 y otro push a la misma rama.
 4. BATCH 3 (ba): R52 (Copilot en la carpeta del migrado: el texto de las dos PR en dos ficheros; solo lee; unos 20 min). Despues, con su foto vista, R53 (los pone en las PR y [fortify-scan] en el titulo del migrado; segundos) y, cuando acabe la CI, R54 (los checks de las dos PR).
@@ -115,7 +115,7 @@ Si el cierre para por un conflicto: abre una ventana nueva de Copilot en la carp
 TEXTO DE LA PR: ahora es el PROMPT 72 (arriba).
 
 BATCH 1 (ls)
-AHORA: acaba R59 (el asunto con los acentos mal) y mandame su foto; lanza ya R60 (segundos; no toca nada). Si R59 sale bien: R53 (mvn verify, otra vez; unos 10 min) y R38 (prueba completa, porque R59 cambia src/main; unos 70 min), a la vez y en ventanas distintas. Despues: R39 (cierre), R47 (el 56), C14 (push del configmap), R40 (push del migrado) y R41. Sin mvn verify en verde no hay push.
+AHORA: lanza ya R60 (segundos; no toca nada; puede ir a la vez que R59). Cuando acabe R59, mandame su foto y lanza R61 (unos 6 min; mvn en una copia: no a la vez que otro mvn). Si R59 y R61 salen bien: R53 (mvn verify, otra vez; unos 10 min) y R38 (prueba completa, porque R59 cambia src/main; unos 70 min), a la vez y en ventanas distintas. Si R61 sale MAL: antes va un test nuevo con el SFTP encendido. Despues: R39 (cierre), R47 (el 56), C14 (push del configmap), R40 (push del migrado) y R41. Sin mvn verify en verde no hay push.
 Hecho: R58 (los dos commits de R57 solo cambian src/test: 0 comprobaciones quitadas, 0 @Disabled; el perfil test apaga el SFTP y pone el puerto 0; los tests de perfil lanzan con una ayuda nueva y ya no ponen el contexto de log a mano); R54 tercera version (solo el asunto del aviso de envio difiere: mismo texto en UTF-8; el borrado de informes, como se decidio; no hay inventory cerca del original); R49 (sin mutante bien; a) main web: bien; b) no aplica; c) @Component en listeners propios: bien; 8 min); R57 (el de antes: dos commits solo en src/test, bf4a953 los tests de perfil con el perfil test y f0797cf los dos jobs de correo lanzados por Application.applicationBuilder(); mvn verify en verde segun Copilot: surefire 218, 0 fallos; failsafe 0); R54 (salio la segunda version otra vez, falto el git pull; el asunto del aviso de envio esta en UTF-8 en el migrado y en ISO-8859-1 en el original); R56 (los 21 *ProfileTest pasan en 5c42c6b, 70a4ef6 y 9e5ff3b y fallan desde 2989b09; los 8 errors: no se crea la plantilla de ficheros remotos del SFTP; la CI usa workflows de la plataforma); R54 segunda version (sin inventory en el original copiado; 25 variables iguales, 14 con su defecto; los asuntos de correo salian distintos por las llaves y por la codificacion); R38 (70,8 min: 42 iguales, 0 distintos, 13 sin probar, como antes); R53 (mvn verify en rojo: 214 tests, 6 failures y 8 errors, todos en los *ProfileTest; 0 BindException; failsafe no llego a correr); R55 (el NPE del log es del montaje del test, que se salta el lanzador de la plataforma; tambien en 5c42c6b; 07ed1a4 no lo trajo; en el pod no pasa); R54 primera version (avisos falsos: no encontro el inventory, leia mal los acentos y no veia el fichero de Secret); C15 (cdb51c2 en el configmap: true en cert y pre, false en pro; ahead 1, sin push); R52 (el bean de ficheros elige SFTP o local; el DataSource sale del starter de la plataforma, asi que el mutante b no aplica; los dos @Primary van con perfiles que se excluyen; mvn verify no se lanzo; los tests de dos jobs fallan por LoggingContext nulo con y sin @Primary); R49 (no arranco: ya no encontraba los tests porque ahora usan la construccion del main; arreglado); R50 y R51 (tres commits: 9e5ff3b, los tests arrancan con la construccion del main y fallan con SERVLET; 2989b09, el bean de ficheros: el de SFTP si esta encendido, y fuera el doble de los tests que lo tapaba; be2e640, el borrado de informes leido de una variable; en el original, true en PRE y false en PRO; CERT no tiene config vieja); R47 (el 56: no hacer push: ningun bean da el puerto de ficheros que piden dos clases si el SFTP esta encendido, y pre borraria informes que el original no borra); R48 (el yml del arnes no existia: creado con el puerto a 0; los dos tests ya lo tenian; nada en src/main); R49 (sin mutante bien; c bien; a MAL: los tests se montan su arranque con .web(NONE); b MAL: solo hay @Primary en dos procesadores de correo y sin ellos sigue arrancando); R39 (cierre: juntado en el migrado, 70a4ef6; respeta el configmap; los 6 avisos sin IA de siempre, base documental y correo, ya vistos en R25 a R31); C14 (el configmap ya estaba subido: d62f753 en origin, en la PR 1); R38 (72 min: 42 iguales, 0 distintos, 13 sin probar, como antes; sale con 1 porque rescate cambio durante la prueba: R44 se lanzo otra vez a la vez y anadio dos commits de tests); C13 (d62f753 en el configmap: la variable a true en cert, pre y pro; sin push); R46 (R44 no encontro ninguno de los tres fallos: no-web, listeners y DataSource ya iban como la referencia; anadio tests de arranque por perfil y cargo los datos de referencia de la base documental en la primera consulta, para que el contexto arranque sin ella; 16 tests en verde); R44 (58 min: tres commits en rescate, un test de arranque por perfil de job, la carga de datos de referencia de la base documental se hace despues del arranque y una comprobacion de listeners; el detalle, en R46); R45 (la variable nueva, env.batch-sftp-allow-..., false por defecto, va a true en cert, pre y pro; el generador del codigo de salida del migrado devolvia siempre 0 y ahora da 1 si el job no acaba COMPLETED; el main sale con 1 si falla al arrancar; tests de cada caso); R37 tercera vez (25 min: tres commits en rescate, SFTP, logs y codigo de salida; el detalle, en R45); R43 (PasoCarpetas con la carpeta de instrucciones de Copilot, copia guardada); R42 (el migrado ya sale con System.exit y un generador del codigo de salida, con tests; el original solo llamaba a SpringApplication.run y acababa con 0 aunque fallase: fallo del original para la PR; R37 compara los detalles con la referencia); R37 segunda vez (sin cambios: Copilot no pudo leer sus ficheros de instrucciones del perfil de usuario y paro); R37 (sin cambios: el texto decia 'solo' + 'leelo' de la referencia y la herramienta le quito la escritura a Copilot; se repite con el codigo de salida); R38 (antes de R37, sin sus cambios: 4 iguales, 0 distintos, 3 sin probar; se repite); R36 (0 marcadores de CI en todo el migrado: sus cd.yml estan fuera de una carpeta cd; la referencia enciende el SFTP y acepta claves desconocidas en sus tres entornos; al migrado le falta la conexion segura a los logs que tiene la referencia; dependencias: nada de la referencia falta en el migrado); C11 (sin cambios: el host del SFTP de pre y pro esta en el fichero cifrado del inventario; se queda en el Secret, como la referencia; sin push); R35 (con el SFTP encendido, el migrado exige al arrancar un fichero de hosts del servidor legible y el configmap no lo da: en pre no arranca; la referencia lo tiene apagado por defecto); R34 (0 marcadores en cd y .github, pero no hay carpeta cd); R33 (el cruce: nada sin valor por defecto queda sin origen; 43 claves de ficheros comunes, 21 del configmap en los tres entornos, 17 con su valor por defecto; el perfil local solo apaga cosas; el SFTP esta encendido por defecto y su fichero de hosts vacio); R32 (fallo del script: el alias ls tapo su funcion; lo unico valido: el original no tiene SFTP y el migrado si, con subida de ficheros y logs de cada job); R31 (correo igual que el viejo: encendido en el fichero comun, apagado solo en local, desvio vacio; el configmap no toca nada de eso); R30 (el migrado lee el desvio de dos claves de desarrollo, vacias por defecto; su clave de apagado vale 'apagado' si nadie la pone; en el original esa clave no tiene valor por defecto); R29 (los Secret casan con lo que lee el migrado; Batch en la base de arquitectura sin prefijo ni creacion, como la referencia; en pre el correo va a destinatarios de negocio sin desvio); R25 a R28 (que cambia cada job, base y correo, perfil, paridad y job de los tests; sin nada que arreglar); R16 tras el push (todos los checks en verde, Quality incluido); R23 (el push del migrado, aceptado: b9100ec..5c42c6b en la misma rama; su PR se actualiza sola); R18 tras el cierre (la misma tabla: solo 16 lineas .java mas); R22 (el cierre, 7 min: 4 commits juntados en la rama del migrado, cobertura 84,3 %, configmap respetado y 0 PENDIENTE; 6 avisos sin IA de la base y del correo para mirar antes de pre); R21 (la prueba completa en el ultimo commit de rescate, 43 min: 42 iguales, 0 distintos y 13 sin probar, como ayer); R24 (los 2 Bug que quedaban ya no estan en el codigo de rescate: la clase Data y el indice fijo desaparecieron en los lotes de R19); R20 (8 min: un commit con los 2 S881 del reader; mvn test 185 en verde; para el Bug de la clase Data no hay commit); R19 (Sonar en rescate: 19 de 23 arregladas en 44 min, compila y tests en verde; queda 1 Bug atascado, 2 Major que el modelo dejo y la clase de 31 campos); R18 (sin unidades JPA en ninguno de los dos; los dos FALTA de siempre, ya explicados en R6); en Sonar, el analisis del push: 12 Bug Major (campos que solo se usan como locales y un indice fijo), 3 Critical de complejidad, 20 Major, 0 Vulnerability; R17 (Quality falla por el quality gate de Sonar del push de las 23:42, sin excepcion; build y 185 tests bien); R16 (el log de Quality guardado; la referencia pasa Quality en development); el texto de las dos PR puesto con gh (R15 y C10); los textos de las dos PR (R14 y C9); los ID de CI del migrado como la referencia (R12, un commit; el configmap ya los tenia) y su push (R13); el trabajo del batch (R4 y R6: la logica esta); la prueba ve el trabajo (R9: 27 casos del original con envios); la Java del despliegue y .github (R5); el properties.env del migrado como la referencia (R10, un commit); la base de Batch en pre, pro y cert como la referencia (R11); los nombres entre configmap y migrado (R8); el push del configmap (C7); -Sonar, S3749, la prueba completa (0 distintos), el cierre y el 56.
 
 == REPO DEL MIGRADO ==
@@ -816,27 +816,214 @@ Al final, en una o dos lineas: que te ha faltado de la herramienta (un dato, un 
 Mientras corre: no toques la carpeta de rescate. R49 puede seguir (trabaja en su copia).
 Al acabar: la foto del final (la tabla, los totales y el git log).
 
-R60. Por donde lanza ahora los jobs la ayuda nueva de los tests de perfil (la que anadio R57, 53 lineas) y que le quito R57 al test de arranque (segundos; no cambia nada). Quiero ver que pasa por el lanzador de la plataforma sin poner el contexto de log a mano.
+R60. Los tests y el SFTP, por texto (segundos; no cambia nada; lee el ultimo commit de rescate con git, no la carpeta: puede ir a la vez que R59). Saca por donde lanza los jobs la ayuda nueva de los tests de perfil (la de R57, 53 lineas), que quito R57 a dos tests, si el test de arranque activa el perfil test (que desde R57 apaga el SFTP) y que tests arrancan Spring con el SFTP encendido, como en pre. Lo pide el organizador: que el fallo del pod con el SFTP encendido no vuelva a quedar tapado.
 Donde: PowerShell, en la carpeta java-scripts.
 ---
 & {
   $r = '<carpeta de rescate>'
   $corta = { param([string]$t, [int]$n) $t = $t.TrimEnd(); if ($t.Length -gt $n) { $t = $t.Substring(0, $n) + '..' }; '  ' + $t }
-  $f = @(git -C $r ls-files -- '*PlatformJobTestSupport.java'); if ($LASTEXITCODE -ne 0) { throw 'git fallo' }
+  $h = @(git -C $r rev-parse HEAD); if ($LASTEXITCODE -ne 0) { throw 'git fallo' }; $h = $h[0]
+  $de = @(git -C $r log -1 '--format=%h %s' $h); if ($LASTEXITCODE -ne 0) { throw 'git fallo' }
+  $todos = @(git -C $r ls-tree -r --name-only $h); if ($LASTEXITCODE -ne 0) { throw 'git fallo' }
+  $src = @{}
+  foreach ($p in $todos) { if ($p -match '^src/test/.*\.java$' -or $p -match '^src/(main|test)/resources/.*\.(properties|ya?ml)$' -or $p -eq 'pom.xml') { $src[$p] = @(git -C $r show ($h + ':' + $p)); if ($LASTEXITCODE -ne 0) { throw ('git fallo con ' + $p) } } }
+  '== 0. Leo el commit ' + ($de -join '') + ': ' + $src.Count + ' ficheros (src/test, recursos y pom.xml)'
+  $porNombre = @{}; foreach ($p in $src.Keys) { if ($p -match '^src/test/.*/(\w+)\.java$') { $porNombre[$Matches[1]] = $p } }
+  $f = @($src.Keys | Where-Object { $_ -match '/PlatformJobTestSupport\.java$' })
   if ($f.Count -ne 1) { throw ('Esperaba un PlatformJobTestSupport.java y hay ' + $f.Count) }
-  $ls = @(git -C $r show ('HEAD:' + $f[0])); if ($LASTEXITCODE -ne 0) { throw 'git fallo' }
-  '== 1. ' + (Split-Path $f[0] -Leaf) + ' (' + $ls.Count + ' lineas): lo que lanza el job y prepara el contexto'
+  $ls = $src[$f[0]]
+  '== 1. PlatformJobTestSupport.java (' + $ls.Count + ' lineas): lo que lanza el job y prepara el contexto'
   for ($i = 0; $i -lt $ls.Count; $i++) { if ($ls[$i] -match '(?i)applicationBuilder|SpringApplication|ContextHolder|LoggingContext|ApplicationRunner|JobLauncher|JobOperator|\.run\(|profiles|properties|getBean|static\s+\S+\s+\w+\(') { & $corta (($i + 1).ToString() + ': ' + $ls[$i].Trim()) 170 } }
   '== 2. Lo que R57 quito o puso en el test de arranque y en el de perfiles del contexto'
-  $d = @(git -C $r diff -U1 be2e640..HEAD -- '*RuntimeStartupContextTest.java' '*BatchApplicationProfileContextTest.java'); if ($LASTEXITCODE -ne 0) { throw 'git fallo' }
+  $d = @(git -C $r diff -U1 be2e640 f0797cf -- '*RuntimeStartupContextTest.java' '*BatchApplicationProfileContextTest.java'); if ($LASTEXITCODE -ne 0) { throw 'git fallo' }
   $d | Where-Object { $_ -match '^[-+@]' -and $_ -notmatch '^(\+\+\+|---) ' } | Select-Object -First 16 | ForEach-Object { & $corta $_ 170 }
-  '== 3. La linea que R57 anadio al perfil test'
-  $d = @(git -C $r diff -U0 be2e640..HEAD -- 'src/test/resources'); if ($LASTEXITCODE -ne 0) { throw 'git fallo' }
+  '== 3. Lo que R57 cambio en los recursos de test'
+  $d = @(git -C $r diff -U0 be2e640 f0797cf -- 'src/test/resources'); if ($LASTEXITCODE -ne 0) { throw 'git fallo' }
   $d | Where-Object { $_ -match '^[-+]' -and $_ -notmatch '^(\+\+\+|---) ' } | ForEach-Object { & $corta $_ 170 }
+  $infoDe = {
+    param([string]$p)
+    $ls = $src[$p]; $hoja = Split-Path $p -Leaf
+    $o = @{ perfiles = New-Object System.Collections.ArrayList; dudas = New-Object System.Collections.ArrayList; sftp = New-Object System.Collections.ArrayList; anot = New-Object System.Collections.ArrayList; padre = ''; arranca = $false; abstracta = $false; tests = 0 }
+    $cls = -1
+    for ($i = 0; $i -lt $ls.Count; $i++) {
+      $t = [string]$ls[$i]; $ref = $hoja + ':' + ($i + 1)
+      if ($cls -lt 0 -and $t -match '^\s*(public\s+|abstract\s+|final\s+)*(class|@interface|interface|record)\s+\w+') {
+        $cls = $i; $o.abstracta = ($t -match '\babstract\b|@interface|\binterface\b')
+        $m = [regex]::Match((($ls[$i..([Math]::Min($i + 2, $ls.Count - 1))]) -join ' '), '\bextends\s+(\w+)'); if ($m.Success) { $o.padre = $m.Groups[1].Value }
+      }
+      if ($cls -lt 0 -and $t -match '^\s*@(\w+)') { [void]$o.anot.Add($Matches[1]) }
+      if ($t -match '@SpringBootTest|@SpringBatchTest|@ContextConfiguration|@SpringJUnitConfig|@DataJpaTest|@JdbcTest|SpringApplicationBuilder|applicationBuilder\(|SpringApplication\.run|new SpringApplication\(|ApplicationContextRunner') { $o.arranca = $true }
+      if ($t -match '^\s*@(Test|ParameterizedTest|RepeatedTest|TestFactory)\b') { $o.tests++ }
+      if ($t -match '@ActiveProfiles|\.profiles\((?!\s*\))|AdditionalProfiles\(') {
+        $txt = $t; $j = $i; while ($txt -notmatch '\)' -and $j -lt [Math]::Min($i + 5, $ls.Count - 1)) { $j++; $txt += ' ' + $ls[$j] }
+        $dentro = [regex]::Match($txt, '(?:@ActiveProfiles|\.profiles|AdditionalProfiles)\s*\(([^)]*)\)').Groups[1].Value
+        $q = @([regex]::Matches($dentro, '"([^"]*)"') | ForEach-Object { $_.Groups[1].Value })
+        $resto = ([regex]::Replace($dentro, '"[^"]*"', '')) -replace '\b(value|profiles|inheritProfiles|true|false)\b|[{}=,\s]', ''
+        foreach ($x in $q) { [void]$o.perfiles.Add($x + '|' + $ref) }
+        if ($resto -ne '' -or $q.Count -eq 0) { [void]$o.dudas.Add($ref + ' ' + $txt.Trim()) }
+      }
+      if ($t -match 'spring\.profiles\.(active|include)') {
+        $m = [regex]::Match($t, 'spring\.profiles\.(active|include)\s*[=:]\s*([\w.-][\w,.-]*)')
+        if ($m.Success) { foreach ($x in ($m.Groups[2].Value -split ',')) { [void]$o.perfiles.Add($x + '|' + $ref) } } else { [void]$o.dudas.Add($ref + ' ' + $t.Trim()) }
+      }
+      if ($t -match '(?i)sftp[.-]enabled') { $v = [regex]::Match($t, '(?i)sftp[.-]enabled\W{0,6}(true|false)'); $w = '?'; if ($v.Success) { $w = $v.Groups[1].Value.ToLower() }; [void]$o.sftp.Add($w + '|' + $ref + '|' + $t.Trim()) }
+    }
+    $o
+  }
+  $efectivo = {
+    param([string]$p, [int]$d)
+    $o = & $infoDe $p
+    $e = @{ perfiles = New-Object System.Collections.ArrayList; dudas = New-Object System.Collections.ArrayList; sftp = New-Object System.Collections.ArrayList; arranca = $o.arranca; abstracta = $o.abstracta; tests = $o.tests; de = '' }
+    if ($d -lt 4) {
+      $otros = @(); if ($o.padre -and $porNombre.ContainsKey($o.padre)) { $otros += $o.padre }
+      foreach ($a in $o.anot) { if ($porNombre.ContainsKey($a)) { $otros += $a } }
+      foreach ($q in $otros) { $s = & $efectivo $porNombre[$q] ($d + 1); $e.perfiles.AddRange($s.perfiles); $e.dudas.AddRange($s.dudas); $e.sftp.AddRange($s.sftp); if ($s.arranca) { $e.arranca = $true }; $e.de += ' ' + $q }
+    }
+    $e.perfiles.AddRange($o.perfiles); $e.dudas.AddRange($o.dudas); $e.sftp.AddRange($o.sftp)
+    $e
+  }
+  $valorDe = {
+    param([string]$pf)
+    $nom = 'application'; if ($pf) { $nom = 'application-' + $pf }
+    foreach ($dir in @('config/', '')) { foreach ($ext in @('.properties', '.yml', '.yaml')) {
+      $c = ''; foreach ($b in @('src/test/resources/', 'src/main/resources/')) { if (-not $c -and $src.ContainsKey($b + $dir + $nom + $ext)) { $c = $b + $dir + $nom + $ext } }
+      if (-not $c) { continue }
+      $ls = $src[$c]; $pila = New-Object System.Collections.ArrayList
+      for ($i = 0; $i -lt $ls.Count; $i++) {
+        $t = [string]$ls[$i]
+        if ($ext -eq '.properties') { if ($t -match '^\s*batch\.sftp\.enabled\s*[=:]\s*(\S*)') { return @($Matches[1], (($c -replace '^src/', '') + ':' + ($i + 1))) }; continue }
+        if ($t -match '^---') { $pila.Clear(); continue }
+        $m = [regex]::Match($t, '^(\s*)([\w.-]+):\s*(.*?)\s*$'); if (-not $m.Success) { continue }
+        $ind = $m.Groups[1].Value.Length
+        while ($pila.Count -gt 0 -and [int]($pila[$pila.Count - 1] -split '\|')[0] -ge $ind) { $pila.RemoveAt($pila.Count - 1) }
+        [void]$pila.Add([string]$ind + '|' + $m.Groups[2].Value)
+        $clave = (@($pila | ForEach-Object { ($_ -split '\|')[1] })) -join '.'
+        if ($clave -eq 'batch.sftp.enabled' -and $m.Groups[3].Value) { return @($m.Groups[3].Value, (($c -replace '^src/', '') + ':' + ($i + 1))) }
+      }
+    } }
+  }
+  '== 4. Activa el test de arranque el perfil test (que desde R57 apaga el SFTP)?'
+  $ra = @($src.Keys | Where-Object { $_ -match '/RuntimeStartupContextTest\.java$' })
+  if ($ra.Count -ne 1) { throw ('Esperaba un RuntimeStartupContextTest.java y hay ' + $ra.Count) }
+  $ls = $src[$ra[0]]; $k = 0
+  '  Sus lineas de arranque, perfiles, propiedades, parametros y SFTP (hasta 25):'
+  for ($i = 0; $i -lt $ls.Count -and $k -lt 25; $i++) { if ($ls[$i] -match '(?i)profile|sftp|applicationBuilder|SpringApplication|properties|"--|\.run\(|setProperty|@(SpringBootTest|TestPropertySource|DynamicPropertySource|\w+Source)\b|Arguments\.of|extends|"[^"]*,\s*(true|false)\s*"') { $k++; & $corta ('RuntimeStartupContextTest.java:' + ($i + 1) + ' ' + $ls[$i].Trim()) 170 } }
+  $e = & $efectivo $ra[0] 0
+  $pf = @(); foreach ($x in $e.perfiles) { $pp = $x -split '\|', 2; $pf += ($pp[0] + ' (' + $pp[1] + ')') }
+  $txtPf = 'ninguno por texto'; if ($pf.Count -gt 0) { $txtPf = $pf -join ', ' }
+  '  Perfiles que activa (directo, por su clase padre o por una anotacion propia' + $e.de + '): ' + $txtPf
+  foreach ($x in $e.dudas) { & $corta ('No lo leo por texto: ' + $x) 170 }
+  foreach ($x in $e.sftp) { $pp = $x -split '\|', 3; & $corta ('SFTP en el test: ' + $pp[1] + ' ' + $pp[2]) 170 }
+  '  Quien activa perfiles para todos (recursos y pom.xml):'
+  $k = 0
+  foreach ($p in @($src.Keys | Sort-Object)) { if ($p -match '\.java$') { continue }; $l2 = $src[$p]; for ($i = 0; $i -lt $l2.Count; $i++) { if ($l2[$i] -match '(?i)spring\.profiles\.(active|include|group)|on-profile|SPRING_PROFILES|profiles\.active') { $k++; & $corta (($p -replace '^src/', '') + ':' + ($i + 1) + ' ' + $l2[$i].Trim()) 170 } } }
+  if ($k -eq 0) { '  nadie' }
+  $conTest = @(); foreach ($x in $e.perfiles) { $pp = $x -split '\|', 2; if ($pp[0] -eq 'test') { $conTest += $pp[1] } }
+  $ver = 'NO, por texto'; if ($conTest.Count -gt 0) { $ver = 'SI (' + ($conTest -join ', ') + ')' } elseif ($e.dudas.Count -gt 0) { $ver = 'NO SE por texto (mira las lineas de arriba)' }
+  '  Veredicto: ' + $ver
+  '== 5. Tests que arrancan Spring y con que SFTP (por texto: el defecto del application, luego sus perfiles en orden y luego lo que ponga el test; .properties() del builder es un defecto y pierde con los perfiles)'
+  $base = & $valorDe ''
+  $bv = '?'; $bf = 'no encuentro batch.sftp.enabled en application.*'
+  if ($base) { $bv = $base[0]; $bf = $base[1]; $mm = [regex]::Match($bv, '^\$\{([^:}]+):([^}]*)\}$'); if ($mm.Success) { $bv = $mm.Groups[2].Value; $bf += ' (defecto de ' + $mm.Groups[1].Value + ')' } }
+  '  Sin perfil: ' + $bv + ' [' + $bf + ']'
+  foreach ($p in @($src.Keys | Sort-Object)) { if ($p -match '\.java$') { continue }; $l2 = $src[$p]; for ($i = 0; $i -lt $l2.Count; $i++) { if ($l2[$i] -match '(?i)sftp[.-]enabled') { & $corta (($p -replace '^src/', '') + ':' + ($i + 1) + ' ' + $l2[$i].Trim()) 170 } } }
+  $enc = @(); $apa = @(); $nose = @()
+  foreach ($p in @($src.Keys | Where-Object { $_ -match '^src/test/.*\.java$' } | Sort-Object)) {
+    $e = & $efectivo $p 0
+    if (-not $e.arranca -or $e.abstracta) { continue }
+    $n = [IO.Path]::GetFileNameWithoutExtension($p)
+    $val = $bv; $fu = 'defecto'; $nombres = @()
+    foreach ($x in $e.perfiles) { $pp = $x -split '\|', 2; $nombres += $pp[0]; $v = & $valorDe $pp[0]; if ($v) { $val = $v[0]; $fu = $v[1] } }
+    $vistos = @()
+    foreach ($x in $e.sftp) {
+      $pp = $x -split '\|', 3
+      if ($pp[0] -eq '?') { $fu += '; mira ' + $pp[1]; continue }
+      if ($pp[2] -match '\.properties\(|DefaultProperties') { $fu += '; ' + $pp[1] + ' lo pone como defecto del builder (pierde con los perfiles)'; continue }
+      if ($vistos -notcontains $pp[0]) { $vistos += $pp[0] }; $fu = $pp[1] + ' (en el test)'
+    }
+    if ($vistos.Count -eq 1) { $val = $vistos[0] } elseif ($vistos.Count -gt 1) { $val = 'true y false' }
+    if ($e.dudas.Count -gt 0 -and $vistos.Count -eq 0) { $val += '?'; $fu += '; perfiles que no leo: ' + ($e.dudas[0] -split ' ')[0] }
+    $corre = 'nadie, por nombre'; if ($n -match '^Test|Tests?$|TestCase$') { $corre = 'surefire' } elseif ($n -match '^IT|IT$|ITCase$') { $corre = 'failsafe' }
+    & $corta ($n + ' [' + $corre + '; ' + $e.tests + ' metodos] perfiles: ' + ($nombres -join ',') + ' -> SFTP ' + $val + ' (' + $fu + ')') 220
+    if ($val -eq 'true' -or $val -eq 'true y false') { $enc += $n } elseif ($val -eq 'false') { $apa += $n } else { $nose += $n }
+  }
+  $t1 = ''; if ($enc.Count -gt 0) { $t1 = ' (' + ($enc -join ', ') + ')' }
+  $t2 = ''; if ($nose.Count -gt 0) { $t2 = ' (' + ($nose -join ', ') + ')' }
+  '== RESULTADO: el test de arranque activa el perfil test: ' + $ver + ' | arrancan Spring con el SFTP encendido en algun caso: ' + $enc.Count + $t1 + ' | apagado: ' + $apa.Count + ' | no se por texto: ' + $nose.Count + $t2
   $global:LASTEXITCODE = 0
 }
 ---
-Al acabar: la foto.
+Al acabar: la foto, desde '== 4.' hasta 'RESULTADO'. Es por texto: lo de verdad lo dice R61.
+
+R61. El test de arranque, con el SFTP encendido de verdad: un mutante quita el bean de ficheros por SFTP y el test tiene que FALLAR en los casos con el SFTP encendido (script, sin IA; unos 6 min; clona el commit f0797cf de rescate en una copia que se borra; rescate no cambia). Si con el mutante el test pasa, el perfil test le apaga el SFTP y el fallo del pod vuelve a quedar tapado: entonces va un test nuevo antes de R53 y R38.
+Donde: PowerShell, en la carpeta java-scripts. Lanzalo cuando acabe R59 (no a la vez que otro mvn).
+---
+& {
+  $ErrorActionPreference = 'Continue'
+  $rescate = '<carpeta de rescate>'
+  $sha = 'f0797cf'
+  $corta = { param([string]$t, [int]$n) $t = $t.TrimEnd(); if ($t.Length -gt $n) { $t = $t.Substring(0, $n) + '..' }; '  ' + $t }
+  if (-not (Get-Command mvn -ErrorAction SilentlyContinue)) { throw 'No encuentro mvn.' }
+  & git -C $rescate cat-file -e ($sha + '^{commit}') 2>&1 | Out-Null; if ($LASTEXITCODE -ne 0) { throw ('No encuentro el commit ' + $sha + ' en rescate.') }
+  $logs = Join-Path (Get-Location).Path 'resultados\B1-ls'
+  $base = Join-Path (Split-Path -Parent $rescate) ((Split-Path -Leaf $rescate) + '-r61')
+  $marca = Join-Path $base 'copia-de-R61.txt'
+  if (Test-Path -LiteralPath $base) {
+    if (-not (Test-Path -LiteralPath $marca)) { throw ('Ya existe ' + $base + ' y no es de este paso: mira que es antes de seguir.') }
+    Remove-Item -LiteralPath $base -Recurse -Force -ErrorAction Stop
+  }
+  New-Item -ItemType Directory -Path $base -ErrorAction Stop | Out-Null
+  Set-Content -LiteralPath $marca -Value 'Copia de R61. Se borra al acabar.' -ErrorAction Stop
+  $copia = Join-Path $base 'repo'
+  $utf8 = New-Object System.Text.UTF8Encoding($false)
+  $res = @()
+  try {
+    & git clone -q --no-checkout $rescate $copia 2>&1 | Out-Null; if ($LASTEXITCODE -ne 0) { throw 'git fallo' }
+    & git -C $copia checkout -q $sha 2>&1 | Out-Null; if ($LASTEXITCODE -ne 0) { throw 'git fallo' }
+    Remove-Item -LiteralPath (Join-Path $copia '.git') -Recurse -Force -ErrorAction Stop
+    $java = @(Get-ChildItem -LiteralPath (Join-Path $copia 'src\main\java') -Recurse -File -Filter '*.java')
+    '== Donde elige src/main el almacenamiento de ficheros (' + $sha + ')'
+    foreach ($f in $java) { $n = 0; foreach ($l in [IO.File]::ReadAllLines($f.FullName)) { $n++; if ($l -cmatch 'ConditionalOnProperty|sftp\.enabled|BatchFileStorage\w*\s+\w+\s*\(') { & $corta ($f.Name + ':' + $n + ' ' + $l.Trim()) 170 } } }
+    $p1 = '(@ConditionalOnProperty\s*\((?=[^)]*sftp)[^)]*havingValue\s*=\s*)"true"'
+    $p2 = '(@ConditionalOnProperty\s*\((?=[^)]*sftp)(?![^)]*havingValue)[^)]*)\)'
+    $casos = @(@{ n = 'Sin mutante'; debe = 'PASA' }, @{ n = 'd) con el SFTP encendido no hay bean de ficheros por SFTP'; debe = 'FALLA' })
+    $i = 0
+    foreach ($c in $casos) {
+      $i++
+      $hecho = 'nada'
+      if ($c.debe -eq 'FALLA') {
+        $h = @()
+        foreach ($f in $java) {
+          $t = [IO.File]::ReadAllText($f.FullName); $nt = $t
+          if ($t -cmatch $p1) { $nt = [regex]::Replace($t, $p1, '${1}"nunca"') } elseif ($t -cmatch $p2) { $nt = [regex]::Replace($t, $p2, '${1}, havingValue = "nunca")') }
+          if ($nt -ne $t) { [IO.File]::WriteAllText($f.FullName, $nt, $utf8); $h += $f.Name }
+        }
+        if ($h.Count -eq 0) { '== ' + $c.n + ': no encuentro un @ConditionalOnProperty del SFTP; no lo pruebo (mira las lineas de arriba).'; $res += ($c.n + ': sin probar'); continue }
+        $hecho = 'havingValue "nunca" en ' + ($h -join ', ')
+      }
+      $ini = Get-Date
+      $out = @(& mvn -B -f (Join-Path $copia 'pom.xml') test '-Dtest=RuntimeStartupContextTest' '-Dsurefire.failIfNoSpecifiedTests=false' 2>&1 | ForEach-Object { "$_" })
+      $rc = $LASTEXITCODE
+      if (Test-Path -LiteralPath $logs) { [IO.File]::WriteAllLines((Join-Path $logs ('R61-mvn-' + $i + '.txt')), [string[]]$out, $utf8) }
+      $bind = (@($out | Where-Object { $_ -match 'BindException|Address already in use' }).Count -gt 0)
+      if (@($out | Where-Object { $_ -match 'COMPILATION ERROR' }).Count -gt 0) { $r = 'NO COMPILA' } elseif ($rc -eq 0) { $r = 'PASA' } elseif (@($out | Where-Object { $_ -match 'Tests run:' }).Count -eq 0) { $r = 'NO LLEGA A LOS TESTS' } else { $r = 'FALLA' }
+      $ok = 'MAL'; if ($r -eq $c.debe -and -not $bind) { $ok = 'bien' }
+      $extra = ''; if ($bind) { $extra = ' (sale BindException: no cuenta; repitelo sin otro mvn a la vez)' }
+      $tot = @($out | Where-Object { $_ -match 'Tests run: \d+, Failures: \d+, Errors: \d+' } | Select-Object -Last 1)
+      '== ' + $c.n + ' (' + $hecho + '): el test ' + $r + '; tiene que salir ' + $c.debe + ': ' + $ok + $extra + ' [' + [int]((Get-Date) - $ini).TotalMinutes + ' min] ' + ($tot -join '').Trim()
+      $out | Where-Object { $_ -match '<<< (FAILURE|ERROR)|Caused by|expected' } | Select-Object -First 6 | ForEach-Object { & $corta $_.Trim() 170 }
+      $res += ($c.n + ': ' + $ok)
+    }
+  }
+  finally {
+    try { Remove-Item -LiteralPath $base -Recurse -Force -ErrorAction Stop; '== Copia borrada.' } catch { '== No he podido borrar la copia; borrala a mano: ' + $base }
+  }
+  '== RESULTADO: ' + ($res -join ' | ')
+  $global:LASTEXITCODE = 0
+}
+---
+Mientras corre: no lances otro mvn (R60 si puede ir a la vez).
+Al acabar: la foto del final, desde 'Donde elige' hasta 'RESULTADO'. Si d) sale MAL o 'sin probar', el SFTP encendido no se prueba: antes de R53 y R38 va un test nuevo en rescate.
 
 R40. El push del migrado a la rama de la PR 7 (despues de R47 limpio; lo haces tu, a mano). La PR se actualiza sola y vuelven a pasar los checks: R16 unos 20 min despues.
 Donde: PowerShell, en la carpeta del migrado.
