@@ -385,7 +385,7 @@ window.PLAN = {
    {
     "id": "asunto-r59",
     "tipo": "espera",
-    "texto": "Ahora: R58 (el diff de R57 por script), R54, R49 (mutantes) y R59 (el asunto de un correo con los acentos mal: test rojo y arreglo). Despues: verify, prueba completa, cierre, el 56 y los dos push.",
+    "texto": "R58, R54 y R49 hechos el 04-12: R57 solo cambia tests y no los debilita; los mutantes, bien. Ahora: R59 (el asunto con los acentos mal) y R60. Despues: verify, prueba completa, cierre, el 56 y los dos push.",
     "aLaVez": true
    },
    {
