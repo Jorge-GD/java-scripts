@@ -806,7 +806,13 @@ window.PLAN = {
    {
     "id": "sql-b2",
     "tipo": "espera",
-    "texto": "Ahora: el SQL por consola de la unidad de correo como en el original, si el original se lo pasa (BATCH 2, paso R46). Si hay commit: R4, R6, R42 y R7; despues R8."
+    "texto": "Hecho el 04-12: el original pasa el SQL por consola a las dos unidades; la de correo ya lo hace, con test (241 en verde) (R46).",
+    "hecho": true
+   },
+   {
+    "id": "p56-6",
+    "tipo": "espera",
+    "texto": "Ahora: R4, R6, R42 y R7 en una linea. R7 tiene que acabar en LISTO PARA PUSH y R42 en verde (BATCH 2). Despues R8 y R38."
    }
   ],
   "3": [
