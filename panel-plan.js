@@ -385,7 +385,7 @@ window.PLAN = {
    {
     "id": "asunto-r59",
     "tipo": "espera",
-    "texto": "Hechos el 04-12: R58, R54, R49, R59 (el asunto arreglado), R61 (el test de arranque ve el SFTP encendido) y R62 (snappy-java ya bien). Ahora: R60, R53 (verify) con R63 (el test de R59 visto por otro) y R38 (prueba completa). Despues: cierre, el 56 y los dos push.",
+    "texto": "Hechos el 04-12: R58, R54, R49, R59 (el asunto arreglado), R61 (el test de arranque ve el SFTP encendido), R62 (snappy-java bien), R60, R53 (verify en verde, 219 tests) y R63 (el test de R59 falla sin el arreglo). Ahora: R38 (prueba completa) y C14 (push del configmap). Despues: cierre, el 56, el push del migrado y el texto de la PR.",
     "aLaVez": true
    },
    {
