@@ -379,7 +379,7 @@ window.PLAN = {
    {
     "id": "verify-verde",
     "tipo": "espera",
-    "texto": "Ahora: R54 (segunda version), R56 (por que fallan los 14 tests y desde cuando) y R57 (Copilot los arregla hasta mvn verify en verde), a la vez. Despues: mutantes, cierre, el 56 y los dos push.",
+    "texto": "R56 hecho el 04-12: los 14 tests los rompio 2989b09 (el SFTP encendido por defecto). Ahora: R57 (Copilot los arregla hasta mvn verify en verde) y R54 (tercera version). Despues: mutantes, cierre, el 56 y los dos push.",
     "aLaVez": true
    },
    {
