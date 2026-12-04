@@ -800,7 +800,7 @@ window.PLAN = {
    {
     "id": "p56-5",
     "tipo": "espera",
-    "texto": "Ahora, en una linea con R4, R6 y R42: el 56 otra vez, con los commits de Sonar y la clave de Hibernate como decidida; tiene que acabar en LISTO PARA PUSH (BATCH 2, paso R7). Despues R42 y R8."
+    "texto": "Ahora: R7 otra vez. La respuesta del 04-12 se corto a mitad de frase: solo dice que hay un bloqueo de codigo en el archivado de ficheros, sin detalle ni veredicto. R7 pide ahora el veredicto y los hallazgos lo primero. Tiene que acabar en LISTO PARA PUSH (BATCH 2, paso R7). Despues R8."
    }
   ],
   "3": [
