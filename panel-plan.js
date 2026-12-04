@@ -379,7 +379,13 @@ window.PLAN = {
    {
     "id": "verify-verde",
     "tipo": "espera",
-    "texto": "R56 hecho el 04-12: los 14 tests los rompio 2989b09 (el SFTP encendido por defecto). Ahora: R57 (Copilot los arregla hasta mvn verify en verde) y R54 (tercera version). Despues: mutantes, cierre, el 56 y los dos push.",
+    "texto": "Hecho el 04-12 (R56 y R57): 2989b09 rompio 14 tests de perfil; R57 los arreglo en src/test (bf4a953 y f0797cf) y mvn verify sale en verde.",
+    "hecho": true
+   },
+   {
+    "id": "asunto-r59",
+    "tipo": "espera",
+    "texto": "Ahora: R58 (el diff de R57 por script), R54, R49 (mutantes) y R59 (el asunto de un correo con los acentos mal: test rojo y arreglo). Despues: verify, prueba completa, cierre, el 56 y los dos push.",
     "aLaVez": true
    },
    {
@@ -776,7 +782,7 @@ window.PLAN = {
    {
     "id": "sonar-b2-2",
     "tipo": "espera",
-    "texto": "Siguiente, con el dato de la puerta: el xlsx nuevo y -Sonar otra vez (BATCH 2, paso R9); despues R4, R6, R7, R42 y otro push."
+    "texto": "Ahora (el organizador lo publico): el xlsx nuevo y -Sonar otra vez (BATCH 2, paso R9); despues R4, R6, R7, R42 y otro push."
    }
   ],
   "3": [
