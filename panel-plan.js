@@ -1198,7 +1198,8 @@ window.PLAN = {
    {
     "id": "push-app-2",
     "tipo": "espera",
-    "texto": "Push del migrado y del configmap: R51 (con guardas), despues del 56 LISTO (OK del organizador) y de R50 en verde (04-12). Despues, el PROMPT 72 de las dos PR."
+    "texto": "Hecho el 04-12 (R51): push del migrado (d69181d, 23 commits) y del configmap (7adb641), con guardas. Siguiente: R52 y R53, el texto de las dos PR.",
+    "hecho": true
    },
    {
     "id": "p72-app",
