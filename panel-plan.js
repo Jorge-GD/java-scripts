@@ -794,12 +794,13 @@ window.PLAN = {
    {
     "id": "vuln-b2",
     "tipo": "espera",
-    "texto": "Ahora: la Vulnerability S3749 del listener, con el campo asignado en el constructor (BATCH 2, paso R45; Copilot en rescate; unos 15 min)."
+    "texto": "Hecho el 04-12: S3749, el campo del listener se asigna en el constructor; 240 tests en verde antes y despues (R45).",
+    "hecho": true
    },
    {
     "id": "p56-5",
     "tipo": "espera",
-    "texto": "Despues de R45, R4 y R6: el 56 otra vez, con los commits de Sonar y la clave de Hibernate como decidida; tiene que acabar en LISTO PARA PUSH (BATCH 2, paso R7). Despues R42 y R8."
+    "texto": "Ahora, en una linea con R4, R6 y R42: el 56 otra vez, con los commits de Sonar y la clave de Hibernate como decidida; tiene que acabar en LISTO PARA PUSH (BATCH 2, paso R7). Despues R42 y R8."
    }
   ],
   "3": [
