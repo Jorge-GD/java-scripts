@@ -777,7 +777,7 @@ window.PLAN = {
    {
     "id": "checks-b2",
     "tipo": "espera",
-    "texto": "Ahora: Quality cae por la puerta de Sonar (codigo nuevo: 2 bugs en la configuracion de la base de negocio, 1 vulnerabilidad en el listener del job, 120 majors casi todo Javadoc); falta que condicion falla y con que valor (foto de Overview)."
+    "texto": "Ahora: Quality cae por la puerta de Sonar. Codigo nuevo: fiabilidad C (2 bugs), seguridad C (1 vulnerabilidad), mantenibilidad A, cobertura 85,0 %, duplicados 4,02 % en 11k lineas. Faltan las condiciones exactas de la puerta y la lista de duplicados."
    },
    {
     "id": "sonar-b2-2",
