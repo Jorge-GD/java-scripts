@@ -771,12 +771,12 @@ window.PLAN = {
    {
     "id": "checks-b2",
     "tipo": "espera",
-    "texto": "Ahora: Security en verde y Quality en rojo; falta por que falla Quality (las lineas del chat o R38, ya arreglado para PowerShell 5.1)."
+    "texto": "Ahora: Quality cae por la puerta de Sonar (codigo nuevo: 2 bugs en la configuracion de la base de negocio, 1 vulnerabilidad en el listener del job, 120 majors casi todo Javadoc); falta que condicion falla y con que valor (foto de Overview)."
    },
    {
     "id": "sonar-b2-2",
     "tipo": "espera",
-    "texto": "Con el analisis nuevo de la PR: el xlsx nuevo y -Sonar otra vez (BATCH 2, paso R9)."
+    "texto": "Siguiente, con el dato de la puerta: el xlsx nuevo y -Sonar otra vez (BATCH 2, paso R9); despues R4, R6, R7, R42 y otro push."
    }
   ],
   "3": [
