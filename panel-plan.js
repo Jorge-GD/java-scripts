@@ -777,7 +777,8 @@ window.PLAN = {
    {
     "id": "xlsx-b2",
     "tipo": "espera",
-    "texto": "A la vez, con R9 en marcha: que los ficheros de R9 sean de este batch y no de otro xlsx de Descargas (BATCH 2, paso R44; solo lee; segundos)."
+    "texto": "Hecho el 04-12: los ficheros de R9 son de este batch, 120 incidencias y todas con fichero (R44).",
+    "hecho": true
    },
    {
     "id": "checks-b2",
@@ -787,7 +788,13 @@ window.PLAN = {
    {
     "id": "sonar-b2-2",
     "tipo": "espera",
-    "texto": "Ahora (el organizador lo publico): el xlsx nuevo y -Sonar otra vez (BATCH 2, paso R9); despues R4, R6, R7, R42 y otro push."
+    "texto": "Hecho el 04-12: R9, 94 resueltas y tests en verde; quedan 1 Vulnerability y 25 Major (5 atascadas de Javadoc, 1 @Bean de 25 parametros y 19 de API deprecada sin automatizar).",
+    "hecho": true
+   },
+   {
+    "id": "vuln-b2",
+    "tipo": "espera",
+    "texto": "Ahora: la Vulnerability S3749 del listener, con el campo asignado en el constructor (BATCH 2, paso R45; Copilot en rescate; unos 15 min)."
    }
   ],
   "3": [
