@@ -1,7 +1,7 @@
 QUE TOCA AHORA (se rehace al publicar; los dos primeros son los activos: los demas, solo cuando los activos esperan algo largo)
 1. BATCH 1 (ls) [ACTIVO]: lanza ya R60 (segundos; no toca nada; puede ir a la vez que R59). Cuando acabe R59, mandame su foto y lanza R61 (unos 6 min; mvn en una copia: no a la vez que otro mvn). Si R59 y R61 salen bien: R53 (mvn verify, otra vez; unos 10 min) y R38 (prueba completa, porque R59 cambia src/main; unos 70 min), a la vez y en ventanas distintas. Si R61 sale MAL: antes va un test nuevo con el SFTP encendido. Despues: R39 (cierre), R47 (el 56), C14 (push del configmap), R40 (push del migrado) y R41. Sin mvn verify en verde no hay push.
 2. BATCH 5 (le) [ACTIVO]: R35 (que es la PR 5 y donde esta cada carpeta; solo lee, segundos) y la foto. Al Copilot del arranque: "No tocar el repo real todavia". Despues, cuando te lo diga, R36 (arreglos en rescate) y R37 (puerto 0 en el arnes); a la vez, R38 (inventario frente al migrado, Copilot, solo lee). R34 cuando puedas.
-3. BATCH 2 (cl): en marcha R9 y R7 (el xlsx dice main porque este Sonar no tiene ramas: vale el analisis del 03-12 16:20). Mientras: en el navegador, las condiciones de la puerta y la lista de duplicados del codigo nuevo (las direcciones van en el chat). Despues de R9: los duplicados si la puerta los pide, R4, R6, R7, R42 y otro push a la misma rama.
+3. BATCH 2 (cl): en marcha R9 y R7. A la vez: ventana 1, R44 (que los ficheros de R9 sean de este batch; segundos); y en el navegador, las condiciones de la puerta y la lista de duplicados (las direcciones van en el chat). Despues de R9: los duplicados si el JSON de la puerta los pide, R4, R6, R7, R42 y otro push a la misma rama.
 4. BATCH 3 (ba): R56 (de donde vienen las 2 CVE de trivy; no cambia nada; unos 2 min) y, cuando acabe, R57 (rescate -Sonar con el xlsx de Descargas; de 1 a 3 h). En el navegador: la foto del recuadro de la puerta en el Overview de Sonar del proyecto. Sin juntar ninguna PR.
 5. BATCH 4 (cs): R2 y, a la vez, R6 y R10; despues R13. Listo para push: mvn test en verde, la prueba completa sin diferencias sin explicar y el configmap sin PENDIENTE en pre y pro.
 
@@ -1240,7 +1240,7 @@ $global:LASTEXITCODE = 0
 Al acabar: la foto. Tiene que decir "Texto puesto en la PR" y la lista de checks. Abre la PR en el navegador y mira que el texto se ve bien.
 
 BATCH 2 (cl)
-AHORA: en marcha R9 y R7 (el xlsx dice main porque este Sonar no tiene ramas: vale el analisis del 03-12 16:20). Mientras: en el navegador, las condiciones de la puerta y la lista de duplicados del codigo nuevo (las direcciones van en el chat). Despues de R9: los duplicados si la puerta los pide, R4, R6, R7, R42 y otro push a la misma rama.
+AHORA: en marcha R9 y R7. A la vez: ventana 1, R44 (que los ficheros de R9 sean de este batch; segundos); y en el navegador, las condiciones de la puerta y la lista de duplicados (las direcciones van en el chat). Despues de R9: los duplicados si el JSON de la puerta los pide, R4, R6, R7, R42 y otro push a la misma rama.
 Hecho: -Sonar (404 resueltas); la Vulnerability del constructor; los dos Bug de recursos (220 tests en verde); el parent ya es el de la referencia; el 66 (0 PENDIENTE); PasoCarpetas; la prueba completa (25 de 25 iguales); R17 (24 casos del original con envios: la prueba ve el trabajo); R12 y R18 (falta la unidad JPA de cada base de negocio: R19); R19 (b95a90d: una unidad JPA por base y la de Spring Batch @Primary; test en rojo y en verde; 223 tests); R21 (lectores JDBC a la base de festivos como en el original, dialecto de z/OS; 224 tests); C5 (claves de las dos bases; falta el nombre de un Secret: C6); R23 (el arnes del migrado con las dos bases de negocio); R6 el cierre (25 de 25 iguales, cobertura 87,1 %, 22 commits juntados); C6 (Secret de la base de festivos; PENDIENTE: pre 0, cert 1, pro 0); R10 (technologyVersion 17 y la imagen fijada: R11); R13 (un commit de paridad: R14); R15; R11 (commit aparte); R14 (5 diferencias con el original: R25); R25 (commit en rescate); C2 (un commit encima de origin/main, sin .github); R24 (ID de la referencia en el CD del migrado); R10 y R15 (como la referencia); R6 cierre 5 (25 de 25 iguales con el job de produccion, cobertura 87,3 %); R26 (el configmap IGUAL que los de los otros batch, tambien la Java de la CI); R7 el 56 (las bases de negocio sin puente desde el configmap: R27; el README del configmap con otro fin de linea: C7); R27 (commit en rescate); C7 (README como en git); C2 otra vez (un commit, sin .github); C3 (push del configmap); R28 (dos commits en rescate: el SFTP con claves desconocidas sin fichero de hosts y el bloque de logs de la plataforma como la referencia; en cert faltan cuatro variables de logs: C8); R4 la prueba 5 (25 de 25 iguales; caso-22 FAILED en los dos lados, como antes; 58 min); R31 (R29 no llego a lanzarse; rescate limpio, el ultimo commit es el de R28); R29 (fix(salida): 0 solo con COMPLETED, como la referencia; cambia src/main; 239 tests); R30 (solo un test: el contexto arranca como el main, sin el arnes; los listeners y los tres DataSource arrancan; el jar no se lanzo, H2 solo esta en test; 240 tests); C8 (las cuatro variables de logs en cert, de la referencia; el servidor de logs de cert no es el de la referencia; PENDIENTE: pre 0, pro 0, cert 1); R4 prueba 6 (25 de 25; 77 min); R6 cierre 6 (5 commits juntados; cobertura 88,8 %; 13 avisos Javadoc; configmap: 1 PENDIENTE, 10 secretos por pedir, 61 avisos de inventario); C4 (push del configmap con C8; la PR del configmap es la 1); R32 (el CD pone el perfil de cada entorno, como la referencia: bien); R33 (sin mutante bien; a bien: falla en el post-procesador de step de la plataforma, asi que el test carga su autoconfiguracion; b MAL: R35); C4 tras el cierre 6: el configmap no tenia nada que subir; R35 (el test usa la construccion del main; con SERVLET falla al arrancar; 240 tests; quito del test los argumentos que no hacian falta); C9 (32 lineas, tabla de 10 Secret); R4 prueba 7 (25 de 25; 65 min); R6 cierre 7 (junta el commit de R35; cobertura 88,9 %; 13 avisos Javadoc; configmap igual: 1 PENDIENTE, 10 secretos, 61 avisos); R7 (NO: cert sin topics de logs, C11; la URL de cert es PENDIENTE, va a la PR; hibernate.legacy_limit_handler, R40; inventario de pre y pro igual que el migrado; salida y arranque bien); R37 (puerto 0 e interruptores de pre: el test falla porque el bean del job lista el SFTP al crearse, R39); R33 (sin mutante MAL por eso; a y b bien); C10; R40 (la clave de Hibernate no cambia nada: nadie pagina con Hibernate y Hibernate 6 no la tiene; va a la PR con R34); C11 y R41 (los 4 topics de cert como la referencia, solo en el fichero de variables de entorno; el perfil del CD igual que la referencia); R39 (el test de arranque contra un servidor SFTP local, 240 tests, solo src/test; el original tambien lee los ficheros al crear el job); R33 (sin mutante, a y b bien); gh pr edit 1 en el configmap y su push con C11; cierre 8 (2 commits de src/test juntados, cobertura 89,1 %, 35 incidencias, 13 avisos de Javadoc); R8 (el push del migrado, 34 commits; el configmap sin nada que subir); R34 (24 lineas); R42 (mvn verify en verde: 240 tests, 14 min, sin fallos de logs); R7 otra vez (NO solo por cosas de cert y de plataforma: la URL de cert, el vinculo del Secret de la mensajeria y la direccion de logs de cert); C10 y gh pr edit (la PR del migrado ya lleva el texto de R34); R38 (Security en verde; solo falla Quality, Maven build and Sonar scan; R38 no saco el motivo por un fallo suyo en Windows PowerShell 5.1, ya arreglado); el motivo de Quality: falla la puerta de Sonar (en codigo nuevo, 2 bugs, 1 vulnerabilidad y 120 majors).
 
 == REPO DEL MIGRADO ==
@@ -1303,9 +1303,33 @@ Al acabar: la foto. Su PR se actualiza sola. Despues, R34: el texto de su PR; y 
 R9. Sonar otra vez, con el analisis nuevo (cuando la CI de la PR haya pasado por Sonar, despues de R8; no frena el push).
 Donde: PowerShell, en la carpeta java-scripts. Antes, baja el xlsx nuevo: el del analisis de la rama de la PR (mira la fecha del analisis y que Path tenga rutas del migrado). Con el filtro por defecto de -Sonar (Bug, Vulnerability y Major; sin Minor ni Info).
 ---
-git pull
-.\rescate.ps1 -Repo "<migrado>" -Sonar "<ruta del xlsx nuevo>" -Reintentar
+& {
+  # Todo en un solo bloque: si la guarda para, rescate no arranca. Pegado en la consola, un throw solo corta su bloque (el organizador, 04-12).
+  git pull
+  # La guarda del organizador (04-12): el xlsx tiene que ser de este batch. -Sonar casa por nombre de fichero si una ruta no existe, y Application.java esta en todos.
+  # Lee las rutas del xlsx (sus textos con src/main o src/test) y para si menos del 90 % existen en la carpeta de rescate.
+  $xlsx = '<ruta del xlsx nuevo>'
+  $res = '<carpeta de rescate>'
+  $rutas = @(& {
+    $ErrorActionPreference = 'Stop'
+    if (-not (Test-Path -LiteralPath $xlsx -PathType Leaf)) { throw "No encuentro el xlsx: $xlsx" }
+    Add-Type -AssemblyName System.IO.Compression.FileSystem
+    $zip = [IO.Compression.ZipFile]::OpenRead($xlsx)
+    try {
+      $txt = foreach ($e in @($zip.Entries | Where-Object { $_.FullName -match '^xl/(sharedStrings|worksheets/[^/]+)\.xml$' })) {
+        $s = New-Object IO.StreamReader($e.Open()); try { $s.ReadToEnd() } finally { $s.Dispose() }
+      }
+    } finally { $zip.Dispose() }
+    [regex]::Matches(($txt -join "`n"), '>[^<>]*?(src[/\\](?:main|test)[/\\][^<>]+?\.\w+)\s*<') | ForEach-Object { $_.Groups[1].Value -replace '\\', '/' } | Select-Object -Unique
+  })
+  $hay = @($rutas | Where-Object { Test-Path -LiteralPath (Join-Path $res $_) -PathType Leaf }).Count
+  $pct = if ($rutas.Count) { [math]::Round(100 * $hay / $rutas.Count, 1) } else { 0 }
+  "== El xlsx: $($rutas.Count) rutas distintas; existen en rescate $hay, el $pct %"
+  if ($pct -lt 90) { throw "Para: solo el $pct % de las rutas del xlsx existen en rescate. Puede ser el xlsx de otro batch: no lanzo rescate; mandame la foto." }
+  .\rescate.ps1 -Repo "<migrado>" -Sonar $xlsx -Reintentar
+}
 ---
+Si para en la guarda (menos del 90 % de las rutas del xlsx existen en rescate): no lances rescate; mandame la foto.
 Mientras corre: nada de Copilot ni de git en la carpeta de rescate.
 Al acabar: la foto del final y, en Sonar, la de Issues con Major y Code Smell (cuantos quedan). Tienen que quedar menos de 50 Major, 0 Bug y 0 Vulnerability. La vulnerabilidad del listener (S3749) se arregla asignando el campo en el constructor: asi la exime la regla; @StepScope no basta, porque la regla solo mira las anotaciones directas. Nadie marca falsos positivos: todo se arregla en el codigo (el organizador, 04-12).
 
@@ -2131,6 +2155,24 @@ Donde: PowerShell, en la carpeta java-scripts.
 }
 ---
 Al acabar: la foto, desde la linea GH hasta FIN.
+
+R44. Los ficheros que trabaja R9: que sean de este batch (PowerShell; solo lee; segundos; con R9 en marcha o despues; el organizador, 04-12: hoy B3 tambien baja su xlsx de Sonar a Descargas).
+Donde: PowerShell, en la carpeta java-scripts.
+---
+& {
+  # Solo lee; segundos; vale con R9 en marcha. Los ficheros que trabaja R9 (rescate -Sonar), de .rescate\sonar-base.json en la carpeta de rescate.
+  # Si el xlsx fuera de otro batch, casi todas las incidencias saldrian sin fichero de este repo, o con nombres sueltos como Application.java.
+  $j = Join-Path '<carpeta de rescate>' '.rescate\sonar-base.json'
+  if (-not (Test-Path -LiteralPath $j)) { throw "No hay $j : R9 aun no ha leido el xlsx. Espera un minuto y repite." }
+  $b = [IO.File]::ReadAllText($j) | ConvertFrom-Json
+  $inc = @($b.incidencias | ForEach-Object { $_ })
+  $con = @($inc | Where-Object { "$($_.fichero)" })
+  '== sonar-base.json del {0}: {1} incidencias; {2} sin fichero de este repo' -f (Get-Item -LiteralPath $j).LastWriteTime.ToString('dd-MM HH:mm'), $inc.Count, ($inc.Count - $con.Count)
+  '== Incidencias por fichero:'
+  $con | Group-Object fichero | Sort-Object Count -Descending | ForEach-Object { '{0,4}  {1}' -f $_.Count, $_.Name }
+}
+---
+Al acabar: la foto. Casi todas las incidencias tienen que tener fichero, y los ficheros tienen que ser del migrado (los 2 bugs en la configuracion de la base y la vulnerabilidad en el listener del job, entre ellos). Si salen muchas sin fichero, o ficheros que no son de este batch: para R9 (Ctrl+C en su ventana) y mandame la foto.
 
 == CONFIGMAP ==
 C2. Juntar en un solo commit lo del configmap que no esta en origin/main: GitHub rechaza el push si algun commit toca .github, aunque al final quede igual que en el remoto. Tu main local se queda como estaba (de respaldo).

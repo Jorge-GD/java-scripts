@@ -775,6 +775,11 @@ window.PLAN = {
     "aLaVez": true
    },
    {
+    "id": "xlsx-b2",
+    "tipo": "espera",
+    "texto": "A la vez, con R9 en marcha: que los ficheros de R9 sean de este batch y no de otro xlsx de Descargas (BATCH 2, paso R44; solo lee; segundos)."
+   },
+   {
     "id": "checks-b2",
     "tipo": "espera",
     "texto": "Ahora: Quality cae por la puerta de Sonar. Codigo nuevo: fiabilidad C (2 bugs), seguridad C (1 vulnerabilidad), mantenibilidad A, cobertura 85,0 %, duplicados 4,02 % en 11k lineas. Faltan las condiciones exactas de la puerta y la lista de duplicados."
