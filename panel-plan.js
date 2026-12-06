@@ -818,7 +818,13 @@ window.PLAN = {
    {
     "id": "push-mig-3",
     "tipo": "espera",
-    "texto": "Ahora: R8, el push del migrado (lo teclea el usuario, con la comprobacion de .github y de detras). Despues R34 (texto de la PR) y, con la CI acabada, R38 (Quality en verde). Al final, la prueba del usuario contra pre."
+    "texto": "Hecho el 05-12: el push del migrado, 10 commits, ninguno toca .github (R8).",
+    "hecho": true
+   },
+   {
+    "id": "pr-b2",
+    "tipo": "espera",
+    "texto": "Ahora: R34 y C10 (texto de la PR y gh pr edit); cuando acabe la CI, R38 con Quality en verde; despues gh pr ready y la prueba contra pre."
    },
    {
     "id": "jar-b2",
