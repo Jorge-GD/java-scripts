@@ -148,6 +148,43 @@ $casos = [ordered]@{
     foreach ($si in @('2.7.0', '3', '10.0.1', '3.1.0-SNAPSHOT', '2.7.18.RELEASE', ' 2.7.0 ')) { Comprueba ("'$si' es numerica") (Test-VersionNumerica $si) }
     foreach ($no in @('latest', 'v3.0', '', '1..2', '.1', '2.x', '${revision}', 'x.y.z', '3.0 beta')) { Comprueba ("'$no' no es numerica") (-not (Test-VersionNumerica $no)) }
   }
+  'VER-02 el manifiesto del build deja fuera lo de target/ en cualquier nivel' = {
+    $esc = Nuevo-Escenario
+    $repo = Nuevo-Juguete $esc
+    Escribe $repo '.git/info/exclude' ''
+    Escribe $repo 'target/classes/A.class' 'x'
+    Escribe $repo 'mod/target/classes/B.class' 'y'
+    Escribe $repo 'mod/targets/C.txt' 'z'
+    Escribe $repo 'src/main/java/com/ejemplo/Nuevo.java' 'class Nuevo {}'
+    $todo = Get-ManifiestoArbol -Repo $repo
+    $m = Get-ManifiestoBuild -Repo $repo
+    Comprueba 'el manifiesto normal ve target/ y mod/target/' ($todo.ContainsKey('target/classes/A.class') -and $todo.ContainsKey('mod/target/classes/B.class'))
+    Comprueba 'el del build no los ve' (-not $m.ContainsKey('target/classes/A.class') -and -not $m.ContainsKey('mod/target/classes/B.class'))
+    Comprueba 'pero ve lo que se parece (targets/) y el codigo' ($m.ContainsKey('mod/targets/C.txt') -and $m.ContainsKey('src/main/java/com/ejemplo/Nuevo.java'))
+    $antes = Get-HuellaArbol $m
+    Escribe $repo 'target/classes/A.class' 'cambiado'
+    Igual 'cambiar algo en target/ no cambia la huella' $antes (Get-HuellaArbol (Get-ManifiestoBuild -Repo $repo))
+    Escribe $repo 'src/main/java/com/ejemplo/Nuevo.java' 'class Nuevo { }'
+    Comprueba 'cambiar el codigo si' ($antes -ne (Get-HuellaArbol (Get-ManifiestoBuild -Repo $repo)))
+  }
+
+  'VER-03 la huella del veredicto lleva el arbol y, aparte, los argumentos de Maven y MAVEN_OPTS' = {
+    $esc = Nuevo-Escenario
+    $repo = Nuevo-Juguete $esc
+    $m = Get-ManifiestoBuild -Repo $repo
+    $h = Get-HuellaVeredicto -Manifiesto $m -ArgsMaven @('-B', 'verify') -MavenOpts '-Xmx1g'
+    Comprueba 'forma arbol:contexto' ($h -match '^[0-9a-f]{64}:[0-9a-f]{16}$') $h
+    Igual 'la primera parte es la huella del arbol' (Get-HuellaArbol $m) ($h -split ':')[0]
+    Igual 'lo mismo da lo mismo' $h (Get-HuellaVeredicto -Manifiesto $m -ArgsMaven @('-B', 'verify') -MavenOpts '-Xmx1g')
+    $otrosArgs = Get-HuellaVeredicto -Manifiesto $m -ArgsMaven @('-B', 'verify', '-Dx=1') -MavenOpts '-Xmx1g'
+    Comprueba 'otros argumentos: cambia solo el contexto' ((($otrosArgs -split ':')[0] -eq ($h -split ':')[0]) -and (($otrosArgs -split ':')[1] -ne ($h -split ':')[1]))
+    $otrasOpts = Get-HuellaVeredicto -Manifiesto $m -ArgsMaven @('-B', 'verify') -MavenOpts ''
+    Comprueba 'otro MAVEN_OPTS: cambia solo el contexto' ((($otrasOpts -split ':')[0] -eq ($h -split ':')[0]) -and (($otrasOpts -split ':')[1] -ne ($h -split ':')[1]))
+    $unido = Get-HuellaVeredicto -Manifiesto $m -ArgsMaven @('-B verify') -MavenOpts '-Xmx1g'
+    Comprueba 'dos argumentos no son uno con un espacio' ($unido -ne $h)
+    $sinNada = Get-HuellaVeredicto -Manifiesto $m -ArgsMaven @() -MavenOpts ''
+    Comprueba 'sin argumentos ni MAVEN_OPTS tambien da una huella con forma' ($sinNada -match '^[0-9a-f]{64}:[0-9a-f]{16}$') $sinNada
+  }
 }
 
 Invoke-Banco $casos

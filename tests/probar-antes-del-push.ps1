@@ -89,6 +89,24 @@ function Nuevo-RepoBase($Esc, [string]$Nombre, [scriptblock]$EnMain = $null, [sc
   return $repo
 }
 
+# Pisa claves de los ajustes de un repo ya creado (lee el fichero y lo escribe otra vez).
+function Cambia-Ajustes([string]$Repo, [hashtable]$Cambios) {
+  $ruta = Join-Ruta $Repo '.git/info/java-scripts.psd1'
+  $cfg = [ordered]@{}
+  $leido = Import-PowerShellDataFile -Path $ruta
+  foreach ($k in $leido.Keys) { $cfg[$k] = $leido[$k] }
+  foreach ($k in $Cambios.Keys) { $cfg[$k] = $Cambios[$k] }
+  Write-Psd1 $ruta $cfg
+}
+
+# Un informe de Surefire de una sola clase con un caso, para escribirlo a mano: -Estado es pasa o saltado; -Errores y -Fallos son los
+# atributos de la suite.
+function Get-XmlSuite([string]$Clase, [string]$Estado, [int]$Errores = 0, [int]$Fallos = 0) {
+  $caso = '  <testcase name="sumaDosNumeros" classname="' + $Clase + '" time="0.01"/>'
+  if ($Estado -eq 'saltado') { $caso = '  <testcase name="sumaDosNumeros" classname="' + $Clase + '" time="0.01"><skipped/></testcase>' }
+  return ('<?xml version="1.0" encoding="UTF-8"?>' + "`n" + '<testsuite name="' + $Clase + '" tests="1" errors="' + $Errores + '" failures="' + $Fallos + '" skipped="0">' + "`n" + $caso + "`n</testsuite>`n")
+}
+
 $casos = [ordered]@{
   'APU-01 rama limpia con todo configurado y en verde: 9 lineas sin MAL, en orden, y salida 0' = {
     $esc = Nuevo-Escenario
@@ -659,6 +677,76 @@ $casos = [ordered]@{
     }
     $p5 = Get-Check (Corre-Push $esc $condicional) 'puertas'
     Comprueba 'un @DisabledOnOs y un assertTrue(true): BIEN con avisos de las dos cosas' ($p5.StartsWith('[BIEN]') -and $p5 -match 'condicionales' -and $p5 -match 'assertTrue\(true\)') $p5
+  }
+  'APU-27 tests: todo saltado es SIN MEDIR; una suite con errors o failures es MAL aunque sus casos parezcan verdes' = {
+    $esc = Nuevo-Escenario
+    $clase = 'com.ejemplo.CalculadoraTest'
+    $informe = 'target/surefire-reports/TEST-com.ejemplo.CalculadoraTest.xml'
+    $saltados = Nuevo-RepoPush $esc 'saltados'
+    Escribe $saltados $informe (Get-XmlSuite $clase 'saltado')
+    $t = Get-Check (Corre-Push $esc $saltados) 'tests'
+    Comprueba 'todos los tests saltados: SIN MEDIR y lo dice' ($t.StartsWith('[SIN MEDIR]') -and $t -match '0 ejecutados' -and $t -match '1 saltados') $t
+    $conErrores = Nuevo-RepoPush $esc 'con-errores'
+    Escribe $conErrores $informe (Get-XmlSuite $clase 'pasa' -Errores 1)
+    $e = Get-Check (Corre-Push $esc $conErrores) 'tests'
+    Comprueba 'errors=1 en la suite con el caso verde: MAL con el nombre y la clase' ($e.StartsWith('[MAL]') -and $e -match 'errors=1' -and $e -match 'CalculadoraTest' -and $e.EndsWith($testFuente)) $e
+    $conFallos = Nuevo-RepoPush $esc 'con-fallos'
+    Escribe $conFallos $informe (Get-XmlSuite $clase 'pasa' -Fallos 2)
+    $f = Get-Check (Corre-Push $esc $conFallos) 'tests'
+    Comprueba 'failures=2 en la suite con el caso verde: MAL' ($f.StartsWith('[MAL]') -and $f -match 'failures=2') $f
+    $limpio = Nuevo-RepoPush $esc 'limpio'
+    Escribe $limpio $informe (Get-XmlSuite $clase 'pasa')
+    $l = Get-Check (Corre-Push $esc $limpio) 'tests'
+    Comprueba 'errors=0 failures=0 y un caso que corre: BIEN' ($l.StartsWith('[BIEN]') -and $l -match '1 ejecutados') $l
+    $viejo = Nuevo-RepoPush $esc 'informe-viejo'
+    Escribe $viejo $informe (Get-XmlSuite $clase 'pasa' -Errores 3)
+    [System.IO.File]::SetLastWriteTimeUtc((Join-Ruta $viejo $informe), [DateTime]::UtcNow.AddHours(-2))
+    $v = Get-Check (Corre-Push $esc $viejo) 'tests'
+    Comprueba 'una suite con errors pero de un informe viejo no da MAL: SIN MEDIR' ($v.StartsWith('[SIN MEDIR]') -and $v -match 'viejos') $v
+  }
+
+  'APU-28 el veredicto no cuenta lo de target/ ni se queda vigente con otros argumentos o MAVEN_OPTS' = {
+    $esc = Nuevo-Escenario
+    $repo = Nuevo-RepoPush $esc 'sin-ignorar' -Ajustes @{ ArgsConstruir = @('-B', 'verify') }
+    Escribe $repo '.git/info/exclude' ''
+    $env:FALSO_MVN = 'verify'
+    $v1 = Get-Check (Corre-Push $esc $repo @('-Construir')) 'veredicto'
+    Comprueba 'con target/ sin ignorar, el build verde no cuenta como cambio del arbol' ($v1.StartsWith('[BIEN]') -and $v1 -notmatch 'cambio ficheros') $v1
+    $v2 = Get-Check (Corre-Push $esc $repo) 'veredicto'
+    Comprueba 'sin -Construir sigue vigente' ($v2.StartsWith('[BIEN]') -and $v2 -match 'vigente') $v2
+    Escribe $repo 'target/otro.txt' 'algo mas'
+    Escribe $repo 'mod/target/classes/X.class' 'y'
+    $v3 = Get-Check (Corre-Push $esc $repo) 'veredicto'
+    Comprueba 'un fichero mas en target/ no la invalida' ($v3.StartsWith('[BIEN]') -and $v3 -match 'vigente') $v3
+    Cambia-Ajustes $repo @{ ArgsConstruir = @('-B', 'verify', '-Dalgo=1') }
+    $v4 = Get-Check (Corre-Push $esc $repo) 'veredicto'
+    Comprueba 'otros argumentos de Maven: SIN MEDIR y lo dice' ($v4.StartsWith('[SIN MEDIR]') -and $v4 -match 'argumentos de Maven' -and $v4 -match 'usa -Construir') $v4
+    Cambia-Ajustes $repo @{ ArgsConstruir = @('-B', 'verify') }
+    $v5 = Get-Check (Corre-Push $esc $repo) 'veredicto'
+    Comprueba 'con los argumentos de antes vuelve a ser vigente' ($v5.StartsWith('[BIEN]') -and $v5 -match 'vigente') $v5
+    $env:MAVEN_OPTS = '-Dalgo=distinto'
+    try { $v6 = Get-Check (Corre-Push $esc $repo) 'veredicto' }
+    finally { $env:MAVEN_OPTS = $null }
+    Comprueba 'otro MAVEN_OPTS: SIN MEDIR y lo dice' ($v6.StartsWith('[SIN MEDIR]') -and $v6 -match 'MAVEN_OPTS' -and $v6 -match 'usa -Construir') $v6
+    Escribe $repo 'src/main/java/com/ejemplo/Otra.java' "class Otra { }`n"
+    $v7 = Get-Check (Corre-Push $esc $repo) 'veredicto'
+    Comprueba 'un cambio en src sigue diciendo que el arbol cambio' ($v7.StartsWith('[SIN MEDIR]') -and $v7 -match 'el arbol cambio: usa -Construir') $v7
+  }
+
+  'APU-29 un build que mueve refs deja el veredicto en MAL y lo dice' = {
+    $esc = Nuevo-Escenario
+    $repo = Nuevo-RepoPush $esc 'refs'
+    $sha = (Get-EstadoRefs -Repo $repo).Head
+    $tag = (Join-Ruta $repo '.git/refs/tags/x').Replace('\', '/')
+    $falso = Join-Ruta $esc.Raiz 'mvn-tag.ps1'
+    Escribe $esc.Raiz 'mvn-tag.ps1' ("if (`$args -contains '--version') { 'Apache Maven 3.9.9 (de mentira)'; exit 0 }`n[void][System.IO.Directory]::CreateDirectory('" + (Split-Path -Parent $tag) + "')`n[System.IO.File]::WriteAllText('" + $tag + "', '" + $sha + "' + [char]10)`nexit 0`n")
+    Actualiza-Config $esc @{ MvnExe = $falso }
+    $r = Corre-Push $esc $repo @('-Construir')
+    $v = Get-Check $r 'veredicto'
+    Comprueba 'el build crea un tag: MAL con los refs movidos' ($v.StartsWith('[MAL]') -and $v -match 'el build movio refs' -and $v -match 'refs/tags/x') $v
+    Igual 'salida 1' 1 $r.Codigo
+    $g = Get-Veredicto -Repo $repo
+    Comprueba 'el veredicto guardado es MAL' ($null -ne $g -and $g.Estado -eq 'MAL') ''
   }
 }
 
