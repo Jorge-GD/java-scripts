@@ -2,6 +2,10 @@
 # Protegidos: lo que juzga el test (src/test), el pom de cada modulo, .mvn y el wrapper de Maven (mvnw y mvnw.cmd en la raiz).
 # El agente no puede cambiarlos para que el test pase. Se buscan en el disco y no en git: tambien cuentan los que git ignora y los enlaces.
 
+# Cuantos bytes de protegidos guarda la foto en memoria, para devolverlos si el agente toca tambien su copia en disco.
+# Lo que pasa de ese tope solo tiene la copia del disco.
+$script:MaxRespaldoBytes = 64MB
+
 # La expresion de las rutas protegidas (relativas, con /). En Windows no distingue mayusculas.
 function Get-RegexProtegidas {
   $opciones = [System.Text.RegularExpressions.RegexOptions]::CultureInvariant
@@ -76,8 +80,9 @@ function Get-EntradasProtegidas([string]$Raiz, [string[]]$Excluir = @(), $Opacas
 }
 
 # Saca la foto del repo en -Dir: manifiesto.tsv (ruta, TAB, SHA-256) y copia/<ruta> de cada protegido, byte a byte.
-# Devuelve { Manifiesto; Protegidos; DirCopia; Excluir; Firmas; Carpetas; Opacas }. Lo que hay sin commit en un test ya queda en la copia.
-# Firmas, Carpetas y Opacas se quedan en memoria: no se fian de nada que el agente pueda tocar en disco.
+# Devuelve { Manifiesto; Protegidos; DirCopia; Excluir; Firmas; Carpetas; Opacas; Respaldo }. Lo que hay sin commit en un test ya queda en la copia.
+# Firmas, Carpetas, Opacas y Respaldo (los bytes de cada protegido, hasta el tope) se quedan en memoria: no se fian de nada que el agente
+# pueda tocar en disco.
 function New-Foto([string]$Repo, [string]$Dir) {
   $raiz = Get-RaizRepo -Repo $Repo
   $excluir = Get-PrefijosFueraFoto -Raiz $raiz -Carpetas @((Get-ConfigActiva).DirTrabajo, $Dir)
@@ -86,6 +91,8 @@ function New-Foto([string]$Repo, [string]$Dir) {
   $dirCopia = Join-Ruta $Dir 'copia'
   [void][System.IO.Directory]::CreateDirectory($dirCopia)
   $protegidos = @()
+  $respaldo = New-Object 'System.Collections.Generic.Dictionary[string,byte[]]' ([System.StringComparer]::Ordinal)
+  $guardado = [long]0
   foreach ($ruta in $disco.Entradas.Keys) {
     $valor = $disco.Entradas[$ruta]
     if ($valor -ceq 'ilegible') { New-ErrorKit -Codigo 3 -Mensaje ('No puedo leer el fichero protegido ' + (Join-Ruta $raiz $ruta) + ': sin permiso de lectura.') }
@@ -95,6 +102,11 @@ function New-Foto([string]$Repo, [string]$Dir) {
     $destino = Join-Ruta $dirCopia $ruta
     [void][System.IO.Directory]::CreateDirectory([System.IO.Path]::GetDirectoryName($destino))
     [System.IO.File]::Copy((Join-Ruta $raiz $ruta), $destino, $true)
+    $tamano = (New-Object System.IO.FileInfo($destino)).Length
+    if ($guardado + $tamano -le $script:MaxRespaldoBytes) {
+      $respaldo[$ruta] = [System.IO.File]::ReadAllBytes($destino)
+      $guardado += $tamano
+    }
   }
   $lineas = @()
   foreach ($ruta in $manifiesto.Keys) { $lineas += ($ruta + "`t" + $manifiesto[$ruta]) }
@@ -103,7 +115,7 @@ function New-Foto([string]$Repo, [string]$Dir) {
   Write-TextoUtf8 -Ruta (Join-Ruta $Dir 'manifiesto.tsv') -Texto $texto
   return [pscustomobject]@{
     Manifiesto = $manifiesto; Protegidos = @($protegidos); DirCopia = $dirCopia; Excluir = @($excluir)
-    Firmas = $disco.Entradas; Carpetas = $disco.Carpetas; Opacas = $disco.Opacas
+    Firmas = $disco.Entradas; Carpetas = $disco.Carpetas; Opacas = $disco.Opacas; Respaldo = $respaldo
   }
 }
 
@@ -193,49 +205,53 @@ function Remove-ProtegidoNuevo($Foto, [string]$Raiz, [string]$Ruta) {
   }
 }
 
-# Pone un protegido como estaba en la foto: lo que haya se quita y vuelve la copia (o el enlace que habia).
-function Restore-Protegido($Foto, [string]$Raiz, [string]$Ruta) {
+# Pone un protegido como estaba en la foto: lo que haya se quita y vuelve el enlace que habia, la copia o, si la copia ya no es la
+# de la foto (-CopiaBuena $false), lo que la foto guardo en memoria.
+function Restore-Protegido($Foto, [string]$Raiz, [string]$Ruta, [bool]$CopiaBuena = $true) {
   Clear-CaminoFoto -Raiz $Raiz -Ruta $Ruta
   $destino = Join-Ruta $Raiz $Ruta
   $firma = $Foto.Firmas[$Ruta]
   if ($firma.StartsWith('enlace:', [System.StringComparison]::Ordinal)) {
     [void](New-Item -ItemType SymbolicLink -Path $destino -Value $firma.Substring(7) -ErrorAction Stop)
   }
-  else { [System.IO.File]::Copy((Join-Ruta $Foto.DirCopia $Ruta), $destino, $true) }
+  elseif ($CopiaBuena) { [System.IO.File]::Copy((Join-Ruta $Foto.DirCopia $Ruta), $destino, $true) }
+  else { [System.IO.File]::WriteAllBytes($destino, $Foto.Respaldo[$Ruta]) }
 }
 
-# Comprueba, contra las firmas de la memoria, las copias que se van a usar. Si una no es la de la foto, el codigo 4 y no se restaura nada.
-function Test-CopiasIntactas($Foto, [string[]]$Rutas) {
+# Las rutas, de las pedidas, cuya copia en disco ya no es la que se hizo en la foto: se comprueba contra las firmas de la memoria.
+function Get-CopiasManipuladas($Foto, [string[]]$Rutas) {
+  $malas = @()
   foreach ($ruta in $Rutas) {
     if (-not $Foto.Firmas.ContainsKey($ruta)) { continue }
     $firma = $Foto.Firmas[$ruta]
     if ($firma.StartsWith('enlace:', [System.StringComparison]::Ordinal)) { continue }
     try { $sha = Get-Sha256Fichero (Join-Ruta $Foto.DirCopia $ruta) }
     catch { $sha = '' }
-    if ($sha -cne $firma) {
-      New-ErrorKit -Codigo 4 -Mensaje ('Foto manipulada: la copia de ' + $ruta + ' ya no es la que se hizo antes de llamar a Copilot. No se restaura nada con ella.')
-    }
+    if ($sha -cne $firma) { $malas += $ruta }
   }
+  return @($malas)
 }
 
 # Devuelve cada protegido cambiado o borrado a su copia y borra cada protegido nuevo. No toca nada mas.
-# Antes comprueba las copias que va a usar contra las firmas de la memoria: si alguna no es la de la foto, el codigo 4 y no se toca nada.
+# Una copia que ya no es la de la foto (el agente la toco) no se usa: ese protegido vuelve de lo guardado en memoria y, al final, el codigo 4.
+# Si tampoco hay nada en memoria (pasaba del tope de bytes), el 4 lo dice y manda a recuperarlo con git.
 # Devuelve la lista de rutas restauradas. Si no puede, el codigo 9 con la ruta (con permisos de menos, lo intenta una vez mas tras ponerlos).
 function Restore-Protegidos($Foto, [string]$Repo) {
   $raiz = Get-RaizRepo -Repo $Repo
   $tocados = @(Get-ProtegidosTocados -Foto $Foto -Repo $raiz)
   if ($tocados.Count -eq 0) { return @() }
-  Test-CopiasIntactas -Foto $Foto -Rutas $tocados
+  $manipuladas = @(Get-CopiasManipuladas -Foto $Foto -Rutas $tocados)
+  $sinRespaldo = @($manipuladas | Where-Object { -not $Foto.Respaldo.ContainsKey($_) })
   # Primero se borra lo nuevo y despues se devuelve lo que falta: en Windows una ruta nueva puede ser la misma que una vieja con otras mayusculas.
   $pasos = @()
   foreach ($ruta in $tocados) { if (-not $Foto.Firmas.ContainsKey($ruta)) { $pasos += , @('borra', $ruta) } }
-  foreach ($ruta in $tocados) { if ($Foto.Firmas.ContainsKey($ruta)) { $pasos += , @('vuelve', $ruta) } }
+  foreach ($ruta in $tocados) { if ($Foto.Firmas.ContainsKey($ruta) -and $sinRespaldo -cnotcontains $ruta) { $pasos += , @('vuelve', $ruta) } }
   foreach ($paso in $pasos) {
     $ruta = $paso[1]
     for ($vez = 1; $vez -le 2; $vez++) {
       try {
         if ($paso[0] -ceq 'borra') { Remove-ProtegidoNuevo -Foto $Foto -Raiz $raiz -Ruta $ruta }
-        else { Restore-Protegido -Foto $Foto -Raiz $raiz -Ruta $ruta }
+        else { Restore-Protegido -Foto $Foto -Raiz $raiz -Ruta $ruta -CopiaBuena ($manipuladas -cnotcontains $ruta) }
         break
       }
       catch {
@@ -243,6 +259,12 @@ function Restore-Protegidos($Foto, [string]$Repo) {
         Set-PermisosEscribibles -Raiz $raiz -Ruta $ruta
       }
     }
+  }
+  if ($manipuladas.Count -gt 0) {
+    $texto = 'Foto manipulada: la copia de ' + ($manipuladas -join ', ') + ' ya no es la que se hizo antes de llamar a Copilot y no se uso.'
+    if ($sinRespaldo.Count -eq 0) { $texto += ' Lo que habia vuelve de la memoria.' }
+    else { $texto += ' No pude devolver ' + ($sinRespaldo -join ', ') + ': recuperalo con git.' }
+    New-ErrorKit -Codigo 4 -Mensaje $texto
   }
   return @($tocados)
 }
