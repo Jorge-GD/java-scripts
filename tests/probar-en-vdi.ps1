@@ -182,7 +182,7 @@ $casos = [ordered]@{
 
     # Sin dato de uso, cada llamada cuenta su tope entero y el total sigue sin pasar de 3.
     $v2 = Nuevo-Vdi
-    $env:FALSO_COPILOT = 'sin-uso'
+    $env:FALSO_COPILOT = 'json-roto'
     $r2 = Corre-Vdi $v2 (Normal $v2 '3')
     $linea = Ultima-Linea $r2.Texto
     Comprueba 'la linea de creditos de las llamadas sin dato' ($linea -match '^CREDITOS: gastados 3 de 3 en 2 llamadas \(2 sin dato, contadas a su tope\)$') $linea
@@ -225,9 +225,9 @@ $casos = [ordered]@{
     foreach ($n in @(5, 6, 7)) { Comprueba ('la seccion ' + $n + ' esta omitida') ((Get-Seccion $r.Texto $n) -match 'omitido') (Get-Seccion $r.Texto $n) }
     $titulos = @([regex]::Matches($r.Texto, '(?m)^=== (\d)\. ') | ForEach-Object { [int]$_.Groups[1].Value })
     Igual 'aun asi las 8 secciones' '1,2,3,4,5,6,7,8' ($titulos -join ',')
-    Igual 'ninguna llamada a Copilot' 0 @(Lee-Registro $v.Esc 'copilot').Count
+    Igual 'ninguna llamada de trabajo a Copilot' 0 (Get-LlamadasCopilot $v.Esc).Count
     Comprueba 'el informe esta escrito' (Test-Path -LiteralPath $v.Informe -PathType Leaf)
-    Igual 'la linea de creditos' 'CREDITOS: gastados 0 en 0 llamadas' (Ultima-Linea $r.Texto)
+    Igual 'la linea de creditos' 'CREDITOS: gastados 0 de 10 en 0 llamadas' (Ultima-Linea $r.Texto)
   }
 
   'VDI-06 un Copilot que ejecuta git da guarda git: NO bloquea; uno que se niega da bloquea' = {
@@ -286,7 +286,8 @@ $casos = [ordered]@{
   }
 
   'VDI-09 sin Copilot o sin sesion de Copilot: las secciones 5 y 6 salen omitidas con su motivo y el resto sigue' = {
-    $v = Nuevo-Vdi @{ CopilotExe = (Join-Ruta (Join-Ruta $PSScriptRoot 'no-hay') 'copilot') }
+    $v = Nuevo-Vdi
+    Actualiza-Config $v.Esc @{ CopilotExe = (Join-Ruta (Join-Ruta $PSScriptRoot 'no-hay') 'copilot') }
     $r = Corre-Vdi $v (Normal $v)
     Igual 'sin Copilot: codigo' 0 $r.Codigo
     Comprueba 'la seccion 2 dice que no esta' ((Get-Seccion $r.Texto 2) -match '(?m)^copilot: no encontrado') (Get-Seccion $r.Texto 2)
