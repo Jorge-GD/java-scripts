@@ -16,7 +16,7 @@
   # Una llamada que se cuelga y no deja dato de gasto (sin dato) cuenta su tope entero, y con 0 eso es todo lo que queda.
   # Con un valor, un cuelgue gasta como mucho eso, y el resto del tope sirve para otros intentos.
   # Recomendado: 3 con un TopeCreditos de 10. Vale 0, o entre 1 y TopeCreditos.
-  TopePorLlamada = 0
+  TopePorLlamada = 3
 
   # low, medium, high o xhigh. Vacio: no se pasa.
   Esfuerzo = ''

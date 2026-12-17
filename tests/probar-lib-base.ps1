@@ -129,7 +129,11 @@ $casos = [ordered]@{
     $todo = @(Get-ConfigKit -Ruta (Join-Ruta $script:KitRaiz 'config.ejemplo.psd1') 6>&1)
     $plantilla = @($todo | Where-Object { $_ -is [hashtable] })[0]
     Igual 'la plantilla del kit no da avisos' 0 @($todo | Where-Object { $_ -is [System.Management.Automation.InformationRecord] }).Count
-    foreach ($k in $sin.Keys) { Igual ('la plantilla del kit deja el defecto de ' + $k) (ConvertTo-Psd1Valor $sin[$k]) (ConvertTo-Psd1Valor $plantilla[$k]) }
+    # La unica excepcion es TopePorLlamada: la plantilla recomienda 3 y el defecto es 0 (lo mira CFG-10).
+    foreach ($k in $sin.Keys) {
+      if ($k -ceq 'TopePorLlamada') { continue }
+      Igual ('la plantilla del kit deja el defecto de ' + $k) (ConvertTo-Psd1Valor $sin[$k]) (ConvertTo-Psd1Valor $plantilla[$k])
+    }
     $repo = Nuevo-Juguete $esc
     $defRepo = Get-ConfigRepo -Repo $repo
     Copy-Item -LiteralPath (Join-Ruta $script:KitRaiz 'config-repo.ejemplo.psd1') -Destination (Join-Ruta (Get-GitComun -Repo $repo) 'info/java-scripts.psd1')
@@ -472,7 +476,7 @@ $casos = [ordered]@{
     $ok = Invoke-Git -Repo $repo -Argumentos @('status', '--porcelain')
     Igual 'una orden permitida llega al falso' 1 @(Lee-Registro $esc 'git').Count
     $llamada = (Lee-Registro $esc 'git')[0]
-    Igual 'con el prefijo fijo de la lista blanca' ('-C ' + $repo + ' -c core.quotepath=off -c color.ui=never -c i18n.logOutputEncoding=UTF-8 status --porcelain') (@($llamada.argumentos) -join ' ')
+    Igual 'con el prefijo fijo de la lista blanca' ('-C ' + $repo + ' -c core.quotepath=off -c color.ui=never -c i18n.logOutputEncoding=UTF-8 -c core.fsmonitor=false status --porcelain') (@($llamada.argumentos) -join ' ')
     $permitidas = @(@('config', '--get', 'user.name'), @('branch', '--show-current'), @('remote', 'get-url', 'origin'), @('worktree', 'list'), @('symbolic-ref', '-q', 'HEAD'), @('--version'))
     foreach ($p in $permitidas) { [void](Invoke-Git -Repo $repo -Argumentos $p) }
     Igual 'las otras permitidas tambien llegan' (1 + $permitidas.Count) @(Lee-Registro $esc 'git').Count
