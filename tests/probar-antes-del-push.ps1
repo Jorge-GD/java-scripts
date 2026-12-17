@@ -315,15 +315,11 @@ $casos = [ordered]@{
 
   'APU-14 una carpeta sin git: salida 3' = {
     $esc = Nuevo-Escenario
-    $env:GIT_CEILING_DIRECTORIES = [System.IO.Path]::GetDirectoryName($esc.Raiz)
-    try {
-      $r = Corre-Push $esc $esc.Raiz
-      Igual 'una carpeta sin git' 3 $r.Codigo
-      Comprueba 'el mensaje dice que no es un repo' ($r.Texto -match 'repo de git') $r.Texto
-      $r2 = Corre-Push $esc (Join-Path $esc.Raiz 'no-existe')
-      Igual 'una carpeta que no existe' 3 $r2.Codigo
-    }
-    finally { $env:GIT_CEILING_DIRECTORIES = $null }
+    $r = Corre-Push $esc (Nuevo-SinRepo $esc)
+    Igual 'una carpeta sin git' 3 $r.Codigo
+    Comprueba 'el mensaje dice que no es un repo' ($r.Texto -match 'repo de git') $r.Texto
+    $r2 = Corre-Push $esc (Join-Path $esc.Raiz 'no-existe')
+    Igual 'una carpeta que no existe' 3 $r2.Codigo
     $repo = Nuevo-RepoPush $esc 'repo'
     Actualiza-Config $esc @{ MvnExe = 'mvn-que-no-existe' }
     $r3 = Corre-Push $esc $repo @('-Construir')

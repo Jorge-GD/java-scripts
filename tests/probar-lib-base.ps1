@@ -33,14 +33,6 @@ function Nuevo-Falso($Esc, [string]$Nombre, [string[]]$Lineas) {
   return $ruta
 }
 
-# Una carpeta que git no toma por repo: su .git es un fichero que apunta a un gitdir que no existe. Git no sigue buscando hacia arriba.
-function Nuevo-SinRepo($Esc, [string]$Nombre = 'sin-repo') {
-  $d = Join-Ruta $Esc.Raiz $Nombre
-  [void](New-Item -ItemType Directory -Path $d -Force)
-  Escribe $d '.git' ('gitdir: ' + (Join-Ruta $Esc.Raiz 'no-hay-gitdir').Replace('\', '/') + "`n")
-  return $d
-}
-
 # Pone los permisos de un fichero o de una carpeta con chmod (solo fuera de Windows).
 function Pon-Permisos([string]$Modo, [string]$Ruta) { [void](Invoke-Proceso -Exe 'chmod' -Argumentos @($Modo, $Ruta) -Dir '' -Segundos 30) }
 

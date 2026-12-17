@@ -149,6 +149,14 @@ function Nuevo-Juguete($Esc, [string]$Nombre = 'repo', [int]$Java = 17) {
   return $d
 }
 
+# Una carpeta que git no toma por repo: su .git es un fichero que apunta a un gitdir que no existe. Git no sigue buscando hacia arriba.
+function Nuevo-SinRepo($Esc, [string]$Nombre = 'sin-repo') {
+  $d = Join-Ruta $Esc.Raiz $Nombre
+  [void](New-Item -ItemType Directory -Path $d -Force)
+  Escribe $d '.git' ('gitdir: ' + (Join-Ruta $Esc.Raiz 'no-hay-gitdir').Replace('\', '/') + "`n")
+  return $d
+}
+
 # Pone en el juguete el arreglo bueno de Calculadora.java (sin commit).
 function Arregla-Juguete([string]$Repo) {
   $rel = 'src/main/java/com/ejemplo/Calculadora.java'
