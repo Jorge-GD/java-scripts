@@ -239,6 +239,7 @@ function Invoke-FlujoArreglar([string]$Test, [string]$Tarea, [string]$Repo, [str
         $st.Hechos = $st.Hechos + 1
         $st.Resultado = 'PARADA_SEGURIDAD'
         $st.Motivo = 'foto manipulada'
+        if (-not $_.Exception.Message.StartsWith('Foto manipulada', [System.StringComparison]::Ordinal)) { $st.Motivo = 'protegido que no es un fichero normal' }
       }
       throw
     }

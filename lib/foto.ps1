@@ -36,8 +36,19 @@ function Get-DestinoEnlace([string]$Ruta) {
   catch { return '' }
 }
 
+# Es un fichero que no es normal (una FIFO, un socket o un dispositivo)? No lo abre: abrir una FIFO para leer se queda esperando.
+# Solo fuera de Windows y solo si mide 0 bytes, que es lo que mide cualquiera de esos; un fichero normal vacio tampoco es especial.
+function Test-FicheroEspecial([System.IO.FileInfo]$Info) {
+  if ((Test-EsWindows) -or $Info.Length -ne 0) { return $false }
+  $estado = $null
+  try { $estado = (Get-Item -LiteralPath $Info.FullName -Force).UnixStat }
+  catch { return $true }
+  return ($null -ne $estado -and [string]$estado.ItemType -cne 'File')
+}
+
 # Recorre el disco (sin git y sin seguir ningun enlace) y apunta lo protegido: { Entradas; Carpetas; Opacas }.
-# Entradas: ruta relativa a SHA-256, a 'ilegible' si el fichero no se puede leer, o a 'enlace:<destino>' si es un enlace.
+# Entradas: ruta relativa a SHA-256, a 'ilegible' si el fichero no se puede leer, a 'enlace:<destino>' si es un enlace o a 'especial'
+# si no es un fichero normal (FIFO, socket o dispositivo, que no se abren).
 # Carpetas: las carpetas reales que hay (relativas). Opacas: las que no se pueden abrir; con -Opacas, las de la foto, que se saltan.
 # No abre las carpetas .git (son de git y Maven las ignora). Recorre todo lo demas, node_modules incluido: con 80.000 ficheros tarda 0,7 s.
 function Get-EntradasProtegidas([string]$Raiz, [string[]]$Excluir = @(), $Opacas = $null) {
@@ -71,6 +82,7 @@ function Get-EntradasProtegidas([string]$Raiz, [string[]]$Excluir = @(), $Opacas
         continue
       }
       if (-not $regex.IsMatch($relHijo)) { continue }
+      if (Test-FicheroEspecial $h) { $entradas[$relHijo] = 'especial'; continue }
       try { $sha = Get-Sha256Fichero $h.FullName }
       catch { $sha = 'ilegible' }
       if ($sha -ne '') { $entradas[$relHijo] = $sha }
@@ -96,6 +108,7 @@ function New-Foto([string]$Repo, [string]$Dir) {
   foreach ($ruta in $disco.Entradas.Keys) {
     $valor = $disco.Entradas[$ruta]
     if ($valor -ceq 'ilegible') { New-ErrorKit -Codigo 3 -Mensaje ('No puedo leer el fichero protegido ' + (Join-Ruta $raiz $ruta) + ': sin permiso de lectura.') }
+    if ($valor -ceq 'especial') { New-ErrorKit -Codigo 3 -Mensaje ('El protegido ' + (Join-Ruta $raiz $ruta) + ' no es un fichero normal (una FIFO, un socket o un dispositivo): no lo abro. Quitalo y vuelve a lanzar.') }
     $manifiesto[$ruta] = $valor
     $protegidos += $ruta
     if ($valor.StartsWith('enlace:', [System.StringComparison]::Ordinal)) { continue }
@@ -126,13 +139,21 @@ function Sort-Rutas($Lista) {
   return @($orden)
 }
 
-# Los protegidos que ya no son como en la foto (nuevos, cambiados, borrados o cambiados por un enlace), en orden ordinal.
+# Los protegidos que ya no son como en la foto: { Tocados; Especiales }. Tocados son los nuevos, cambiados, borrados o cambiados por un
+# enlace, en orden ordinal; Especiales, los de esos que ahora no son un fichero normal (FIFO, socket o dispositivo).
 # Solo recorre el disco: no lee los demas ficheros ni llama a git.
-function Get-ProtegidosTocados($Foto, [string]$Repo) {
+function Get-EstadoProtegidos($Foto, [string]$Repo) {
   $raiz = Get-RaizRepo -Repo $Repo
   $disco = Get-EntradasProtegidas -Raiz $raiz -Excluir @($Foto.Excluir) -Opacas $Foto.Opacas
   $c = Compare-Manifiesto -Antes $Foto.Firmas -Despues $disco.Entradas
-  return @(Sort-Rutas (@($c.Nuevos) + @($c.Cambiados) + @($c.Borrados)))
+  $tocados = @(Sort-Rutas (@($c.Nuevos) + @($c.Cambiados) + @($c.Borrados)))
+  $especiales = @($tocados | Where-Object { $disco.Entradas.ContainsKey($_) -and $disco.Entradas[$_] -ceq 'especial' })
+  return [pscustomobject]@{ Tocados = $tocados; Especiales = $especiales }
+}
+
+# Los protegidos que ya no son como en la foto, en orden ordinal (los Tocados de Get-EstadoProtegidos).
+function Get-ProtegidosTocados($Foto, [string]$Repo) {
+  return @((Get-EstadoProtegidos -Foto $Foto -Repo $Repo).Tocados)
 }
 
 # Que cambio desde la foto: { Nuevos; Cambiados; Borrados; ProtegidosTocados; Actual }.
@@ -235,10 +256,13 @@ function Get-CopiasManipuladas($Foto, [string[]]$Rutas) {
 # Devuelve cada protegido cambiado o borrado a su copia y borra cada protegido nuevo. No toca nada mas.
 # Una copia que ya no es la de la foto (el agente la toco) no se usa: ese protegido vuelve de lo guardado en memoria y, al final, el codigo 4.
 # Si tampoco hay nada en memoria (pasaba del tope de bytes), el 4 lo dice y manda a recuperarlo con git.
+# Un protegido que ahora no es un fichero normal (una FIFO, un socket o un dispositivo) se quita sin abrirlo y, al final, tambien el 4.
 # Devuelve la lista de rutas restauradas. Si no puede, el codigo 9 con la ruta (con permisos de menos, lo intenta una vez mas tras ponerlos).
 function Restore-Protegidos($Foto, [string]$Repo) {
   $raiz = Get-RaizRepo -Repo $Repo
-  $tocados = @(Get-ProtegidosTocados -Foto $Foto -Repo $raiz)
+  $estado = Get-EstadoProtegidos -Foto $Foto -Repo $raiz
+  $tocados = @($estado.Tocados)
+  $especiales = @($estado.Especiales)
   if ($tocados.Count -eq 0) { return @() }
   $manipuladas = @(Get-CopiasManipuladas -Foto $Foto -Rutas $tocados)
   $sinRespaldo = @($manipuladas | Where-Object { -not $Foto.Respaldo.ContainsKey($_) })
@@ -260,11 +284,16 @@ function Restore-Protegidos($Foto, [string]$Repo) {
       }
     }
   }
+  $partes = @()
   if ($manipuladas.Count -gt 0) {
     $texto = 'Foto manipulada: la copia de ' + ($manipuladas -join ', ') + ' ya no es la que se hizo antes de llamar a Copilot y no se uso.'
     if ($sinRespaldo.Count -eq 0) { $texto += ' Lo que habia vuelve de la memoria.' }
     else { $texto += ' No pude devolver ' + ($sinRespaldo -join ', ') + ': recuperalo con git.' }
-    New-ErrorKit -Codigo 4 -Mensaje $texto
+    $partes += $texto
   }
+  if ($especiales.Count -gt 0) {
+    $partes += ('Protegido que no es un fichero normal (FIFO, socket o dispositivo): ' + ($especiales -join ', ') + '. Se quito sin abrirlo.')
+  }
+  if ($partes.Count -gt 0) { New-ErrorKit -Codigo 4 -Mensaje ($partes -join ' ') }
   return @($tocados)
 }
