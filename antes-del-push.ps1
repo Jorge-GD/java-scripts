@@ -96,7 +96,7 @@ try {
       }
     }
     $minimo = [string]$Cfg.PomParentMinimo
-    if ($minimo.Trim() -ne '' -and -not (Test-VersionNumerica $minimo)) {
+    if ($minimo -ne '' -and -not (Test-VersionNumerica $minimo)) {
       New-ErrorKit -Codigo 2 -Mensaje ("PomParentMinimo ('" + $minimo + "') no es una version numerica como 2.7.0. Corrige los ajustes del repo (.git/info/java-scripts.psd1).")
     }
   }
