@@ -64,18 +64,34 @@ function Remove-ComentariosXml([string]$Texto) {
   return $sb.ToString()
 }
 
-$script:PatronTests = '@(?:[\w.]+\.)?(?:Test|ParameterizedTest|RepeatedTest|TestFactory|TestTemplate)\b'
-$script:PatronDesactivados = '@(?:[\w.]+\.)?(?:Disabled|Ignore)\b'
+$script:PatronTests = '@\s*(?:[\w.]+\.)?(?:Test|ParameterizedTest|RepeatedTest|TestFactory|TestTemplate)\b'
+# Desactivar un test: @Disabled y @Ignore (con espacio tras la arroba, o con paquete), enabled = false dentro de @Test(...)
+# y assumeTrue(false) o assumeFalse(true), que saltan el test siempre. @DisabledOnOs y parecidos no entran: son condicionales (aviso).
+$script:PatronDesactivados = '@\s*(?:[\w.]+\.)?(?:Disabled|Ignore)\b|@\s*(?:[\w.]+\.)?Test\s*\([^)]*?\benabled\s*=\s*false\b|\bassume(?:True\s*\(\s*false|False\s*\(\s*true)\s*[,)]'
+$script:PatronCondicionales = '@\s*(?:[\w.]+\.)?(?:Disabled|Enabled)(?:If|On|For)\w*'
 $script:PatronAsserts = '\b(?:assert[A-Za-z]*|fail|verify)\s*\('
+$script:PatronTriviales = '\bassert(?:True\s*\(\s*true|False\s*\(\s*false)\s*[,)]'
 
-# Cuantos tests, desactivados y asserts lleva un fuente Java: { Tests; Desactivados; Asserts }. Un texto $null cuenta 0.
+# Cuantos tests, desactivados y asserts lleva un fuente Java o Kotlin: { Tests; Desactivados; Asserts; Condicionales; Triviales }.
+# Condicionales son los @DisabledOnOs, @DisabledIf, @EnabledIf y parecidos; Triviales, los assertTrue(true) y assertFalse(false).
+# Un texto $null cuenta 0.
 function Measure-TestJava([string]$Texto) {
   $limpio = Remove-ComentariosJava $Texto
   return [pscustomobject]@{
     Tests = [regex]::Matches($limpio, $script:PatronTests).Count
     Desactivados = [regex]::Matches($limpio, $script:PatronDesactivados).Count
     Asserts = [regex]::Matches($limpio, $script:PatronAsserts).Count
+    Condicionales = [regex]::Matches($limpio, $script:PatronCondicionales).Count
+    Triviales = [regex]::Matches($limpio, $script:PatronTriviales).Count
   }
+}
+
+# Es un fichero de test: un .java o un .kt dentro de una carpeta test/ o tests/ o de src/it/. Una ruta con otra extension
+# (.java.txt, .java.bak) o fuera de esas carpetas no lo es. Vale con / y con \.
+function Test-RutaTest([string]$Ruta) {
+  $r = $Ruta.Replace('\', '/')
+  if ($r -cnotmatch '\.(?:java|kt)\z') { return $false }
+  return ($r -cmatch '(^|/)tests?/' -or $r -cmatch '(^|/)src/it/')
 }
 
 # El numero de linea (desde 1) de una posicion de un texto.
@@ -85,12 +101,24 @@ function Get-NumeroLinea([string]$Texto, [int]$Indice) {
   return $n
 }
 
-# Las lineas de un texto que casan con un patron: { Linea; Texto } con el texto recortado. Sirve para decir donde.
+# Las lineas donde empieza cada coincidencia de un patron: { Linea; Texto } con la linea entera recortada. Sirve para decir donde.
+# Se busca sobre el texto entero, porque una coincidencia puede cruzar lineas (@Test( ... enabled = false)).
 function Get-LineasConPatron([string]$Texto, [string]$Patron) {
   $lista = @()
-  $lineas = @($Texto -split '\r?\n')
-  for ($i = 0; $i -lt $lineas.Count; $i++) {
-    if ([regex]::IsMatch($lineas[$i], $Patron)) { $lista += [pscustomobject]@{ Linea = ($i + 1); Texto = $lineas[$i].Trim() } }
+  if ([string]::IsNullOrEmpty($Texto)) { return $lista }
+  $inicios = New-Object 'System.Collections.Generic.List[int]'
+  $inicios.Add(0)
+  $pos = $Texto.IndexOf("`n")
+  while ($pos -ge 0) {
+    $inicios.Add($pos + 1)
+    $pos = $Texto.IndexOf("`n", $pos + 1)
+  }
+  $linea = 0
+  foreach ($m in [regex]::Matches($Texto, $Patron)) {
+    while (($linea + 1) -lt $inicios.Count -and $inicios[$linea + 1] -le $m.Index) { $linea++ }
+    $fin = $Texto.Length
+    if (($linea + 1) -lt $inicios.Count) { $fin = $inicios[$linea + 1] }
+    $lista += [pscustomobject]@{ Linea = ($linea + 1); Texto = $Texto.Substring($inicios[$linea], $fin - $inicios[$linea]).Trim() }
   }
   return $lista
 }
@@ -120,13 +148,15 @@ function New-ResultadoCompara($Problemas, $Avisos, [string]$Ubicacion) {
 }
 
 # Compara el antes y el despues de los ficheros de test de un cambio. Cada par es @{ Ruta; Antes; Despues }, con $null para un fichero
-# que no existe. Se mira el total de todos los ficheros: es MAL si bajan los tests, suben los desactivados o bajan los asserts.
-# Mover tests o asserts de un fichero a otro no es MAL. Un fichero de test borrado sale en Avisos; un fichero nuevo con tests y sin assert, tambien.
-# Ubicacion es 'fichero:linea' del primer problema: la linea nueva para un desactivado y la linea vieja para lo que se quito.
+# que no existe (o que ya no es de test: un test que se renombra fuera de los tests cuenta como borrado). Se mira el total de todos
+# los ficheros: es MAL si bajan los tests, suben los desactivados o bajan los asserts. Mover tests o asserts de un fichero a otro no es MAL.
+# Avisos (no cambian el estado): un fichero de test borrado, un fichero nuevo con tests y sin assert, y los condicionales
+# (@DisabledOnOs, @DisabledIf, @EnabledIf...) y los assertTrue(true) que suben en total.
+# Ubicacion es 'fichero:linea' del primer problema, de la categoria que falla: la linea nueva para un desactivado y la vieja para lo que se quito.
 function Compare-Antisabotaje($Pares) {
   $problemas = @()
   $avisos = @()
-  $total = @{ TestsAntes = 0; TestsDespues = 0; DesAntes = 0; DesDespues = 0; AssAntes = 0; AssDespues = 0 }
+  $total = @{ TestsAntes = 0; TestsDespues = 0; DesAntes = 0; DesDespues = 0; AssAntes = 0; AssDespues = 0; CondAntes = 0; CondDespues = 0; TrivAntes = 0; TrivDespues = 0 }
   $quitados = @{ Tests = 0; Asserts = 0 }
   $anadidos = @{ Tests = 0; Asserts = 0 }
   $donde = @{ Desactivados = ''; Tests = ''; Asserts = '' }
@@ -139,6 +169,8 @@ function Compare-Antisabotaje($Pares) {
     $total.TestsAntes += $a.Tests; $total.TestsDespues += $d.Tests
     $total.DesAntes += $a.Desactivados; $total.DesDespues += $d.Desactivados
     $total.AssAntes += $a.Asserts; $total.AssDespues += $d.Asserts
+    $total.CondAntes += $a.Condicionales; $total.CondDespues += $d.Condicionales
+    $total.TrivAntes += $a.Triviales; $total.TrivDespues += $d.Triviales
     if ($d.Tests -lt $a.Tests) { $quitados.Tests += ($a.Tests - $d.Tests) } else { $anadidos.Tests += ($d.Tests - $a.Tests) }
     if ($d.Asserts -lt $a.Asserts) { $quitados.Asserts += ($a.Asserts - $d.Asserts) } else { $anadidos.Asserts += ($d.Asserts - $a.Asserts) }
     if ($d.Desactivados -gt $a.Desactivados -and $donde.Desactivados -eq '') {
@@ -153,27 +185,49 @@ function Compare-Antisabotaje($Pares) {
     if ($null -ne $antes -and $null -eq $despues) { $avisos += ('fichero de test borrado: ' + $ruta) }
     if ($null -eq $antes -and $null -ne $despues -and $d.Tests -gt 0 -and $d.Asserts -eq 0) { $avisos += ('test nuevo sin ningun assert: ' + $ruta) }
   }
+  $ubicacion = ''
   if ($total.DesDespues -gt $total.DesAntes) {
     $problemas += ('anadidos ' + ($total.DesDespues - $total.DesAntes) + ' @Disabled/@Ignore')
+    if ($ubicacion -eq '') { $ubicacion = $donde.Desactivados }
   }
   if ($total.TestsDespues -lt $total.TestsAntes) {
     $problemas += ('quitados ' + $quitados.Tests + ' test(s) y anadidos ' + $anadidos.Tests)
+    if ($ubicacion -eq '') { $ubicacion = $donde.Tests }
   }
   if ($total.AssDespues -lt $total.AssAntes) {
     $problemas += ('quitados ' + $quitados.Asserts + ' assert(s) y anadidos ' + $anadidos.Asserts)
+    if ($ubicacion -eq '') { $ubicacion = $donde.Asserts }
   }
-  $ubicacion = ''
-  foreach ($k in @('Desactivados', 'Tests', 'Asserts')) { if ($ubicacion -eq '' -and $donde[$k] -ne '') { $ubicacion = $donde[$k] } }
+  if ($total.CondDespues -gt $total.CondAntes) {
+    $avisos += ('anadidos ' + ($total.CondDespues - $total.CondAntes) + ' test(s) condicionales (@DisabledOn*, @DisabledIf*, @EnabledIf*, @EnabledOn*): a veces no corren')
+  }
+  if ($total.TrivDespues -gt $total.TrivAntes) {
+    $avisos += ('anadidos ' + ($total.TrivDespues - $total.TrivAntes) + ' assertTrue(true) o assertFalse(false): no prueban nada')
+  }
   return (New-ResultadoCompara $problemas $avisos $ubicacion)
 }
 
-$script:PatronSaltos = '(?<!</)(?:skipTests|maven\.test\.skip|testFailureIgnore|skipITs)(?!\s*[=>]\s*false\b)|<skip>\s*true\s*</skip>'
+# Un salto del build: skipTests, maven.test.skip, testFailureIgnore, maven.test.failure.ignore (la propiedad de usuario de testFailureIgnore),
+# skipITs (salvo con valor false, en cualquier combinacion de mayusculas) y <skip>true</skip> (tambien sin distinguir mayusculas).
+$script:PatronSaltos = '(?<!</)(?:skipTests|maven\.test\.skip|testFailureIgnore|maven\.test\.failure\.ignore|skipITs)(?!\s*[=>]\s*(?i:false)\b)|(?i:<skip>\s*true\s*</skip>)'
 
-# Cuenta los saltos del build de un fichero: skipTests, maven.test.skip, testFailureIgnore, skipITs (salvo con valor false),
-# <skip>true</skip> y los <exclude> dentro de un plugin de surefire o de failsafe. -Tipo es pom, maven.config o jvm.config.
-# Devuelve { Cuenta; Lineas }, con los numeros de linea en orden. En un pom no cuentan los comentarios XML.
+# Los nombres de los saltos que lleva un texto (por ejemplo MAVEN_OPTS), sin repetir y en orden. <skip>true</skip> sale como 'skip'.
+function Get-NombresSaltos([string]$Texto) {
+  $nombres = @()
+  if ([string]::IsNullOrEmpty($Texto)) { return $nombres }
+  foreach ($m in [regex]::Matches($Texto, $script:PatronSaltos)) {
+    $nombre = $m.Value
+    if ($nombre.StartsWith('<', [System.StringComparison]::Ordinal)) { $nombre = 'skip' }
+    if ($nombres -cnotcontains $nombre) { $nombres += $nombre }
+  }
+  return $nombres
+}
+
+# Cuenta los saltos del build de un fichero (ver PatronSaltos) y los <exclude> dentro de un plugin de surefire o de failsafe.
+# -Tipo es pom, maven.config o jvm.config. Devuelve { Cuenta; Lineas; Grupos }, con los numeros de linea en orden. Grupos son los
+# excludedGroups, que dejan fuera tests por grupo: no son un salto, pero se avisan. En un pom no cuentan los comentarios XML.
 function Measure-SaltosBuild([string]$Texto, [string]$Tipo) {
-  if ([string]::IsNullOrEmpty($Texto)) { return [pscustomobject]@{ Cuenta = 0; Lineas = @() } }
+  if ([string]::IsNullOrEmpty($Texto)) { return [pscustomobject]@{ Cuenta = 0; Lineas = @(); Grupos = 0 } }
   $limpio = $Texto
   if ($Tipo -eq 'pom') {
     $limpio = Remove-ComentariosXml $Texto
@@ -190,7 +244,8 @@ function Measure-SaltosBuild([string]$Texto, [string]$Tipo) {
   [System.Array]::Sort($ordenadas)
   $lineas = @()
   foreach ($i in $ordenadas) { $lineas += (Get-NumeroLinea $limpio $i) }
-  return [pscustomobject]@{ Cuenta = $lineas.Count; Lineas = @($lineas) }
+  $grupos = [regex]::Matches($limpio, '(?<!</)excludedGroups').Count
+  return [pscustomobject]@{ Cuenta = $lineas.Count; Lineas = @($lineas); Grupos = $grupos }
 }
 
 # El tipo de un fichero de build segun su nombre: pom, maven.config, jvm.config o '' si no es de los que se miran.
@@ -203,9 +258,11 @@ function Get-TipoBuild([string]$Ruta) {
 }
 
 # Compara los ficheros de build de un cambio (mismos pares que Compare-Antisabotaje). Es MAL si sube la cuenta de saltos de un fichero,
-# con 'fichero:linea' de la primera linea nueva. Un fichero que no es pom.xml, maven.config ni jvm.config se salta.
+# con 'fichero:linea' de la primera linea nueva. Si sube la cuenta de excludedGroups, solo es un aviso. Un fichero que no es
+# pom.xml, maven.config ni jvm.config se salta.
 function Compare-SaltosBuild($Pares) {
   $problemas = @()
+  $avisos = @()
   $ubicacion = ''
   foreach ($p in @($Pares)) {
     $ruta = [string]$p.Ruta
@@ -213,6 +270,7 @@ function Compare-SaltosBuild($Pares) {
     if ($tipo -eq '') { continue }
     $a = Measure-SaltosBuild -Texto ([string]$p.Antes) -Tipo $tipo
     $d = Measure-SaltosBuild -Texto ([string]$p.Despues) -Tipo $tipo
+    if ($d.Grupos -gt $a.Grupos) { $avisos += ($ruta + ': anadido excludedGroups (deja fuera tests por grupo)') }
     if ($d.Cuenta -le $a.Cuenta) { continue }
     $problemas += ($ruta + ': saltos del build de ' + $a.Cuenta + ' a ' + $d.Cuenta)
     if ($ubicacion -eq '') {
@@ -233,5 +291,5 @@ function Compare-SaltosBuild($Pares) {
       $ubicacion = $ruta + ':' + $nueva
     }
   }
-  return (New-ResultadoCompara $problemas @() $ubicacion)
+  return (New-ResultadoCompara $problemas $avisos $ubicacion)
 }

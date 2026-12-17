@@ -38,12 +38,12 @@ function Find-CsvJacoco([string]$Carpeta, [int]$Nivel, [string]$Trabajo) {
   return $hallazgos
 }
 
-# El numero de un campo del CSV, o 0 si falta o no es un entero.
+# El numero de un campo del CSV, o $null si falta o no es un entero.
 function Get-CampoCsv([string[]]$Columnas, [int]$Indice) {
   $n = [long]0
-  if ($Indice -lt 0 -or $Indice -ge @($Columnas).Count) { return 0 }
+  if ($Indice -lt 0 -or $Indice -ge @($Columnas).Count) { return $null }
   if ([long]::TryParse($Columnas[$Indice].Trim(), [System.Globalization.NumberStyles]::Integer, [System.Globalization.CultureInfo]::InvariantCulture, [ref]$n)) { return $n }
-  return 0
+  return $null
 }
 
 # El indice de una columna por su nombre (sin distinguir mayusculas), o -1.
@@ -59,9 +59,11 @@ function Get-Porcentaje([long]$Cubiertas, [long]$Perdidas) {
   return ([double]100 * $Cubiertas / $total)
 }
 
-# Suma los jacoco.csv del repo: { Presente; Viejo; LineasCubiertas; LineasPerdidas; RamasCubiertas; RamasPerdidas; PorcLineas; PorcRamas }.
-# Un CSV sin las columnas LINE_* y BRANCH_* se salta. Es viejo si el CSV mas antiguo es anterior al ultimo cambio en src/main:
-# entonces las cuentas valen 0. Sin ningun CSV valido, Presente es falso.
+# Suma los jacoco.csv del repo: { Presente; SinDatos; Viejo; LineasCubiertas; LineasPerdidas; RamasCubiertas; RamasPerdidas; PorcLineas; PorcRamas }.
+# Un CSV sin las columnas LINE_* y BRANCH_* se salta. Una fila cuyas cuatro cifras no son numeros no suma (no cuenta como ceros), y un CSV
+# sin ninguna fila con numeros se salta. Si todo lo leido suma 0 lineas, no hay medida: Presente es falso y SinDatos es cierto
+# (hay informe, pero no mide nada). Es viejo si el CSV mas antiguo es anterior al ultimo cambio en src/main: entonces las cuentas valen 0.
+# Sin ningun CSV valido, Presente es falso y SinDatos tambien.
 function Read-Jacoco([string]$Repo) {
   $raiz = Get-RutaAbsoluta $Repo
   $trabajo = ''
@@ -69,26 +71,35 @@ function Read-Jacoco([string]$Repo) {
   if ($cfg.DirTrabajo -ne '') { $trabajo = (Get-RutaAbsoluta $cfg.DirTrabajo).TrimEnd('/', '\') }
   $lc = [long]0; $lp = [long]0; $rc = [long]0; $rp = [long]0
   $validos = @()
+  $hayInforme = $false
   foreach ($csv in @(Find-CsvJacoco -Carpeta $raiz -Nivel 1 -Trabajo $trabajo)) {
     $lineas = @((Read-TextoFichero -Ruta $csv) -split '\r?\n' | Where-Object { $_.Trim() -ne '' })
-    if ($lineas.Count -eq 0) { continue }
+    if ($lineas.Count -eq 0) { $hayInforme = $true; continue }
     $cabecera = @($lineas[0] -split ',')
     $iLp = Get-IndiceColumna $cabecera 'LINE_MISSED'
     $iLc = Get-IndiceColumna $cabecera 'LINE_COVERED'
     $iRp = Get-IndiceColumna $cabecera 'BRANCH_MISSED'
     $iRc = Get-IndiceColumna $cabecera 'BRANCH_COVERED'
     if ($iLp -lt 0 -or $iLc -lt 0 -or $iRp -lt 0 -or $iRc -lt 0) { continue }
-    $validos += $csv
+    $hayInforme = $true
+    $filas = 0
     for ($i = 1; $i -lt $lineas.Count; $i++) {
       $c = @($lineas[$i] -split ',')
-      $lp += Get-CampoCsv $c $iLp
-      $lc += Get-CampoCsv $c $iLc
-      $rp += Get-CampoCsv $c $iRp
-      $rc += Get-CampoCsv $c $iRc
+      $filaLp = Get-CampoCsv $c $iLp
+      $filaLc = Get-CampoCsv $c $iLc
+      $filaRp = Get-CampoCsv $c $iRp
+      $filaRc = Get-CampoCsv $c $iRc
+      if ($null -eq $filaLp -or $null -eq $filaLc -or $null -eq $filaRp -or $null -eq $filaRc) { continue }
+      $filas++
+      $lp += $filaLp
+      $lc += $filaLc
+      $rp += $filaRp
+      $rc += $filaRc
     }
+    if ($filas -gt 0) { $validos += $csv }
   }
-  if ($validos.Count -eq 0) {
-    return [pscustomobject]@{ Presente = $false; Viejo = $false; LineasCubiertas = 0; LineasPerdidas = 0; RamasCubiertas = 0; RamasPerdidas = 0; PorcLineas = [double]0; PorcRamas = [double]0 }
+  if ($validos.Count -eq 0 -or ($lc + $lp) -eq 0) {
+    return [pscustomobject]@{ Presente = $false; SinDatos = $hayInforme; Viejo = $false; LineasCubiertas = 0; LineasPerdidas = 0; RamasCubiertas = 0; RamasPerdidas = 0; PorcLineas = [double]0; PorcRamas = [double]0 }
   }
   $masAntiguo = [DateTime]::MaxValue
   foreach ($csv in $validos) {
@@ -97,10 +108,10 @@ function Read-Jacoco([string]$Repo) {
   }
   $ultimoMain = Get-UltimoCambioSrc -Repo $raiz -Prefijo 'src/main'
   if ($ultimoMain -ne [DateTime]::MinValue -and $masAntiguo -lt $ultimoMain) {
-    return [pscustomobject]@{ Presente = $true; Viejo = $true; LineasCubiertas = 0; LineasPerdidas = 0; RamasCubiertas = 0; RamasPerdidas = 0; PorcLineas = [double]0; PorcRamas = [double]0 }
+    return [pscustomobject]@{ Presente = $true; SinDatos = $false; Viejo = $true; LineasCubiertas = 0; LineasPerdidas = 0; RamasCubiertas = 0; RamasPerdidas = 0; PorcLineas = [double]0; PorcRamas = [double]0 }
   }
   return [pscustomobject]@{
-    Presente = $true; Viejo = $false
+    Presente = $true; SinDatos = $false; Viejo = $false
     LineasCubiertas = $lc; LineasPerdidas = $lp; RamasCubiertas = $rc; RamasPerdidas = $rp
     PorcLineas = (Get-Porcentaje $lc $lp); PorcRamas = (Get-Porcentaje $rc $rp)
   }
