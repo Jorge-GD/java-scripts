@@ -278,6 +278,13 @@ $casos = [ordered]@{
     Igual 'un -Ruta explicito que no existe sigue dando los valores por defecto' 'sin-error' (Codigo-De { Get-ConfigKit -Ruta $falta })
   }
 
+  'CFG-10 la plantilla del kit pone TopePorLlamada = 3: la unica clave que no deja su defecto' = {
+    $todo = @(Get-ConfigKit -Ruta (Join-Ruta $script:KitRaiz 'config.ejemplo.psd1') 6>&1)
+    $plantilla = @($todo | Where-Object { $_ -is [hashtable] })[0]
+    Igual 'TopePorLlamada de la plantilla' 3 $plantilla.TopePorLlamada
+    Igual 'el defecto sigue siendo 0' 0 (Get-DefectosKit).TopePorLlamada
+  }
+
   'PRO-01 un falso devuelve su codigo, su salida y sus errores por separado' = {
     $esc = Nuevo-Escenario
     $eco = Nuevo-Falso $esc 'eco' @(
@@ -696,6 +703,39 @@ $casos = [ordered]@{
     [void](Git-J $esc $vacio @('init', '-q'))
     $v = Get-EstadoRefs -Repo $vacio
     Igual 'sin commits, el reflog es texto vacio' '' $v.Reflog
+  }
+
+  'GIT-13 la huella de git ve config.worktree y .git/info/attributes' = {
+    $esc = Nuevo-Escenario
+    $repo = Nuevo-Juguete $esc
+    $comun = Get-GitComun -Repo $repo
+    $a = Get-EstadoRefs -Repo $repo
+    [System.IO.File]::WriteAllText((Join-Ruta $comun 'config.worktree'), "[alias]`n`tx = status`n")
+    $c1 = Compare-EstadoRefs -Antes $a -Despues (Get-EstadoRefs -Repo $repo)
+    Igual 'un config.worktree nuevo' 'config.worktree' (@($c1.RefsMovidas) -join ',')
+    $b = Get-EstadoRefs -Repo $repo
+    [void][System.IO.Directory]::CreateDirectory((Join-Ruta $comun 'info'))
+    [System.IO.File]::WriteAllText((Join-Ruta $comun 'info/attributes'), "*.java filter=trampa`n")
+    $c2 = Compare-EstadoRefs -Antes $b -Despues (Get-EstadoRefs -Repo $repo)
+    Igual 'un .git/info/attributes nuevo' '.git/info/attributes' (@($c2.RefsMovidas) -join ',')
+    Igual 'quieto, nada' 0 @((Compare-EstadoRefs -Antes (Get-EstadoRefs -Repo $repo) -Despues (Get-EstadoRefs -Repo $repo)).RefsMovidas).Count
+  }
+
+  'GIT-14 Invoke-Git lanza siempre -c core.fsmonitor=false: un fsmonitor del repo no se ejecuta en git status' = {
+    $esc = Nuevo-Escenario
+    $repo = Nuevo-Juguete $esc
+    $marca = Join-Ruta $esc.Raiz 'fsmonitor-corrio.txt'
+    $gancho = Join-Ruta $esc.Raiz 'fsmonitor.sh'
+    [System.IO.File]::WriteAllText($gancho, ("#!/bin/sh`necho si > '" + $marca.Replace('\', '/') + "'`nexit 1`n"))
+    if (-not (Test-EsWindows)) { [void](Invoke-Proceso -Exe 'chmod' -Argumentos @('+x', $gancho) -Dir '' -Segundos 30) }
+    [void](Invoke-Proceso -Exe 'git' -Argumentos @('-C', $repo, 'config', 'core.fsmonitor', $gancho.Replace('\', '/')) -Dir '' -Segundos 60)
+    # Sin el -c del kit, git status si lo lanza: asi se ve que la prueba prueba algo.
+    [void](Invoke-Proceso -Exe 'git' -Argumentos @('-C', $repo, 'status', '--porcelain') -Dir '' -Segundos 60)
+    Comprueba 'sin el -c, git status lanza el fsmonitor' (Test-Path -LiteralPath $marca) ''
+    if (Test-Path -LiteralPath $marca) { Remove-Item -LiteralPath $marca }
+    [void](Get-FicherosSucios -Repo $repo)
+    [void](Invoke-Git -Repo $repo -Argumentos @('status', '--porcelain'))
+    Comprueba 'el fsmonitor no corrio' (-not (Test-Path -LiteralPath $marca)) ''
   }
 
   'ARB-01 el mismo contenido da la misma huella antes y despues de un commit' = {

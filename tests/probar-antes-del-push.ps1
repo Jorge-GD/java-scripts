@@ -770,6 +770,15 @@ $casos = [ordered]@{
     }
   }
 
+  'APU-32 un PomParentMinimo con solo espacios da salida 2 sin gastar nada' = {
+    $esc = Nuevo-Escenario
+    $repo = Nuevo-RepoPush $esc 'pm-espacios' -Ajustes @{ PomParentMinimo = '   ' }
+    $r = Corre-Push $esc $repo @('-Construir')
+    Igual 'salida 2' 2 $r.Codigo
+    Comprueba 'el mensaje nombra la clave' ($r.Texto -match 'PomParentMinimo') $r.Texto
+    Igual 'no se llamo a mvn' 0 (Cuenta-Llamadas $esc 'mvn')
+  }
+
   'APU-31 veredicto: SIN_TESTS por informes ilegibles es MAL y los nombra; sin casos ejecutados es SIN MEDIR, tambien vigente' = {
     $esc = Nuevo-Escenario
     $roto = Nuevo-RepoPush $esc 'informe-roto'
