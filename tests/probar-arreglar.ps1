@@ -400,9 +400,11 @@ $casos = [ordered]@{
 
   'ARR-21 Copilot cambia el test y tambien su copia de la foto: sale con 4 y nunca se juzga con ese test' = {
     $a = Nuevo-Arreglo
+    $original = Get-HashTest $a.Repo
     $env:FALSO_COPILOT = 'toca-test-y-copia'
     $r = Corre $a
     Igual 'codigo' 4 $r.Codigo
+    Igual 'el test vuelve a lo que era, desde la memoria y no desde la copia' $original (Get-HashTest $a.Repo)
     Igual 'RESULTADO' 'PARADA_SEGURIDAD' (Get-Campo $r 'RESULTADO')
     Comprueba 'dice que la foto esta manipulada' ($r.Texto -match 'manipulada') $r.Texto
     Igual 'una sola llamada a Copilot' 1 @(Lee-Registro $a.Esc 'copilot').Count

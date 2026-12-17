@@ -158,6 +158,7 @@ $casos = [ordered]@{
     $dirFoto = Join-Ruta $esc.Raiz 'foto'
     $foto = New-Foto -Repo $repo -Dir $dirFoto
     Igual 'sin tocar el test no hay nada que restaurar, aunque se toque la copia' 0 @(Restore-Protegidos -Foto $foto -Repo $repo).Count
+    $original = Get-Hash $repo $rutaTest
     # El agente cambia el test y tambien su copia y el manifiesto en disco, para que todo cuadre entre si.
     Escribe $repo $rutaTest "// vaciado`n"
     Escribe $foto.DirCopia $rutaTest "// vaciado`n"
@@ -169,14 +170,17 @@ $casos = [ordered]@{
     Igual 'codigo' 4 (Get-CodigoKit $e)
     Comprueba 'dice que la foto esta manipulada' ($null -ne $e -and $e.Exception.Message -match 'manipulada') "$($e.Exception.Message)"
     Comprueba 'nombra el fichero' ($null -ne $e -and $e.Exception.Message.Contains('CalculadoraTest.java')) "$($e.Exception.Message)"
-    Igual 'no restaura nada: el test sigue como lo dejo el agente' $sha (Get-Hash $repo $rutaTest)
+    Comprueba 'el agente si cambio el test' ($sha -cne $original)
+    Igual 'no usa la copia manipulada: el test vuelve a lo que era, desde la memoria' $original (Get-Hash $repo $rutaTest)
     # Una copia que falta tambien es una foto manipulada.
     $esc2 = Nuevo-Escenario
     $repo2 = Nuevo-JugueteFoto $esc2
     $foto2 = New-Foto -Repo $repo2 -Dir (Join-Ruta $esc2.Raiz 'foto')
+    $pomOriginal = Get-Hash $repo2 'pom.xml'
     Remove-Item -LiteralPath (Join-Ruta $foto2.DirCopia 'pom.xml')
     Escribe $repo2 'pom.xml' "<project/>`n"
     Igual 'una copia borrada da 4' 4 (Get-CodigoKit (Captura { Restore-Protegidos -Foto $foto2 -Repo $repo2 }))
+    Igual 'y el pom vuelve desde la memoria' $pomOriginal (Get-Hash $repo2 'pom.xml')
   }
 
   'FOT-07 un protegido que git ignora entra en la foto: lo nuevo se borra y lo cambiado o borrado vuelve' = {
@@ -368,6 +372,26 @@ $casos = [ordered]@{
     $restauradas = @(Restore-Protegidos -Foto $foto -Repo $repo)
     Igual 'se restaura el pom de node_modules' "<project>original</project>`n" (Lee $repo 'node_modules/paquete/pom.xml')
     Comprueba 'y se cuenta' (@($restauradas) -contains 'node_modules/paquete/pom.xml') (@($restauradas) -join ',')
+  }
+
+  'FOT-16 sin respaldo en memoria (tope de bytes) y con la copia manipulada: 4, nombra el fichero y dice que se recupere con git' = {
+    $esc = Nuevo-Escenario
+    $repo = Nuevo-JugueteFoto $esc
+    $antes = $script:MaxRespaldoBytes
+    try {
+      $script:MaxRespaldoBytes = 0
+      $foto = New-Foto -Repo $repo -Dir (Join-Ruta $esc.Raiz 'foto')
+    }
+    finally { $script:MaxRespaldoBytes = $antes }
+    Escribe $repo $rutaTest "// vaciado`n"
+    Escribe $foto.DirCopia $rutaTest "// vaciado`n"
+    $sha = Get-Hash $repo $rutaTest
+    $e = Captura { Restore-Protegidos -Foto $foto -Repo $repo }
+    Igual 'codigo' 4 (Get-CodigoKit $e)
+    Comprueba 'dice que la foto esta manipulada' ($null -ne $e -and $e.Exception.Message -match 'manipulada') "$($e.Exception.Message)"
+    Comprueba 'nombra el fichero' ($null -ne $e -and $e.Exception.Message.Contains('CalculadoraTest.java')) "$($e.Exception.Message)"
+    Comprueba 'manda a recuperarlo con git' ($null -ne $e -and $e.Exception.Message.Contains('git')) "$($e.Exception.Message)"
+    Igual 'no hay de donde restaurarlo: el test sigue como lo dejo el agente' $sha (Get-Hash $repo $rutaTest)
   }
 }
 
