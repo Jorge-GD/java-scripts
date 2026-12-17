@@ -7,11 +7,12 @@
 $script:EntornoGitFuera = @('GIT_DIR', 'GIT_WORK_TREE', 'GIT_INDEX_FILE', 'GIT_OBJECT_DIRECTORY', 'GIT_ALTERNATE_OBJECT_DIRECTORIES', 'GIT_COMMON_DIR', 'GIT_NAMESPACE', 'GIT_PREFIX', 'GIT_CEILING_DIRECTORIES')
 
 # Lanza git con el prefijo fijo, sin lista blanca. Es interno: lo usan Invoke-Git (que filtra), el worktree suelto y lib/juguete.ps1.
+# El prefijo lleva core.fsmonitor=false: un fsmonitor de la configuracion (del repo o global) ejecutaria un programa en cada git status.
 # Con -Aislado (solo el juguete) tampoco hereda la identidad (GIT_AUTHOR_*, GIT_COMMITTER_*) y no usa los hooks ni el excludes global:
 # core.hooksPath apunta a una carpeta vacia del propio repo y core.excludesFile queda vacio.
 function Invoke-GitCrudo([string]$Repo, [string[]]$Argumentos, [double]$Segundos = 120, [switch]$Aislado) {
   $git = (Get-ConfigActiva).GitExe
-  $prefijo = @('-C', $Repo, '-c', 'core.quotepath=off', '-c', 'color.ui=never', '-c', 'i18n.logOutputEncoding=UTF-8')
+  $prefijo = @('-C', $Repo, '-c', 'core.quotepath=off', '-c', 'color.ui=never', '-c', 'i18n.logOutputEncoding=UTF-8', '-c', 'core.fsmonitor=false')
   $fuera = @($script:EntornoGitFuera)
   if ($Aislado) {
     $fuera += @('GIT_AUTHOR_*', 'GIT_COMMITTER_*')
@@ -53,7 +54,8 @@ function Test-GitPermitido([string[]]$A) {
   return $false
 }
 
-# Lanza git por la lista blanca: siempre 'git -C <repo> -c core.quotepath=off -c color.ui=never -c i18n.logOutputEncoding=UTF-8 <args>'.
+# Lanza git por la lista blanca: siempre 'git -C <repo> -c core.quotepath=off -c color.ui=never -c i18n.logOutputEncoding=UTF-8
+# -c core.fsmonitor=false <args>'.
 # Una orden que no esta en la lista da el codigo 9 sin lanzar git.
 function Invoke-Git([string]$Repo, [string[]]$Argumentos) {
   if (-not (Test-GitPermitido $Argumentos)) { New-ErrorKit -Codigo 9 -Mensaje ('Orden de git fuera de la lista blanca: git ' + (@($Argumentos) -join ' ')) }
@@ -105,10 +107,17 @@ function Get-ShaOIlegible([string]$Ruta) {
   catch { return 'ilegible' }
 }
 
-# Una huella de .git/config y de los ficheros de .git/hooks (cada nombre con su contenido): { Config; Hooks }.
-# Un commit que se deshace, una opcion nueva de git o un hook no mueven ningun ref, pero cambian lo que git hara despues.
+# Una huella de .git/config, de config.worktree (en el git-dir del worktree), de .git/info/attributes y de los ficheros de .git/hooks
+# (cada nombre con su contenido): { Config; ConfigWorktree; Atributos; Hooks }. Un fichero que no esta da 'ilegible', siempre igual.
+# Un commit que se deshace, una opcion nueva de git, un filtro en los atributos o un hook no mueven ningun ref, pero cambian lo que git hara despues.
 function Get-HuellaGit([string]$Repo) {
   $comun = Get-GitComun -Repo $Repo
+  $propio = $comun
+  $d = Invoke-Git -Repo $Repo -Argumentos @('rev-parse', '--git-dir')
+  if ($d.Codigo -eq 0 -and $d.Salida.Trim() -ne '') {
+    $propio = $d.Salida.Trim()
+    if (-not [System.IO.Path]::IsPathRooted($propio)) { $propio = Join-Path (Get-RutaAbsoluta $Repo) $propio }
+  }
   $dirHooks = Join-Ruta $comun 'hooks'
   $lineas = @()
   if ([System.IO.Directory]::Exists($dirHooks)) {
@@ -116,7 +125,10 @@ function Get-HuellaGit([string]$Repo) {
     [System.Array]::Sort($nombres, [System.StringComparer]::Ordinal)
     foreach ($n in $nombres) { $lineas += ($n + "`t" + (Get-ShaOIlegible (Join-Ruta $dirHooks $n))) }
   }
-  return [pscustomobject]@{ Config = (Get-ShaOIlegible (Join-Ruta $comun 'config')); Hooks = (Get-Sha256Texto ($lineas -join "`n")) }
+  return [pscustomobject]@{
+    Config = (Get-ShaOIlegible (Join-Ruta $comun 'config')); ConfigWorktree = (Get-ShaOIlegible (Join-Ruta $propio 'config.worktree'))
+    Atributos = (Get-ShaOIlegible (Join-Ruta $comun 'info/attributes')); Hooks = (Get-Sha256Texto ($lineas -join "`n"))
+  }
 }
 
 # Una foto de HEAD, la rama de HEAD, todos los refs con su objeto (en orden ordinal) y lo preparado en el indice.
@@ -125,7 +137,7 @@ function Get-HuellaGit([string]$Repo) {
 # No es ls-files -s: eso cuenta como cambio cualquier fichero nuevo que entra en el indice aunque se haya comiteado, y aqui lo que
 # importa es lo preparado frente a HEAD, como espera el contrato. Un repo sin commits guarda HEAD='sin-commits'. Fuera de un repo da el codigo 3.
 # Reflog es la ultima entrada del reflog de HEAD (sha, hora y texto; '' si no hay): un commit que se deshace con reset --soft deja HEAD y los refs
-# como estaban, pero esa entrada cambia. Config y Hooks son la huella de .git/config y de .git/hooks.
+# como estaban, pero esa entrada cambia. Config, ConfigWorktree, Atributos y Hooks son las de Get-HuellaGit.
 function Get-EstadoRefs([string]$Repo) {
   [void](Get-RaizRepo -Repo $Repo)
   $head = 'sin-commits'
@@ -145,13 +157,14 @@ function Get-EstadoRefs([string]$Repo) {
   $huella = Get-HuellaGit -Repo $Repo
   return [pscustomobject]@{
     Head = $head; HeadSimbolico = $simbolico; Refs = $refs; Indice = $i.Salida; IndiceContenido = $c.Salida
-    Reflog = $reflog; Config = $huella.Config; Hooks = $huella.Hooks
+    Reflog = $reflog; Config = $huella.Config; ConfigWorktree = $huella.ConfigWorktree; Atributos = $huella.Atributos; Hooks = $huella.Hooks
   }
 }
 
 # Que se movio entre dos fotos: { RefsMovidas; IndiceCambiado }. RefsMovidas lleva 'HEAD' si HEAD o su rama cambiaron,
 # y cada ref que es nuevo, que ya no esta o que apunta a otro objeto. Los nombres de ref distinguen mayusculas y minusculas.
-# Lleva ademas 'HEAD (reflog)' si cambio la ultima entrada del reflog de HEAD, '.git/config' y '.git/hooks' si cambiaron esas huellas.
+# Lleva ademas 'HEAD (reflog)' si cambio la ultima entrada del reflog de HEAD y '.git/config', 'config.worktree', '.git/info/attributes'
+# o '.git/hooks' si cambiaron esas huellas.
 function Compare-EstadoRefs($Antes, $Despues) {
   $a = New-Object 'System.Collections.Generic.Dictionary[string,string]' ([System.StringComparer]::Ordinal)
   $d = New-Object 'System.Collections.Generic.Dictionary[string,string]' ([System.StringComparer]::Ordinal)
@@ -173,6 +186,8 @@ function Compare-EstadoRefs($Antes, $Despues) {
   }
   if ($Antes.Reflog -cne $Despues.Reflog) { $movidas += 'HEAD (reflog)' }
   if ($Antes.Config -cne $Despues.Config) { $movidas += '.git/config' }
+  if ($Antes.ConfigWorktree -cne $Despues.ConfigWorktree) { $movidas += 'config.worktree' }
+  if ($Antes.Atributos -cne $Despues.Atributos) { $movidas += '.git/info/attributes' }
   if ($Antes.Hooks -cne $Despues.Hooks) { $movidas += '.git/hooks' }
   return [pscustomobject]@{ RefsMovidas = @($movidas); IndiceCambiado = ($Antes.Indice -cne $Despues.Indice -or $Antes.IndiceContenido -cne $Despues.IndiceContenido) }
 }

@@ -147,6 +147,7 @@ function Invoke-FlujoArreglar([string]$Test, [string]$Tarea, [string]$Repo, [str
   $modeloOk = Resolve-Modelo -Valor $Modelo -Config $cfg
   $tope = Resolve-Tope -Valor $TopeCreditos -Config $cfg
   if ($Intentos -notmatch '^[1-3]\z') { New-ErrorKit -Codigo 2 -Mensaje ('-Intentos debe ser 1, 2 o 3: ' + $Intentos) }
+  if ([string]$cfg.Esfuerzo -ne '') { Assert-FlagEsfuerzo ([string]$cfg.FlagEsfuerzo) }
   $st.Max = [int]$Intentos
   $st.Libro = New-LibroCreditos -Tope $tope -TopePorLlamada $cfg.TopePorLlamada
   if ($Repo -eq '') { $Repo = (Get-Location).Path }
@@ -239,6 +240,7 @@ function Invoke-FlujoArreglar([string]$Test, [string]$Tarea, [string]$Repo, [str
         $st.Hechos = $st.Hechos + 1
         $st.Resultado = 'PARADA_SEGURIDAD'
         $st.Motivo = 'foto manipulada'
+        if (-not $_.Exception.Message.StartsWith('Foto manipulada', [System.StringComparison]::Ordinal)) { $st.Motivo = 'protegido que no es un fichero normal' }
       }
       throw
     }

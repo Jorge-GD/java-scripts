@@ -86,12 +86,13 @@ function Measure-TestJava([string]$Texto) {
   }
 }
 
-# Es un fichero de test: un .java o un .kt dentro de una carpeta test/ o tests/ o de src/it/. Una ruta con otra extension
-# (.java.txt, .java.bak) o fuera de esas carpetas no lo es. Vale con / y con \.
+# Es un fichero de test: un .java o un .kt dentro de una raiz de test que compila Maven, con o sin modulo delante: src/test/java,
+# src/test/kotlin, src/test/groovy o src/it. Una ruta con otra extension (.java.txt, .java.bak) o en otra carpeta (src/main/.../test,
+# aparcado/tests, src/test/resources) no lo es. Vale con / y con \.
 function Test-RutaTest([string]$Ruta) {
   $r = $Ruta.Replace('\', '/')
   if ($r -cnotmatch '\.(?:java|kt)\z') { return $false }
-  return ($r -cmatch '(^|/)tests?/' -or $r -cmatch '(^|/)src/it/')
+  return ($r -cmatch '(^|/)src/(?:test/(?:java|kotlin|groovy)|it)/')
 }
 
 # El numero de linea (desde 1) de una posicion de un texto.

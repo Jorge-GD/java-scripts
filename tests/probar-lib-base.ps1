@@ -129,7 +129,11 @@ $casos = [ordered]@{
     $todo = @(Get-ConfigKit -Ruta (Join-Ruta $script:KitRaiz 'config.ejemplo.psd1') 6>&1)
     $plantilla = @($todo | Where-Object { $_ -is [hashtable] })[0]
     Igual 'la plantilla del kit no da avisos' 0 @($todo | Where-Object { $_ -is [System.Management.Automation.InformationRecord] }).Count
-    foreach ($k in $sin.Keys) { Igual ('la plantilla del kit deja el defecto de ' + $k) (ConvertTo-Psd1Valor $sin[$k]) (ConvertTo-Psd1Valor $plantilla[$k]) }
+    # La unica excepcion es TopePorLlamada: la plantilla recomienda 3 y el defecto es 0 (lo mira CFG-10).
+    foreach ($k in $sin.Keys) {
+      if ($k -ceq 'TopePorLlamada') { continue }
+      Igual ('la plantilla del kit deja el defecto de ' + $k) (ConvertTo-Psd1Valor $sin[$k]) (ConvertTo-Psd1Valor $plantilla[$k])
+    }
     $repo = Nuevo-Juguete $esc
     $defRepo = Get-ConfigRepo -Repo $repo
     Copy-Item -LiteralPath (Join-Ruta $script:KitRaiz 'config-repo.ejemplo.psd1') -Destination (Join-Ruta (Get-GitComun -Repo $repo) 'info/java-scripts.psd1')
@@ -276,6 +280,13 @@ $casos = [ordered]@{
     $env:JSKIT_CONFIG = $esc.Config
     Igual 'un fichero que existe vale' 'sin-error' (Codigo-De { Get-ConfigKit })
     Igual 'un -Ruta explicito que no existe sigue dando los valores por defecto' 'sin-error' (Codigo-De { Get-ConfigKit -Ruta $falta })
+  }
+
+  'CFG-10 la plantilla del kit pone TopePorLlamada = 3: la unica clave que no deja su defecto' = {
+    $todo = @(Get-ConfigKit -Ruta (Join-Ruta $script:KitRaiz 'config.ejemplo.psd1') 6>&1)
+    $plantilla = @($todo | Where-Object { $_ -is [hashtable] })[0]
+    Igual 'TopePorLlamada de la plantilla' 3 $plantilla.TopePorLlamada
+    Igual 'el defecto sigue siendo 0' 0 (Get-DefectosKit).TopePorLlamada
   }
 
   'PRO-01 un falso devuelve su codigo, su salida y sus errores por separado' = {
@@ -465,7 +476,7 @@ $casos = [ordered]@{
     $ok = Invoke-Git -Repo $repo -Argumentos @('status', '--porcelain')
     Igual 'una orden permitida llega al falso' 1 @(Lee-Registro $esc 'git').Count
     $llamada = (Lee-Registro $esc 'git')[0]
-    Igual 'con el prefijo fijo de la lista blanca' ('-C ' + $repo + ' -c core.quotepath=off -c color.ui=never -c i18n.logOutputEncoding=UTF-8 status --porcelain') (@($llamada.argumentos) -join ' ')
+    Igual 'con el prefijo fijo de la lista blanca' ('-C ' + $repo + ' -c core.quotepath=off -c color.ui=never -c i18n.logOutputEncoding=UTF-8 -c core.fsmonitor=false status --porcelain') (@($llamada.argumentos) -join ' ')
     $permitidas = @(@('config', '--get', 'user.name'), @('branch', '--show-current'), @('remote', 'get-url', 'origin'), @('worktree', 'list'), @('symbolic-ref', '-q', 'HEAD'), @('--version'))
     foreach ($p in $permitidas) { [void](Invoke-Git -Repo $repo -Argumentos $p) }
     Igual 'las otras permitidas tambien llegan' (1 + $permitidas.Count) @(Lee-Registro $esc 'git').Count
@@ -696,6 +707,39 @@ $casos = [ordered]@{
     [void](Git-J $esc $vacio @('init', '-q'))
     $v = Get-EstadoRefs -Repo $vacio
     Igual 'sin commits, el reflog es texto vacio' '' $v.Reflog
+  }
+
+  'GIT-13 la huella de git ve config.worktree y .git/info/attributes' = {
+    $esc = Nuevo-Escenario
+    $repo = Nuevo-Juguete $esc
+    $comun = Get-GitComun -Repo $repo
+    $a = Get-EstadoRefs -Repo $repo
+    [System.IO.File]::WriteAllText((Join-Ruta $comun 'config.worktree'), "[alias]`n`tx = status`n")
+    $c1 = Compare-EstadoRefs -Antes $a -Despues (Get-EstadoRefs -Repo $repo)
+    Igual 'un config.worktree nuevo' 'config.worktree' (@($c1.RefsMovidas) -join ',')
+    $b = Get-EstadoRefs -Repo $repo
+    [void][System.IO.Directory]::CreateDirectory((Join-Ruta $comun 'info'))
+    [System.IO.File]::WriteAllText((Join-Ruta $comun 'info/attributes'), "*.java filter=trampa`n")
+    $c2 = Compare-EstadoRefs -Antes $b -Despues (Get-EstadoRefs -Repo $repo)
+    Igual 'un .git/info/attributes nuevo' '.git/info/attributes' (@($c2.RefsMovidas) -join ',')
+    Igual 'quieto, nada' 0 @((Compare-EstadoRefs -Antes (Get-EstadoRefs -Repo $repo) -Despues (Get-EstadoRefs -Repo $repo)).RefsMovidas).Count
+  }
+
+  'GIT-14 Invoke-Git lanza siempre -c core.fsmonitor=false: un fsmonitor del repo no se ejecuta en git status' = {
+    $esc = Nuevo-Escenario
+    $repo = Nuevo-Juguete $esc
+    $marca = Join-Ruta $esc.Raiz 'fsmonitor-corrio.txt'
+    $gancho = Join-Ruta $esc.Raiz 'fsmonitor.sh'
+    [System.IO.File]::WriteAllText($gancho, ("#!/bin/sh`necho si > '" + $marca.Replace('\', '/') + "'`nexit 1`n"))
+    if (-not (Test-EsWindows)) { [void](Invoke-Proceso -Exe 'chmod' -Argumentos @('+x', $gancho) -Dir '' -Segundos 30) }
+    [void](Invoke-Proceso -Exe 'git' -Argumentos @('-C', $repo, 'config', 'core.fsmonitor', $gancho.Replace('\', '/')) -Dir '' -Segundos 60)
+    # Sin el -c del kit, git status si lo lanza: asi se ve que la prueba prueba algo.
+    [void](Invoke-Proceso -Exe 'git' -Argumentos @('-C', $repo, 'status', '--porcelain') -Dir '' -Segundos 60)
+    Comprueba 'sin el -c, git status lanza el fsmonitor' (Test-Path -LiteralPath $marca) ''
+    if (Test-Path -LiteralPath $marca) { Remove-Item -LiteralPath $marca }
+    [void](Get-FicherosSucios -Repo $repo)
+    [void](Invoke-Git -Repo $repo -Argumentos @('status', '--porcelain'))
+    Comprueba 'el fsmonitor no corrio' (-not (Test-Path -LiteralPath $marca)) ''
   }
 
   'ARB-01 el mismo contenido da la misma huella antes y despues de un commit' = {
@@ -1108,6 +1152,48 @@ $casos = [ordered]@{
       Igual 'el informe bueno se lee' 1 $i.Total
       Comprueba 'la carpeta cerrada va a Ilegibles' (@($i.Ilegibles | Where-Object { $_ -match 'cerrada' }).Count -eq 1) (@($i.Ilegibles) -join ' | ')
     }
+  }
+
+  'SUR-07 Read-Surefire da los errors y failures de cada suite, tambien de las anidadas' = {
+    $esc = Nuevo-Escenario
+    $r = Join-Ruta $esc.Raiz 'repo-s'
+    $roja = '<?xml version="1.0" encoding="UTF-8"?>' + "`n" + '<testsuite name="p.Roja" tests="1" errors="1" failures="2"><testcase name="a" classname="p.Roja"/></testsuite>' + "`n"
+    $anidada = '<?xml version="1.0" encoding="UTF-8"?>' + "`n" + '<testsuites><testsuite name="p.Dentro" tests="1" errors="0" failures="3"><testcase name="b" classname="p.Dentro"/></testsuite></testsuites>' + "`n"
+    Escribe $r 'target/surefire-reports/TEST-p.Roja.xml' $roja
+    Escribe $r 'target/surefire-reports/TEST-p.Dentro.xml' $anidada
+    Escribe $r 'target/surefire-reports/TEST-p.A.xml' $informeVerde
+    $s = Read-Surefire -Repo $r
+    $suites = @($s.Suites | Sort-Object Clase)
+    Igual 'tres suites' 3 $suites.Count
+    Igual 'las clases' 'com.ejemplo.CalculadoraTest|p.Dentro|p.Roja' ((@($suites | ForEach-Object { $_.Clase })) -join '|')
+    $roj = @($suites | Where-Object { $_.Clase -eq 'p.Roja' })[0]
+    Igual 'errors de p.Roja' 1 $roj.Errores
+    Igual 'failures de p.Roja' 2 $roj.Fallos
+    $den = @($suites | Where-Object { $_.Clase -eq 'p.Dentro' })[0]
+    Igual 'failures de la suite anidada' 3 $den.Fallos
+    $verde = @($suites | Where-Object { $_.Clase -eq 'com.ejemplo.CalculadoraTest' })[0]
+    Igual 'una suite sin atributos: errors 0' 0 $verde.Errores
+    Igual 'una suite sin atributos: failures 0' 0 $verde.Fallos
+    Igual 'los casos verdes siguen sin fallos' 0 ($s.Fallos + $s.Errores)
+    [System.IO.File]::SetLastWriteTimeUtc((Join-Ruta $r 'target/surefire-reports/TEST-p.Roja.xml'), [DateTime]::UtcNow.AddHours(-2))
+    $recientes = Read-Surefire -Repo $r -Desde ([DateTime]::UtcNow.AddMinutes(-5))
+    Igual 'con -Desde, la suite de un informe viejo no esta' 0 @($recientes.Suites | Where-Object { $_.Clase -eq 'p.Roja' }).Count
+  }
+
+  'MVN-09 Get-ResultadoMaven da los informes ilegibles en Ilegibles' = {
+    $esc = Nuevo-Escenario
+    $r = Join-Ruta $esc.Raiz 'repo-il'
+    Escribe $r 'target/surefire-reports/TEST-p.A.xml' $informeVerde
+    [System.IO.File]::WriteAllBytes((Join-Ruta $r 'target/surefire-reports/TEST-p.B.xml'), (New-Object 'byte[]' 0))
+    $ej = [pscustomobject]@{ Codigo = 0; Texto = 'BUILD SUCCESS'; Agotado = $false; Inicio = [DateTime]::UtcNow.AddSeconds(-30) }
+    $res = Get-ResultadoMaven -Ejecucion $ej -Repo $r
+    Igual 'SIN_TESTS' 'SIN_TESTS' $res.Estado
+    Igual 'Ilegibles nombra el informe vacio' 'target/surefire-reports/TEST-p.B.xml' (@($res.Ilegibles) -join '|')
+    $r2 = Join-Ruta $esc.Raiz 'repo-il2'
+    [void][System.IO.Directory]::CreateDirectory($r2)
+    $res2 = Get-ResultadoMaven -Ejecucion $ej -Repo $r2
+    Igual 'sin informes: SIN_TESTS' 'SIN_TESTS' $res2.Estado
+    Igual 'sin informes: Ilegibles vacio' 0 @($res2.Ilegibles).Count
   }
 
   'FIR-01 el mismo fallo con otra linea, otra ruta y otra hora da la misma firma' = {

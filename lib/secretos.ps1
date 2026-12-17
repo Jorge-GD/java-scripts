@@ -88,45 +88,29 @@ function Get-ReglasSecretos {
   return $script:ReglasSecretos
 }
 
-$script:RegexEtiquetaPem = New-Object System.Text.RegularExpressions.Regex('\G[A-Z0-9 ]*', [System.Text.RegularExpressions.RegexOptions]::CultureInvariant)
-
-# Si en -Desde empieza la etiqueta de una clave privada PEM (letras mayusculas, cifras y espacios con PRIVATE KEY dentro, y despues cinco
-# guiones), devuelve el sitio donde acaban esos guiones. Si no, -1.
-function Get-FinEtiquetaPem([string]$Texto, [int]$Desde) {
-  $m = $script:RegexEtiquetaPem.Match($Texto, $Desde)
-  if (-not $m.Success -or -not $m.Value.Contains('PRIVATE KEY')) { return -1 }
-  $fin = $Desde + $m.Length
-  if ([string]::CompareOrdinal($Texto, $fin, '-----', 0, 5) -ne 0) { return -1 }
-  return ($fin + 5)
-}
+# Una marca BEGIN o END de clave privada PEM: cinco guiones, BEGIN o END, una etiqueta de letras mayusculas, cifras y espacios con
+# PRIVATE KEY dentro, y cinco guiones. La etiqueta no tiene guiones, asi que cada intento mira solo su etiqueta y el recorrido es lineal.
+$script:RegexMarcaPem = New-Object System.Text.RegularExpressions.Regex('-----(BEGIN|END) (?=[A-Z0-9 ]*?PRIVATE KEY)(?>[A-Z0-9 ]*)-----', [System.Text.RegularExpressions.RegexOptions]::CultureInvariant)
 
 # Cada clave privada PEM (de un BEGIN con PRIVATE KEY al primer END con PRIVATE KEY que le sigue) pasa a [REDACTED_PRIVATE_KEY].
-# Va en una sola pasada con IndexOf, sin regex con retroceso: con miles de BEGIN sin END, esa regex tardaba minutos en 5 MB.
-# Un BEGIN sin END no se toca. Devuelve { Texto; Cuenta }.
+# Una sola pasada: la regex encuentra las marcas de izquierda a derecha y el bucle solo abre con un BEGIN y cierra con el END siguiente.
+# Un BEGIN dentro de una clave abierta no cuenta, un END sin BEGIN delante tampoco y un BEGIN sin END no se toca. Devuelve { Texto; Cuenta }.
 function Protect-ClavesPrivadas([string]$Texto) {
   $salida = New-Object System.Text.StringBuilder
   $cuenta = 0
   $copiado = 0
-  $buscar = 0
-  while ($buscar -lt $Texto.Length) {
-    $inicio = $Texto.IndexOf('-----BEGIN ', $buscar, [System.StringComparison]::Ordinal)
-    if ($inicio -lt 0) { break }
-    $finCabecera = Get-FinEtiquetaPem -Texto $Texto -Desde ($inicio + 11)
-    if ($finCabecera -lt 0) { $buscar = $inicio + 11; continue }
-    $finClave = -1
-    $e = $finCabecera
-    while ($finClave -lt 0) {
-      $e = $Texto.IndexOf('-----END ', $e, [System.StringComparison]::Ordinal)
-      if ($e -lt 0) { break }
-      $finClave = Get-FinEtiquetaPem -Texto $Texto -Desde ($e + 9)
-      $e += 9
+  $abierta = -1
+  foreach ($m in $script:RegexMarcaPem.Matches($Texto)) {
+    if ($m.Groups[1].Value -ceq 'BEGIN') {
+      if ($abierta -lt 0) { $abierta = $m.Index }
+      continue
     }
-    if ($finClave -lt 0) { break }
-    [void]$salida.Append($Texto, $copiado, $inicio - $copiado)
+    if ($abierta -lt 0) { continue }
+    [void]$salida.Append($Texto, $copiado, $abierta - $copiado)
     [void]$salida.Append('[REDACTED_PRIVATE_KEY]')
     $cuenta++
-    $copiado = $finClave
-    $buscar = $finClave
+    $copiado = $m.Index + $m.Length
+    $abierta = -1
   }
   if ($cuenta -eq 0) { return [pscustomobject]@{ Texto = $Texto; Cuenta = 0 } }
   [void]$salida.Append($Texto, $copiado, $Texto.Length - $copiado)

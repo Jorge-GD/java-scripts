@@ -62,7 +62,8 @@ function Test-ErrorCompilacion([string]$Texto) {
   return ($Texto -cmatch '(?m)^\[ERROR\]\s+COMPILATION ERROR|^\[ERROR\]\s+Failed to execute goal\s+\S*maven-compiler-plugin|^\[ERROR\]\s+Failed to execute goal\b.*:\s*Compilation failure|^\[ERROR\]\s.*\.java:\[\d+,\d+\]')
 }
 
-# Juzga una ejecucion de Maven: { Estado; Categoria; Informe; Resumen; Texto }.
+# Juzga una ejecucion de Maven: { Estado; Categoria; Informe; Resumen; Texto; Ilegibles }. Ilegibles son los informes de Surefire
+# que no se pudieron leer (los del Informe), para que quien juzga no tenga que volver a leerlos.
 # Estados, en este orden: TIEMPO, NO_COMPILA, FALLA, PASA, SIN_TESTS y FALLO_BUILD (con su categoria).
 # Con el codigo 0 y un informe de Surefire ilegible sale SIN_TESTS (nunca PASA), y el resumen nombra los informes que no se pudieron leer.
 # Solo cuentan los informes de Surefire escritos desde que empezo la ejecucion.
@@ -103,5 +104,5 @@ function Get-ResultadoMaven($Ejecucion, [string]$Repo) {
     $categoria = Get-CategoriaMaven $texto
     $resumen = 'El build fallo (categoria: ' + $categoria + ')'
   }
-  return [pscustomobject]@{ Estado = $estado; Categoria = $categoria; Informe = $informe; Resumen = $resumen; Texto = $texto }
+  return [pscustomobject]@{ Estado = $estado; Categoria = $categoria; Informe = $informe; Resumen = $resumen; Texto = $texto; Ilegibles = @($informe.Ilegibles) }
 }

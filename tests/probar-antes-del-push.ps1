@@ -748,6 +748,52 @@ $casos = [ordered]@{
     $g = Get-Veredicto -Repo $repo
     Comprueba 'el veredicto guardado es MAL' ($null -ne $g -and $g.Estado -eq 'MAL') ''
   }
+
+  'APU-30 un test movido a una carpeta test/ o tests/ que Maven no compila cuenta como borrado: MAL' = {
+    $esc = Nuevo-Escenario
+    $destinos = [ordered]@{
+      maintest = 'src/main/java/com/ejemplo/test/CalculadoraTest.java'
+      aparcado = 'aparcado/tests/CalculadoraTest.java'
+      docs = 'docs/test/CalculadoraTest.java'
+      recursos = 'src/test/resources/CalculadoraTest.java'
+    }
+    foreach ($k in $destinos.Keys) {
+      $destino = $destinos[$k]
+      $repo = Nuevo-RepoPush $esc ('rt-' + $k) -Cambios {
+        param($repo)
+        $nuevo = Join-Ruta $repo $destino
+        [void][System.IO.Directory]::CreateDirectory([System.IO.Path]::GetDirectoryName($nuevo))
+        Move-Item -LiteralPath (Join-Ruta $repo $testFuente) -Destination $nuevo
+      }
+      $p = Get-Check (Corre-Push $esc $repo) 'puertas'
+      Comprueba ("mover el test a ${destino}: MAL con los tests quitados") ($p.StartsWith('[MAL]') -and $p -match 'quitados 1 test\(s\)') $p
+    }
+  }
+
+  'APU-32 un PomParentMinimo con solo espacios da salida 2 sin gastar nada' = {
+    $esc = Nuevo-Escenario
+    $repo = Nuevo-RepoPush $esc 'pm-espacios' -Ajustes @{ PomParentMinimo = '   ' }
+    $r = Corre-Push $esc $repo @('-Construir')
+    Igual 'salida 2' 2 $r.Codigo
+    Comprueba 'el mensaje nombra la clave' ($r.Texto -match 'PomParentMinimo') $r.Texto
+    Igual 'no se llamo a mvn' 0 (Cuenta-Llamadas $esc 'mvn')
+  }
+
+  'APU-31 veredicto: SIN_TESTS por informes ilegibles es MAL y los nombra; sin casos ejecutados es SIN MEDIR, tambien vigente' = {
+    $esc = Nuevo-Escenario
+    $roto = Nuevo-RepoPush $esc 'informe-roto'
+    $env:FALSO_MVN = 'informe-roto'
+    $v = Get-Check (Corre-Push $esc $roto @('-Construir')) 'veredicto'
+    Comprueba 'un informe ilegible: MAL y lo nombra' ($v.StartsWith('[MAL]') -and $v -match 'TEST-com\.ejemplo\.Roto\.xml') $v
+    $vacio = Nuevo-RepoPush $esc 'sin-tests'
+    $env:FALSO_MVN = 'sin-tests'
+    $s = Get-Check (Corre-Push $esc $vacio @('-Construir')) 'veredicto'
+    Comprueba 'sin casos ejecutados: SIN MEDIR' ($s.StartsWith('[SIN MEDIR]') -and $s -match 'sin tests') $s
+    $g = Get-Veredicto -Repo $vacio
+    Comprueba 'se guarda SIN MEDIR' ($null -ne $g -and $g.Estado -eq 'SIN MEDIR') "$($g.Estado)"
+    $s2 = Get-Check (Corre-Push $esc $vacio) 'veredicto'
+    Comprueba 'el guardado sigue siendo SIN MEDIR, no MAL' ($s2.StartsWith('[SIN MEDIR]') -and $s2 -match 'vigente') $s2
+  }
 }
 
 Invoke-Banco $casos

@@ -296,8 +296,8 @@ class T {
     Igual 'sin cambios: sin avisos' 0 @($viejoYNuevo.Avisos).Count
   }
 
-  'ANT-13 los ficheros de test: .java y .kt, en test/ o tests/ y en src/it/; lo renombrado fuera no cuenta' = {
-    foreach ($si in @('src/test/java/a/ATest.java', 'src/test/kotlin/a/ATest.kt', 'src/it/java/a/AIT.java', 'mod/src/it/java/a/AIT.java', 'mod/src/test/java/A.java', 'src/it/kotlin/AIT.kt', 'tests/ATest.java')) {
+  'ANT-13 los ficheros de test: .java y .kt, en src/test y en src/it/; lo renombrado fuera no cuenta' = {
+    foreach ($si in @('src/test/java/a/ATest.java', 'src/test/kotlin/a/ATest.kt', 'src/it/java/a/AIT.java', 'mod/src/it/java/a/AIT.java', 'mod/src/test/java/A.java', 'src/it/kotlin/AIT.kt')) {
       Comprueba ("$si es de test") (Test-RutaTest $si)
     }
     foreach ($no in @('src/main/java/a/A.java', 'src/test/java/a/ATest.java.txt', 'src/test/java/a/ATest.java.bak', 'aparcado/ATest.java', 'src/test/resources/datos.json', 'src/it/resources/x.sql', 'src/main/kotlin/A.kt', 'pom.xml', 'src/test/java/a/ATest.javax')) {
@@ -309,6 +309,17 @@ class T {
     Igual 'un fuente Kotlin: 2 tests' 2 $m.Tests
     Igual 'un fuente Kotlin: 1 @Ignore' 1 $m.Desactivados
     Igual 'un fuente Kotlin: 2 asserts' 2 $m.Asserts
+  }
+
+  'ANT-14 solo cuentan las raices de test que compila Maven: src/test/java, kotlin o groovy y src/it, con o sin modulo delante' = {
+    foreach ($si in @('src/test/java/a/ATest.java', 'mod/src/test/java/a/ATest.java', 'a/b/src/test/kotlin/ATest.kt', 'src/test/groovy/a/ATest.java', 'mod/src/test/groovy/ATest.kt', 'src/it/java/a/AIT.java', 'mod/src/it/kotlin/AIT.kt')) {
+      Comprueba ("$si es de test") (Test-RutaTest $si)
+    }
+    foreach ($no in @('src/main/java/com/ejemplo/test/CalculadoraTest.java', 'aparcado/tests/CalculadoraTest.java', 'docs/test/CalculadoraTest.java', 'src/test/resources/CalculadoraTest.java', 'tests/ATest.java', 'test/ATest.java', 'src/test/ATest.java', 'mod/src/test/resources/a/ATest.kt', 'src/testing/java/ATest.java', 'xsrc/test/java/ATest.java', 'src/test/javax/ATest.java')) {
+      Comprueba ("$no no es de test") (-not (Test-RutaTest $no))
+    }
+    Comprueba 'con barras de Windows' (Test-RutaTest 'mod\src\test\kotlin\ATest.kt')
+    Comprueba 'con barras de Windows, fuera' (-not (Test-RutaTest 'src\main\java\test\ATest.java'))
   }
 }
 

@@ -96,7 +96,7 @@ try {
       }
     }
     $minimo = [string]$Cfg.PomParentMinimo
-    if ($minimo.Trim() -ne '' -and -not (Test-VersionNumerica $minimo)) {
+    if ($minimo -ne '' -and -not (Test-VersionNumerica $minimo)) {
       New-ErrorKit -Codigo 2 -Mensaje ("PomParentMinimo ('" + $minimo + "') no es una version numerica como 2.7.0. Corrige los ajustes del repo (.git/info/java-scripts.psd1).")
     }
   }
@@ -221,7 +221,7 @@ try {
         return (New-Check 'veredicto' 'SIN MEDIR' 'el arbol cambio: usa -Construir')
       }
       $estado = 'MAL'
-      if ($guardado.Estado -eq 'BIEN') { $estado = 'BIEN' }
+      if ($guardado.Estado -eq 'BIEN' -or $guardado.Estado -eq 'SIN MEDIR') { $estado = $guardado.Estado }
       return (New-Check 'veredicto' $estado ($guardado.Resumen + ' (vigente)'))
     }
     $manifiestoAntes = Get-ManifiestoBuild -Repo $raiz
@@ -243,7 +243,10 @@ try {
     if ($movido.IndiceCambiado) { $cambios += 'el build cambio el indice de git' }
     if ($cambios.Count -gt 0) { $resumen = $cambios -join '; ' }
     elseif ($resultado.Estado -eq 'PASA') { $estado = 'BIEN'; $resumen = 'build verde sobre este arbol' }
-    elseif ($resultado.Estado -eq 'SIN_TESTS') { $estado = 'BIEN'; $resumen = 'build verde sobre este arbol, pero sin tests que correr' }
+    elseif ($resultado.Estado -eq 'SIN_TESTS' -and @($resultado.Ilegibles).Count -gt 0) {
+      $resumen = 'build verde, pero no se pudieron leer los informes de Surefire: ' + (Join-Lista @($resultado.Ilegibles) 3)
+    }
+    elseif ($resultado.Estado -eq 'SIN_TESTS') { $estado = 'SIN MEDIR'; $resumen = 'build verde sobre este arbol, pero sin tests ejecutados' }
     else {
       $clave = $resultado.Resumen
       $lineas = @(Get-LineasClave -Resultado $resultado -Repo $raiz)
@@ -290,47 +293,6 @@ try {
     return $ruta
   }
 
-  # Las suites de los informes TEST-*.xml (desde -Desde, con la misma tolerancia que Read-Surefire) cuyo <testsuite> dice errors o
-  # failures mayores que 0, aunque sus testcases parezcan verdes (un @BeforeAll o un @AfterAll que falla no sale como caso rojo).
-  # Devuelve { Clase; Errores; Fallos } de cada una. Un informe que no se lee ya lo cuenta Read-Surefire como ilegible.
-  function Get-SuitesRojas($Contexto, [DateTime]$Desde) {
-    $raizAbs = Get-RutaAbsoluta $Contexto.Raiz
-    $trabajo = ''
-    $cfgKit = Get-ConfigActiva
-    if ($cfgKit.DirTrabajo -ne '') { $trabajo = (Get-RutaAbsoluta $cfgKit.DirTrabajo).TrimEnd('/', '\') }
-    $corte = [DateTime]::MinValue
-    if ($Desde -ne [DateTime]::MinValue) { $corte = $Desde.ToUniversalTime().AddSeconds(-2) }
-    $rojas = @()
-    foreach ($carpeta in @(Find-CarpetasInforme -Carpeta $raizAbs -Nivel 1 -Trabajo $trabajo)) {
-      $ficheros = @()
-      try { $ficheros = @([System.IO.Directory]::GetFiles($carpeta, 'TEST-*.xml')) } catch { continue }
-      foreach ($fichero in $ficheros) {
-        if ($corte -ne [DateTime]::MinValue -and [System.IO.File]::GetLastWriteTimeUtc($fichero) -lt $corte) { continue }
-        $ajustes = New-Object System.Xml.XmlReaderSettings
-        $ajustes.DtdProcessing = [System.Xml.DtdProcessing]::Prohibit
-        $ajustes.XmlResolver = $null
-        $flujo = [System.IO.File]::OpenRead($fichero)
-        try {
-          $lector = [System.Xml.XmlReader]::Create($flujo, $ajustes)
-          try {
-            while ($lector.Read()) {
-              if ($lector.NodeType -ne [System.Xml.XmlNodeType]::Element -or $lector.LocalName -cne 'testsuite') { continue }
-              $errores = 0
-              $fallos = 0
-              [void][int]::TryParse([string]$lector.GetAttribute('errors'), [ref]$errores)
-              [void][int]::TryParse([string]$lector.GetAttribute('failures'), [ref]$fallos)
-              if ($errores -gt 0 -or $fallos -gt 0) { $rojas += [pscustomobject]@{ Clase = [string]$lector.GetAttribute('name'); Errores = $errores; Fallos = $fallos } }
-            }
-          }
-          catch { $null = $_ }
-          finally { $lector.Dispose() }
-        }
-        finally { $flujo.Dispose() }
-      }
-    }
-    return $rojas
-  }
-
   function Get-CheckTests($Contexto) {
     $raiz = $Contexto.Raiz
     $todos = Read-Surefire -Repo $raiz
@@ -349,7 +311,8 @@ try {
       $detalle = 'fallaron ' + $rojos.Count + ' test(s) de ' + $recientes.Ejecutados + ' (' + $primero.Clase + '#' + $primero.Nombre + ')'
       return (New-Check 'tests' 'MAL' $detalle (Get-UbicacionCaso $Contexto $primero))
     }
-    $suites = @(Get-SuitesRojas $Contexto $ultimo)
+    # Una suite con errors o failures es roja aunque sus casos parezcan verdes (un @BeforeAll o un @AfterAll que falla).
+    $suites = @($recientes.Suites | Where-Object { $_.Errores -gt 0 -or $_.Fallos -gt 0 })
     if ($suites.Count -gt 0) {
       $primera = $suites[0]
       $detalle = 'la suite ' + $primera.Clase + ' dice errors=' + $primera.Errores + ' failures=' + $primera.Fallos + ' aunque sus casos parezcan verdes'

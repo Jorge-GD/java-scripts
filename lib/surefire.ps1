@@ -48,7 +48,9 @@ function Find-CarpetasInforme([string]$Carpeta, [int]$Nivel, [string]$Trabajo, $
   return $hallazgos
 }
 
-# Los casos de un fichero TEST-*.xml. Lanza una excepcion si el XML no se puede leer (sin DTD y sin resolutor externo).
+# Los casos y las suites de un fichero TEST-*.xml: { Casos; Suites }. Cada suite da su nombre y sus atributos errors y failures
+# (0 si faltan): un @BeforeAll o un @AfterAll que falla sube esos numeros sin dejar un caso rojo.
+# Lanza una excepcion si el XML no se puede leer (sin DTD y sin resolutor externo).
 function Read-CasosXml([string]$Ruta) {
   $ajustes = New-Object System.Xml.XmlReaderSettings
   $ajustes.DtdProcessing = [System.Xml.DtdProcessing]::Prohibit
@@ -87,10 +89,19 @@ function Read-CasosXml([string]$Ruta) {
     if ($clase -eq '') { $clase = [string]$doc.DocumentElement.GetAttribute('name') }
     $casos += [pscustomobject]@{ Clase = $clase; Nombre = [string]$nodo.GetAttribute('name'); Estado = $estado; Mensaje = $mensaje; Traza = $traza }
   }
-  return $casos
+  $suites = @()
+  foreach ($nodo in @($doc.SelectNodes('//testsuite'))) {
+    $errores = 0
+    $fallos = 0
+    [void][int]::TryParse([string]$nodo.GetAttribute('errors'), [ref]$errores)
+    [void][int]::TryParse([string]$nodo.GetAttribute('failures'), [ref]$fallos)
+    $suites += [pscustomobject]@{ Clase = [string]$nodo.GetAttribute('name'); Errores = $errores; Fallos = $fallos }
+  }
+  return [pscustomobject]@{ Casos = @($casos); Suites = @($suites) }
 }
 
-# Lee los informes de Surefire y Failsafe del repo: { Total; Ejecutados; Fallos; Errores; Saltados; Casos; Ilegibles }.
+# Lee los informes de Surefire y Failsafe del repo: { Total; Ejecutados; Fallos; Errores; Saltados; Casos; Suites; Ilegibles }.
+# Suites son las de Read-CasosXml ({ Clase; Errores; Fallos }), de todos los informes leidos.
 # Con -Desde (UTC), solo cuentan los ficheros escritos desde 2 s antes de esa hora.
 function Read-Surefire([string]$Repo, [DateTime]$Desde = [DateTime]::MinValue) {
   $raiz = Get-RutaAbsoluta $Repo
@@ -100,6 +111,7 @@ function Read-Surefire([string]$Repo, [DateTime]$Desde = [DateTime]::MinValue) {
   $corte = [DateTime]::MinValue
   if ($Desde -ne [DateTime]::MinValue) { $corte = $Desde.ToUniversalTime().AddSeconds(-2) }
   $casos = @()
+  $suites = @()
   $ilegibles = @()
   $carpetasCerradas = New-Object System.Collections.ArrayList
   $carpetas = @(Find-CarpetasInforme -Carpeta $raiz -Nivel 1 -Trabajo $trabajo -Ilegibles $carpetasCerradas)
@@ -110,7 +122,11 @@ function Read-Surefire([string]$Repo, [DateTime]$Desde = [DateTime]::MinValue) {
     catch { $ilegibles += ((ConvertTo-LineaRelativa $carpeta $raiz) + '/'); continue }
     foreach ($fichero in $ficheros) {
       if ($corte -ne [DateTime]::MinValue -and [System.IO.File]::GetLastWriteTimeUtc($fichero) -lt $corte) { continue }
-      try { $casos += @(Read-CasosXml -Ruta $fichero) }
+      try {
+        $leido = Read-CasosXml -Ruta $fichero
+        $casos += @($leido.Casos)
+        $suites += @($leido.Suites)
+      }
       catch { $ilegibles += (ConvertTo-LineaRelativa $fichero $raiz) }
     }
   }
@@ -124,6 +140,7 @@ function Read-Surefire([string]$Repo, [DateTime]$Desde = [DateTime]::MinValue) {
     Errores = $errores
     Saltados = $saltados
     Casos = @($casos)
+    Suites = @($suites)
     Ilegibles = @($ilegibles)
   }
 }

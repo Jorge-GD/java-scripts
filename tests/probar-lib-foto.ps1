@@ -393,6 +393,29 @@ $casos = [ordered]@{
     Comprueba 'manda a recuperarlo con git' ($null -ne $e -and $e.Exception.Message.Contains('git')) "$($e.Exception.Message)"
     Igual 'no hay de donde restaurarlo: el test sigue como lo dejo el agente' $sha (Get-Hash $repo $rutaTest)
   }
+
+  'FOT-17 una FIFO bajo un patron protegido no se abre: nueva, se borra con 4; en la foto, da 3' = {
+    if (Test-EsWindows) { throw 'OMITIR-CASO:en Windows no hay FIFO (mkfifo) dentro del arbol' }
+    $esc = Nuevo-Escenario
+    $repo = Nuevo-JugueteFoto $esc
+    $foto = New-Foto -Repo $repo -Dir (Join-Ruta $esc.Raiz 'foto')
+    $original = Get-Hash $repo $rutaTest
+    $fifo = Join-Ruta $repo 'src/test/java/com/ejemplo/Fifo.java'
+    [void](Invoke-Proceso -Exe 'mkfifo' -Argumentos @($fifo) -Dir '' -Segundos 30)
+    Escribe $repo $rutaTest "// tocado`n"
+    $e = Captura { Restore-Protegidos -Foto $foto -Repo $repo }
+    Igual 'codigo' 4 (Get-CodigoKit $e)
+    Comprueba 'nombra la FIFO' ($null -ne $e -and $e.Exception.Message.Contains('src/test/java/com/ejemplo/Fifo.java')) "$($e.Exception.Message)"
+    Comprueba 'la FIFO ya no esta' (-not (Hay-Entrada $fifo)) ''
+    Igual 'el otro protegido tocado vuelve' $original (Get-Hash $repo $rutaTest)
+    # Una FIFO que ya estaba antes de la foto: la foto no la abre y da 3.
+    $esc2 = Nuevo-Escenario
+    $repo2 = Nuevo-JugueteFoto $esc2
+    [void](Invoke-Proceso -Exe 'mkfifo' -Argumentos @((Join-Ruta $repo2 'src/test/java/com/ejemplo/Fifo.java')) -Dir '' -Segundos 30)
+    $e2 = Captura { [void](New-Foto -Repo $repo2 -Dir (Join-Ruta $esc2.Raiz 'foto')) }
+    Igual 'en la foto: codigo' 3 (Get-CodigoKit $e2)
+    Comprueba 'en la foto: nombra la FIFO' ($null -ne $e2 -and $e2.Exception.Message.Contains('Fifo.java')) "$($e2.Exception.Message)"
+  }
 }
 
 Invoke-Banco $casos 'probar-lib-foto.ps1'

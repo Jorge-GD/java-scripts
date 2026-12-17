@@ -561,6 +561,29 @@ $casos = [ordered]@{
     $rb = Corre $b
     Igual 'ultima linea' 'CREDITOS: gastados 10 de 10 en 1 llamada (1 sin dato, contadas a su tope)' (Ultima-Linea $rb)
   }
+
+  'ARR-33 un FlagEsfuerzo malo sale con 2 antes del primer Maven: no se llama ni a Maven ni a Copilot' = {
+    $a = Nuevo-Arreglo @{ FlagEsfuerzo = '--allow-all-paths'; Esfuerzo = 'high' }
+    $r = Corre $a
+    Igual 'codigo' 2 $r.Codigo
+    Comprueba 'nombra el ajuste' ($r.Texto.Contains('FlagEsfuerzo')) $r.Texto
+    Igual 'sin llamadas a Maven' 0 @(Lee-Registro $a.Esc 'mvn').Count
+    Igual 'sin llamadas a Copilot' 0 @(Lee-Registro $a.Esc 'copilot').Count
+    Igual 'ultima linea' 'CREDITOS: gastados 0 en 0 llamadas' (Ultima-Linea $r)
+  }
+
+  'ARR-32 el agente deja una FIFO bajo src/test: no se lee, se borra y sale con 4 y la linea CREDITOS' = {
+    if (Test-EsWindows) { throw 'OMITIR-CASO:en Windows no hay FIFO (mkfifo) dentro del arbol' }
+    $a = Nuevo-Arreglo
+    $env:FALSO_COPILOT = 'fifo'
+    $r = Corre $a -Segundos 60
+    Comprueba 'no se queda colgado' (-not $r.Agotado) $r.Texto
+    Igual 'codigo' 4 $r.Codigo
+    Igual 'RESULTADO' 'PARADA_SEGURIDAD' (Get-Campo $r 'RESULTADO')
+    Comprueba 'nombra la FIFO' ($r.Texto.Contains('Fifo.java')) $r.Texto
+    Comprueba 'la FIFO ya no esta' (-not (Hay-Entrada (Join-Ruta $a.Repo 'src/test/java/com/ejemplo/Fifo.java'))) ''
+    Comprueba 'la ultima linea es CREDITOS' ((Ultima-Linea $r).StartsWith('CREDITOS: gastados ')) (Ultima-Linea $r)
+  }
 }
 
 Invoke-Banco $casos 'probar-arreglar.ps1'
