@@ -99,8 +99,11 @@ function Resolve-RamaBase([string]$Repo, [string]$Rama) {
   return ''
 }
 
-# Una foto de HEAD, la rama de HEAD, todos los refs con su objeto (en orden ordinal) y el indice (modo, SHA y ruta de cada fichero).
-# Un repo sin commits guarda HEAD='sin-commits'. Fuera de un repo da el codigo 3.
+# Una foto de HEAD, la rama de HEAD, todos los refs con su objeto (en orden ordinal) y lo preparado en el indice.
+# Indice son los nombres de los ficheros preparados (se queda por compatibilidad); IndiceContenido es esa misma diferencia con modo y
+# SHA de cada fichero (diff --cached --raw), para ver tambien un cambio de contenido sobre un nombre ya preparado.
+# No es ls-files -s: eso cuenta como cambio cualquier fichero nuevo que entra en el indice aunque se haya comiteado, y aqui lo que
+# importa es lo preparado frente a HEAD, como espera el contrato. Un repo sin commits guarda HEAD='sin-commits'. Fuera de un repo da el codigo 3.
 function Get-EstadoRefs([string]$Repo) {
   [void](Get-RaizRepo -Repo $Repo)
   $head = 'sin-commits'
@@ -112,8 +115,9 @@ function Get-EstadoRefs([string]$Repo) {
   $f = Invoke-Git -Repo $Repo -Argumentos @('for-each-ref', '--format=%(refname)%09%(objectname)')
   $refs = [string[]]@(($f.Salida -split "`r?`n") | Where-Object { $_.Trim() -ne '' } | ForEach-Object { $_.Trim() })
   [System.Array]::Sort($refs, [System.StringComparer]::Ordinal)
-  $i = Invoke-Git -Repo $Repo -Argumentos @('ls-files', '-s', '-z')
-  return [pscustomobject]@{ Head = $head; HeadSimbolico = $simbolico; Refs = $refs; Indice = $i.Salida }
+  $i = Invoke-Git -Repo $Repo -Argumentos @('diff', '--cached', '--name-only', '-z')
+  $c = Invoke-Git -Repo $Repo -Argumentos @('diff', '--cached', '--raw', '--no-abbrev', '-z')
+  return [pscustomobject]@{ Head = $head; HeadSimbolico = $simbolico; Refs = $refs; Indice = $i.Salida; IndiceContenido = $c.Salida }
 }
 
 # Que se movio entre dos fotos: { RefsMovidas; IndiceCambiado }. RefsMovidas lleva 'HEAD' si HEAD o su rama cambiaron,
@@ -137,7 +141,7 @@ function Compare-EstadoRefs($Antes, $Despues) {
     $estaD = $d.TryGetValue($k, [ref]$vd)
     if ($estaA -ne $estaD -or $va -cne $vd) { $movidas += $k }
   }
-  return [pscustomobject]@{ RefsMovidas = @($movidas); IndiceCambiado = ($Antes.Indice -cne $Despues.Indice) }
+  return [pscustomobject]@{ RefsMovidas = @($movidas); IndiceCambiado = ($Antes.Indice -cne $Despues.Indice -or $Antes.IndiceContenido -cne $Despues.IndiceContenido) }
 }
 
 # Los ficheros con cambios: { Estado (dos letras de porcelain); Ruta (con /) }. Incluye los nuevos sin seguimiento, uno a uno.

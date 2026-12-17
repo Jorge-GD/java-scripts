@@ -57,9 +57,9 @@ function Get-CategoriaMaven([string]$Texto) {
 }
 
 # Hay un error de compilacion en la salida de Maven? Solo cuentan sus propias lineas: '[ERROR] COMPILATION ERROR',
-# '[ERROR] Failed to execute goal ...maven-compiler-plugin...' y '[ERROR] <ruta>.java:[linea,columna] ...'. El texto de un test no vale.
+# '[ERROR] Failed to execute goal ...maven-compiler-plugin...' o '...: Compilation failure' y '[ERROR] <ruta>.java:[linea,columna] ...'. El texto de un test no vale.
 function Test-ErrorCompilacion([string]$Texto) {
-  return ($Texto -cmatch '(?m)^\[ERROR\]\s+COMPILATION ERROR|^\[ERROR\]\s+Failed to execute goal\s+\S*maven-compiler-plugin|^\[ERROR\]\s.*\.java:\[\d+,\d+\]')
+  return ($Texto -cmatch '(?m)^\[ERROR\]\s+COMPILATION ERROR|^\[ERROR\]\s+Failed to execute goal\s+\S*maven-compiler-plugin|^\[ERROR\]\s+Failed to execute goal\b.*:\s*Compilation failure|^\[ERROR\]\s.*\.java:\[\d+,\d+\]')
 }
 
 # Juzga una ejecucion de Maven: { Estado; Categoria; Informe; Resumen; Texto }.

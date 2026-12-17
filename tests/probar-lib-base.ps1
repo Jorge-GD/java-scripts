@@ -511,9 +511,6 @@ $casos = [ordered]@{
   'GIT-04 Compare-EstadoRefs detecta HEAD, ref nuevo, remoto movido e indice' = {
     $esc = Nuevo-Escenario
     $repo = Nuevo-Juguete $esc
-    # La foto del indice es su contenido (git ls-files -s): x.txt ya esta preparado cuando se hace la primera foto, y asi el commit no toca el indice.
-    Escribe $repo 'x.txt' 'uno'
-    [void](Git-J $esc $repo @('add', '--', 'x.txt'))
     $a = Get-EstadoRefs -Repo $repo
     $nada = Compare-EstadoRefs -Antes $a -Despues (Get-EstadoRefs -Repo $repo)
     Igual 'sin cambios: ningun ref movido' 0 @($nada.RefsMovidas).Count
@@ -522,7 +519,7 @@ $casos = [ordered]@{
     $c1 = Compare-EstadoRefs -Antes $a -Despues (Get-EstadoRefs -Repo $repo)
     Comprueba 'un commit mueve HEAD' (@($c1.RefsMovidas) -contains 'HEAD') ($c1.RefsMovidas -join ',')
     Comprueba 'un commit mueve la rama' (@($c1.RefsMovidas) -contains 'refs/heads/main') ($c1.RefsMovidas -join ',')
-    Comprueba 'un commit de lo ya preparado deja el indice igual' (-not $c1.IndiceCambiado)
+    Comprueba 'un commit deja el indice igual' (-not $c1.IndiceCambiado)
     $b = Get-EstadoRefs -Repo $repo
     [void](Git-J $esc $repo @('branch', 'nueva'))
     $c2 = Compare-EstadoRefs -Antes $b -Despues (Get-EstadoRefs -Repo $repo)
@@ -614,6 +611,7 @@ $casos = [ordered]@{
     Escribe $repo 'y.txt' 'uno'
     [void](Git-J $esc $repo @('add', '--', 'y.txt'))
     $a = Get-EstadoRefs -Repo $repo
+    Igual 'Indice sigue llevando solo los nombres preparados' ('y.txt' + [string][char]0) $a.Indice
     Escribe $repo 'y.txt' 'dos'
     [void](Git-J $esc $repo @('add', '--', 'y.txt'))
     $b = Get-EstadoRefs -Repo $repo
@@ -882,7 +880,8 @@ $casos = [ordered]@{
     $reales = @(
       "[ERROR] COMPILATION ERROR : `n[ERROR] /x/A.java:[3,5] cannot find symbol",
       "[ERROR] Failed to execute goal org.apache.maven.plugins:maven-compiler-plugin:3.11.0:compile (default-compile) on project x: Compilation failure",
-      "[ERROR] /x/src/A.java:[3,5] cannot find symbol")
+      "[ERROR] /x/src/A.java:[3,5] cannot find symbol",
+      "[ERROR] Failed to execute goal x: Compilation failure")
     foreach ($t in $reales) {
       $res = Get-ResultadoMaven -Ejecucion ([pscustomobject]@{ Codigo = 1; Texto = $t; Agotado = $false; Inicio = $inicio }) -Repo $r
       Igual ('un error de compilacion de Maven es NO_COMPILA: ' + ($t -replace "`n", ' / ')) 'NO_COMPILA' $res.Estado
