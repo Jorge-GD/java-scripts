@@ -149,6 +149,15 @@ function Get-FalloCopilot([string]$Texto, [int]$Codigo) {
   return 'otro'
 }
 
+# Comprueba FlagEsfuerzo: solo --letras-y-guiones, y nunca una opcion que ya pone el kit o que las deshace (permisos, modelo, tope,
+# fichero de uso, prompt...). Si no vale, el codigo 2. Lo llaman Get-ArgsCopilot y, antes del primer Maven, las ordenes que llaman a Copilot.
+function Assert-FlagEsfuerzo([string]$Flag) {
+  $delKit = '^--(?:model|max-ai-credits|usage-output-file|output-format|add-dir|prompt|yolo|allow[a-z-]*|deny[a-z-]*|disable[a-z-]*|available[a-z-]*|excluded[a-z-]*|no-[a-z-]+)\z'
+  if ($Flag -cnotmatch '^--[a-z][a-z-]*\z' -or $Flag -cmatch $delKit) {
+    New-ErrorKit -Codigo 2 -Mensaje ('FlagEsfuerzo no tiene la forma de una opcion de esfuerzo (--nombre) o es una opcion que ya pone el kit: ' + $Flag + '. Corrigela en config.local.psd1.')
+  }
+}
+
 # Los argumentos de una llamada a Copilot, desde cero y con lista blanca. Cada opcion va en un solo token con =.
 # Devuelve { Argumentos; Ignoradas }. De -Extra solo pasan --deny-tool=..., --disable-<nombre> y --no-custom-instructions.
 function Get-ArgsCopilot {
@@ -185,11 +194,7 @@ function Get-ArgsCopilot {
   }
   if ($Esfuerzo -ne '') {
     $flag = [string]$cfg.FlagEsfuerzo
-    # Solo --letras-y-guiones, y nunca una opcion que ya pone el kit o que las deshace (permisos, modelo, tope, fichero de uso, prompt...).
-    $delKit = '^--(?:model|max-ai-credits|usage-output-file|output-format|add-dir|prompt|yolo|allow[a-z-]*|deny[a-z-]*|disable[a-z-]*|available[a-z-]*|excluded[a-z-]*|no-[a-z-]+)\z'
-    if ($flag -cnotmatch '^--[a-z][a-z-]*\z' -or $flag -cmatch $delKit) {
-      New-ErrorKit -Codigo 2 -Mensaje ('FlagEsfuerzo no tiene la forma de una opcion de esfuerzo (--nombre) o es una opcion que ya pone el kit: ' + $flag + '. Corrigela en config.local.psd1.')
-    }
+    Assert-FlagEsfuerzo $flag
     [void]$lista.Add($flag + '=' + $Esfuerzo)
   }
   if ($SinInstrucciones -and -not $lista.Contains('--no-custom-instructions')) { [void]$lista.Add('--no-custom-instructions') }
