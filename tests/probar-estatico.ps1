@@ -149,7 +149,7 @@ function Analiza-Fichero([string]$Ruta, [string]$Rel) {
       { $_ -eq 'StringConstantExpressionAst' -or $_ -eq 'ExpandableStringExpressionAst' } {
         $valor = [string]$n.Value
         if ($valor -match '^utf8(No)?BOM$') { [void]$h.Add([pscustomobject]@{ Regla = 14; Linea = $linea; Detalle = 'codificacion nueva' }) }
-        if ($valor -match '^System\.Text\.Json') { [void]$h.Add([pscustomobject]@{ Regla = 19; Linea = $linea; Detalle = 'System.Text.Json' }) }
+        if ($valor -match '^System\.Text\.Json') { [void]$h.Add([pscustomobject]@{ Regla = 19; Linea = $linea; Detalle = 'json de .NET' }) }
         if ($valor -match '^(System\.)?Net\.WebClient$' -or $valor -match '^System\.Net\.Http') { [void]$h.Add([pscustomobject]@{ Regla = 22; Linea = $linea; Detalle = 'red' }) }
         $dobles = ($n.StringConstantType.ToString() -like 'DoubleQuoted*' -or $tipo -eq 'ExpandableStringExpressionAst')
         if ($dobles -and $n.Extent.Text.Contains('`u{')) { [void]$h.Add([pscustomobject]@{ Regla = 14; Linea = $linea; Detalle = 'escape u{}' }) }
@@ -265,9 +265,10 @@ function Get-NombresCasos([string]$Ruta) {
   $nombres = @()
   $asignaciones = $ast.FindAll({ param($a) $a.GetType().Name -eq 'AssignmentStatementAst' -and $a.Left.GetType().Name -eq 'VariableExpressionAst' -and $a.Left.VariablePath.UserPath -eq 'casos' }, $true)
   foreach ($asig in $asignaciones) {
-    $tablas = @($asig.FindAll({ param($a) $a.GetType().Name -eq 'HashtableAst' }, $true))
-    if ($tablas.Count -eq 0) { continue }
-    foreach ($par in $tablas[0].KeyValuePairs) {
+    $tabla = $asig.Right.Expression
+    if ($null -ne $tabla -and $tabla.GetType().Name -eq 'ConvertExpressionAst') { $tabla = $tabla.Child }
+    if ($null -eq $tabla -or $tabla.GetType().Name -ne 'HashtableAst') { continue }
+    foreach ($par in $tabla.KeyValuePairs) {
       if ($par.Item1.GetType().Name -eq 'StringConstantExpressionAst') { $nombres += [string]$par.Item1.Value }
     }
   }

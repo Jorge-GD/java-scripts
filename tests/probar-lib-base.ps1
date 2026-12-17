@@ -314,7 +314,7 @@ $casos = [ordered]@{
 
   'PRO-05 un falso que lee la entrada estandar no se queda colgado' = {
     $esc = Nuevo-Escenario
-    $lee = Nuevo-Falso $esc 'lee' @('$t = [Console]::In.ReadToEnd()', "[Console]::Out.WriteLine('leido=' + $t.Length)", 'exit 0')
+    $lee = Nuevo-Falso $esc 'lee' @('$t = [Console]::In.ReadToEnd()', '[Console]::Out.WriteLine(''leido='' + $t.Length)', 'exit 0')
     $r = Invoke-Proceso -Exe $lee -Argumentos @() -Dir '' -Segundos 25
     Comprueba 'no se agota' (-not $r.Agotado)
     Igual 'sale con 0' 0 $r.Codigo
@@ -348,7 +348,10 @@ $casos = [ordered]@{
     Igual 'ficheros sucios: 2' 2 $sucios.Count
     Comprueba 'incluye el sin seguimiento con espacios' (@($sucios | Where-Object { $_.Ruta -eq 'nuevo con espacio.txt' }).Count -eq 1) (($sucios | ForEach-Object { $_.Ruta }) -join ',')
     Comprueba 'incluye el modificado' (@($sucios | Where-Object { $_.Ruta -eq 'src/main/java/com/ejemplo/Calculadora.java' }).Count -eq 1)
-    $e = Captura { Get-RaizRepo -Repo $esc.Raiz }
+    # La carpeta del escenario cuelga del kit, que es un repo: el techo de git corta la busqueda hacia arriba.
+    $env:GIT_CEILING_DIRECTORIES = [System.IO.Path]::GetDirectoryName($esc.Raiz)
+    try { $e = Captura { Get-RaizRepo -Repo $esc.Raiz } }
+    finally { $env:GIT_CEILING_DIRECTORIES = $null }
     Igual 'una carpeta sin git da 3' 3 (Get-CodigoKit $e)
     Igual 'sin remoto, Get-RemotoGh da vacio' '' (Get-RemotoGh -Repo $repo)
     $config = Lee $repo '.git/config'
@@ -545,7 +548,7 @@ $casos = [ordered]@{
   }
 
   'MVN-01 una tabla de 10 casos con el falso de mvn' = {
-    $esc = Nuevo-Escenario -Config @{ MinutosMaven = 0.04 }
+    $esc = Nuevo-Escenario
     $tabla = @(
       @{ Guion = 'juzga'; Repo = 'arreglado'; Estado = 'PASA'; Cat = '' },
       @{ Guion = 'juzga'; Repo = 'roto'; Estado = 'FALLA'; Cat = '' },
@@ -564,6 +567,7 @@ $casos = [ordered]@{
       if ($fila.Repo -eq 'arreglado') { Arregla-Juguete $repo }
       if ($fila.Repo -eq 'no-compila') { Escribe $repo 'src/main/java/com/ejemplo/Calculadora.java' ((Lee $repo 'src/main/java/com/ejemplo/Calculadora.java') + "// ERROR_COMPILA`n") }
       $env:FALSO_MVN = $fila.Guion
+      if ($fila.Estado -eq 'TIEMPO') { Actualiza-Config $esc @{ MinutosMaven = 0.04 } }
       $ej = Invoke-Maven -Repo $repo -Argumentos @('-B', 'test') -Log (Join-Ruta $esc.Raiz ('logs/mvn' + $i + '.log'))
       $res = Get-ResultadoMaven -Ejecucion $ej -Repo $repo
       Igual ("fila $i ($($fila.Guion)) estado") $fila.Estado $res.Estado
@@ -733,11 +737,11 @@ $casos = [ordered]@{
     $a = @(
       "[ERROR] $r1/src/main/java/pa/Clase.java:[10,5] cannot find symbol", '[ERROR]   symbol:   method foo()',
       'pa.ClaseTest#prueba: expected 5 but was -1 at 2026-01-01T10:00:00Z', 'at pa.ClaseTest.prueba(ClaseTest.java:12)',
-      'Time elapsed: 0.5 s', 'objeto@1a2b3c4d5 y 0x7f00aa y ' + $r1)
+      'Time elapsed: 0.5 s', ('objeto@1a2b3c4d5 y 0x7f00aa y ' + $r1))
     $b = @(
       "[ERROR] $r2/src/main/java/pa/Clase.java:[77,19] cannot find symbol", '[ERROR]   symbol:   method foo()',
       'pa.ClaseTest#prueba: expected 5 but was -1 at 2027-12-31 23:59:59', 'at pa.ClaseTest.prueba(ClaseTest.java:99)',
-      'Time elapsed: 12.75 sec', 'objeto@99ffeeaa y 0x1234 y ' + $r2)
+      'Time elapsed: 12.75 sec', ('objeto@99ffeeaa y 0x1234 y ' + $r2))
     $fa = Get-FirmaFallo -Lineas $a -Repo $r1
     $fb = Get-FirmaFallo -Lineas $b -Repo $r2
     Comprueba 'son 64 hex en minusculas' ($fa -cmatch '^[0-9a-f]{64}$') $fa
@@ -759,7 +763,7 @@ $casos = [ordered]@{
   }
 
   'LCL-01 las lineas clave de FALLA y NO_COMPILA: relativas, filtradas y como mucho 40' = {
-    $esc = Nuevo-Escenario -Config @{ MinutosMaven = 0.04 }
+    $esc = Nuevo-Escenario
     $repo = Nuevo-Juguete $esc
     $env:FALSO_MVN = 'juzga'
     $ej = Invoke-Maven -Repo $repo -Argumentos @('-B', 'test') -Log (Join-Ruta $esc.Raiz 'logs/r.log')
@@ -790,6 +794,8 @@ $casos = [ordered]@{
     Comprueba 'NO_COMPILA: lleva symbol y location' (($n -join "`n") -match 'symbol:' -and ($n -join "`n") -match 'location:')
     Comprueba 'NO_COMPILA: ninguna ruta absoluta' (@($n | Where-Object { $_ -like "*$repo3*" }).Count -eq 0)
     # FALLO_BUILD y TIEMPO
+    # El informe de la primera ejecucion es de hace pocos segundos y entra por la tolerancia de 2 s: se borra para que no cuente.
+    Remove-Item -LiteralPath (Join-Ruta $repo 'target') -Recurse -Force
     $env:FALSO_MVN = 'certificado'
     $ej4 = Invoke-Maven -Repo $repo -Argumentos @('-B', 'test') -Log (Join-Ruta $esc.Raiz 'logs/f.log')
     $res4 = Get-ResultadoMaven -Ejecucion $ej4 -Repo $repo
@@ -797,6 +803,7 @@ $casos = [ordered]@{
     Comprueba 'FALLO_BUILD: dice la categoria' ($f[0] -match 'certificado') ($f -join ' / ')
     Comprueba 'FALLO_BUILD: como mucho la categoria y 10 lineas de error' ($f.Count -le 11 -and $f.Count -ge 2) "$($f.Count)"
     $env:FALSO_MVN = 'dormido'
+    Actualiza-Config $esc @{ MinutosMaven = 0.04 }
     $ej5 = Invoke-Maven -Repo $repo -Argumentos @('-B', 'test') -Log (Join-Ruta $esc.Raiz 'logs/t.log')
     $res5 = Get-ResultadoMaven -Ejecucion $ej5 -Repo $repo
     Igual 'TIEMPO' 'TIEMPO' $res5.Estado
