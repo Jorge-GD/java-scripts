@@ -109,6 +109,45 @@ $casos = [ordered]@{
     Comprueba 'tarda menos de 5 s' ($reloj.Elapsed.TotalSeconds -lt 5) ([string]$reloj.Elapsed.TotalSeconds)
     Comprueba 'los 3 secretos salieron' ((-not $r.Texto.Contains('ClaveInventada12345')) -and (-not $r.Texto.Contains('abcdefgh12345678xyz')) -and (-not $r.Texto.Contains('192.168.10.20'))) 'queda algun secreto'
   }
+
+  'SEC-05 la clave privada se quita en tiempo lineal: miles de BEGIN sin END no cuelgan' = {
+    $falsa = 'MIIBOgIBAAJBAKj34GkxFhD90vcNLYLInFEX6Ppy1tPf9Cnzj4p4WGeKLs1Pt8Qu'
+    foreach ($etiqueta in @('PRIVATE KEY', 'RSA PRIVATE KEY', 'EC PRIVATE KEY', 'ENCRYPTED PRIVATE KEY', 'OPENSSH PRIVATE KEY')) {
+      $texto = 'antes' + "`n" + '-----BEGIN ' + $etiqueta + '-----' + "`n" + $falsa + "`n" + '-----END ' + $etiqueta + '-----' + "`n" + 'despues'
+      $r = Protect-Secretos -Texto $texto
+      Igual ($etiqueta + ': el texto') ('antes' + "`n" + '[REDACTED_PRIVATE_KEY]' + "`n" + 'despues') $r.Texto
+      Igual ($etiqueta + ': el tipo') 'PRIVATE_KEY' (@($r.Tipos) -join ',')
+      Igual ($etiqueta + ': la cuenta') 1 $r.Cuenta
+    }
+    $publica = "-----BEGIN PUBLIC KEY-----`n" + $falsa + "`n-----END PUBLIC KEY-----"
+    Igual 'una clave publica no se toca' $publica (Protect-Secretos -Texto $publica).Texto
+    $sinFin = "antes`n-----BEGIN PRIVATE KEY-----`n" + $falsa + "`nsin fin"
+    Igual 'un BEGIN sin END no se toca' $sinFin (Protect-Secretos -Texto $sinFin).Texto
+    $dos = "uno`n-----BEGIN PRIVATE KEY-----`na`n-----END PRIVATE KEY-----`nmedio`n-----BEGIN RSA PRIVATE KEY-----`nb`n-----END RSA PRIVATE KEY-----`nfin"
+    $rd = Protect-Secretos -Texto $dos
+    Igual 'dos claves, con el texto del medio' "uno`n[REDACTED_PRIVATE_KEY]`nmedio`n[REDACTED_PRIVATE_KEY]`nfin" $rd.Texto
+    Igual 'cuenta dos' 2 $rd.Cuenta
+    $anidado = "x`n-----BEGIN PRIVATE KEY-----`na`n-----BEGIN PRIVATE KEY-----`nb`n-----END PRIVATE KEY-----`ny"
+    Igual 'un BEGIN dentro de otro: una sola, hasta el primer END' "x`n[REDACTED_PRIVATE_KEY]`ny" (Protect-Secretos -Texto $anidado).Texto
+    $otroFin = "-----BEGIN PRIVATE KEY-----`na`n-----END CERTIFICATE-----`nb`n-----END PRIVATE KEY-----"
+    Igual 'un END de otra cosa no cierra la clave' '[REDACTED_PRIVATE_KEY]' (Protect-Secretos -Texto $otroFin).Texto
+    # Cinco megas con miles de BEGIN y ningun END: tiene que ser rapido.
+    $bloque = '-----BEGIN PRIVATE KEY-----' + "`n" + ('x' * 1000) + "`n"
+    $enorme = $bloque * 5000
+    Comprueba 'el texto pasa de 5 MB' ($enorme.Length -gt 5000000) "$($enorme.Length)"
+    $reloj = [System.Diagnostics.Stopwatch]::StartNew()
+    $re = Protect-Secretos -Texto $enorme
+    $reloj.Stop()
+    Comprueba 'tarda menos de 5 s' ($reloj.Elapsed.TotalSeconds -lt 5) ([string]$reloj.Elapsed.TotalSeconds)
+    Igual 'y no cambia nada: ningun END' $enorme.Length $re.Texto.Length
+    # Y con un END al final, una sola clave que se lo traga todo.
+    $conFin = $enorme + '-----END PRIVATE KEY-----'
+    $reloj2 = [System.Diagnostics.Stopwatch]::StartNew()
+    $rf = Protect-Secretos -Texto $conFin
+    $reloj2.Stop()
+    Igual 'con un END al final, todo queda en una sola' '[REDACTED_PRIVATE_KEY]' $rf.Texto
+    Comprueba 'tarda menos de 5 s' ($reloj2.Elapsed.TotalSeconds -lt 5) ([string]$reloj2.Elapsed.TotalSeconds)
+  }
 }
 
 Invoke-Banco $casos 'probar-lib-secretos.ps1'
