@@ -749,6 +749,62 @@ $casos = [ordered]@{
     Comprueba 'el mensaje nombra el fichero' ($null -ne $e -and $e.Exception.Message -match 'cerrado\.txt') "$($e.Exception.Message)"
   }
 
+  'ARB-07 -Omitir deja fuera lo que casa sin leerlo, y Compare-Manifiesto distingue mayusculas en el valor' = {
+    $esc = Nuevo-Escenario
+    $repo = Nuevo-Juguete $esc
+    $rutaT = 'src/test/java/com/ejemplo/CalculadoraTest.java'
+    $todo = Get-ManifiestoArbol -Repo $repo
+    $m = Get-ManifiestoArbol -Repo $repo -Omitir ([regex]'(^|/)src/test/')
+    Comprueba 'el manifiesto entero lleva el test' ($todo.ContainsKey($rutaT))
+    Comprueba 'con -Omitir ya no lo lleva' (-not $m.ContainsKey($rutaT))
+    Comprueba 'lo demas sigue' ($m.ContainsKey('pom.xml') -and $m.ContainsKey('src/main/java/com/ejemplo/Calculadora.java'))
+    $a = New-Object 'System.Collections.Generic.SortedDictionary[string,string]' ([System.StringComparer]::Ordinal)
+    $b = New-Object 'System.Collections.Generic.SortedDictionary[string,string]' ([System.StringComparer]::Ordinal)
+    $a['x'] = 'ABC'
+    $b['x'] = 'abc'
+    $c = Compare-Manifiesto -Antes $a -Despues $b
+    Igual 'una diferencia solo de mayusculas es un cambio' 'x' (@($c.Cambiados) -join ',')
+  }
+
+  'ARB-08 -Omitir no lee lo que omite: un fichero omitido sin permiso de lectura no da error' = {
+    Omitir-SiLeeTodo
+    $esc = Nuevo-Escenario
+    $repo = Nuevo-Juguete $esc
+    $cerrado = Join-Ruta $repo 'src/test/java/com/ejemplo/CalculadoraTest.java'
+    Pon-Permisos '000' $cerrado
+    try {
+      Igual 'sin -Omitir da 3' 3 (Get-CodigoKit (Captura { Get-ManifiestoArbol -Repo $repo }))
+      Igual 'con -Omitir no da error' 'sin-error' (Codigo-De { [void](Get-ManifiestoArbol -Repo $repo -Omitir ([regex]'(^|/)src/test/')) })
+    }
+    finally { Pon-Permisos '644' $cerrado }
+  }
+
+  'ARB-09 Test-EsEnlace reconoce enlaces sin seguirlos; Remove-Enlace y Remove-EntradaSegura los quitan sin tocar el destino' = {
+    $esc = Nuevo-Escenario
+    $repo = Nuevo-Juguete $esc
+    $fuera = Join-Ruta $esc.Raiz 'fuera'
+    Escribe $fuera 'a.txt' 'a'
+    Escribe $fuera 'carpeta/b.txt' 'b'
+    Nuevo-Enlace (Join-Ruta $repo 'l-fichero') (Join-Ruta $fuera 'a.txt')
+    Nuevo-Enlace (Join-Ruta $repo 'l-carpeta') (Join-Ruta $fuera 'carpeta')
+    Nuevo-Enlace (Join-Ruta $repo 'l-roto') (Join-Ruta $fuera 'no-hay')
+    foreach ($n in @('l-fichero', 'l-carpeta', 'l-roto')) { Comprueba ($n + ' es un enlace') (Test-EsEnlace (Join-Ruta $repo $n)) }
+    Comprueba 'un fichero normal no' (-not (Test-EsEnlace (Join-Ruta $repo 'pom.xml')))
+    Comprueba 'una carpeta normal no' (-not (Test-EsEnlace (Join-Ruta $repo 'src')))
+    Comprueba 'lo que no existe no' (-not (Test-EsEnlace (Join-Ruta $repo 'no-existe')))
+    Remove-Enlace (Join-Ruta $repo 'l-carpeta')
+    Remove-Enlace (Join-Ruta $repo 'l-roto')
+    Remove-Enlace (Join-Ruta $repo 'l-fichero')
+    foreach ($n in @('l-fichero', 'l-carpeta', 'l-roto')) { Comprueba ($n + ' ya no esta') (-not (Test-Path -LiteralPath (Join-Ruta $repo $n)) -and -not (Test-EsEnlace (Join-Ruta $repo $n))) }
+    Igual 'el fichero de fuera sigue' 'a' (Lee $fuera 'a.txt')
+    Igual 'la carpeta de fuera sigue' 'b' (Lee $fuera 'carpeta/b.txt')
+    Escribe $repo 'arbol/x/y.txt' 'y'
+    Nuevo-Enlace (Join-Ruta $repo 'arbol/x/salida') (Join-Ruta $fuera 'carpeta')
+    Remove-EntradaSegura (Join-Ruta $repo 'arbol')
+    Comprueba 'el arbol ya no esta' (-not (Test-Path -LiteralPath (Join-Ruta $repo 'arbol')))
+    Igual 'lo de fuera sigue, tambien por el enlace de dentro' 'b' (Lee $fuera 'carpeta/b.txt')
+  }
+
   'MVN-01 una tabla de 10 casos con el falso de mvn' = {
     $esc = Nuevo-Escenario
     $tabla = @(
