@@ -191,6 +191,27 @@ function New-ResultadoCopilot([string]$Estado, [string]$Categoria) {
   }
 }
 
+# Para los procesos que Copilot dejo vivos al acabar, aunque se hayan separado de su padre: llevan en el entorno la marca de esta
+# llamada y la heredan todos sus hijos. Solo se sabe en Linux (/proc/<pid>/environ); en Windows no hay forma y no se hace nada.
+# Devuelve cuantos paro.
+function Stop-ProcesosConMarca([string]$Marca) {
+  if ((Test-EsWindows) -or $Marca -eq '') { return 0 }
+  $buscada = 'JSKIT_MARCA_COPILOT=' + $Marca
+  $parados = 0
+  foreach ($carpeta in @([System.IO.Directory]::GetDirectories('/proc'))) {
+    $num = [System.IO.Path]::GetFileName($carpeta)
+    if ($num -cnotmatch '^[0-9]+$' -or [int]$num -eq $PID) { continue }
+    try {
+      $entorno = [System.Text.Encoding]::GetEncoding(28591).GetString([System.IO.File]::ReadAllBytes($carpeta + '/environ'))
+      if ($entorno.IndexOf($buscada, [System.StringComparison]::Ordinal) -lt 0) { continue }
+      Stop-ArbolProceso ([System.Diagnostics.Process]::GetProcessById([int]$num))
+      $parados++
+    }
+    catch { $null = $_ }
+  }
+  return $parados
+}
+
 # Una llamada a Copilot. Devuelve { Estado (OK|FALLO|TIEMPO|TOPE|ENTORNO|VIOLACION); Categoria; Creditos; SinDato; ModeloUsado; TextoFinal;
 # Segundos; RefsMovidas; IndiceCambiado; Ignoradas; Detalle }. Detalle es un trozo del error, ya sin secretos.
 # El modelo es obligatorio y nunca auto (el codigo 2). Sin creditos para una llamada, TOPE y no lanza nada.
@@ -234,7 +255,10 @@ function Invoke-Copilot {
   $real = $null
   $ejecucion = $null
   $jsonl = $null
+  $marca = [guid]::NewGuid().ToString('N')
+  $marcaAntes = [System.Environment]::GetEnvironmentVariable('JSKIT_MARCA_COPILOT')
   try {
+    [System.Environment]::SetEnvironmentVariable('JSKIT_MARCA_COPILOT', $marca)
     $ejecucion = Invoke-Proceso -Exe $cfg.CopilotExe -Argumentos $montado.Argumentos -Dir $Repo -Segundos ([double]$cfg.MinutosCopilot * 60)
     $lanzado = $true
     Write-TextoUtf8 -Ruta $ficheroSalida -Texto $ejecucion.Salida
@@ -245,6 +269,8 @@ function Invoke-Copilot {
     if ($null -eq $real -and $null -ne $jsonl.NanoAiu) { $real = [double]$jsonl.NanoAiu / 1e9 }
   }
   finally {
+    [System.Environment]::SetEnvironmentVariable('JSKIT_MARCA_COPILOT', $marcaAntes)
+    [void](Stop-ProcesosConMarca -Marca $marca)
     if ($lanzado) { Close-Reserva -Libro $Libro -Reserva $reserva -Real $real }
     else { Remove-Reserva -Libro $Libro -Reserva $reserva }
   }

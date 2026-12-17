@@ -472,7 +472,7 @@ $casos = [ordered]@{
     Igual 'codigo' 0 $r.Codigo
     Start-Sleep -Seconds 4
     Igual 'el test no lo cambio nadie despues' $original (Get-HashTest $a.Repo)
-    $pids = @(Get-Content -LiteralPath (Join-Ruta $a.Esc.Estado 'fondo.pid') | Where-Object { $_ } | ForEach-Object { [int]$_ })
+    $pids = @(Get-Content -LiteralPath (Join-Ruta $a.Esc.Estado 'fondo.pid') -Encoding UTF8 | Where-Object { $_ } | ForEach-Object { [int]$_ })
     Comprueba 'el saboteur apunto su PID' ($pids.Count -eq 1) ($pids -join ',')
     $vivos = @(Espera-Muertos $pids 5)
     Comprueba 'el saboteur ya no vive' ($vivos.Count -eq 0) ($vivos -join ',')

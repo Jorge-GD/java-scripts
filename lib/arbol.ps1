@@ -91,9 +91,37 @@ function Get-Sha256Fichero([string]$Ruta) {
   return ((@($bytes | ForEach-Object { $_.ToString('x2') })) -join '')
 }
 
+# Es esta ruta un enlace (simbolico o de union), aunque este roto o apunte a una carpeta? No lo sigue.
+function Test-EsEnlace([string]$Ruta) {
+  try { return (([int][System.IO.File]::GetAttributes($Ruta) -band [int][System.IO.FileAttributes]::ReparsePoint) -ne 0) }
+  catch { return $false }
+}
+
+# Quita un enlace sin tocar a lo que apunta. En Windows un enlace a una carpeta se quita como carpeta (sin recursion: en 5.1 un
+# borrado recursivo por una union borra el destino); fuera de Windows todo enlace se quita como fichero.
+function Remove-Enlace([string]$Ruta) {
+  $esCarpeta = (([int][System.IO.File]::GetAttributes($Ruta) -band [int][System.IO.FileAttributes]::Directory) -ne 0)
+  if ($esCarpeta -and (Test-EsWindows)) { [System.IO.Directory]::Delete($Ruta, $false) }
+  else { [System.IO.File]::Delete($Ruta) }
+}
+
+# Borra lo que haya en una ruta (fichero, carpeta con todo lo suyo o enlace) sin seguir nunca un enlace. Si no hay nada, no hace nada.
+function Remove-EntradaSegura([string]$Ruta) {
+  if (Test-EsEnlace $Ruta) { Remove-Enlace $Ruta; return }
+  if ([System.IO.Directory]::Exists($Ruta)) {
+    foreach ($hijo in @([System.IO.Directory]::EnumerateFileSystemEntries($Ruta))) { Remove-EntradaSegura $hijo }
+    [System.IO.Directory]::Delete($Ruta, $false)
+  }
+  elseif ([System.IO.File]::Exists($Ruta)) {
+    if (Test-EsWindows) { [System.IO.File]::SetAttributes($Ruta, [System.IO.FileAttributes]::Normal) }
+    [System.IO.File]::Delete($Ruta)
+  }
+}
+
 # Un diccionario ordinal de ruta relativa (con /) a SHA-256 de todo lo que git ve en el arbol: lo que sigue y lo nuevo no ignorado.
 # Salta lo que ya no existe, lo que no es un fichero y los enlaces simbolicos rotos o a carpetas. -Excluir son prefijos de ruta que quedan fuera.
-function Get-ManifiestoArbol([string]$Repo, [string[]]$Excluir = @()) {
+# -Omitir es una expresion regular: las rutas que casan quedan fuera sin leerlas.
+function Get-ManifiestoArbol([string]$Repo, [string[]]$Excluir = @(), [regex]$Omitir = $null) {
   $raizRepo = Get-RaizRepo -Repo $Repo
   $r = Invoke-Git -Repo $raizRepo -Argumentos @('ls-files', '-co', '--exclude-standard', '-z')
   if ($r.Codigo -ne 0) { New-ErrorKit -Codigo 3 -Mensaje ('git no pudo listar los ficheros de ' + $raizRepo + ': ' + $r.Errores.Trim()) }
@@ -103,6 +131,7 @@ function Get-ManifiestoArbol([string]$Repo, [string[]]$Excluir = @()) {
     $fuera = $false
     foreach ($e in $Excluir) { if ($e -ne '' -and $ruta.StartsWith($e, [System.StringComparison]::Ordinal)) { $fuera = $true } }
     if ($fuera) { continue }
+    if ($null -ne $Omitir -and $Omitir.IsMatch($ruta)) { continue }
     $sha = Get-Sha256Fichero (Join-Ruta $raizRepo $ruta)
     if ($sha -eq '') { continue }
     $manifiesto[$ruta] = $sha
@@ -119,14 +148,14 @@ function Get-HuellaArbol($Manifiesto) {
   return (Get-Sha256Texto ($lineas -join "`n"))
 }
 
-# Que cambia entre dos manifiestos: { Nuevos; Cambiados; Borrados }, cada lista en orden ordinal.
+# Que cambia entre dos manifiestos: { Nuevos; Cambiados; Borrados }, cada lista en orden ordinal. Un valor que solo cambia de mayusculas cuenta.
 function Compare-Manifiesto($Antes, $Despues) {
   $nuevos = @()
   $cambiados = @()
   $borrados = @()
   foreach ($k in $Despues.Keys) {
     if (-not $Antes.ContainsKey($k)) { $nuevos += $k }
-    elseif ($Antes[$k] -ne $Despues[$k]) { $cambiados += $k }
+    elseif ($Antes[$k] -cne $Despues[$k]) { $cambiados += $k }
   }
   foreach ($k in $Antes.Keys) {
     if (-not $Despues.ContainsKey($k)) { $borrados += $k }
