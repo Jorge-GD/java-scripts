@@ -2,37 +2,44 @@
 # Ninguna orden crea, cambia ni borra nada en GitHub: ni pr create, merge, edit o comment, ni api, ni run rerun, ni --web.
 # Una orden que no es exactamente una de la lista da el codigo 9 (defecto del kit) y no llega a lanzarse.
 
-# Las formas permitidas, ya sin -R. Cada una es un patron sobre los argumentos unidos por espacios.
+# Las formas permitidas, ya sin -R. Cada una es un patron sobre los argumentos unidos por espacios, anclado con \z (el $ de .NET deja
+# pasar un salto de linea al final). ConR dice si la orden admite -R <dueno/repo>: solo pr view, pr checks, run view y repo view.
 $script:GhPermitidas = @(
-  '^--version$',
-  '^auth status$',
-  '^pr view \d+ --json [A-Za-z]+(,[A-Za-z]+)*$',
-  '^pr checks \d+ --json [A-Za-z]+(,[A-Za-z]+)*$',
-  '^run view \d+ --log-failed( --job \d+)?$',
-  '^repo view --json [A-Za-z]+(,[A-Za-z]+)*$'
+  @{ Patron = '^--version\z'; ConR = $false },
+  @{ Patron = '^auth status\z'; ConR = $false },
+  @{ Patron = '^pr view [0-9]+ --json [A-Za-z]+(,[A-Za-z]+)*\z'; ConR = $true },
+  @{ Patron = '^pr checks [0-9]+ --json [A-Za-z]+(,[A-Za-z]+)*\z'; ConR = $true },
+  @{ Patron = '^run view [0-9]+ --log-failed( --job [0-9]+)?\z'; ConR = $true },
+  @{ Patron = '^repo view --json [A-Za-z]+(,[A-Za-z]+)*\z'; ConR = $true }
 )
 
-# Comprueba una orden de gh contra la lista blanca. Si no vale, lanza el codigo 9. -R owner/repo puede ir, una sola vez, al final.
+# Comprueba una orden de gh contra la lista blanca. Si no vale, lanza el codigo 9. -R owner/repo puede ir, una sola vez, al final,
+# y solo en las ordenes que lo admiten. Ningun argumento lleva saltos de linea ni nada fuera de letras, cifras y , . _ / -.
 function Assert-OrdenGh([string[]]$Argumentos) {
   $lista = @($Argumentos)
   if ($lista.Count -eq 0) { New-ErrorKit -Codigo 9 -Mensaje 'gh: orden vacia.' }
   foreach ($a in $lista) {
-    if ($null -eq $a -or $a -cnotmatch '^[A-Za-z0-9,._/-]+$') { New-ErrorKit -Codigo 9 -Mensaje ('gh: argumento no permitido: ' + $a) }
+    if ($null -eq $a -or $a -cnotmatch '^[A-Za-z0-9,._/-]+\z') { New-ErrorKit -Codigo 9 -Mensaje ('gh: argumento no permitido: ' + (($a -replace '[\r\n]', '?'))) }
   }
   $resto = @()
-  $repos = 0
+  $conR = $false
   for ($i = 0; $i -lt $lista.Count; $i++) {
     if ($lista[$i] -ceq '-R') {
-      $repos++
-      if ($repos -gt 1) { New-ErrorKit -Codigo 9 -Mensaje 'gh: -R solo puede ir una vez.' }
+      if ($conR) { New-ErrorKit -Codigo 9 -Mensaje 'gh: -R solo puede ir una vez.' }
+      $conR = $true
       if ($i -ne $lista.Count - 2) { New-ErrorKit -Codigo 9 -Mensaje 'gh: -R va al final de la orden, con un valor dueno/repo.' }
-      if ($lista[$i + 1] -cnotmatch '^[\w.-]+/[\w.-]+$') { New-ErrorKit -Codigo 9 -Mensaje ('gh: -R pide dueno/repo y llego ' + $lista[$i + 1]) }
+      if ($lista[$i + 1] -cnotmatch '^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+\z') { New-ErrorKit -Codigo 9 -Mensaje ('gh: -R pide dueno/repo y llego ' + $lista[$i + 1]) }
       break
     }
     $resto += $lista[$i]
   }
   $forma = $resto -join ' '
-  foreach ($patron in $script:GhPermitidas) { if ($forma -cmatch $patron) { return } }
+  foreach ($permitida in $script:GhPermitidas) {
+    if ($forma -cmatch $permitida.Patron) {
+      if ($conR -and -not $permitida.ConR) { New-ErrorKit -Codigo 9 -Mensaje ('gh: esta orden no admite -R: gh ' + ($lista -join ' ')) }
+      return
+    }
+  }
   New-ErrorKit -Codigo 9 -Mensaje ('gh: orden fuera de la lista blanca: gh ' + ($lista -join ' '))
 }
 
@@ -44,10 +51,12 @@ function Invoke-Gh([string[]]$Argumentos, [string]$Dir = '') {
   return (Invoke-Proceso -Exe $exe -Argumentos @($Argumentos) -Dir $Dir -Segundos 120)
 }
 
-# El estado de los checks de una PR: { Estado; Checks; Texto }. Estado es 'rojo' (alguno en fail o cancel), 'pendiente',
-# 'verde' (todos en pass o skipping) o 'sin-checks'. Checks son los objetos de gh (name, state, bucket, link, workflow).
-# -Pr es el numero y -RepoGh es 'dueno/repo' (si falta, gh usa el repo de la carpeta). Datos mal puestos dan el codigo 2;
-# gh sin sesion o sin respuesta legible da el codigo 3 con el texto de gh.
+# El estado de los checks de una PR: { Estado; Checks; Texto }. Estado es 'rojo' (alguno en fail o cancel), 'pendiente'
+# (alguno sin pasar, tambien uno sin bucket), 'verde' (todos en pass o skipping) o 'sin-checks'. Checks son los objetos de gh
+# (name, state, bucket, link, workflow). Manda siempre el campo bucket de una lista JSON, sea cual sea el codigo de gh (0, 1 u 8) y diga lo que diga
+# un nombre. 'sin-checks' sale con una lista vacia o con el codigo 1 y el texto 'no checks reported'. Lo demas que no sea una lista JSON
+# (un JSON de error, texto suelto, nada) da el codigo 3 con el texto de gh.
+# -Pr es el numero y -RepoGh es 'dueno/repo' (si falta, gh usa el repo de la carpeta). Datos mal puestos dan el codigo 2.
 function Get-ChecksPr([string]$Pr, [string]$RepoGh = '', [string]$Dir = '') {
   if ($Pr -cnotmatch '^\d+$') { New-ErrorKit -Codigo 2 -Mensaje ('La PR tiene que ser un numero y llego: ' + $Pr) }
   $args1 = @('pr', 'checks', $Pr, '--json', 'name,state,bucket,link,workflow')
@@ -57,18 +66,19 @@ function Get-ChecksPr([string]$Pr, [string]$RepoGh = '', [string]$Dir = '') {
   }
   $r = Invoke-Gh -Argumentos $args1 -Dir $Dir
   $vacio = [pscustomobject]@{ Estado = 'sin-checks'; Checks = @(); Texto = $r.Texto }
-  if ($r.Texto -match 'no checks reported') { return $vacio }
+  $salida = ([string]$r.Salida).Trim()
   $datos = $null
   $legible = $false
-  if ($r.Salida.Trim() -ne '') {
-    try { $datos = ConvertFrom-Json -InputObject $r.Salida; $legible = $true } catch { $legible = $false }
+  if ($salida.StartsWith('[')) {
+    try { $datos = ConvertFrom-Json -InputObject $salida; $legible = $true } catch { $legible = $false }
   }
   if (-not $legible) {
+    if ($r.Codigo -eq 1 -and $r.Texto -match 'no checks reported') { return $vacio }
     $quien = $r.Texto.Trim()
     if ($quien -eq '') { $quien = 'gh salio con el codigo ' + $r.Codigo + ' sin decir nada.' }
     New-ErrorKit -Codigo 3 -Mensaje ('gh no pudo dar los checks de la PR ' + $Pr + ': ' + $quien)
   }
-  $checks = @(@($datos) | Where-Object { $null -ne $_ -and $null -ne $_.PSObject.Properties['bucket'] })
+  $checks = @(@($datos) | Where-Object { $null -ne $_ })
   if ($checks.Count -eq 0) { return $vacio }
   $estado = 'verde'
   foreach ($c in $checks) {

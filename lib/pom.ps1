@@ -44,3 +44,9 @@ function Compare-Version([string]$A, [string]$B) {
   }
   return 0
 }
+
+# Es una version numerica? Empieza por cifras separadas por puntos (2.7.0, 3, 10.0.1) y solo admite detras un sufijo como
+# -SNAPSHOT, -RC1 o .RELEASE. 'latest', 'v3.0', '2.x', '1..2' o '${revision}' no valen.
+function Test-VersionNumerica([string]$Version) {
+  return ($Version.Trim() -cmatch '^\d+(\.\d+)*(-[A-Za-z0-9][A-Za-z0-9.-]*|\.(?i:RELEASE|FINAL|GA|SNAPSHOT|BUILD-SNAPSHOT|M\d+|RC\d+))?\z')
+}
