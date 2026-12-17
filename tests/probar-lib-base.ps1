@@ -665,7 +665,7 @@ $casos = [ordered]@{
     Comprueba 'la foto lleva el reflog de HEAD' ($null -ne $a.Reflog -and $a.Reflog.Trim() -ne '') "$($a.Reflog)"
     Igual 'sin tocar nada no se mueve nada' 0 @((Compare-EstadoRefs -Antes $a -Despues (Get-EstadoRefs -Repo $repo)).RefsMovidas).Count
     # Un commit y un reset --soft dejan HEAD, las ramas y el indice como estaban: solo el reflog lo cuenta.
-    & $idaYVuelta
+    [void](Invoke-Command -ScriptBlock $idaYVuelta)
     $b = Get-EstadoRefs -Repo $repo
     Igual 'HEAD es el mismo' $a.Head $b.Head
     Igual 'las refs son las mismas' (@($a.Refs) -join '|') (@($b.Refs) -join '|')
@@ -674,7 +674,7 @@ $casos = [ordered]@{
     Comprueba 'el indice sigue igual' (-not $c1.IndiceCambiado)
     # Otra ida y vuelta un segundo despues: misma suma y mismo texto, distinta hora.
     Start-Sleep -Milliseconds 1200
-    & $idaYVuelta
+    [void](Invoke-Command -ScriptBlock $idaYVuelta)
     Igual 'la segunda tambien se ve, por la hora' 'HEAD (reflog)' (@((Compare-EstadoRefs -Antes $b -Despues (Get-EstadoRefs -Repo $repo)).RefsMovidas) -join ',')
     $c = Get-EstadoRefs -Repo $repo
     Igual 'quieto otra vez, nada' 0 @((Compare-EstadoRefs -Antes $c -Despues (Get-EstadoRefs -Repo $repo)).RefsMovidas).Count

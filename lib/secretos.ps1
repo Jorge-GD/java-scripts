@@ -1,6 +1,7 @@
 # secretos.ps1 - Quita los secretos de un texto antes de mandarlo al agente o de ensenarlo. Solo ASCII.
 # Son las reglas de un redactor de otro proyecto del autor, pasadas a regex de .NET: los cuantificadores posesivos
 # son grupos atomicos y \d es [0-9]. Cada regla solo corre si el texto lleva una de sus pistas (una busqueda literal barata).
+# La clave privada PEM no es una regla: se busca a mano en una sola pasada (Protect-ClavesPrivadas).
 
 function New-ReglaSecreto([string]$Tipo, [string[]]$Pistas, [bool]$IgnoraMayus, [string]$Patron, [string]$Reemplazo) {
   return [pscustomobject]@{ Tipo = $Tipo; Pistas = @($Pistas); IgnoraMayus = $IgnoraMayus; Patron = $Patron; Reemplazo = $Reemplazo; Regex = $null; RegexRapida = $null }
@@ -20,9 +21,6 @@ function Get-ReglasSecretos {
   $octeto = '(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])'
   $autorizacionVacia = '(?!\[REDACTED_|(?:Bearer|Basic)[ \t]+\[REDACTED_)'
   $r = New-Object System.Collections.ArrayList
-  [void]$r.Add((New-ReglaSecreto -Tipo 'PRIVATE_KEY' -Pistas @('PRIVATE KEY') -IgnoraMayus $false `
-        -Patron '-----BEGIN [A-Z0-9 ]*PRIVATE KEY[A-Z0-9 ]*-----[\s\S]*?-----END [A-Z0-9 ]*PRIVATE KEY[A-Z0-9 ]*-----' `
-        -Reemplazo '[REDACTED_PRIVATE_KEY]'))
   [void]$r.Add((New-ReglaSecreto -Tipo 'BEARER' -Pistas @('bearer') -IgnoraMayus $true `
         -Patron '(?i)(\bBearer(?>[ \t]+))(?!\[REDACTED_)[A-Za-z0-9\-._~+/]{8,}=*' `
         -Reemplazo '$1[REDACTED_BEARER]'))
@@ -90,6 +88,51 @@ function Get-ReglasSecretos {
   return $script:ReglasSecretos
 }
 
+$script:RegexEtiquetaPem = New-Object System.Text.RegularExpressions.Regex('\G[A-Z0-9 ]*', [System.Text.RegularExpressions.RegexOptions]::CultureInvariant)
+
+# Si en -Desde empieza la etiqueta de una clave privada PEM (letras mayusculas, cifras y espacios con PRIVATE KEY dentro, y despues cinco
+# guiones), devuelve el sitio donde acaban esos guiones. Si no, -1.
+function Get-FinEtiquetaPem([string]$Texto, [int]$Desde) {
+  $m = $script:RegexEtiquetaPem.Match($Texto, $Desde)
+  if (-not $m.Success -or -not $m.Value.Contains('PRIVATE KEY')) { return -1 }
+  $fin = $Desde + $m.Length
+  if ([string]::CompareOrdinal($Texto, $fin, '-----', 0, 5) -ne 0) { return -1 }
+  return ($fin + 5)
+}
+
+# Cada clave privada PEM (de un BEGIN con PRIVATE KEY al primer END con PRIVATE KEY que le sigue) pasa a [REDACTED_PRIVATE_KEY].
+# Va en una sola pasada con IndexOf, sin regex con retroceso: con miles de BEGIN sin END, esa regex tardaba minutos en 5 MB.
+# Un BEGIN sin END no se toca. Devuelve { Texto; Cuenta }.
+function Protect-ClavesPrivadas([string]$Texto) {
+  $salida = New-Object System.Text.StringBuilder
+  $cuenta = 0
+  $copiado = 0
+  $buscar = 0
+  while ($buscar -lt $Texto.Length) {
+    $inicio = $Texto.IndexOf('-----BEGIN ', $buscar, [System.StringComparison]::Ordinal)
+    if ($inicio -lt 0) { break }
+    $finCabecera = Get-FinEtiquetaPem -Texto $Texto -Desde ($inicio + 11)
+    if ($finCabecera -lt 0) { $buscar = $inicio + 11; continue }
+    $finClave = -1
+    $e = $finCabecera
+    while ($finClave -lt 0) {
+      $e = $Texto.IndexOf('-----END ', $e, [System.StringComparison]::Ordinal)
+      if ($e -lt 0) { break }
+      $finClave = Get-FinEtiquetaPem -Texto $Texto -Desde ($e + 9)
+      $e += 9
+    }
+    if ($finClave -lt 0) { break }
+    [void]$salida.Append($Texto, $copiado, $inicio - $copiado)
+    [void]$salida.Append('[REDACTED_PRIVATE_KEY]')
+    $cuenta++
+    $copiado = $finClave
+    $buscar = $finClave
+  }
+  if ($cuenta -eq 0) { return [pscustomobject]@{ Texto = $Texto; Cuenta = 0 } }
+  [void]$salida.Append($Texto, $copiado, $Texto.Length - $copiado)
+  return [pscustomobject]@{ Texto = $salida.ToString(); Cuenta = $cuenta }
+}
+
 # Lleva el texto alguna de las pistas literales de una regla?
 function Test-PistasSecreto([string]$Texto, [string[]]$Pistas, [bool]$IgnoraMayus) {
   $modo = [System.StringComparison]::Ordinal
@@ -119,6 +162,10 @@ function Protect-Secretos([string]$Texto) {
   $actual = $Texto
   $total = 0
   $tipos = @()
+  if ($actual.IndexOf('PRIVATE KEY', [System.StringComparison]::Ordinal) -ge 0) {
+    $claves = Protect-ClavesPrivadas -Texto $actual
+    if ($claves.Cuenta -gt 0) { $actual = $claves.Texto; $total += $claves.Cuenta; $tipos += 'PRIVATE_KEY' }
+  }
   foreach ($regla in (Get-ReglasSecretos)) {
     if (-not (Test-PistasSecreto -Texto $actual -Pistas $regla.Pistas -IgnoraMayus $regla.IgnoraMayus)) { continue }
     $regex = Get-RegexSecreto -Regla $regla -Grande ($actual.Length -ge 500000)

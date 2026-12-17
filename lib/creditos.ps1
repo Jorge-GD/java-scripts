@@ -1,8 +1,12 @@
 # creditos.ps1 - El libro de creditos de las llamadas a Copilot: reservas, cierres y la linea final. Solo ASCII.
 
 # Un libro nuevo. Tope es el total de la orden; TopePorLlamada, si es mayor que 0, el maximo de cada llamada.
-# Abiertas guarda las reservas que aun no se cerraron.
+# Abiertas guarda las reservas que aun no se cerraron. Un TopePorLlamada mayor que el tope de la orden, o entre 0 y 1 (no deja hacer ni una
+# llamada), da el codigo 2 antes de gastar nada.
 function New-LibroCreditos([double]$Tope, [double]$TopePorLlamada = 0) {
+  if ($TopePorLlamada -gt $Tope -or ($TopePorLlamada -gt 0 -and $TopePorLlamada -lt 1)) {
+    New-ErrorKit -Codigo 2 -Mensaje ('TopePorLlamada (' + (Format-Num $TopePorLlamada) + ') tiene que ser 0 o estar entre 1 y el tope de la orden (' + (Format-Num $Tope) + '). Corrigelo en config.local.psd1.')
+  }
   return [pscustomobject]@{
     Tope = $Tope
     TopePorLlamada = $TopePorLlamada

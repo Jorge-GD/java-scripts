@@ -21,6 +21,12 @@ function Read-JsonFichero([string]$Fichero) {
   catch { return $null }
 }
 
+# Un gasto en nano-AIU que se puede creer: un numero, no negativo y de menos de 1e15 (un millon de creditos).
+# Lo que pasa de ahi es un dato absurdo y cuenta como falta de dato.
+function Test-NanoCreible($Valor) {
+  return ((Test-Numero $Valor) -and [double]$Valor -ge 0 -and [double]$Valor -le 1e15)
+}
+
 # Suma las hojas numericas de un nodo de modelMetrics por categoria (entrada, salida, cache, razonamiento).
 function Add-HojasUso($Nodo, [hashtable]$Suma) {
   if ($Nodo -is [pscustomobject]) {
@@ -55,7 +61,7 @@ function Read-UsoCopilot([string]$Fichero) {
   $suma = @{}
   Add-HojasUso -Nodo (Get-PropiedadJson $j 'modelMetrics') -Suma $suma
   $creditos = $null
-  if (Test-Numero $nano) { $creditos = [double]$nano / 1e9 } else { $nano = $null }
+  if (Test-NanoCreible $nano) { $creditos = [double]$nano / 1e9 } else { $nano = $null }
   if (-not (Test-Numero $premium)) { $premium = $null }
   if (-not (Test-Numero $ms)) { $ms = $null }
   return [pscustomobject]@{
@@ -71,8 +77,9 @@ function Read-UsoCopilot([string]$Fichero) {
 }
 
 # El JSONL de salida de Copilot: { ModeloUsado; NanoAiu; TextoFinal; LineasMalas }.
-# Lee assistant.message, model.call_final_result, session.auto_mode_resolved y session.usage_checkpoint; gana lo ultimo que se dijo.
-# Una linea que no es un objeto JSON suma a LineasMalas y se sigue.
+# Lee assistant.message, model.call_final_result, session.auto_mode_resolved, session.usage_checkpoint y result; gana lo ultimo que se dijo.
+# El evento result da el gasto final (usage.totalNanoAiu, data.totalNanoAiu o data.usage.totalNanoAiu), el modelo (data.model) y, si
+# aun no hay texto, su campo result. Una linea que no es un objeto JSON (un numero, un texto, true, null, una lista) suma a LineasMalas.
 function Read-JsonlCopilot([string]$Fichero) {
   $modelo = $null
   $elegido = $null
@@ -88,7 +95,7 @@ function Read-JsonlCopilot([string]$Fichero) {
       $e = $null
       try { $e = $linea | ConvertFrom-Json }
       catch { $e = $null }
-      if ($e -isnot [pscustomobject]) { $malas++; continue }
+      if ($null -eq $e -or $e.GetType().FullName -cne 'System.Management.Automation.PSCustomObject') { $malas++; continue }
       $tipo = Get-PropiedadJson $e 'type'
       $datos = Get-PropiedadJson $e 'data'
       if ($tipo -eq 'assistant.message') {
@@ -106,8 +113,18 @@ function Read-JsonlCopilot([string]$Fichero) {
       }
       elseif ($tipo -eq 'session.usage_checkpoint') {
         $n = Get-PropiedadJson $datos 'totalNanoAiu'
-        if (-not (Test-Numero $n)) { $n = Get-PropiedadJson (Get-PropiedadJson $datos 'accountingSnapshot') 'totalNanoAiu' }
-        if (Test-Numero $n) { $nano = $n }
+        if (-not (Test-NanoCreible $n)) { $n = Get-PropiedadJson (Get-PropiedadJson $datos 'accountingSnapshot') 'totalNanoAiu' }
+        if (Test-NanoCreible $n) { $nano = $n }
+      }
+      elseif ($tipo -eq 'result') {
+        $n = Get-PropiedadJson (Get-PropiedadJson $e 'usage') 'totalNanoAiu'
+        if (-not (Test-NanoCreible $n)) { $n = Get-PropiedadJson $datos 'totalNanoAiu' }
+        if (-not (Test-NanoCreible $n)) { $n = Get-PropiedadJson (Get-PropiedadJson $datos 'usage') 'totalNanoAiu' }
+        if (Test-NanoCreible $n) { $nano = $n }
+        $m = Get-PropiedadJson $datos 'model'
+        if ($m -is [string] -and $m -ne '') { $modelo = $m }
+        $resultado = Get-PropiedadJson $e 'result'
+        if ($texto -eq '' -and $resultado -is [string]) { $texto = $resultado }
       }
     }
   }
@@ -167,10 +184,13 @@ function Get-ArgsCopilot {
     foreach ($a in @('--available-tools=view', '--deny-tool=write', '--deny-tool=shell', '--disable-builtin-mcps', '--no-custom-instructions')) { [void]$lista.Add($a) }
   }
   if ($Esfuerzo -ne '') {
-    if ($cfg.FlagEsfuerzo -cnotmatch '^--[a-z][a-z0-9-]{0,40}\z') {
-      New-ErrorKit -Codigo 2 -Mensaje ('FlagEsfuerzo no tiene la forma de una opcion (--nombre): ' + $cfg.FlagEsfuerzo + '. Corrigela en config.local.psd1.')
+    $flag = [string]$cfg.FlagEsfuerzo
+    # Solo --letras-y-guiones, y nunca una opcion que ya pone el kit o que las deshace (permisos, modelo, tope, fichero de uso, prompt...).
+    $delKit = '^--(?:model|max-ai-credits|usage-output-file|output-format|add-dir|prompt|yolo|allow[a-z-]*|deny[a-z-]*|disable[a-z-]*|available[a-z-]*|excluded[a-z-]*|no-[a-z-]+)\z'
+    if ($flag -cnotmatch '^--[a-z][a-z-]*\z' -or $flag -cmatch $delKit) {
+      New-ErrorKit -Codigo 2 -Mensaje ('FlagEsfuerzo no tiene la forma de una opcion de esfuerzo (--nombre) o es una opcion que ya pone el kit: ' + $flag + '. Corrigela en config.local.psd1.')
     }
-    [void]$lista.Add($cfg.FlagEsfuerzo + '=' + $Esfuerzo)
+    [void]$lista.Add($flag + '=' + $Esfuerzo)
   }
   if ($SinInstrucciones -and -not $lista.Contains('--no-custom-instructions')) { [void]$lista.Add('--no-custom-instructions') }
   $ignoradas = @()
@@ -293,6 +313,9 @@ function Invoke-Copilot {
     if ($fuente -eq '') { $fuente = $cola.Trim() }
     if ($fuente.Length -gt 300) { $fuente = $fuente.Substring(0, 300) }
     $detalle = (Protect-Secretos -Texto $fuente).Texto
+  }
+  if ($null -ne $real -and $real -gt $cap) {
+    Write-Aviso ('Copilot declaro ' + (Format-Num $real) + ' creditos con un tope de ' + (Format-Num $cap))
   }
   if ($null -ne $jsonl.ModeloUsado -and $jsonl.ModeloUsado -ne $modeloOk) {
     Write-Aviso ('Copilot uso otro modelo: pedi ' + $modeloOk + ' y uso ' + $jsonl.ModeloUsado + '.')
