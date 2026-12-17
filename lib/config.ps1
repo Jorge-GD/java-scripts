@@ -86,10 +86,16 @@ function Read-AjustesPsd1([string]$Ruta, $Defectos) {
 }
 
 # Los ajustes del kit: -Ruta, o la variable JSKIT_CONFIG, o config.local.psd1 en la raiz del kit.
+# Un JSKIT_CONFIG que no apunta a un fichero da el codigo 2; un -Ruta o un config.local.psd1 que no existen dan los valores por defecto.
 # Resuelve DirTrabajo (vacio es <kit>/.trabajo) y deja los ajustes activos, salvo con -Ruta.
 function Get-ConfigKit([string]$Ruta = '') {
   $explicita = ($Ruta -ne '')
-  if (-not $explicita) { $Ruta = [string]$env:JSKIT_CONFIG }
+  if (-not $explicita) {
+    $Ruta = [string]$env:JSKIT_CONFIG
+    if ($Ruta -ne '' -and -not (Test-Path -LiteralPath $Ruta -PathType Leaf)) {
+      New-ErrorKit -Codigo 2 -Mensaje ('JSKIT_CONFIG apunta a ' + $Ruta + ', que no existe o es una carpeta. Apunta a un fichero .psd1 o quita la variable.')
+    }
+  }
   if ($Ruta -eq '') { $Ruta = Join-Ruta $script:KitRaiz 'config.local.psd1' }
   $cfg = Read-AjustesPsd1 -Ruta $Ruta -Defectos (Get-DefectosKit)
 
@@ -153,7 +159,7 @@ function Resolve-Tope($Valor, $Config) {
   $mensaje = 'Falta el tope de creditos, o no vale: debe ser un entero entre 1 y 10000. Ponlo con el parametro -TopeCreditos o en la clave TopeCreditos de config.local.psd1.'
   $n = 0
   if ($t -is [string]) {
-    if ($t.Trim() -notmatch '^\d{1,9}$') { New-ErrorKit -Codigo 2 -Mensaje $mensaje }
+    if ($t.Trim() -cnotmatch '^[0-9]{1,9}$') { New-ErrorKit -Codigo 2 -Mensaje $mensaje }
     $n = [int]$t.Trim()
   }
   elseif (Test-Numero $t) {
@@ -186,4 +192,19 @@ function Get-DirRepoTrabajo([string]$Repo) {
   $dir = Join-Ruta (Get-ConfigActiva).DirTrabajo ('repos/' + $id)
   [void][System.IO.Directory]::CreateDirectory($dir)
   return $dir
+}
+
+# La carpeta de una tanda de pruebas. Sin -Dir, <kit>/.trabajo/pruebas/<fecha>-<pid>. Con un -Dir que no existe, esa carpeta.
+# Con un -Dir que ya existe, una subcarpeta nueva dentro (pruebas-<fecha>-<pid>): el kit solo borra lo que creo el.
+# La crea y devuelve su ruta absoluta.
+function New-DirPruebas([string]$Dir = '') {
+  $sello = (Get-Date -Format 'yyyyMMdd-HHmmss') + '-' + $PID
+  if ($Dir -eq '') { $Dir = Join-Ruta (Join-Ruta (Join-Ruta $script:KitRaiz '.trabajo') 'pruebas') $sello }
+  else {
+    $Dir = Get-RutaAbsoluta $Dir
+    if (Test-Path -LiteralPath $Dir -PathType Leaf) { New-ErrorKit -Codigo 2 -Mensaje ('-Dir apunta a un fichero, no a una carpeta: ' + $Dir) }
+    if (Test-Path -LiteralPath $Dir -PathType Container) { $Dir = Join-Path $Dir ('pruebas-' + $sello) }
+  }
+  [void][System.IO.Directory]::CreateDirectory($Dir)
+  return $Dir
 }

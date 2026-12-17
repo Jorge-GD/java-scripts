@@ -1,14 +1,28 @@
 # git.ps1 - Git en solo lectura, por una lista blanca, mas el worktree suelto. Solo ASCII.
 # El kit no hace commit, push ni PR en el repo del usuario. Fuera de lib/juguete.ps1, git solo lee,
-# salvo 'worktree add --detach' y 'worktree prune', que escriben New-WorktreeSuelto y Remove-WorktreeSuelto.
+# salvo 'worktree add --detach', que escribe New-WorktreeSuelto (Remove-WorktreeSuelto borra solo el registro de su worktree).
+
+# Las variables de git que desvian a otro repo, a otro indice o a otros objetos: ningun git del kit las hereda
+# (un hook de git las pone, y sin esto el kit leeria o escribiria en el repo que lanzo el hook).
+$script:EntornoGitFuera = @('GIT_DIR', 'GIT_WORK_TREE', 'GIT_INDEX_FILE', 'GIT_OBJECT_DIRECTORY', 'GIT_ALTERNATE_OBJECT_DIRECTORIES', 'GIT_COMMON_DIR', 'GIT_NAMESPACE', 'GIT_PREFIX', 'GIT_CEILING_DIRECTORIES')
 
 # Lanza git con el prefijo fijo, sin lista blanca. Es interno: lo usan Invoke-Git (que filtra), el worktree suelto y lib/juguete.ps1.
-function Invoke-GitCrudo([string]$Repo, [string[]]$Argumentos, [double]$Segundos = 120) {
+# Con -Aislado (solo el juguete) tampoco hereda la identidad (GIT_AUTHOR_*, GIT_COMMITTER_*) y no usa los hooks ni el excludes global:
+# core.hooksPath apunta a una carpeta vacia del propio repo y core.excludesFile queda vacio.
+function Invoke-GitCrudo([string]$Repo, [string[]]$Argumentos, [double]$Segundos = 120, [switch]$Aislado) {
   $git = (Get-ConfigActiva).GitExe
-  $todos = @('-C', $Repo, '-c', 'core.quotepath=off', '-c', 'color.ui=never') + @($Argumentos)
+  $prefijo = @('-C', $Repo, '-c', 'core.quotepath=off', '-c', 'color.ui=never')
+  $fuera = @($script:EntornoGitFuera)
+  if ($Aislado) {
+    $fuera += @('GIT_AUTHOR_*', 'GIT_COMMITTER_*')
+    $dotGit = Join-Ruta (Get-RutaAbsoluta $Repo) '.git'
+    $sinHooks = Join-Ruta $dotGit 'kit-sin-hooks'
+    if (Test-Path -LiteralPath $dotGit -PathType Container) { [void][System.IO.Directory]::CreateDirectory($sinHooks) }
+    $prefijo += @('-c', ('core.hooksPath=' + $sinHooks), '-c', 'core.excludesFile=')
+  }
   $antes = $env:GIT_OPTIONAL_LOCKS
   $env:GIT_OPTIONAL_LOCKS = '0'
-  try { return (Invoke-Proceso -Exe $git -Argumentos $todos -Dir '' -Segundos $Segundos) }
+  try { return (Invoke-Proceso -Exe $git -Argumentos ($prefijo + @($Argumentos)) -Dir '' -Segundos $Segundos -QuitarEntorno $fuera) }
   finally { $env:GIT_OPTIONAL_LOCKS = $antes }
 }
 
@@ -85,9 +99,10 @@ function Resolve-RamaBase([string]$Repo, [string]$Rama) {
   return ''
 }
 
-# Una foto de HEAD, la rama de HEAD, todos los refs con su objeto (en orden ordinal) y los ficheros del indice.
-# Un repo sin commits guarda HEAD='sin-commits'.
+# Una foto de HEAD, la rama de HEAD, todos los refs con su objeto (en orden ordinal) y el indice (modo, SHA y ruta de cada fichero).
+# Un repo sin commits guarda HEAD='sin-commits'. Fuera de un repo da el codigo 3.
 function Get-EstadoRefs([string]$Repo) {
+  [void](Get-RaizRepo -Repo $Repo)
   $head = 'sin-commits'
   $h = Invoke-Git -Repo $Repo -Argumentos @('rev-parse', '--verify', '-q', 'HEAD')
   if ($h.Codigo -eq 0) { $head = $h.Salida.Trim() }
@@ -97,28 +112,32 @@ function Get-EstadoRefs([string]$Repo) {
   $f = Invoke-Git -Repo $Repo -Argumentos @('for-each-ref', '--format=%(refname)%09%(objectname)')
   $refs = [string[]]@(($f.Salida -split "`r?`n") | Where-Object { $_.Trim() -ne '' } | ForEach-Object { $_.Trim() })
   [System.Array]::Sort($refs, [System.StringComparer]::Ordinal)
-  $i = Invoke-Git -Repo $Repo -Argumentos @('diff', '--cached', '--name-only', '-z')
+  $i = Invoke-Git -Repo $Repo -Argumentos @('ls-files', '-s', '-z')
   return [pscustomobject]@{ Head = $head; HeadSimbolico = $simbolico; Refs = $refs; Indice = $i.Salida }
 }
 
 # Que se movio entre dos fotos: { RefsMovidas; IndiceCambiado }. RefsMovidas lleva 'HEAD' si HEAD o su rama cambiaron,
-# y cada ref que es nuevo, que ya no esta o que apunta a otro objeto.
+# y cada ref que es nuevo, que ya no esta o que apunta a otro objeto. Los nombres de ref distinguen mayusculas y minusculas.
 function Compare-EstadoRefs($Antes, $Despues) {
-  $a = @{}
-  $d = @{}
+  $a = New-Object 'System.Collections.Generic.Dictionary[string,string]' ([System.StringComparer]::Ordinal)
+  $d = New-Object 'System.Collections.Generic.Dictionary[string,string]' ([System.StringComparer]::Ordinal)
   foreach ($linea in @($Antes.Refs)) { $p = $linea -split "`t"; $a[$p[0]] = $p[1] }
   foreach ($linea in @($Despues.Refs)) { $p = $linea -split "`t"; $d[$p[0]] = $p[1] }
   $movidas = @()
-  if ($Antes.Head -ne $Despues.Head -or $Antes.HeadSimbolico -ne $Despues.HeadSimbolico) { $movidas += 'HEAD' }
-  $nombres = New-Object 'System.Collections.Generic.HashSet[string]'
+  if ($Antes.Head -cne $Despues.Head -or $Antes.HeadSimbolico -cne $Despues.HeadSimbolico) { $movidas += 'HEAD' }
+  $nombres = New-Object 'System.Collections.Generic.HashSet[string]' ([System.StringComparer]::Ordinal)
   foreach ($k in $a.Keys) { [void]$nombres.Add($k) }
   foreach ($k in $d.Keys) { [void]$nombres.Add($k) }
   $ordenados = [string[]]@($nombres)
   [System.Array]::Sort($ordenados, [System.StringComparer]::Ordinal)
   foreach ($k in $ordenados) {
-    if ($a[$k] -ne $d[$k]) { $movidas += $k }
+    $va = $null
+    $vd = $null
+    $estaA = $a.TryGetValue($k, [ref]$va)
+    $estaD = $d.TryGetValue($k, [ref]$vd)
+    if ($estaA -ne $estaD -or $va -cne $vd) { $movidas += $k }
   }
-  return [pscustomobject]@{ RefsMovidas = @($movidas); IndiceCambiado = ($Antes.Indice -ne $Despues.Indice) }
+  return [pscustomobject]@{ RefsMovidas = @($movidas); IndiceCambiado = ($Antes.Indice -cne $Despues.Indice) }
 }
 
 # Los ficheros con cambios: { Estado (dos letras de porcelain); Ruta (con /) }. Incluye los nuevos sin seguimiento, uno a uno.
@@ -158,10 +177,21 @@ function New-WorktreeSuelto([string]$Repo, [string]$Commit, [string]$Dir) {
   if ($r.Codigo -ne 0) { New-ErrorKit -Codigo 3 -Mensaje ('git no pudo crear el worktree en ' + $Dir + ': ' + $r.Texto.Trim()) }
 }
 
-# Borra la carpeta de un worktree suelto y hace 'worktree prune', sin forzar nada. -Dir tiene que estar dentro de la carpeta de trabajo.
+# Borra la carpeta de un worktree suelto y su registro en <git-common-dir>/worktrees, sin forzar nada. -Dir tiene que estar dentro de la
+# carpeta de trabajo. Nunca hace 'worktree prune': eso borraria tambien el registro de los worktrees del usuario cuya carpeta no esta.
 function Remove-WorktreeSuelto([string]$Repo, [string]$Dir) {
   if (-not (Test-RutaDentro -Ruta $Dir -Base (Get-ConfigActiva).DirTrabajo)) { New-ErrorKit -Codigo 9 -Mensaje ('El worktree suelto tiene que estar dentro de la carpeta de trabajo: ' + $Dir) }
+  $comun = Get-GitComun -Repo $Repo
+  $suyo = Get-RutaReal (Join-Ruta (Get-RutaAbsoluta $Dir) '.git')
+  $modo = [System.StringComparison]::Ordinal
+  if (Test-EsWindows) { $modo = [System.StringComparison]::OrdinalIgnoreCase }
   if (Test-Path -LiteralPath $Dir) { Remove-Item -LiteralPath $Dir -Recurse -Force }
-  $r = Invoke-GitCrudo -Repo $Repo -Argumentos @('worktree', 'prune')
-  if ($r.Codigo -ne 0) { New-ErrorKit -Codigo 3 -Mensaje ('git no pudo limpiar los worktrees de ' + $Repo + ': ' + $r.Texto.Trim()) }
+  $registros = Join-Ruta $comun 'worktrees'
+  if (-not (Test-Path -LiteralPath $registros -PathType Container)) { return }
+  foreach ($registro in @([System.IO.Directory]::GetDirectories($registros))) {
+    $fichero = Join-Path $registro 'gitdir'
+    if (-not (Test-Path -LiteralPath $fichero -PathType Leaf)) { continue }
+    $apunta = [System.IO.File]::ReadAllText($fichero).Trim()
+    if ([string]::Equals((Get-RutaReal $apunta), $suyo, $modo)) { Remove-Item -LiteralPath $registro -Recurse -Force }
+  }
 }

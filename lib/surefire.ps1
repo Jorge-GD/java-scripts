@@ -19,21 +19,31 @@ function ConvertTo-LineaRelativa([string]$Linea, [string]$Repo) {
 }
 
 # Las carpetas target/surefire-reports y target/failsafe-reports de un repo, hasta 6 niveles.
-# Salta .git, node_modules y la carpeta de trabajo. No baja dentro de target.
-function Find-CarpetasInforme([string]$Carpeta, [int]$Nivel, [string]$Trabajo) {
+# Salta .git, node_modules y la carpeta de trabajo. No baja dentro de target ni sigue enlaces simbolicos a carpetas.
+# Una carpeta que no se puede listar se apunta en -Ilegibles (si se da) y se sigue.
+function Find-CarpetasInforme([string]$Carpeta, [int]$Nivel, [string]$Trabajo, $Ilegibles = $null) {
   $hallazgos = @()
   $modo = [System.StringComparison]::Ordinal
   if (Test-EsWindows) { $modo = [System.StringComparison]::OrdinalIgnoreCase }
   $estoyEnTarget = ([System.IO.Path]::GetFileName($Carpeta) -ceq 'target')
-  foreach ($d in @([System.IO.Directory]::GetDirectories($Carpeta))) {
+  $hijas = @()
+  try { $hijas = @([System.IO.Directory]::GetDirectories($Carpeta)) }
+  catch {
+    if ($null -ne $Ilegibles) { [void]$Ilegibles.Add($Carpeta) }
+    return $hallazgos
+  }
+  foreach ($d in $hijas) {
     $nombre = [System.IO.Path]::GetFileName($d)
     if ($nombre -ceq '.git' -or $nombre -ceq 'node_modules') { continue }
     if ($Trabajo -ne '' -and [string]::Equals($d.TrimEnd('/', '\'), $Trabajo, $modo)) { continue }
+    $esEnlace = $false
+    try { $esEnlace = (([System.IO.File]::GetAttributes($d) -band [System.IO.FileAttributes]::ReparsePoint) -ne 0) } catch { $esEnlace = $true }
+    if ($esEnlace) { continue }
     if ($estoyEnTarget) {
       if ($nombre -ceq 'surefire-reports' -or $nombre -ceq 'failsafe-reports') { $hallazgos += $d }
       continue
     }
-    if ($Nivel -lt 6) { $hallazgos += @(Find-CarpetasInforme -Carpeta $d -Nivel ($Nivel + 1) -Trabajo $Trabajo) }
+    if ($Nivel -lt 6) { $hallazgos += @(Find-CarpetasInforme -Carpeta $d -Nivel ($Nivel + 1) -Trabajo $Trabajo -Ilegibles $Ilegibles) }
   }
   return $hallazgos
 }
@@ -91,8 +101,14 @@ function Read-Surefire([string]$Repo, [DateTime]$Desde = [DateTime]::MinValue) {
   if ($Desde -ne [DateTime]::MinValue) { $corte = $Desde.ToUniversalTime().AddSeconds(-2) }
   $casos = @()
   $ilegibles = @()
-  foreach ($carpeta in @(Find-CarpetasInforme -Carpeta $raiz -Nivel 1 -Trabajo $trabajo)) {
-    foreach ($fichero in @([System.IO.Directory]::GetFiles($carpeta, 'TEST-*.xml'))) {
+  $carpetasCerradas = New-Object System.Collections.ArrayList
+  $carpetas = @(Find-CarpetasInforme -Carpeta $raiz -Nivel 1 -Trabajo $trabajo -Ilegibles $carpetasCerradas)
+  foreach ($cerrada in $carpetasCerradas) { $ilegibles += ((ConvertTo-LineaRelativa $cerrada $raiz) + '/') }
+  foreach ($carpeta in $carpetas) {
+    $ficheros = @()
+    try { $ficheros = @([System.IO.Directory]::GetFiles($carpeta, 'TEST-*.xml')) }
+    catch { $ilegibles += ((ConvertTo-LineaRelativa $carpeta $raiz) + '/'); continue }
+    foreach ($fichero in $ficheros) {
       if ($corte -ne [DateTime]::MinValue -and [System.IO.File]::GetLastWriteTimeUtc($fichero) -lt $corte) { continue }
       try { $casos += @(Read-CasosXml -Ruta $fichero) }
       catch { $ilegibles += (ConvertTo-LineaRelativa $fichero $raiz) }

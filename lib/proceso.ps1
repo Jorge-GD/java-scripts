@@ -103,23 +103,96 @@ function Stop-ArbolProceso($Proceso) {
   catch { $null = $_ }
 }
 
-# El texto de un pipe leido en asincrono. Si un hijo se queda con el pipe abierto, no esperamos mas de $Milis.
-function Get-TextoPipe($Tarea, [int]$Milis) {
-  try { if ($Tarea.Wait($Milis)) { return [string]$Tarea.Result } }
-  catch { $null = $_ }
-  return ''
+# Un lector de pipe que no se queda colgado: lee a trozos con BeginRead/EndRead y guarda lo leido, asi que si un nieto
+# mantiene el pipe abierto no se pierde lo que ya escribio el padre. Devuelve la tabla con el estado de la lectura.
+function New-LectorPipe($Flujo) {
+  return @{ Flujo = $Flujo; Buffer = (New-Object 'byte[]' 65536); Datos = (New-Object System.IO.MemoryStream); Pendiente = $null; Fin = $false }
+}
+
+# Recoge lo que ya llego del pipe, sin esperar. Un error de lectura (tuberia rota) cuenta como el final.
+function Update-LectorPipe($Lector) {
+  while (-not $Lector.Fin) {
+    try {
+      if ($null -eq $Lector.Pendiente) { $Lector.Pendiente = $Lector.Flujo.BeginRead($Lector.Buffer, 0, $Lector.Buffer.Length, $null, $null) }
+      if (-not $Lector.Pendiente.IsCompleted) { return }
+      $n = $Lector.Flujo.EndRead($Lector.Pendiente)
+      $Lector.Pendiente = $null
+      if ($n -le 0) { $Lector.Fin = $true } else { $Lector.Datos.Write($Lector.Buffer, 0, $n) }
+    }
+    catch { $Lector.Fin = $true }
+  }
+}
+
+# Lo leido hasta ahora, como texto UTF-8 y sin BOM.
+function Get-TextoLector($Lector) {
+  $bytes = $Lector.Datos.ToArray()
+  $desde = 0
+  if ($bytes.Length -ge 3 -and $bytes[0] -eq 239 -and $bytes[1] -eq 187 -and $bytes[2] -eq 191) { $desde = 3 }
+  return (New-Object System.Text.UTF8Encoding($false)).GetString($bytes, $desde, $bytes.Length - $desde)
+}
+
+# Espera hasta -Milis a que llegue algo a alguno de los lectores que siguen abiertos, o a que acabe el proceso.
+function Wait-Lectores($Lectores, $Proceso, [int]$Milis) {
+  $esperas = @()
+  foreach ($l in $Lectores) { if (-not $l.Fin -and $null -ne $l.Pendiente) { $esperas += $l.Pendiente.AsyncWaitHandle } }
+  if ($esperas.Count -gt 0) { [void][System.Threading.WaitHandle]::WaitAny([System.Threading.WaitHandle[]]$esperas, $Milis) }
+  else { [void]$Proceso.WaitForExit($Milis) }
+}
+
+# Sigue leyendo hasta que los dos pipes lleguen al final o pasen -Milis. Devuelve $true si llegaron los dos.
+function Wait-FinLectores($Lectores, $Proceso, [int]$Milis) {
+  $limite = [DateTime]::UtcNow.AddMilliseconds($Milis)
+  while ($true) {
+    foreach ($l in $Lectores) { Update-LectorPipe $l }
+    if (@($Lectores | Where-Object { -not $_.Fin }).Count -eq 0) { return $true }
+    $falta = [int][Math]::Ceiling(($limite - [DateTime]::UtcNow).TotalMilliseconds)
+    if ($falta -le 0) { return $false }
+    Wait-Lectores $Lectores $Proceso ([Math]::Min($falta, 50))
+  }
+}
+
+# Para los procesos que siguen con abierto uno de estos pipes (hijos o nietos del programa que ya acabo). Solo se sabe en Linux:
+# se busca en /proc/<pid>/fd quien tiene el mismo pipe que nosotros. En Windows no hay forma de saber quien es: no se hace nada.
+function Stop-ProcesosDelPipe($Lectores) {
+  if (Test-EsWindows) { return }
+  $objetivos = @()
+  foreach ($l in $Lectores) {
+    try {
+      $fd = $l.Flujo.SafePipeHandle.DangerousGetHandle().ToInt64()
+      $objetivos += [string](Get-Item -LiteralPath ('/proc/self/fd/' + $fd) -Force).Target
+    }
+    catch { $null = $_ }
+  }
+  if ($objetivos.Count -eq 0) { return }
+  foreach ($carpeta in @([System.IO.Directory]::GetDirectories('/proc'))) {
+    $num = [System.IO.Path]::GetFileName($carpeta)
+    if ($num -cnotmatch '^[0-9]+$' -or [int]$num -eq $PID) { continue }
+    try {
+      foreach ($fd in @([System.IO.Directory]::GetFileSystemEntries($carpeta + '/fd'))) {
+        $destino = [string](New-Object System.IO.FileInfo($fd)).LinkTarget
+        if ($destino -eq '') { $destino = [string](Get-Item -LiteralPath $fd -Force).Target }
+        if ($objetivos -ccontains $destino) {
+          try { [System.Diagnostics.Process]::GetProcessById([int]$num).Kill($true) } catch { $null = $_ }
+          break
+        }
+      }
+    }
+    catch { $null = $_ }
+  }
 }
 
 # Lanza un programa y espera a que acabe, con tope de tiempo. Devuelve { Codigo; Salida; Errores; Texto; Agotado; Segundos }.
 # Cierra la entrada estandar. Si pasa de -Segundos, para el arbol entero y devuelve Agotado=$true y Codigo=-1.
 # Un programa que no existe, o una carpeta que no existe, dan el codigo 3 con un mensaje que nombra lo que falta.
-function Invoke-Proceso([string]$Exe, [string[]]$Argumentos = @(), [string]$Dir = '', [double]$Segundos = 600, [string]$Log = '') {
+# -QuitarEntorno: nombres de variables de entorno (admiten comodines de -like) que el hijo no hereda. Las del proceso que llama no cambian.
+# Si el programa acaba y deja un hijo con la tuberia abierta, no se pierde lo que escribio: se espera 1 s al final de la tuberia, en
+# Linux se paran los procesos que la mantienen y se sigue con lo leido (en Windows el hijo se queda vivo: no se puede saber cual es).
+function Invoke-Proceso([string]$Exe, [string[]]$Argumentos = @(), [string]$Dir = '', [double]$Segundos = 600, [string]$Log = '', [string[]]$QuitarEntorno = @()) {
   $lanzable = Get-Lanzable $Exe
   if ($lanzable.Ruta -eq '') { New-ErrorKit -Codigo 3 -Mensaje $lanzable.Mensaje }
   if ($Dir -ne '' -and -not (Test-Path -LiteralPath $Dir -PathType Container)) { New-ErrorKit -Codigo 3 -Mensaje ('No existe la carpeta ' + $Dir + ' desde la que lanzar ' + $Exe + '.') }
   $lanzador = Get-Lanzador -Ruta $lanzable.Ruta -Argumentos $Argumentos
 
-  $utf8 = New-Object System.Text.UTF8Encoding($false)
   $psi = New-Object System.Diagnostics.ProcessStartInfo
   $psi.FileName = $lanzador.Exe
   $psi.Arguments = $lanzador.Argumentos
@@ -129,8 +202,11 @@ function Invoke-Proceso([string]$Exe, [string[]]$Argumentos = @(), [string]$Dir 
   $psi.RedirectStandardInput = $true
   $psi.RedirectStandardOutput = $true
   $psi.RedirectStandardError = $true
-  $psi.StandardOutputEncoding = $utf8
-  $psi.StandardErrorEncoding = $utf8
+  foreach ($nombre in @($psi.EnvironmentVariables.Keys)) {
+    foreach ($patron in $QuitarEntorno) {
+      if ([string]$nombre -like $patron) { $psi.EnvironmentVariables.Remove([string]$nombre); break }
+    }
+  }
 
   $proceso = New-Object System.Diagnostics.Process
   $proceso.StartInfo = $psi
@@ -142,21 +218,30 @@ function Invoke-Proceso([string]$Exe, [string[]]$Argumentos = @(), [string]$Dir 
   $arrancado = $false
   try {
     try { [void]$proceso.Start(); $arrancado = $true }
-    catch { New-ErrorKit -Codigo 3 -Mensaje ('No pude lanzar ' + $Exe + ': ' + $_.Exception.Message) }
+    catch {
+      $causa = $_.Exception
+      if ($null -ne $causa.InnerException) { $causa = $causa.InnerException }
+      New-ErrorKit -Codigo 3 -Mensaje ('No pude lanzar ' + $Exe + ': ' + $causa.Message)
+    }
     $proceso.StandardInput.Close()
-    $tareaSalida = $proceso.StandardOutput.ReadToEndAsync()
-    $tareaErrores = $proceso.StandardError.ReadToEndAsync()
+    $lectores = @((New-LectorPipe $proceso.StandardOutput.BaseStream), (New-LectorPipe $proceso.StandardError.BaseStream))
     $plazo = [DateTime]::UtcNow.AddSeconds($Segundos)
-    while (-not $proceso.WaitForExit(100)) {
+    while (-not $proceso.WaitForExit(0)) {
+      foreach ($l in $lectores) { Update-LectorPipe $l }
       if ([DateTime]::UtcNow -ge $plazo) {
         Stop-ArbolProceso $proceso
         $agotado = $true
         [void]$proceso.WaitForExit(5000)
         break
       }
+      Wait-Lectores $lectores $proceso 20
     }
-    $salida = Get-TextoPipe $tareaSalida 3000
-    $errores = Get-TextoPipe $tareaErrores 3000
+    if (-not (Wait-FinLectores $lectores $proceso 1000)) {
+      Stop-ProcesosDelPipe $lectores
+      [void](Wait-FinLectores $lectores $proceso 500)
+    }
+    $salida = Get-TextoLector $lectores[0]
+    $errores = Get-TextoLector $lectores[1]
     if (-not $agotado) { $codigo = $proceso.ExitCode }
   }
   finally {

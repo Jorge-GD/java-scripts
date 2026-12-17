@@ -55,13 +55,14 @@ function Test-GitJuguetePermitido([string[]]$A) {
 
 # Lanza una orden de git en un repo de juguete. Da el codigo 9 si la orden no esta en la lista, si el repo no esta dentro de -Raiz
 # o si no lleva la marca (salvo 'init', que solo pide estar dentro de -Raiz). Un fallo de git tambien da 9: es un defecto del kit.
+# Git corre aislado (ver Invoke-GitCrudo -Aislado): sin variables GIT_* del entorno, sin la identidad, los hooks ni el excludes del usuario.
 function Invoke-GitJuguete([string]$Repo, [string]$Raiz, [string[]]$Argumentos) {
   if (-not (Test-GitJuguetePermitido $Argumentos)) { New-ErrorKit -Codigo 9 -Mensaje ('Orden de git fuera de la lista del juguete: git ' + (@($Argumentos) -join ' ')) }
   if (-not (Test-RutaDentro -Ruta $Repo -Base $Raiz)) { New-ErrorKit -Codigo 9 -Mensaje ('El repo de juguete no esta dentro de ' + $Raiz + ': ' + $Repo) }
   if (@($Argumentos)[0] -cne 'init' -and -not (Test-Path -LiteralPath (Join-Ruta $Repo $script:MarcaJuguete) -PathType Leaf)) {
     New-ErrorKit -Codigo 9 -Mensaje ('Esto no es un repo de juguete (falta la marca): ' + $Repo)
   }
-  $r = Invoke-GitCrudo -Repo $Repo -Argumentos $Argumentos
+  $r = Invoke-GitCrudo -Repo $Repo -Argumentos $Argumentos -Aislado
   if ($r.Codigo -ne 0) { New-ErrorKit -Codigo 9 -Mensaje ('git fallo en el repo de juguete (' + (@($Argumentos) -join ' ') + '): ' + $r.Texto.Trim()) }
   return $r
 }

@@ -13,9 +13,8 @@ $script:Omitidas = 0
 $script:FallosCaso = @()
 $script:NumEscenario = 0
 
-if (-not $Dir) { $Dir = Join-Path (Join-Path (Join-Path $script:KitRaiz '.trabajo') 'pruebas') ((Get-Date -Format 'yyyyMMdd-HHmmss') + '-' + $PID) }
-[void](New-Item -ItemType Directory -Path $Dir -Force)
-$Dir = (Resolve-Path -LiteralPath $Dir).Path
+# La carpeta de la tanda: si -Dir ya existe, una subcarpeta nueva dentro. Al acabar solo se borra esa carpeta, nunca lo que ya habia.
+$Dir = New-DirPruebas $Dir
 
 # ============================== UTILIDADES ==============================
 function Escribe([string]$Raiz, [string]$Rel, [string]$Texto) { Write-TextoUtf8 -Ruta (Join-Ruta $Raiz $Rel) -Texto $Texto }

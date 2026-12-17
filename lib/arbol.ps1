@@ -11,14 +11,53 @@ function Join-Ruta([string]$Base, [string]$Rel) {
   return (Join-Path $Base $Rel.Replace('/', $sep))
 }
 
+# La ruta con los enlaces simbolicos resueltos, aunque no exista del todo: resuelve el tramo que existe y deja el resto como esta.
+# Sigue como mucho 40 enlaces. En un ciclo, o si no se puede leer un enlace, deja la ruta absoluta tal cual.
+function Get-RutaReal([string]$Ruta) {
+  $actual = Get-RutaAbsoluta $Ruta
+  $sep = [string][System.IO.Path]::DirectorySeparatorChar
+  for ($vuelta = 0; $vuelta -lt 40; $vuelta++) {
+    $raiz = [System.IO.Path]::GetPathRoot($actual)
+    $partes = @($actual.Substring($raiz.Length).Split([char[]]@([char]47, [char]92)) | Where-Object { $_ -ne '' })
+    $acumulada = $raiz
+    $seguir = $false
+    for ($i = 0; $i -lt $partes.Count; $i++) {
+      $siguiente = Join-Path $acumulada $partes[$i]
+      $destino = ''
+      try {
+        if (([System.IO.File]::GetAttributes($siguiente) -band [System.IO.FileAttributes]::ReparsePoint) -ne 0) {
+          $destino = [string]@((Get-Item -LiteralPath $siguiente -Force).Target)[0]
+        }
+      }
+      catch { $destino = '' }
+      if ($destino -ne '') {
+        if (-not [System.IO.Path]::IsPathRooted($destino)) { $destino = Join-Path $acumulada $destino }
+        $resto = @($partes | Select-Object -Skip ($i + 1))
+        $actual = Get-RutaAbsoluta $destino
+        foreach ($r in $resto) { $actual = Join-Path $actual $r }
+        $actual = Get-RutaAbsoluta $actual
+        $seguir = $true
+        break
+      }
+      $acumulada = $siguiente
+    }
+    if (-not $seguir) { return $actual }
+  }
+  return $actual
+}
+
 # Esta Ruta estrictamente dentro de Base? Una ruta igual a la base no cuenta. En Windows no distingue mayusculas.
+# Cuenta el texto y tambien las rutas reales: una ruta que sale de Base por un enlace simbolico no esta dentro.
 function Test-RutaDentro([string]$Ruta, [string]$Base) {
   $sep = [string][System.IO.Path]::DirectorySeparatorChar
-  $r = (Get-RutaAbsoluta $Ruta).TrimEnd('/', '\')
-  $b = (Get-RutaAbsoluta $Base).TrimEnd('/', '\')
   $modo = [System.StringComparison]::Ordinal
   if (Test-EsWindows) { $modo = [System.StringComparison]::OrdinalIgnoreCase }
-  return $r.StartsWith($b + $sep, $modo)
+  foreach ($par in @(@((Get-RutaAbsoluta $Ruta), (Get-RutaAbsoluta $Base)), @((Get-RutaReal $Ruta), (Get-RutaReal $Base)))) {
+    $r = $par[0].TrimEnd('/', '\')
+    $b = $par[1].TrimEnd('/', '\')
+    if (-not $r.StartsWith($b + $sep, $modo)) { return $false }
+  }
+  return $true
 }
 
 # El SHA-256 de un texto en UTF-8, en 64 hex en minusculas.
@@ -29,8 +68,31 @@ function Get-Sha256Texto([string]$Texto) {
   return ((@($bytes | ForEach-Object { $_.ToString('x2') })) -join '')
 }
 
+# El SHA-256 de un fichero en 64 hex en minusculas, o '' si no hay nada que leer: no existe, es una carpeta o un enlace simbolico
+# roto o que no se puede abrir. Un fichero que existe y no se puede leer (sin permiso) da el codigo 3 y nombra el fichero.
+function Get-Sha256Fichero([string]$Ruta) {
+  if (-not [System.IO.File]::Exists($Ruta)) { return '' }
+  $sha = [System.Security.Cryptography.SHA256]::Create()
+  try {
+    $flujo = [System.IO.File]::Open($Ruta, [System.IO.FileMode]::Open, [System.IO.FileAccess]::Read, [System.IO.FileShare]::ReadWrite)
+    try { $bytes = $sha.ComputeHash($flujo) }
+    finally { $flujo.Dispose() }
+  }
+  catch {
+    $causa = $_.Exception
+    if ($null -ne $causa.InnerException) { $causa = $causa.InnerException }
+    if ($causa -is [System.IO.FileNotFoundException] -or $causa -is [System.IO.DirectoryNotFoundException]) { return '' }
+    $esEnlace = $false
+    try { $esEnlace = (([System.IO.File]::GetAttributes($Ruta) -band [System.IO.FileAttributes]::ReparsePoint) -ne 0) } catch { $esEnlace = $false }
+    if ($esEnlace) { return '' }
+    New-ErrorKit -Codigo 3 -Mensaje ('No puedo leer el fichero ' + $Ruta + ': ' + $causa.Message)
+  }
+  finally { $sha.Dispose() }
+  return ((@($bytes | ForEach-Object { $_.ToString('x2') })) -join '')
+}
+
 # Un diccionario ordinal de ruta relativa (con /) a SHA-256 de todo lo que git ve en el arbol: lo que sigue y lo nuevo no ignorado.
-# Salta lo que ya no existe y lo que no es un fichero. -Excluir son prefijos de ruta que quedan fuera.
+# Salta lo que ya no existe, lo que no es un fichero y los enlaces simbolicos rotos o a carpetas. -Excluir son prefijos de ruta que quedan fuera.
 function Get-ManifiestoArbol([string]$Repo, [string[]]$Excluir = @()) {
   $raizRepo = Get-RaizRepo -Repo $Repo
   $r = Invoke-Git -Repo $raizRepo -Argumentos @('ls-files', '-co', '--exclude-standard', '-z')
@@ -41,9 +103,9 @@ function Get-ManifiestoArbol([string]$Repo, [string[]]$Excluir = @()) {
     $fuera = $false
     foreach ($e in $Excluir) { if ($e -ne '' -and $ruta.StartsWith($e, [System.StringComparison]::Ordinal)) { $fuera = $true } }
     if ($fuera) { continue }
-    $abs = Join-Ruta $raizRepo $ruta
-    if (-not (Test-Path -LiteralPath $abs -PathType Leaf)) { continue }
-    $manifiesto[$ruta] = (Get-FileHash -LiteralPath $abs -Algorithm SHA256).Hash.ToLowerInvariant()
+    $sha = Get-Sha256Fichero (Join-Ruta $raizRepo $ruta)
+    if ($sha -eq '') { continue }
+    $manifiesto[$ruta] = $sha
   }
   return $manifiesto
 }

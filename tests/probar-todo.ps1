@@ -10,6 +10,7 @@ que fallan y, al final, la linea PRUEBAS.
 
 .PARAMETER Dir
 Carpeta de las pruebas. Por defecto, <kit>/.trabajo/pruebas/<fecha>-<pid>. Nunca va a la carpeta temporal del sistema.
+Si ya existe, se crea dentro una subcarpeta pruebas-<fecha>-<pid> y solo esa se borra al terminar.
 
 .PARAMETER Solo
 Solo corren los casos cuyo nombre lleva este texto (por ejemplo un ID: SUR-02).
@@ -24,16 +25,18 @@ pwsh -NoProfile -File tests/probar-todo.ps1
 pwsh -NoProfile -File tests/probar-todo.ps1 -Solo MVN-01 -Conservar
 
 .NOTES
-Codigos de salida: 0 si no hay ningun caso mal; 1 si alguno falla.
+Codigos de salida: 0 si se corrio algun caso y ninguno esta mal; 1 si alguno falla, si un banco sale con un codigo distinto de 0
+o si no se corrio ningun caso (por ejemplo, un -Solo que no coincide con nada).
+Solo cuenta la ultima linea de cada banco que empieza por RESUMEN. Si -Dir ya existe, las pruebas van a una subcarpeta nueva
+dentro y solo esa se borra.
 #>
 param([string]$Dir = '', [string]$Solo = '', [switch]$Conservar)
 $ErrorActionPreference = 'Stop'
 . (Join-Path (Join-Path (Split-Path -Parent $PSScriptRoot) 'lib') 'comun.ps1')
 
 $topeBanco = 600
-if (-not $Dir) { $Dir = Join-Path (Join-Path (Join-Path $script:KitRaiz '.trabajo') 'pruebas') ((Get-Date -Format 'yyyyMMdd-HHmmss') + '-' + $PID) }
-[void](New-Item -ItemType Directory -Path $Dir -Force)
-$Dir = (Resolve-Path -LiteralPath $Dir).Path
+# La carpeta de la tanda: si -Dir ya existe, una subcarpeta nueva dentro. Al acabar solo se borra esa carpeta, nunca lo que ya habia.
+$Dir = New-DirPruebas $Dir
 
 # Las cunas: copilot, gh y mvn, que no hacen nada y salen con 97.
 $dirCunas = Join-Path $Dir 'cunas'
@@ -50,7 +53,7 @@ foreach ($nombre in @('copilot', 'gh', 'mvn')) {
 }
 $env:PATH = $dirCunas + [System.IO.Path]::PathSeparator + $env:PATH
 
-$bancos = @(Get-ChildItem -LiteralPath $PSScriptRoot -Filter 'probar-*.ps1' | Where-Object { $_.Name -ne 'probar-todo.ps1' } | Sort-Object Name)
+$bancos = @(Get-ChildItem -LiteralPath $PSScriptRoot -Filter 'probar-*.ps1' | Where-Object { $_.Name -ne 'probar-todo.ps1' -and $_.Extension -ceq '.ps1' } | Sort-Object Name)
 $bien = 0
 $mal = 0
 $omitidas = 0
@@ -62,7 +65,10 @@ foreach ($banco in $bancos) {
   if ($Solo) { $argumentos += @('-Solo', $Solo) }
   if ($Conservar) { $argumentos += '-Conservar' }
   $r = Invoke-Proceso -Exe $banco.FullName -Argumentos $argumentos -Dir '' -Segundos $topeBanco -Log (Join-Path $Dir ($nombre + '.log'))
-  $resumen = [regex]::Match($r.Texto, 'RESUMEN \S+: (\d+) bien, (\d+) mal, (\d+) omitidas')
+  # Solo vale la ULTIMA linea que EMPIEZA por 'RESUMEN ': un RESUMEN en el detalle de un fallo (con sangria) o en mitad de una linea no cuenta.
+  $lineaResumen = ''
+  foreach ($l in @($r.Texto -split "`r?`n")) { if ($l.StartsWith('RESUMEN ', [System.StringComparison]::Ordinal)) { $lineaResumen = $l } }
+  $resumen = [regex]::Match($lineaResumen, '^RESUMEN \S+: (\d+) bien, (\d+) mal, (\d+) omitidas\s*$')
   if ($r.Agotado -or -not $resumen.Success) {
     $mal++
     $motivo = 'no dio RESUMEN (codigo ' + $r.Codigo + ')'
@@ -75,6 +81,12 @@ foreach ($banco in $bancos) {
   $b = [int]$resumen.Groups[1].Value
   $m = [int]$resumen.Groups[2].Value
   $o = [int]$resumen.Groups[3].Value
+  if ($r.Codigo -ne 0 -and $m -eq 0) {
+    # Un banco que sale con un codigo distinto de 0 no esta en verde, diga lo que diga su RESUMEN.
+    $m = 1
+    $fallas += ('FALLA ' + $banco.Name + ': salio con el codigo ' + $r.Codigo + ' aunque su RESUMEN dice 0 mal')
+    foreach ($l in @(($r.Texto -split "`r?`n") | Select-Object -Last 8)) { $fallas += ('        ' + $l) }
+  }
   $bien += $b
   $mal += $m
   $omitidas += $o
@@ -91,6 +103,9 @@ foreach ($l in $fallas) { Write-Host $l }
 if (-not $Conservar) {
   try { Remove-Item -LiteralPath $Dir -Recurse -Force } catch { $null = $_ }
 }
+$sinCasos = (($bien + $mal + $omitidas) -eq 0)
+if ($sinCasos -and $Solo) { Write-Host ('Ningun caso coincide con -Solo ' + $Solo + ': no se corrio nada. Eso no cuenta como verde.') }
+elseif ($sinCasos) { Write-Host 'No se corrio ningun caso: no hay bancos en tests/. Eso no cuenta como verde.' }
 Write-Host ('PRUEBAS: ' + $bien + ' bien, ' + $mal + ' mal, ' + $omitidas + ' omitidas (PowerShell ' + $PSVersionTable.PSVersion.ToString() + ' ' + $PSVersionTable.PSEdition + ')')
-if ($mal -gt 0) { exit 1 }
+if ($mal -gt 0 -or $sinCasos) { exit 1 }
 exit 0

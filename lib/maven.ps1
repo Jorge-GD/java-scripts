@@ -50,14 +50,21 @@ function Invoke-Maven([string]$Repo, [string[]]$Argumentos, [string]$Log) {
 # La categoria de un build que fallo: certificado, proxy, sin red, no esta u otro. Mismos patrones que clasifica IdeS.
 function Get-CategoriaMaven([string]$Texto) {
   if ($Texto -match '(?i)PKIX path building failed|unable to find valid certification path|SSLHandshakeException') { return 'certificado' }
-  if ($Texto -match '(?i)(?<![\w.])407(?![\w.])|Proxy Authentication Required') { return 'proxy' }
+  if ($Texto -match '(?i)Proxy Authentication Required|(?:status code|Return code is):\s*407\b') { return 'proxy' }
   if ($Texto -match '(?i)UnknownHostException|connect timed out|Connection timed out|Network is unreachable|No route to host|Connection refused') { return 'sin red' }
   if ($Texto -match '(?i)Could not find artifact|Failure to find|Couldn''t resolve artifact|Could not resolve (?:artifact|dependencies)|The following artifacts could not be resolved|Could not transfer artifact|(?:status code|Return code is):\s*404\b') { return 'no esta' }
   return 'otro'
 }
 
+# Hay un error de compilacion en la salida de Maven? Solo cuentan sus propias lineas: '[ERROR] COMPILATION ERROR',
+# '[ERROR] Failed to execute goal ...maven-compiler-plugin...' y '[ERROR] <ruta>.java:[linea,columna] ...'. El texto de un test no vale.
+function Test-ErrorCompilacion([string]$Texto) {
+  return ($Texto -cmatch '(?m)^\[ERROR\]\s+COMPILATION ERROR|^\[ERROR\]\s+Failed to execute goal\s+\S*maven-compiler-plugin|^\[ERROR\]\s.*\.java:\[\d+,\d+\]')
+}
+
 # Juzga una ejecucion de Maven: { Estado; Categoria; Informe; Resumen; Texto }.
 # Estados, en este orden: TIEMPO, NO_COMPILA, FALLA, PASA, SIN_TESTS y FALLO_BUILD (con su categoria).
+# Con el codigo 0 y un informe de Surefire ilegible sale SIN_TESTS (nunca PASA), y el resumen nombra los informes que no se pudieron leer.
 # Solo cuentan los informes de Surefire escritos desde que empezo la ejecucion.
 function Get-ResultadoMaven($Ejecucion, [string]$Repo) {
   $cfg = Get-ConfigActiva
@@ -70,13 +77,18 @@ function Get-ResultadoMaven($Ejecucion, [string]$Repo) {
     $estado = 'TIEMPO'
     $resumen = 'Maven no termino en ' + (Format-Num $cfg.MinutosMaven) + ' min'
   }
-  elseif ($texto -match 'COMPILATION ERROR|Compilation failure|\[ERROR\][^\r\n]*\.java:\[\d+,\d+\]') {
+  elseif (Test-ErrorCompilacion $texto) {
     $estado = 'NO_COMPILA'
     $resumen = 'El codigo no compila'
   }
   elseif (($informe.Fallos + $informe.Errores) -gt 0) {
     $estado = 'FALLA'
     $resumen = [string]$informe.Fallos + ' fallo(s) y ' + [string]$informe.Errores + ' error(es) de ' + [string]$informe.Ejecutados + ' casos ejecutados'
+  }
+  elseif ($Ejecucion.Codigo -eq 0 -and @($informe.Ilegibles).Count -gt 0) {
+    # Un informe que no se puede leer (roto, vacio o en una carpeta cerrada) deja sin medir: nunca PASA.
+    $estado = 'SIN_TESTS'
+    $resumen = 'Maven termino bien pero no se pudo leer el informe de Surefire de ' + (@($informe.Ilegibles) -join ', ') + ': el resultado de los tests no se puede dar por bueno'
   }
   elseif ($Ejecucion.Codigo -eq 0 -and $informe.Ejecutados -gt 0) {
     $estado = 'PASA'

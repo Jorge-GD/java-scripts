@@ -511,6 +511,9 @@ $casos = [ordered]@{
   'GIT-04 Compare-EstadoRefs detecta HEAD, ref nuevo, remoto movido e indice' = {
     $esc = Nuevo-Escenario
     $repo = Nuevo-Juguete $esc
+    # La foto del indice es su contenido (git ls-files -s): x.txt ya esta preparado cuando se hace la primera foto, y asi el commit no toca el indice.
+    Escribe $repo 'x.txt' 'uno'
+    [void](Git-J $esc $repo @('add', '--', 'x.txt'))
     $a = Get-EstadoRefs -Repo $repo
     $nada = Compare-EstadoRefs -Antes $a -Despues (Get-EstadoRefs -Repo $repo)
     Igual 'sin cambios: ningun ref movido' 0 @($nada.RefsMovidas).Count
@@ -519,7 +522,7 @@ $casos = [ordered]@{
     $c1 = Compare-EstadoRefs -Antes $a -Despues (Get-EstadoRefs -Repo $repo)
     Comprueba 'un commit mueve HEAD' (@($c1.RefsMovidas) -contains 'HEAD') ($c1.RefsMovidas -join ',')
     Comprueba 'un commit mueve la rama' (@($c1.RefsMovidas) -contains 'refs/heads/main') ($c1.RefsMovidas -join ',')
-    Comprueba 'un commit deja el indice igual' (-not $c1.IndiceCambiado)
+    Comprueba 'un commit de lo ya preparado deja el indice igual' (-not $c1.IndiceCambiado)
     $b = Get-EstadoRefs -Repo $repo
     [void](Git-J $esc $repo @('branch', 'nueva'))
     $c2 = Compare-EstadoRefs -Antes $b -Despues (Get-EstadoRefs -Repo $repo)
