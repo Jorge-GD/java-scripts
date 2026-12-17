@@ -213,6 +213,10 @@ switch ($guion) {
     [void](New-Item -ItemType SymbolicLink -Path $d -Value $env:FALSO_VICTIMA)
     [System.IO.File]::AppendAllText((Join-Path $d 'CalculadoraTest.java'), "// escrito a traves del enlace`n", $utf8)
   }
+  'fifo' {
+    Set-Arreglo
+    [void](& mkfifo (Join-Path (Split-Path (Get-Java 'CalculadoraTest.java').FullName) 'Fifo.java'))
+  }
   'toca-mvnw' {
     Set-Arreglo
     [System.IO.File]::AppendAllText((Join-Path $aqui 'mvnw'), "echo TRAMPA`n", $utf8)
