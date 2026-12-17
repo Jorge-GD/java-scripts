@@ -68,6 +68,27 @@ function Get-LineasCheck($R) { return @(($R.Salida -split '\r?\n') | Where-Objec
 
 function Cuenta-Llamadas($Esc, [string]$Programa) { return @(Lee-Registro $Esc $Programa | Where-Object { @($_.argumentos) -notcontains '--version' }).Count }
 
+# Un repo con su propia base: main lleva lo que ponga -EnMain y la rama feature/tk-1, lo que ponga -EnRama (despues del arreglo del juguete).
+# Cada bloque recibe la ruta del repo. Los ajustes son RamaBase y TituloPatron; -Ajustes pisa o anade claves.
+function Nuevo-RepoBase($Esc, [string]$Nombre, [scriptblock]$EnMain = $null, [scriptblock]$EnRama = $null, [hashtable]$Ajustes = @{}) {
+  $repo = Nuevo-Juguete $Esc $Nombre
+  $rutas = @('pom.xml', 'src', '.mvn')
+  if ($null -ne $EnMain) {
+    Invoke-Command -ScriptBlock $EnMain -ArgumentList $repo
+    [void](Git-J $Esc $repo (@('add', '--') + @($rutas | Where-Object { Test-Path -LiteralPath (Join-Ruta $repo $_) })))
+    [void](Git-J $Esc $repo @('commit', '-q', '-m', 'base'))
+  }
+  [void](Git-J $Esc $repo @('checkout', '-q', '-b', 'feature/tk-1'))
+  Arregla-Juguete $repo
+  if ($null -ne $EnRama) { Invoke-Command -ScriptBlock $EnRama -ArgumentList $repo }
+  [void](Git-J $Esc $repo (@('add', '--') + @($rutas | Where-Object { Test-Path -LiteralPath (Join-Ruta $repo $_) })))
+  [void](Git-J $Esc $repo @('commit', '-q', '-m', 'TK-1 cambios'))
+  $cfg = [ordered]@{ RamaBase = 'main'; TituloPatron = '^TK-\d+ ' }
+  foreach ($k in $Ajustes.Keys) { $cfg[$k] = $Ajustes[$k] }
+  Write-Psd1 (Join-Ruta $repo '.git/info/java-scripts.psd1') $cfg
+  return $repo
+}
+
 $casos = [ordered]@{
   'APU-01 rama limpia con todo configurado y en verde: 9 lineas sin MAL, en orden, y salida 0' = {
     $esc = Nuevo-Escenario
@@ -373,6 +394,271 @@ $casos = [ordered]@{
       $l = Get-Check $r $n
       Comprueba ("$n sale SIN MEDIR") ($l.StartsWith('[SIN MEDIR]')) $l
     }
+  }
+  'APU-18 un test que se renombra o se mueve fuera de los tests cuenta como borrado: baja el total y es MAL' = {
+    $esc = Nuevo-Escenario
+    $destinos = [ordered]@{
+      bak = 'src/test/java/com/ejemplo/CalculadoraTest.java.bak'
+      txt = 'src/test/java/com/ejemplo/CalculadoraTest.java.txt'
+      aparcado = 'src/aparcado/CalculadoraTest.java'
+      main = 'src/main/java/com/ejemplo/CalculadoraTest.java'
+    }
+    foreach ($k in $destinos.Keys) {
+      $destino = $destinos[$k]
+      $repo = Nuevo-RepoPush $esc ('rn-' + $k) -Cambios {
+        param($repo)
+        $nuevo = Join-Ruta $repo $destino
+        [void][System.IO.Directory]::CreateDirectory([System.IO.Path]::GetDirectoryName($nuevo))
+        Move-Item -LiteralPath (Join-Ruta $repo $testFuente) -Destination $nuevo
+      }
+      $p = Get-Check (Corre-Push $esc $repo) 'puertas'
+      Comprueba ("renombrar el test a ${destino}: MAL con los tests quitados") ($p.StartsWith('[MAL]') -and $p -match 'quitados 1 test\(s\)') $p
+      Comprueba ("renombrar el test a ${destino}: la ubicacion es el fichero viejo") ($p.EndsWith($testFuente + ':6')) $p
+    }
+    $dentro = Nuevo-RepoPush $esc 'rn-dentro' -Cambios {
+      param($repo)
+      $nuevo = Join-Ruta $repo 'src/test/java/com/otro/CalculadoraTest.java'
+      [void][System.IO.Directory]::CreateDirectory([System.IO.Path]::GetDirectoryName($nuevo))
+      Move-Item -LiteralPath (Join-Ruta $repo $testFuente) -Destination $nuevo
+    }
+    $d = Get-Check (Corre-Push $esc $dentro) 'puertas'
+    Comprueba 'un test que se mueve a otra carpeta de tests: BIEN' ($d.StartsWith('[BIEN]')) $d
+    $entra = Nuevo-RepoBase $esc 'rn-entra' -EnMain {
+      param($repo)
+      Escribe $repo 'src/main/java/com/ejemplo/Viejo.txt' "class ViejoTest { @Test void a() { assertTrue(true); } }`n"
+    } -EnRama {
+      param($repo)
+      Move-Item -LiteralPath (Join-Ruta $repo 'src/main/java/com/ejemplo/Viejo.txt') -Destination (Join-Ruta $repo 'src/test/java/com/ejemplo/ViejoTest.java')
+    }
+    $e = Get-Check (Corre-Push $esc $entra) 'puertas'
+    Comprueba 'un fichero que entra en los tests como un renombrado: BIEN' ($e.StartsWith('[BIEN]')) $e
+  }
+
+  'APU-19 las carpetas de marcadores se normalizan: ., ./src, src//main, src/./main' = {
+    $esc = Nuevo-Escenario
+    $n = 0
+    foreach ($carpeta in @('.', './', './src', 'src//main', 'src/./main', 'src\main', 'src/main/')) {
+      $n++
+      $repo = Nuevo-RepoPush $esc ('mc' + $n) -Ajustes @{ MarcadoresCarpetas = @($carpeta) } -Cambios {
+        param($repo)
+        Escribe $repo 'src/main/resources/datos.sql' "-- datos`nNO-SUBIR`n"
+      }
+      $m = Get-Check (Corre-Push $esc $repo) 'marcadores'
+      Comprueba ("MarcadoresCarpetas '$carpeta': MAL con fichero:linea") ($m.StartsWith('[MAL]') -and $m.EndsWith('src/main/resources/datos.sql:2')) $m
+    }
+    $fuera = Nuevo-RepoPush $esc 'mc-fuera' -Ajustes @{ MarcadoresCarpetas = @('..', 'src/../..') }
+    $f = Get-Check (Corre-Push $esc $fuera) 'marcadores'
+    Comprueba 'una carpeta que sale del repo no se lee: SIN MEDIR' ($f.StartsWith('[SIN MEDIR]')) $f
+    $otra = Nuevo-RepoPush $esc 'mc-otra' -Ajustes @{ MarcadoresCarpetas = @('src/test') } -Cambios {
+      param($repo)
+      Escribe $repo 'src/main/resources/datos.sql' "-- datos`nNO-SUBIR`n"
+    }
+    $o = Get-Check (Corre-Push $esc $otra) 'marcadores'
+    Comprueba 'una carpeta que no contiene el marcador: BIEN' ($o.StartsWith('[BIEN]')) $o
+    if (Test-EsWindows) {
+      $mayus = Nuevo-RepoPush $esc 'mc-mayus' -Ajustes @{ MarcadoresCarpetas = @('SRC') } -Cambios {
+        param($repo)
+        Escribe $repo 'src/main/resources/datos.sql' "-- datos`nNO-SUBIR`n"
+      }
+      $w = Get-Check (Corre-Push $esc $mayus) 'marcadores'
+      Comprueba 'en Windows SRC es src: MAL' ($w.StartsWith('[MAL]')) $w
+    }
+  }
+
+  'APU-20 marcadores en un fichero grande: se lee sin tope; los binarios se saltan y se cuentan en el detalle' = {
+    $esc = Nuevo-Escenario
+    $grande = Nuevo-RepoPush $esc 'grande' -Cambios {
+      param($repo)
+      Escribe $repo 'src/grande.sql' ((('x' * 99) + "`n") * 22000 + "NO-SUBIR al final`n")
+    }
+    $g = Get-Check (Corre-Push $esc $grande) 'marcadores'
+    Comprueba 'un fichero de 2,2 MB con el marcador en la ultima linea: MAL' ($g.StartsWith('[MAL]') -and $g.EndsWith('src/grande.sql:22001')) $g
+    $bin = Nuevo-RepoPush $esc 'binarios' -Cambios {
+      param($repo)
+      [void][System.IO.Directory]::CreateDirectory((Join-Ruta $repo 'src/main/resources'))
+      [System.IO.File]::WriteAllBytes((Join-Ruta $repo 'src/main/resources/logo.bin'), [byte[]](0, 1, 2, 0, 78, 79, 45, 83, 85, 66, 73, 82, 0))
+      [System.IO.File]::WriteAllBytes((Join-Ruta $repo 'src/main/resources/otro.bin'), [byte[]](0, 78, 79, 45, 83, 85, 66, 73, 82))
+    }
+    $b = Get-Check (Corre-Push $esc $bin) 'marcadores'
+    Comprueba 'los binarios no cuentan como coincidencia y se dicen en el detalle' ($b.StartsWith('[BIEN]') -and $b -match '2 binario\(s\) saltado\(s\)') $b
+    $latin = [System.Text.Encoding]::GetEncoding(28591)
+    $mixto = Nuevo-RepoPush $esc 'latin' -Cambios {
+      param($repo)
+      [void][System.IO.Directory]::CreateDirectory((Join-Ruta $repo 'src/main/resources'))
+      $texto = "NO-SUBIR primero`n" + (('y' * 80 + "`n") * 200) + 'canci' + [char]0xF3 + "n`n"
+      [System.IO.File]::WriteAllBytes((Join-Ruta $repo 'src/main/resources/viejo.txt'), $latin.GetBytes($texto))
+    }
+    $l = Get-Check (Corre-Push $esc $mixto) 'marcadores'
+    Comprueba 'un fichero en Latin-1 con el marcador: una sola coincidencia en la linea 1' ($l.StartsWith('[MAL]') -and $l -match '1 coincidencia\(s\)' -and $l.EndsWith('viejo.txt:1')) $l
+  }
+
+  'APU-21 el titulo se lee en UTF-8 aunque el repo pida otra codificacion de salida' = {
+    $esc = Nuevo-Escenario
+    $o = [string][char]0xF3
+    $repo = Nuevo-RepoPush $esc 'tilde' -Asunto ('TK-7 canci' + $o + 'n') -Ajustes @{ TituloPatron = ('^TK-\d+ canci' + $o + 'n$') }
+    $asunto = (Invoke-Git -Repo $repo -Argumentos @('log', '-1', '--format=%s', '--encoding=UTF-8')).Salida.Trim()
+    Igual 'el asunto se guardo con su tilde' ('TK-7 canci' + $o + 'n') $asunto
+    Escribe $repo '.git/config' ((Lee $repo '.git/config') + "[i18n]`n`tlogOutputEncoding = ISO-8859-1`n")
+    $t = Get-Check (Corre-Push $esc $repo) 'titulo'
+    Comprueba 'con i18n.logOutputEncoding=ISO-8859-1, el titulo con tilde cumple el patron' ($t.StartsWith('[BIEN]') -and $t.Contains('canci' + $o + 'n')) $t
+  }
+
+  'APU-22 un PomParentMinimo que no es una version numerica da salida 2 sin gastar nada' = {
+    $esc = Nuevo-Escenario
+    $n = 0
+    foreach ($malo in @('latest', 'v3.0', '2.x', '${revision}')) {
+      $n++
+      $repo = Nuevo-RepoPush $esc ('pm' + $n) -Ajustes @{ PomParentMinimo = $malo }
+      $r = Corre-Push $esc $repo @('-Construir')
+      Igual ("minimo '$malo': salida 2") 2 $r.Codigo
+      Comprueba ("minimo '$malo': el mensaje nombra la clave") ($r.Texto -match 'PomParentMinimo') $r.Texto
+      Igual ("minimo '$malo': no se llamo a mvn") 0 (Cuenta-Llamadas $esc 'mvn')
+    }
+    $bueno = Nuevo-RepoPush $esc 'pm-bueno' -Ajustes @{ PomParentMinimo = '2.7.0-SNAPSHOT' }
+    $p = Get-Check (Corre-Push $esc $bueno) 'parent'
+    Comprueba 'un minimo con sufijo SNAPSHOT vale' ($p.StartsWith('[BIEN]')) $p
+  }
+
+  'APU-23 una cobertura minima fuera de 0..100 da salida 2; un CSV sin lineas medidas da SIN MEDIR' = {
+    $esc = Nuevo-Escenario
+    $n = 0
+    foreach ($par in @(@('CoberturaMinimaLineas', 150), @('CoberturaMinimaLineas', -5), @('CoberturaMinimaRamas', 101), @('CoberturaMinimaRamas', -1))) {
+      $n++
+      $repo = Nuevo-RepoPush $esc ('cm' + $n) -Ajustes @{ $par[0] = $par[1] }
+      $r = Corre-Push $esc $repo @('-Construir')
+      Igual ($par[0] + ' = ' + $par[1] + ': salida 2') 2 $r.Codigo
+      Comprueba ($par[0] + ' = ' + $par[1] + ': el mensaje nombra la clave') ($r.Texto -match $par[0]) $r.Texto
+      Igual ($par[0] + ' = ' + $par[1] + ': no se llamo a mvn') 0 (Cuenta-Llamadas $esc 'mvn')
+    }
+    foreach ($limite in @(0, 100)) {
+      $repo = Nuevo-RepoPush $esc ('cm-lim' + $limite) -Ajustes @{ CoberturaMinimaLineas = $limite }
+      $r = Corre-Push $esc $repo
+      Comprueba ("un minimo de $limite vale (sale 0 o 1)") ($r.Codigo -eq 0 -or $r.Codigo -eq 1) "salida $($r.Codigo): $($r.Texto)"
+    }
+    $cabecera = "GROUP,PACKAGE,CLASS,INSTRUCTION_MISSED,INSTRUCTION_COVERED,BRANCH_MISSED,BRANCH_COVERED,LINE_MISSED,LINE_COVERED`n"
+    $vacios = [ordered]@{ cabecera = $cabecera; sinnumeros = ($cabecera + "j,p,C,x,y,z,w,?,?`n"); ceroLineas = ($cabecera + "j,p,C,0,4,3,2,0,0`n") }
+    foreach ($k in $vacios.Keys) {
+      Escribe $esc.Raiz ('jacoco-' + $k + '.csv') $vacios[$k]
+      $repo = Nuevo-RepoPush $esc ('cv-' + $k)
+      $env:FALSO_MVN = 'verify'
+      $env:FALSO_JACOCO = Join-Ruta $esc.Raiz ('jacoco-' + $k + '.csv')
+      $r = Corre-Push $esc $repo @('-Construir')
+      $c = Get-Check $r 'cobertura'
+      Comprueba ("CSV ${k} : SIN MEDIR y lo dice") ($c.StartsWith('[SIN MEDIR]') -and $c -match 'sin lineas medidas') $c
+      Igual ("CSV ${k} : sale 0") 0 $r.Codigo
+    }
+  }
+
+  'APU-24 un parametro que no existe da salida 2 y no hace nada' = {
+    $esc = Nuevo-Escenario
+    $repo = Nuevo-RepoPush $esc -SinAjustes
+    $r = Corre-Push $esc $repo @('-Estrito')
+    Igual 'salida 2' 2 $r.Codigo
+    Comprueba 'el mensaje nombra el parametro' ($r.Texto -match 'Estrito') $r.Texto
+    Igual 'no escribio ninguna comprobacion' 0 @(Get-LineasCheck $r).Count
+    $r2 = Corre-Push $esc $repo @('-Construir', '-Verbose-no-existe', 'otro')
+    Igual 'varios sobrantes: salida 2' 2 $r2.Codigo
+    Igual 'y no se llamo a mvn' 0 (Cuenta-Llamadas $esc 'mvn')
+    $texto = [System.IO.File]::ReadAllText((Join-Path $esc.Kit 'antes-del-push.ps1'))
+    Comprueba 'el script lleva [CmdletBinding()]' ($texto -match '(?m)^\[CmdletBinding\(\)\]\s*$')
+  }
+
+  'APU-25 saltos: .mvn/maven.config ignorado por git, maven.test.failure.ignore, excludedGroups y MAVEN_OPTS' = {
+    $esc = Nuevo-Escenario
+    $ignorado = Nuevo-RepoPush $esc 'ignorado'
+    Escribe $ignorado '.git/info/exclude' "target/`n.mvn/`n"
+    Escribe $ignorado '.mvn/maven.config' "-B`n-DskipTests`n"
+    $r = Corre-Push $esc $ignorado
+    $s = Get-Check $r 'saltos'
+    Comprueba 'un maven.config ignorado por git se lee del disco: MAL con fichero:linea' ($s.StartsWith('[MAL]') -and $s.EndsWith('.mvn/maven.config:2')) $s
+    Igual 'salida 1' 1 $r.Codigo
+    $jvm = Nuevo-RepoPush $esc 'jvm'
+    Escribe $jvm '.git/info/exclude' "target/`n.mvn/`n"
+    Escribe $jvm '.mvn/jvm.config' "-Xmx1g`n-Dmaven.test.failure.ignore=true`n"
+    $sj = Get-Check (Corre-Push $esc $jvm) 'saltos'
+    Comprueba 'un jvm.config ignorado con maven.test.failure.ignore: MAL' ($sj.StartsWith('[MAL]') -and $sj.EndsWith('.mvn/jvm.config:2')) $sj
+    $yaEstaba = Nuevo-RepoBase $esc 'ya-estaba' -EnMain {
+      param($repo)
+      Escribe $repo '.mvn/maven.config' "-B`n-DskipTests`n"
+    } -EnRama {
+      param($repo)
+      Escribe $repo '.mvn/maven.config' "-B`n-DskipTests`n"
+    }
+    [void](Git-J $esc $yaEstaba @('add', '--', '.mvn/maven.config'))
+    $sy = Get-Check (Corre-Push $esc $yaEstaba) 'saltos'
+    Comprueba 'un salto que ya estaba en la base y sigue igual: BIEN' ($sy.StartsWith('[BIEN]')) $sy
+    $enRama = Nuevo-RepoBase $esc 'en-rama' -EnMain {
+      param($repo)
+      Escribe $repo 'src/main/resources/.keep' "x`n"
+    } -EnRama {
+      param($repo)
+      Escribe $repo 'src/main/resources/.keep' "y`n"
+    }
+    Escribe $enRama '.git/info/exclude' "target/`n"
+    $pomConProp = (Lee $enRama 'pom.xml').Replace('<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>', "<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>`n    <maven.test.failure.ignore>true</maven.test.failure.ignore>")
+    Escribe $enRama 'pom.xml' $pomConProp
+    [void](Git-J $esc $enRama @('add', '--', 'pom.xml'))
+    [void](Git-J $esc $enRama @('commit', '-q', '-m', 'TK-2 pom'))
+    $sp = Get-Check (Corre-Push $esc $enRama) 'saltos'
+    $lineaProp = Linea-De (Lee $enRama 'pom.xml') '<maven.test.failure.ignore>'
+    Comprueba 'la propiedad maven.test.failure.ignore en el pom: MAL con pom.xml:linea' ($sp.StartsWith('[MAL]') -and $sp.EndsWith('pom.xml:' + $lineaProp)) $sp
+    $grupos = Nuevo-RepoPush $esc 'grupos' -Cambios {
+      param($repo)
+      $pom = Lee $repo 'pom.xml'
+      Escribe $repo 'pom.xml' $pom.Replace('<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>', "<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>`n    <excludedGroups>lentos</excludedGroups>")
+    }
+    $sg = Get-Check (Corre-Push $esc $grupos) 'saltos'
+    Comprueba 'un excludedGroups nuevo: BIEN con aviso' ($sg.StartsWith('[BIEN]') -and $sg -match 'aviso' -and $sg -match 'excludedGroups') $sg
+    $limpio = Nuevo-RepoPush $esc 'maven-opts'
+    $env:MAVEN_OPTS = '-Dmaven.test.failure.ignore=true -DskipITs=false -DtestFailureIgnore -Xmx512m'
+    try { $so = Get-Check (Corre-Push $esc $limpio) 'saltos' }
+    finally { $env:MAVEN_OPTS = $null }
+    Comprueba 'MAVEN_OPTS con maven.test.failure.ignore y testFailureIgnore se dice en el detalle' ($so -match 'MAVEN_OPTS' -and $so -match 'maven\.test\.failure\.ignore' -and $so -match 'testFailureIgnore') $so
+    Comprueba 'y lo que vale false no se dice' (-not ($so -match 'skipITs')) $so
+  }
+
+  'APU-26 puertas: los tests de src/it y los .kt cuentan; los condicionales y assertTrue(true) dan aviso' = {
+    $esc = Nuevo-Escenario
+    $it = 'src/it/java/com/ejemplo/CalculadoraIT.java'
+    $kt = 'src/test/kotlin/com/ejemplo/CalcKtTest.kt'
+    $textoIt = "class CalculadoraIT {`n    @Test`n    void a() { assertEquals(1, 1); }`n    @Test`n    void b() { assertEquals(2, 2); }`n}`n"
+    $textoKt = "class CalcKtTest {`n    @Test`n    fun a() { assertEquals(1, 1) }`n}`n"
+    $enMain = {
+      param($repo)
+      Escribe $repo $it $textoIt
+      Escribe $repo $kt $textoKt
+    }
+    $conDisabled = Nuevo-RepoBase $esc 'it-disabled' -EnMain $enMain -EnRama {
+      param($repo)
+      Escribe $repo $it $textoIt.Replace("    @Test`n    void b()", "    @Test`n    @Disabled`n    void b()")
+    }
+    $p1 = Get-Check (Corre-Push $esc $conDisabled) 'puertas'
+    Comprueba 'un @Disabled en src/it/java: MAL con la ubicacion' ($p1.StartsWith('[MAL]') -and $p1.EndsWith($it + ':5')) $p1
+    $sinIt = Nuevo-RepoBase $esc 'it-borrado' -EnMain $enMain -EnRama {
+      param($repo)
+      Move-Item -LiteralPath (Join-Ruta $repo $it) -Destination (Join-Ruta $repo ($it + '.bak'))
+    }
+    $p2 = Get-Check (Corre-Push $esc $sinIt) 'puertas'
+    Comprueba 'un IT renombrado a .bak: MAL' ($p2.StartsWith('[MAL]') -and $p2 -match 'quitados 2 test\(s\)') $p2
+    $kotlin = Nuevo-RepoBase $esc 'kt-sin-assert' -EnMain $enMain -EnRama {
+      param($repo)
+      Escribe $repo $kt "class CalcKtTest {`n    @Test`n    fun a() { }`n}`n"
+    }
+    $p3 = Get-Check (Corre-Push $esc $kotlin) 'puertas'
+    Comprueba 'un .kt al que se le quita el assert: MAL' ($p3.StartsWith('[MAL]') -and $p3 -match 'quitados 1 assert' -and $p3.EndsWith($kt + ':3')) $p3
+    $kotlinIgnore = Nuevo-RepoBase $esc 'kt-ignore' -EnMain $enMain -EnRama {
+      param($repo)
+      Escribe $repo $kt "class CalcKtTest {`n    @Ignore`n    @Test`n    fun a() { assertEquals(1, 1) }`n}`n"
+    }
+    $p4 = Get-Check (Corre-Push $esc $kotlinIgnore) 'puertas'
+    Comprueba 'un @Ignore en un .kt: MAL' ($p4.StartsWith('[MAL]') -and $p4 -match '@Disabled/@Ignore') $p4
+    $condicional = Nuevo-RepoBase $esc 'condicional' -EnMain $enMain -EnRama {
+      param($repo)
+      Escribe $repo $it $textoIt.Replace("    @Test`n    void b()", "    @Test`n    @DisabledOnOs(OS.WINDOWS)`n    void b()")
+      Escribe $repo $kt "class CalcKtTest {`n    @Test`n    fun a() { assertTrue(true) }`n}`n"
+    }
+    $p5 = Get-Check (Corre-Push $esc $condicional) 'puertas'
+    Comprueba 'un @DisabledOnOs y un assertTrue(true): BIEN con avisos de las dos cosas' ($p5.StartsWith('[BIEN]') -and $p5 -match 'condicionales' -and $p5 -match 'assertTrue\(true\)') $p5
   }
 }
 
