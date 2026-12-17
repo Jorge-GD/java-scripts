@@ -47,6 +47,17 @@ function Nuevo-Enlace([string]$Ruta, [string]$Destino) {
   catch { throw 'OMITIR-CASO:aqui no se pueden crear enlaces simbolicos' }
 }
 
+# Es $Ruta un enlace (tambien roto o a una carpeta)? No lo sigue.
+function Es-Enlace([string]$Ruta) {
+  try { return (([int][System.IO.File]::GetAttributes($Ruta) -band [int][System.IO.FileAttributes]::ReparsePoint) -ne 0) }
+  catch { return $false }
+}
+
+# Hay algo en $Ruta: fichero, carpeta o un enlace, aunque este roto?
+function Hay-Entrada([string]$Ruta) {
+  return ([System.IO.File]::Exists($Ruta) -or [System.IO.Directory]::Exists($Ruta) -or (Es-Enlace $Ruta))
+}
+
 # Lanza un script (o un programa) en otro proceso, con la misma PowerShell que corre las pruebas. Devuelve lo de Invoke-Proceso:
 # Codigo, Salida, Errores, Texto (todo junto), Agotado y Segundos.
 function Lanzar([string]$Ruta, [string[]]$A = @(), [double]$Segundos = 120, [string]$DirTrabajo = '') {
