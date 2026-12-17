@@ -1,0 +1,332 @@
+# probar-guias.ps1 - Pruebas de las guias, de los prompts y del README (contrato 5.12, 5.13 y 5.14). Solo ASCII.
+# Los textos de estas carpetas van en UTF-8 con acentos: las pruebas los comparan sin acentos y sin mayusculas.
+param([string]$Dir = '', [string]$Solo = '', [switch]$Conservar)
+. (Join-Path $PSScriptRoot 'comun-pruebas.ps1')
+
+$raiz = $script:KitRaiz
+$patronModelo = '(?i)\b(?:gpt|claude|gemini|mai|grok|llama|o[1-9])-[a-z0-9.]+'
+$patronRutaPersonal = '(?i)/home/[^/\s]+/|/Users/[^/\s]+/|[A-Za-z]:\\Users\\|%USERPROFILE%\\'
+
+# El texto de un fichero del kit (UTF-8, sin BOM).
+function Lee-Kit([string]$Rel) { return (Lee $raiz $Rel) }
+
+function Existe-Kit([string]$Rel) { return (Test-Path -LiteralPath (Join-Ruta $raiz $Rel) -PathType Leaf) }
+
+# Sin acentos y en minusculas, para comparar textos en castellano.
+function Sin-Acentos([string]$Texto) {
+  $d = $Texto.Normalize([System.Text.NormalizationForm]::FormD)
+  $sb = New-Object System.Text.StringBuilder
+  foreach ($c in $d.ToCharArray()) {
+    if ([System.Globalization.CharUnicodeInfo]::GetUnicodeCategory($c) -ne [System.Globalization.UnicodeCategory]::NonSpacingMark) { [void]$sb.Append($c) }
+  }
+  return $sb.ToString().Normalize([System.Text.NormalizationForm]::FormC).ToLowerInvariant()
+}
+
+# Los titulos de nivel 2 ('## ...') de un texto, sin acentos y en minusculas.
+function Get-Titulos([string]$Texto) {
+  return @(($Texto -split "`r?`n") | Where-Object { $_ -match '^## ' } | ForEach-Object { (Sin-Acentos $_.Substring(3)).Trim() })
+}
+
+# Cuantas lineas lleva un texto (las vacias tambien cuentan).
+function Cuenta-Lineas([string]$Texto) { return @($Texto.TrimEnd("`r", "`n") -split "`r?`n").Count }
+
+# Comprueba que cada titulo esperado esta, empezando por esa palabra, y que van en ese orden.
+function Comprueba-Titulos([string]$Que, [string]$Texto, [string[]]$Esperados) {
+  $titulos = @(Get-Titulos $Texto)
+  $pos = -1
+  foreach ($e in $Esperados) {
+    $i = -1
+    for ($k = 0; $k -lt $titulos.Count; $k++) { if ($titulos[$k].StartsWith($e)) { $i = $k; break } }
+    Comprueba ($Que + ': titulo ' + $e) ($i -ge 0) ($titulos -join ' | ')
+    if ($i -ge 0) {
+      Comprueba ($Que + ': ' + $e + ' va despues del anterior') ($i -gt $pos) ($titulos -join ' | ')
+      $pos = $i
+    }
+  }
+}
+
+# Los -Parametros de los ejemplos de un texto que no existen en el param de su script. Un ejemplo es una linea de un bloque de codigo
+# o un trozo entre comillas invertidas con '<script>.ps1' y despues sus argumentos. Devuelve textos 'script: -Parametro' o 'script: no existe'.
+function Get-ParametrosInventados([string]$Texto, [string]$Kit) {
+  $fragmentos = @()
+  $dentro = $false
+  foreach ($linea in @($Texto -split "`r?`n")) {
+    if ($linea -match '^\s*```') { $dentro = -not $dentro; continue }
+    if ($dentro) { $fragmentos += $linea }
+    else { foreach ($m in [regex]::Matches($linea, '`([^`]+)`')) { $fragmentos += $m.Groups[1].Value } }
+  }
+  $malos = @()
+  foreach ($f in $fragmentos) {
+    $ocurrencias = @([regex]::Matches($f, '(?<![\w-])([A-Za-z][\w-]*)\.ps1\b'))
+    for ($i = 0; $i -lt $ocurrencias.Count; $i++) {
+      $m = $ocurrencias[$i]
+      $fin = $f.Length
+      if ($i + 1 -lt $ocurrencias.Count) { $fin = $ocurrencias[$i + 1].Index }
+      $resto = $f.Substring($m.Index + $m.Length, $fin - $m.Index - $m.Length)
+      $resto = [regex]::Replace($resto, '"[^"]*"|''[^'']*''', ' ')
+      $nombres = @([regex]::Matches($resto, '(?<![\w-])-([A-Za-z][A-Za-z0-9]*)') | ForEach-Object { $_.Groups[1].Value })
+      if ($nombres.Count -eq 0) { continue }
+      $script = $null
+      foreach ($rel in @(($m.Groups[1].Value + '.ps1'), ('tests/' + $m.Groups[1].Value + '.ps1'))) {
+        $ruta = Join-Ruta $Kit $rel
+        if (Test-Path -LiteralPath $ruta -PathType Leaf) { $script = $ruta; break }
+      }
+      if ($null -eq $script) { $malos += ($m.Groups[1].Value + '.ps1: no existe'); continue }
+      $validos = @((Get-Command -Name $script).Parameters.Keys)
+      foreach ($n in $nombres) {
+        if ($validos -notcontains $n) { $malos += ($m.Groups[1].Value + '.ps1: -' + $n) }
+      }
+    }
+  }
+  return @($malos)
+}
+
+$casos = [ordered]@{
+  'GUI-02 revisar.md tiene R1 a R8 con la forma exacta, los dos marcadores y un JSON de ejemplo que se lee' = {
+    Comprueba 'existe guias/revisar.md' (Existe-Kit 'guias/revisar.md')
+    $t = Lee-Kit 'guias/revisar.md'
+    Comprueba-Titulos 'revisar.md' $t @('que buscar', 'reglas', 'que no debes decir', 'formato de la respuesta')
+    Comprueba 'el titulo del documento' ((Sin-Acentos $t).StartsWith('# revisar una rama antes del push'))
+    $nombres = @('Configuracion', 'Bean o arranque', 'Test que no puede fallar', 'Borrar o mover', 'Logica sin explicar', 'Error que se pierde', 'Transaccion o Batch', 'Otro fallo')
+    $lineas = @(($t -split "`r?`n") | ForEach-Object { [regex]::Match($_, '^- R([1-9]) ([^:]+): (\S.*)$') } | Where-Object { $_.Success })
+    Igual 'ocho reglas' 8 $lineas.Count
+    for ($i = 0; $i -lt $lineas.Count; $i++) {
+      Igual ('la regla R' + ($i + 1) + ' va en su sitio') ('R' + ($i + 1)) ('R' + $lineas[$i].Groups[1].Value)
+      Igual ('el nombre de R' + ($i + 1)) (Sin-Acentos $nombres[$i]) (Sin-Acentos $lineas[$i].Groups[2].Value)
+    }
+    $bloque = [regex]::Match($t, '(?ms)^<<<REVISION[ \t]*\r?\n(.*?)\r?\n[ \t]*REVISION>>>[ \t]*$')
+    Comprueba 'los dos marcadores, cada uno en su linea' $bloque.Success
+    Igual 'el marcador de apertura sale una vez' 1 @([regex]::Matches($t, '(?m)^<<<REVISION[ \t]*$')).Count
+    Igual 'el marcador de cierre sale una vez' 1 @([regex]::Matches($t, '(?m)^[ \t]*REVISION>>>[ \t]*$')).Count
+    if ($bloque.Success) {
+      $j = $null
+      try { $j = $bloque.Groups[1].Value | ConvertFrom-Json } catch { $j = $null }
+      Comprueba 'el JSON de ejemplo se lee' ($null -ne $j) $bloque.Groups[1].Value
+      if ($null -ne $j) {
+        Comprueba 'lleva la clave falta' ($null -ne $j.PSObject.Properties['falta'])
+        $h = @($j.hallazgos)
+        Comprueba 'lleva al menos un hallazgo' ($h.Count -ge 1)
+        foreach ($x in $h) {
+          Comprueba 'la regla es R1 a R8' ([string]$x.regla -cmatch '^R[1-8]$') ([string]$x.regla)
+          Comprueba 'el lado es nuevo o antes' (@('nuevo', 'antes') -ccontains [string]$x.lado) ([string]$x.lado)
+          Comprueba 'la linea es un entero desde 1' ((($x.linea -is [int]) -or ($x.linea -is [long])) -and [int64]$x.linea -ge 1) ([string]$x.linea)
+          $cita = [string]$x.cita
+          Comprueba 'la cita tiene 6 a 120 caracteres sin espacios' (($cita -replace '\s', '').Length -ge 6 -and $cita.Length -le 120) $cita
+          Comprueba 'que_pasa tiene 1 a 300 caracteres' (([string]$x.que_pasa).Length -ge 1 -and ([string]$x.que_pasa).Length -le 300)
+          Comprueba 'el fichero es una ruta relativa' (-not [string]::IsNullOrEmpty([string]$x.fichero) -and -not ([string]$x.fichero).StartsWith('/'))
+        }
+      }
+    }
+    Comprueba 'dice como mucho 10 hallazgos' ((Sin-Acentos $t) -match 'como mucho 10 hallazgos')
+    Comprueba 'dice que ante la duda no lo pongas' ((Sin-Acentos $t) -match 'ante la duda')
+    Comprueba 'dice que solo lee' ((Sin-Acentos $t) -match 'solo lees')
+  }
+
+  'GUI-03 ninguna guia pasa de su tope de lineas ni lleva un id de modelo' = {
+    $topes = [ordered]@{ 'guias/minimalista.md' = 60; 'guias/copilot-instructions.md' = 30; 'guias/revisar.md' = 100; 'guias/memoria-repo.md' = 100 }
+    foreach ($rel in $topes.Keys) {
+      Comprueba ('existe ' + $rel) (Existe-Kit $rel)
+      if (-not (Existe-Kit $rel)) { continue }
+      $t = Lee-Kit $rel
+      $n = Cuenta-Lineas $t
+      Comprueba ($rel + ' tiene ' + $n + ' lineas, el tope es ' + $topes[$rel]) ($n -le $topes[$rel]) "$n"
+      Comprueba ($rel + ' no lleva un id de modelo') (-not [regex]::IsMatch($t, $patronModelo)) ([regex]::Match($t, $patronModelo).Value)
+      Comprueba ($rel + ' no lleva rutas personales') (-not [regex]::IsMatch($t, $patronRutaPersonal)) ([regex]::Match($t, $patronRutaPersonal).Value)
+    }
+    foreach ($f in @(Get-ChildItem -LiteralPath (Join-Ruta $raiz 'guias') -File -Filter '*.md')) {
+      $t = [System.IO.File]::ReadAllText($f.FullName, (New-Object System.Text.UTF8Encoding($false)))
+      Comprueba ($f.Name + ' no lleva un id de modelo') (-not [regex]::IsMatch($t, $patronModelo)) ([regex]::Match($t, $patronModelo).Value)
+    }
+  }
+
+  'GUI-04 el prompt de arreglar.ps1 hecho con el juguete lleva java-arreglar.md entera, sin cambios' = {
+    $esc = Nuevo-Escenario
+    $repo = Nuevo-Juguete $esc
+    $env:FALSO_COPILOT = 'nada'
+    $r = Lanzar (Join-Path $esc.Kit 'arreglar.ps1') @('-Test', 'CalculadoraTest', '-Repo', $repo, '-Intentos', '1') 120
+    $prompts = @(Lee-Registro $esc 'copilot' | ForEach-Object { [string]$_.prompt } | Where-Object { $_ -ne '' })
+    Comprueba 'Copilot recibio un prompt' ($prompts.Count -ge 1) $r.Texto
+    $guia = [System.IO.File]::ReadAllText((Join-Ruta $raiz 'guias/java-arreglar.md'), (New-Object System.Text.UTF8Encoding($false)))
+    Comprueba 'el prompt lleva la guia entera' ($prompts.Count -ge 1 -and $prompts[0].Replace("`r`n", "`n").Contains($guia.Replace("`r`n", "`n"))) ($prompts -join '|')
+    Comprueba 'y la lleva al principio' ($prompts.Count -ge 1 -and $prompts[0].StartsWith($guia))
+    Comprueba 'la guia que va en el kit es la medida (ver GUI-01)' (Existe-Kit 'guias/java-arreglar.md')
+  }
+
+  'GUI-05 minimalista.md, memoria-repo.md y copilot-instructions.md llevan lo que dice el contrato' = {
+    foreach ($rel in @('guias/minimalista.md', 'guias/memoria-repo.md', 'guias/copilot-instructions.md')) { Comprueba ('existe ' + $rel) (Existe-Kit $rel) }
+    $m = Sin-Acentos (Lee-Kit 'guias/minimalista.md')
+    $escalera = @('no hace falta', 'ya esta en el repo', 'el jdk lo hace', 'spring lo hace', 'dependencia del pom', 'una linea', 'lo minimo')
+    $pos = -1
+    foreach ($paso in $escalera) {
+      $i = $m.IndexOf($paso)
+      Comprueba ('la escalera tiene: ' + $paso) ($i -ge 0)
+      if ($i -ge 0) { Comprueba ('la escalera va en orden: ' + $paso) ($i -gt $pos); $pos = $i }
+    }
+    foreach ($regla in @('dependencias', 'interfaz', 'helper', 'causa', 'tests')) { Comprueba ('las reglas hablan de ' + $regla) ($m.Contains($regla)) }
+    foreach ($limite in @('cuando no recortar', 'frontera', 'transaccion', 'perdida de datos', 'seguridad')) { Comprueba ('el limite: ' + $limite) ($m.Contains($limite)) }
+    $ultima = @((Lee-Kit 'guias/minimalista.md') -split "`r?`n" | Where-Object { $_.Trim() -ne '' })[-1]
+    Igual 'la ultima linea da el credito' 'Adaptado de minimalist y ponytail (MIT)' $ultima.Trim()
+
+    $r = Lee-Kit 'guias/memoria-repo.md'
+    Comprueba-Titulos 'memoria-repo.md' $r @('que es', 'estado actual', 'decisiones', 'trampas', 'siguiente paso', 'registro')
+    $rs = Sin-Acentos $r
+    Comprueba 'memoria-repo.md: solo practicas no estandar y decisiones' ($rs -match 'no estandar' -and $rs -match 'decisiones')
+    Comprueba 'memoria-repo.md: no resume el repo' ($rs -match 'resum')
+
+    $c = Lee-Kit 'guias/copilot-instructions.md'
+    $cs = Sin-Acentos $c
+    Comprueba 'copilot-instructions.md: comandos con marcadores' ($c -match '<[a-z][^>\r\n]*>')
+    foreach ($palabra in @('commit', 'push', 'tests', 'spring boot', 'maven')) { Comprueba ('copilot-instructions.md habla de ' + $palabra) ($cs.Contains($palabra)) }
+    Comprueba 'copilot-instructions.md: lo que no se deduce del codigo' ($cs -match 'no se deduc')
+  }
+
+  'PRM-01 estan los 6 ficheros de prompts, con sus secciones obligatorias' = {
+    foreach ($rel in @('plantilla-contrato.md', 'escritor-tdd.md', 'verificador.md', 'quien-decide.md', 'plan.ejemplo.json', 'que-funciona.md')) {
+      Comprueba ('existe prompts/' + $rel) (Existe-Kit ('prompts/' + $rel))
+    }
+    $p = Lee-Kit 'prompts/plantilla-contrato.md'
+    Comprueba-Titulos 'plantilla-contrato.md' $p @('para que', 'quien ya lo hizo', 'nunca', 'interfaz', 'comportamiento', 'entradas raras', 'terminado cuando', 'sin probar')
+    $ps = Sin-Acentos $p
+    foreach ($w in @('adoptar', 'adaptar', 'construir', 'fuente', 'motivo')) { Comprueba ('la plantilla habla de ' + $w) ($ps.Contains($w)) }
+    Comprueba 'la plantilla pide IDs de tipo P, N e I' ($p -cmatch '\bP\b' -and $p -cmatch '\bN\b' -and $p -cmatch '\bI\b')
+
+    $e = Lee-Kit 'prompts/escritor-tdd.md'
+    Comprueba-Titulos 'escritor-tdd.md' $e @('ficheros que lees y que tocas', 'primero el test en rojo', 'despues el codigo', 'lo que no tocas', 'informe')
+    $es = Sin-Acentos $e
+    foreach ($w in @('lista cerrada', 'rojo', 'jaula', '40 lineas', 'tabla')) { Comprueba ('el escritor habla de ' + $w) ($es.Contains($w)) }
+
+    $v = Lee-Kit 'prompts/verificador.md'
+    Comprueba-Titulos 'verificador.md' $v @('quien eres', 'como verificas', 'hallazgos', 'informe')
+    $vs = Sin-Acentos $v
+    foreach ($w in @('no eres el autor', 'casos propios', 'reproduccion', 'refut', 'defecto', 'observacion', 'repite.ps1', '40 lineas')) { Comprueba ('el verificador habla de ' + $w) ($vs.Contains($w)) }
+
+    $q = Lee-Kit 'prompts/quien-decide.md'
+    Comprueba-Titulos 'quien-decide.md' $q @('quien eres', 'como decides', 'que le llega al usuario')
+    $qs = Sin-Acentos $q
+    foreach ($w in @('unico que edita el contrato', 'datos', 'refut', 'decisiones')) { Comprueba ('quien-decide habla de ' + $w) ($qs.Contains($w)) }
+
+    $f = Lee-Kit 'prompts/que-funciona.md'
+    Comprueba-Titulos 'que-funciona.md' $f @('que funciona', 'que no')
+    $fs = Sin-Acentos $f
+    foreach ($cifra in @('45/45', '35/45', '36/39', '20/39', '14[,.]7', '27[,.]5', '0/97', '5/10', '95/97', '97/97')) {
+      Comprueba ('que-funciona.md lleva ' + $cifra) ($fs -match $cifra)
+    }
+    foreach ($w in @('auto-complacientes', 'negativo', 'integracion', 'puerta', 'mapa', 'fuente')) { Comprueba ('que-funciona.md habla de ' + $w) ($fs.Contains($w)) }
+    Comprueba 'que-funciona.md: tablas' (@(($f -split "`r?`n") | Where-Object { $_ -match '^\|.*\|\s*$' }).Count -ge 10)
+  }
+
+  'PRM-02 plan.ejemplo.json se lee con ConvertFrom-Json, tiene las claves del plan y cumple las reglas de Test-Plan' = {
+    $ruta = Join-Ruta $raiz 'prompts/plan.ejemplo.json'
+    Comprueba 'existe' (Test-Path -LiteralPath $ruta -PathType Leaf)
+    $plan = [System.IO.File]::ReadAllText($ruta, (New-Object System.Text.UTF8Encoding($false))) | ConvertFrom-Json
+    Igual 'version' 1 $plan.version
+    Comprueba 'args_tests es una lista con -B' (@($plan.args_tests).Count -ge 1 -and @($plan.args_tests) -contains '-B')
+    $tareas = @($plan.tareas)
+    Igual 'dos tareas' 2 $tareas.Count
+    $vistos = @()
+    foreach ($t in $tareas) {
+      foreach ($clave in @('id', 'titulo', 'prompt', 'escribe', 'ids', 'exige_casos', 'depende')) {
+        Comprueba ('la tarea ' + $t.id + ' lleva ' + $clave) ($null -ne $t.PSObject.Properties[$clave])
+      }
+      Comprueba ('el id ' + $t.id + ' no se repite') ($vistos -notcontains [string]$t.id)
+      foreach ($d in @($t.depende)) { Comprueba ('depende de una tarea anterior: ' + $d) ($vistos -contains [string]$d) }
+      $vistos += [string]$t.id
+      Comprueba ('escribe de ' + $t.id + ' no esta vacio') (@($t.escribe).Count -ge 1)
+      foreach ($e in @($t.escribe)) {
+        Comprueba ('escribe relativo y sin ..: ' + $e) (-not [string]::IsNullOrWhiteSpace([string]$e) -and -not ([string]$e).StartsWith('/') -and -not ([string]$e).Contains('..') -and ([string]$e) -notmatch '^[A-Za-z]:' -and -not ([string]$e).StartsWith('\'))
+      }
+      Comprueba ('ids de ' + $t.id + ' tienen la forma ABC-01') (@($t.ids).Count -ge 1 -and @($t.ids | Where-Object { [string]$_ -cnotmatch '^[A-Z]{3}-\d{2}$' }).Count -eq 0)
+      Comprueba ('exige_casos de ' + $t.id + ' es booleano') ($t.exige_casos -is [bool])
+      Comprueba ('el prompt de ' + $t.id + ' no esta vacio') (([string]$t.prompt).Trim().Length -gt 20)
+    }
+    Igual 'la primera no depende de nadie' 0 @($tareas[0].depende).Count
+    Comprueba 'la segunda depende de la primera' (@($tareas[1].depende) -contains [string]$tareas[0].id)
+    Comprueba 'la primera escribe solo tests' (@($tareas[0].escribe | Where-Object { ([string]$_) -notmatch 'src/test/' }).Count -eq 0) (@($tareas[0].escribe) -join ',')
+    Comprueba 'la segunda no puede tocar los tests' (@($tareas[1].escribe | Where-Object { ([string]$_) -match 'src/test/' }).Count -eq 0) (@($tareas[1].escribe) -join ',')
+    Igual 'las dos llevan los mismos IDs' (@($tareas[0].ids) -join ',') (@($tareas[1].ids) -join ',')
+    $texto = [System.IO.File]::ReadAllText($ruta, (New-Object System.Text.UTF8Encoding($false)))
+    Comprueba 'ninguna clave empieza por modelo' (-not [regex]::IsMatch($texto, '(?i)"modelo[^"]*"\s*:'))
+    if (Get-Command -Name Test-Plan -ErrorAction SilentlyContinue) {
+      $errores = @(Test-Plan -Ruta $ruta)
+      Igual 'Test-Plan no da errores' 0 $errores.Count
+    }
+  }
+
+  'PRM-03 ningun prompt lleva rutas personales, ids de modelo ni nombres de fichero de los scripts anteriores' = {
+    $permitidos = @('arreglar.ps1', 'antes-del-push.ps1', 'probar-en-vdi.ps1', 'probar-todo.ps1', 'medir.ps1', 'revisar.ps1', 'sonar.ps1', 'checks-pr.ps1', 'bucle.ps1', 'repite.ps1')
+    foreach ($f in @(Get-ChildItem -LiteralPath (Join-Ruta $raiz 'prompts') -File)) {
+      $t = [System.IO.File]::ReadAllText($f.FullName, (New-Object System.Text.UTF8Encoding($false)))
+      Comprueba ($f.Name + ' no lleva rutas personales') (-not [regex]::IsMatch($t, $patronRutaPersonal)) ([regex]::Match($t, $patronRutaPersonal).Value)
+      Comprueba ($f.Name + ' no lleva un id de modelo') (-not [regex]::IsMatch($t, $patronModelo)) ([regex]::Match($t, $patronModelo).Value)
+      $nombres = @([regex]::Matches($t, '(?<![\w.-])([A-Za-z][\w-]*\.(?:ps1|sh|bat|cmd))\b') | ForEach-Object { $_.Groups[1].Value })
+      foreach ($n in $nombres) {
+        $conocido = ($permitidos -contains $n) -or (Existe-Kit $n) -or (Existe-Kit ('tests/' + $n)) -or (Existe-Kit ('lib/' + $n))
+        Comprueba ($f.Name + ' nombra ' + $n + ', que no es un script del kit') $conocido
+      }
+      Comprueba ($f.Name + ' no es un fichero con BOM') (-not $t.StartsWith([string][char]0xFEFF))
+    }
+  }
+
+  'PRM-04 medidas/probado.tsv solo lleva la cabecera de 8 columnas, separada por tabuladores' = {
+    Comprueba 'existe' (Existe-Kit 'medidas/probado.tsv')
+    $t = Lee-Kit 'medidas/probado.tsv'
+    $lineas = @(($t -split "`r?`n") | Where-Object { $_ -ne '' })
+    Igual 'una sola linea' 1 $lineas.Count
+    Igual 'la cabecera' "fecha`tcomponente`thipotesis`tantes`tdespues`tcoste`tveredicto`tfuente" $lineas[0]
+  }
+
+  'RDM-01 el README tiene las 9 secciones, en orden, y la primera cabe en 3 lineas' = {
+    Comprueba 'existe README.md' (Existe-Kit 'README.md')
+    $t = Lee-Kit 'README.md'
+    $esperados = @('que es', 'que problema resuelve', 'que ganas', 'instalar', 'uso pieza a pieza', 'ajustes locales', 'codigos de salida', 'que esta probado y que no', 'de donde sale')
+    $titulos = @(Get-Titulos $t)
+    Igual 'los titulos de nivel 2, en orden' ($esperados -join ' | ') ($titulos -join ' | ')
+    $cuerpo = [regex]::Match($t, '(?ms)^## [^\r\n]*\r?\n(.*?)(?=^## |\z)').Groups[1].Value
+    $utiles = @(($cuerpo -split "`r?`n") | Where-Object { $_.Trim() -ne '' })
+    Comprueba 'Que es tiene de 1 a 3 lineas' ($utiles.Count -ge 1 -and $utiles.Count -le 3) "$($utiles.Count)"
+    $ultima = [regex]::Match($t, '(?ms)^## De d[^\r\n]*\r?\n(.*)\z').Groups[1].Value
+    Comprueba 'De donde sale enlaza a prompts/que-funciona.md' ($ultima.Contains('prompts/que-funciona.md')) $ultima
+    Comprueba 'De donde sale enlaza a docs/contrato.md' ($ultima.Contains('docs/contrato.md')) $ultima
+  }
+
+  'RDM-02 cada -Parametro de los ejemplos existe en el param de su script; uno inventado hace fallar la prueba' = {
+    $malos = @(Get-ParametrosInventados (Lee-Kit 'README.md') $raiz)
+    Igual 'ningun parametro inventado en el README' '' ($malos -join ', ')
+    $ejemplo = "``````powershell`npowershell -ExecutionPolicy Bypass -File .\arreglar.ps1 -Test CalculadoraTest -Inventado 3`n``````"
+    $mal = @(Get-ParametrosInventados $ejemplo $raiz)
+    Igual 'un parametro inventado se marca' 'arreglar.ps1: -Inventado' ($mal -join ', ')
+    $bueno = @(Get-ParametrosInventados "Lanza ``.\arreglar.ps1 -Test X -TopeCreditos 5 -Repo ""C:\a -b""``." $raiz)
+    Igual 'uno bueno no se marca (y lo de dentro de comillas no cuenta)' '' ($bueno -join ', ')
+    $falta = @(Get-ParametrosInventados "``.\no-existe.ps1 -Algo 1``" $raiz)
+    Igual 'un script que no existe se marca' 'no-existe.ps1: no existe' ($falta -join ', ')
+  }
+
+  'RDM-04 el README lleva lo que pide el encargo: instalar, las tres ordenes, el estado y la ayuda de la IA' = {
+    $t = Lee-Kit 'README.md'
+    $s = Sin-Acentos $t
+    foreach ($w in @('Get-ChildItem -Recurse | Unblock-File', 'powershell -ExecutionPolicy Bypass -File', 'config.ejemplo.psd1', 'config.local.psd1', 'TopePorLlamada', 'TopeCreditos', 'arreglar.ps1', 'antes-del-push.ps1', 'probar-en-vdi.ps1', 'git clone')) {
+      Comprueba ('el README lleva ' + $w) ($t.Contains($w))
+    }
+    Comprueba 'dice que se hizo con ayuda de una IA' ($s -match 'ayuda de (?:una )?ia|con ia|asistente de ia')
+    Comprueba 'dice que no esta probado en la VDI' ($s -match 'vdi')
+    Comprueba 'dice que lo medido fue con otro agente y no con Copilot' ($s -match 'todavia no con copilot|aun no con copilot|no con copilot')
+    Comprueba 'no lleva rutas personales' (-not [regex]::IsMatch($t, $patronRutaPersonal))
+    Comprueba 'no lleva ids de modelo' (-not [regex]::IsMatch($t, $patronModelo))
+  }
+
+  'RDM-05 config.ejemplo.psd1 explica TopePorLlamada y recomienda un valor' = {
+    $texto = Lee-Kit 'config.ejemplo.psd1'
+    $linea = @(($texto -split "`r?`n") | Where-Object { $_ -match '^\s*TopePorLlamada\s*=' })
+    Igual 'una linea con TopePorLlamada' 1 $linea.Count
+    $bloque = [regex]::Match($texto, '(?ms)((?:^[ \t]*#[^\r\n]*\r?\n)+)^[ \t]*TopePorLlamada[ \t]*=').Groups[1].Value
+    Comprueba 'lleva un comentario de 3 lineas o mas' (@($bloque -split "`r?`n" | Where-Object { $_ -match '#' }).Count -ge 3) $bloque
+    $m = [regex]::Match((Sin-Acentos $bloque), 'recomendado[: ]+(\d+)')
+    Comprueba 'recomienda un valor' $m.Success $bloque
+    if ($m.Success) { Comprueba 'el valor recomendado esta entre 1 y 10' ([int]$m.Groups[1].Value -ge 1 -and [int]$m.Groups[1].Value -le 10) $m.Groups[1].Value }
+    Comprueba 'explica el motivo: una llamada sin dato cuenta su tope entero' ((Sin-Acentos $bloque) -match 'sin dato')
+    $cfg = Get-ConfigKit -Ruta (Join-Ruta $raiz 'config.ejemplo.psd1')
+    Comprueba 'la plantilla se lee y deja TopePorLlamada como numero' (Test-Numero $cfg.TopePorLlamada)
+  }
+}
+
+Invoke-Banco $casos 'probar-guias.ps1'
