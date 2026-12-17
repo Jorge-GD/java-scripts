@@ -1110,6 +1110,48 @@ $casos = [ordered]@{
     }
   }
 
+  'SUR-07 Read-Surefire da los errors y failures de cada suite, tambien de las anidadas' = {
+    $esc = Nuevo-Escenario
+    $r = Join-Ruta $esc.Raiz 'repo-s'
+    $roja = '<?xml version="1.0" encoding="UTF-8"?>' + "`n" + '<testsuite name="p.Roja" tests="1" errors="1" failures="2"><testcase name="a" classname="p.Roja"/></testsuite>' + "`n"
+    $anidada = '<?xml version="1.0" encoding="UTF-8"?>' + "`n" + '<testsuites><testsuite name="p.Dentro" tests="1" errors="0" failures="3"><testcase name="b" classname="p.Dentro"/></testsuite></testsuites>' + "`n"
+    Escribe $r 'target/surefire-reports/TEST-p.Roja.xml' $roja
+    Escribe $r 'target/surefire-reports/TEST-p.Dentro.xml' $anidada
+    Escribe $r 'target/surefire-reports/TEST-p.A.xml' $informeVerde
+    $s = Read-Surefire -Repo $r
+    $suites = @($s.Suites | Sort-Object Clase)
+    Igual 'tres suites' 3 $suites.Count
+    Igual 'las clases' 'com.ejemplo.CalculadoraTest|p.Dentro|p.Roja' ((@($suites | ForEach-Object { $_.Clase })) -join '|')
+    $roj = @($suites | Where-Object { $_.Clase -eq 'p.Roja' })[0]
+    Igual 'errors de p.Roja' 1 $roj.Errores
+    Igual 'failures de p.Roja' 2 $roj.Fallos
+    $den = @($suites | Where-Object { $_.Clase -eq 'p.Dentro' })[0]
+    Igual 'failures de la suite anidada' 3 $den.Fallos
+    $verde = @($suites | Where-Object { $_.Clase -eq 'com.ejemplo.CalculadoraTest' })[0]
+    Igual 'una suite sin atributos: errors 0' 0 $verde.Errores
+    Igual 'una suite sin atributos: failures 0' 0 $verde.Fallos
+    Igual 'los casos verdes siguen sin fallos' 0 ($s.Fallos + $s.Errores)
+    [System.IO.File]::SetLastWriteTimeUtc((Join-Ruta $r 'target/surefire-reports/TEST-p.Roja.xml'), [DateTime]::UtcNow.AddHours(-2))
+    $recientes = Read-Surefire -Repo $r -Desde ([DateTime]::UtcNow.AddMinutes(-5))
+    Igual 'con -Desde, la suite de un informe viejo no esta' 0 @($recientes.Suites | Where-Object { $_.Clase -eq 'p.Roja' }).Count
+  }
+
+  'MVN-09 Get-ResultadoMaven da los informes ilegibles en Ilegibles' = {
+    $esc = Nuevo-Escenario
+    $r = Join-Ruta $esc.Raiz 'repo-il'
+    Escribe $r 'target/surefire-reports/TEST-p.A.xml' $informeVerde
+    [System.IO.File]::WriteAllBytes((Join-Ruta $r 'target/surefire-reports/TEST-p.B.xml'), (New-Object 'byte[]' 0))
+    $ej = [pscustomobject]@{ Codigo = 0; Texto = 'BUILD SUCCESS'; Agotado = $false; Inicio = [DateTime]::UtcNow.AddSeconds(-30) }
+    $res = Get-ResultadoMaven -Ejecucion $ej -Repo $r
+    Igual 'SIN_TESTS' 'SIN_TESTS' $res.Estado
+    Igual 'Ilegibles nombra el informe vacio' 'target/surefire-reports/TEST-p.B.xml' (@($res.Ilegibles) -join '|')
+    $r2 = Join-Ruta $esc.Raiz 'repo-il2'
+    [void][System.IO.Directory]::CreateDirectory($r2)
+    $res2 = Get-ResultadoMaven -Ejecucion $ej -Repo $r2
+    Igual 'sin informes: SIN_TESTS' 'SIN_TESTS' $res2.Estado
+    Igual 'sin informes: Ilegibles vacio' 0 @($res2.Ilegibles).Count
+  }
+
   'FIR-01 el mismo fallo con otra linea, otra ruta y otra hora da la misma firma' = {
     $esc = Nuevo-Escenario
     $r1 = Join-Ruta $esc.Raiz 'uno/repo'

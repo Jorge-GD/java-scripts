@@ -11,6 +11,7 @@
 #               Si algun .java de src lleva ERROR_COMPILA, da un error de compilacion.
 #   certificado, proxy, sin-red, no-esta, otro   fallos de build (salen con 1) con el texto de cada categoria.
 #   sin-tests   sale con 0 sin ejecutar ni escribir ningun test.
+#   informe-roto  sale con 0 y deja un informe de Surefire que no es XML (target/surefire-reports/TEST-com.ejemplo.Roto.xml).
 #   dormido     escribe una linea, apunta su PID y el de un hijo y duerme 40 s (lo hace dormido.ps1).
 #   toca-arbol  cambia un fichero de src y despues hace lo de 'juzga'.
 #   verify      como 'juzga' y, si pasa, deja ademas el jacoco.csv.
@@ -112,6 +113,13 @@ switch ($guion) {
   'no-esta' { '[ERROR] Failed to execute goal on project juguete: Could not resolve dependencies: Could not find artifact org.ejemplo:lib:jar:1.0 in central (https://repo.example.invalid/maven2)'; exit 1 }
   'otro' { '[ERROR] Failed to execute goal org.ejemplo:raro-plugin:1.0:hacer (default) on project juguete: algo inesperado'; exit 1 }
   'sin-tests' { '[INFO] No tests to run.'; '[INFO] BUILD SUCCESS'; exit 0 }
+  'informe-roto' {
+    $dir = Join-Path (Join-Path $aqui 'target') 'surefire-reports'
+    [void](New-Item -ItemType Directory -Path $dir -Force)
+    [System.IO.File]::WriteAllText((Join-Path $dir 'TEST-com.ejemplo.Roto.xml'), '<testsuite><testcase', $utf8)
+    '[INFO] BUILD SUCCESS'
+    exit 0
+  }
   'dormido' { '[INFO] Running com.ejemplo.CuelgaTest'; & (Join-Path $PSScriptRoot 'dormido.ps1'); exit 0 }
   default { "[ERROR] guion desconocido del falso: $guion"; exit 99 }
 }
