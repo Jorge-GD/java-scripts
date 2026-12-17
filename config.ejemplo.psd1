@@ -12,7 +12,10 @@
   # Obligatorio para lo que llama a Copilot. Entre 1 y 10000.
   TopeCreditos = 0
 
-  # Si vale 0, el tope de cada llamada es lo que queda del tope total.
+  # El tope de creditos de UNA llamada a Copilot. Si vale 0, el tope de cada llamada es lo que queda del tope total.
+  # Una llamada que se cuelga y no deja dato de gasto (sin dato) cuenta su tope entero, y con 0 eso es todo lo que queda.
+  # Con un valor, un cuelgue gasta como mucho eso, y el resto del tope sirve para otros intentos.
+  # Recomendado: 3 con un TopeCreditos de 10. Vale 0, o entre 1 y TopeCreditos.
   TopePorLlamada = 0
 
   # low, medium, high o xhigh. Vacio: no se pasa.

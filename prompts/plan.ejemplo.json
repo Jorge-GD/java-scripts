@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "args_tests": ["-B", "test"],
+  "tareas": [
+    {
+      "id": "T1",
+      "titulo": "Fijar con tests lo que hace la calculadora",
+      "prompt": "Escribe los tests de la clase Calculadora en src/test/java/ejemplo/CalculadoraTest.java. CAL-01: sumar con números positivos, con negativos y con cero. CAL-02: dividir, incluida la división por cero. Pon el ID en el nombre de cada caso. Cada ID lleva un caso normal, uno con 'negativo' en el nombre (una entrada que no vale) y uno con 'integracion' en el nombre (varias operaciones encadenadas). No cambies ninguna clase de src/main.",
+      "escribe": ["src/test/java/ejemplo/**"],
+      "ids": ["CAL-01", "CAL-02"],
+      "exige_casos": true,
+      "depende": []
+    },
+    {
+      "id": "T2",
+      "titulo": "Simplificar la calculadora sin cambiar lo que hace",
+      "prompt": "Quita de la clase Calculadora el código repetido y lo que sobra, sin cambiar lo que hace. Los tests de T1 son la red de seguridad: tienen que seguir en verde y no puedes tocarlos. Sin dependencias nuevas en el pom, sin interfaces de un solo uso.",
+      "escribe": ["src/main/java/ejemplo/**"],
+      "ids": ["CAL-01", "CAL-02"],
+      "exige_casos": true,
+      "depende": ["T1"]
+    }
+  ]
+}
