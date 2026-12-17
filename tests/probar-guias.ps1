@@ -263,7 +263,8 @@ $casos = [ordered]@{
         $conocido = ($permitidos -contains $n) -or (Existe-Kit $n) -or (Existe-Kit ('tests/' + $n)) -or (Existe-Kit ('lib/' + $n))
         Comprueba ($f.Name + ' nombra ' + $n + ', que no es un script del kit') $conocido
       }
-      Comprueba ($f.Name + ' no es un fichero con BOM') (-not $t.StartsWith([string][char]0xFEFF))
+      $octetos = [System.IO.File]::ReadAllBytes($f.FullName)
+      Comprueba ($f.Name + ' no es un fichero con BOM') (-not ($octetos.Length -ge 3 -and $octetos[0] -eq 0xEF -and $octetos[1] -eq 0xBB -and $octetos[2] -eq 0xBF))
     }
   }
 
