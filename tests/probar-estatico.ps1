@@ -368,6 +368,27 @@ $casos = [ordered]@{
     Comprueba 'lib/proceso.ps1 queda fuera de la regla 20' (@($r20.Hallazgos | Where-Object { $_.Regla -eq 20 }).Count -eq 0)
   }
 
+  'EST-09 las variantes de lo prohibido (cadenas con $(), alias, modulo delante, tipos cortos, ambitos, Join-Path) se marcan y las buenas pasan' = {
+    $malas = Join-Path $dirMuestras 'variantes-malas.ps1'
+    $a = Analiza-Fichero -Ruta $malas -Rel 'lib/muestra.ps1'
+    if (-not $esPs7 -and @($a.Errores).Count -gt 0) { return }
+    Igual 'variantes-malas.ps1 se lee sin errores de sintaxis' 0 @($a.Errores).Count
+    $lineas = [System.IO.File]::ReadAllLines($malas)
+    $marcadas = 0
+    for ($i = 0; $i -lt $lineas.Count; $i++) {
+      $m = [regex]::Match($lineas[$i], '# MALO (\d+)$')
+      if (-not $m.Success) { continue }
+      $marcadas++
+      $regla = [int]$m.Groups[1].Value
+      $hay = (@($a.Hallazgos | Where-Object { $_.Regla -eq $regla -and $_.Linea -eq ($i + 1) }).Count -gt 0)
+      Comprueba ('variantes-malas.ps1 linea ' + ($i + 1) + ' se marca con la regla ' + $regla) $hay ($lineas[$i] + ' :: reglas de esa linea: ' + (@($a.Hallazgos | Where-Object { $_.Linea -eq ($i + 1) } | ForEach-Object { $_.Regla }) -join ','))
+    }
+    Comprueba 'hay variantes marcadas' ($marcadas -ge 30) "$marcadas"
+    $b = Analiza-Fichero -Ruta (Join-Path $dirMuestras 'variantes-buenas.ps1') -Rel 'lib/muestra.ps1'
+    Igual 'variantes-buenas.ps1 se lee sin errores de sintaxis' 0 @($b.Errores).Count
+    Comprueba 'variantes-buenas.ps1 pasa limpio' (@($b.Hallazgos).Count -eq 0) (@($b.Hallazgos | ForEach-Object { 'regla ' + $_.Regla + ' linea ' + $_.Linea }) -join ', ')
+  }
+
   'EST-03 ningun .ps1 del kit incumple la tabla' = {
     foreach ($a in @(Get-AnalisisKit)) {
       foreach ($x in @($a.Hallazgos)) {

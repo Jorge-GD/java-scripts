@@ -175,6 +175,73 @@ $casos = [ordered]@{
     Comprueba 'ya no dice SIN MEDIR' ($r.Texto -notmatch 'SIN MEDIR') $r.Texto
     Comprueba 'cuenta 1 hallazgo' ($r.Texto -match 'HALLAZGOS: 1') $r.Texto
   }
+
+  'PRI-05 una ruta de usuario al final de la linea, de macOS, con barras de Windows, escapada o con la unidad en minuscula se encuentra' = {
+    $esc = Nuevo-Escenario
+    $copia = Nuevo-Juguete $esc 'copia'
+    $linux = '/ho' + 'me/' + 'persona'
+    $mac = '/Us' + 'ers/' + 'persona/proyecto'
+    $winBarras = 'C:/Us' + 'ers/' + 'persona/x'
+    $winEscapada = 'C:\\Us' + 'ers\\' + 'persona\\x'
+    $winMinuscula = 'd:\Us' + 'ers\' + 'persona'
+    $texto = @('uno', ('al final ' + $linux), ('mac ' + $mac), ('barras ' + $winBarras), ('json "' + $winEscapada + '"'), ('minuscula ' + $winMinuscula), 'siete') -join "`n"
+    Escribe $copia 'src/rutas.txt' ($texto + "`n")
+    $r = Lanzar $yo @('-Revisar', $copia) 120
+    Igual 'sale con 1' 1 $r.Codigo
+    Comprueba 'encuentra la ruta de Linux al final de la linea' ($r.Texto -match 'src/rutas\.txt:2:ruta de usuario') $r.Texto
+    Comprueba 'encuentra la ruta de macOS' ($r.Texto -match 'src/rutas\.txt:3:ruta de usuario') $r.Texto
+    Comprueba 'encuentra la ruta de Windows con barras' ($r.Texto -match 'src/rutas\.txt:4:ruta de usuario') $r.Texto
+    Comprueba 'encuentra la ruta de Windows escapada' ($r.Texto -match 'src/rutas\.txt:5:ruta de usuario') $r.Texto
+    Comprueba 'encuentra la ruta de Windows con la unidad en minuscula' ($r.Texto -match 'src/rutas\.txt:6:ruta de usuario') $r.Texto
+    Comprueba 'no escribe el nombre de usuario' ($r.Texto -notmatch 'persona') $r.Texto
+  }
+
+  'PRI-06 solo git@github.com queda exento; otro usuario git@ de un servidor propio es un correo' = {
+    $esc = Nuevo-Escenario
+    $copia = Nuevo-Juguete $esc 'copia'
+    $texto = @('git@github.com:dueno/proyecto.git', ('git@' + 'git.empresa-ficticia.com:equipo/proyecto.git')) -join "`n"
+    Escribe $copia 'src/remotos.txt' ($texto + "`n")
+    $r = Lanzar $yo @('-Revisar', $copia) 120
+    Igual 'sale con 1' 1 $r.Codigo
+    Comprueba 'no marca git@github.com' ($r.Texto -notmatch 'remotos\.txt:1:') $r.Texto
+    Comprueba 'marca el servidor propio' ($r.Texto -match 'src/remotos\.txt:2:correo') $r.Texto
+  }
+
+  'PRI-07 un fichero UTF-16 con BOM se lee: un correo y un patron propio dentro se encuentran' = {
+    $esc = Nuevo-Escenario
+    $copia = Nuevo-Juguete $esc 'copia'
+    Escribe $copia '.git/info/privado-patrones.txt' "zq9xk[a-z]+w`n"
+    $correo = 'alguien' + '@' + 'empresa-ficticia.com'
+    $texto = "uno`r`ncontacto " + $correo + "`r`nel secreto es Zq9XkabcW`r`n"
+    foreach ($par in @(@('utf16le.txt', [System.Text.Encoding]::Unicode), @('utf16be.txt', [System.Text.Encoding]::BigEndianUnicode))) {
+      $bytes = @($par[1].GetPreamble()) + @($par[1].GetBytes($texto))
+      [System.IO.File]::WriteAllBytes((Join-Ruta $copia ('src/' + $par[0])), [byte[]]$bytes)
+    }
+    $r = Lanzar $yo @('-Revisar', $copia) 120
+    Igual 'sale con 1' 1 $r.Codigo
+    foreach ($nombre in @('utf16le.txt', 'utf16be.txt')) {
+      Comprueba ('encuentra el correo en ' + $nombre) ($r.Texto -match ('src/' + [regex]::Escape($nombre) + ':2:correo')) $r.Texto
+      Comprueba ('encuentra el patron propio en ' + $nombre) ($r.Texto -match ('src/' + [regex]::Escape($nombre) + ':3:patron #1')) $r.Texto
+    }
+    Comprueba 'no escribe el texto encontrado' ($r.Texto -notmatch 'empresa-ficticia' -and $r.Texto -notmatch 'Zq9Xk') $r.Texto
+  }
+
+  'PRI-08 un patron propio o un correo en el NOMBRE de un fichero se encuentra, con el nombre enmascarado' = {
+    $esc = Nuevo-Escenario
+    $copia = Nuevo-Juguete $esc 'copia'
+    Escribe $copia '.git/info/privado-patrones.txt' "zq9xk[a-z]+w`n"
+    Escribe $copia 'src/zq9xkabcw-notas.txt' "contenido limpio`n"
+    $correo = 'alguien' + '@' + 'empresa-ficticia.com'
+    Escribe $copia ('docs/' + $correo + '.txt') "contenido limpio`n"
+    Escribe $copia 'src/limpio.txt' "contenido limpio`n"
+    $r = Lanzar $yo @('-Revisar', $copia) 120
+    Igual 'sale con 1' 1 $r.Codigo
+    Comprueba 'marca el nombre con el patron propio' ($r.Texto -match 'src/\*-notas\.txt:0:.*patron #1') $r.Texto
+    Comprueba 'marca el correo del nombre' ($r.Texto -match 'docs/\*[^:]*:0:.*correo') $r.Texto
+    Comprueba 'no marca el fichero limpio' ($r.Texto -notmatch 'limpio\.txt') $r.Texto
+    Comprueba 'no escribe el nombre privado' ($r.Texto -notmatch 'Zq9Xk|zq9xk' -and $r.Texto -notmatch 'empresa-ficticia') $r.Texto
+    Comprueba 'cuenta 2 hallazgos' ($r.Texto -match 'HALLAZGOS: 2') $r.Texto
+  }
 }
 
 Invoke-Banco $casos
