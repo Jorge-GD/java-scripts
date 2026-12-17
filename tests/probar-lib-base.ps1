@@ -33,6 +33,30 @@ function Nuevo-Falso($Esc, [string]$Nombre, [string[]]$Lineas) {
   return $ruta
 }
 
+# Una carpeta que git no toma por repo: su .git es un fichero que apunta a un gitdir que no existe. Git no sigue buscando hacia arriba.
+function Nuevo-SinRepo($Esc, [string]$Nombre = 'sin-repo') {
+  $d = Join-Ruta $Esc.Raiz $Nombre
+  [void](New-Item -ItemType Directory -Path $d -Force)
+  Escribe $d '.git' ('gitdir: ' + (Join-Ruta $Esc.Raiz 'no-hay-gitdir').Replace('\', '/') + "`n")
+  return $d
+}
+
+# Pone los permisos de un fichero o de una carpeta con chmod (solo fuera de Windows).
+function Pon-Permisos([string]$Modo, [string]$Ruta) { [void](Invoke-Proceso -Exe 'chmod' -Argumentos @($Modo, $Ruta) -Dir '' -Segundos 30) }
+
+# Pone y quita variables de entorno de un bloque: guarda las que se tocan y las deja como estaban.
+function Con-Entorno([hashtable]$Valores, [scriptblock]$Bloque) {
+  $antes = @{}
+  foreach ($k in $Valores.Keys) { $antes[$k] = [System.Environment]::GetEnvironmentVariable($k) }
+  try {
+    foreach ($k in $Valores.Keys) { [System.Environment]::SetEnvironmentVariable($k, $Valores[$k]) }
+    & $Bloque
+  }
+  finally {
+    foreach ($k in $Valores.Keys) { [System.Environment]::SetEnvironmentVariable($k, $antes[$k]) }
+  }
+}
+
 function Get-Lineas([string]$Texto) { return @(($Texto -split "`r?`n") | Where-Object { $_ -ne '' }) }
 
 function Get-Sha256([string]$Ruta) { return (Get-FileHash -LiteralPath $Ruta -Algorithm SHA256).Hash.ToLowerInvariant() }
@@ -236,6 +260,32 @@ $casos = [ordered]@{
     Comprueba 'otro repo, otra carpeta' ((Get-DirRepoTrabajo -Repo (Nuevo-Juguete $esc 'repo2')) -ne $r)
   }
 
+  'CFG-08 un tope con digitos que no son ASCII da 2, no 9' = {
+    $esc = Nuevo-Escenario
+    $arabes = ([string][char]0x663 + [char]0x663)
+    $mezcla = ([string][char]0x661 + [char]0x660)
+    $ancho = ([string][char]0xFF11 + [char]0xFF12)
+    foreach ($v in @($arabes, $mezcla, $ancho, ('1' + [char]0x662))) {
+      Igual ('el tope con digitos raros ' + (($v.ToCharArray() | ForEach-Object { '{0:X4}' -f [int]$_ }) -join ' ') + ' da 2') 2 (Codigo-De { Resolve-Tope -Valor $v -Config @{ TopeCreditos = 5 } })
+    }
+    Igual 'un tope ASCII sigue valiendo' 25 (Resolve-Tope -Valor '25' -Config @{ TopeCreditos = 5 })
+    Igual 'y uno tipado' 7 (Resolve-Tope -Valor 7 -Config @{ TopeCreditos = 5 })
+  }
+
+  'CFG-09 JSKIT_CONFIG que no existe o que es una carpeta da 2 y nombra la variable' = {
+    $esc = Nuevo-Escenario
+    $falta = Join-Ruta $esc.Raiz 'no-existe.psd1'
+    $env:JSKIT_CONFIG = $falta
+    $e = Captura { Get-ConfigKit }
+    Igual 'un fichero que no existe da 2' 2 (Get-CodigoKit $e)
+    Comprueba 'el mensaje nombra JSKIT_CONFIG y la ruta' ($null -ne $e -and $e.Exception.Message -match 'JSKIT_CONFIG' -and $e.Exception.Message.Contains($falta)) "$($e.Exception.Message)"
+    $env:JSKIT_CONFIG = $esc.Raiz
+    Igual 'una carpeta da 2' 2 (Codigo-De { Get-ConfigKit })
+    $env:JSKIT_CONFIG = $esc.Config
+    Igual 'un fichero que existe vale' 'sin-error' (Codigo-De { Get-ConfigKit })
+    Igual 'un -Ruta explicito que no existe sigue dando los valores por defecto' 'sin-error' (Codigo-De { Get-ConfigKit -Ruta $falta })
+  }
+
   'PRO-01 un falso devuelve su codigo, su salida y sus errores por separado' = {
     $esc = Nuevo-Escenario
     $eco = Nuevo-Falso $esc 'eco' @(
@@ -322,6 +372,59 @@ $casos = [ordered]@{
     Comprueba 'tarda poco' ($r.Segundos -lt 20) "$($r.Segundos)"
   }
 
+  'PRO-06 un programa que acaba y deja un hijo con la tuberia: la salida del padre no se pierde' = {
+    $esc = Nuevo-Escenario
+    $pidHijo = Join-Ruta $esc.Estado 'hijo.pid'
+    $falso = Nuevo-Falso $esc 'deja-hijo' @(
+      '[Console]::Out.WriteLine(''HOLA DEL PADRE'')',
+      ('$h = Start-Process -FilePath ' + (ConvertTo-Psd1Valor (Get-PowerShellExe)) + ' -ArgumentList @(''-NoProfile'', ''-Command'', ''Start-Sleep -Seconds 30'') -NoNewWindow -PassThru'),
+      ('[System.IO.File]::WriteAllText(' + (ConvertTo-Psd1Valor $pidHijo) + ', [string]$h.Id)'),
+      'exit 0')
+    $r = Invoke-Proceso -Exe $falso -Argumentos @() -Dir '' -Segundos 60
+    Igual 'sale con 0' 0 $r.Codigo
+    Comprueba 'no se agota' (-not $r.Agotado)
+    Comprueba 'la salida del padre no se pierde' ($r.Salida -match 'HOLA DEL PADRE') ('Salida=[' + $r.Salida + ']')
+    Comprueba 'tarda menos de 5 s aunque el hijo duerma 30' ($r.Segundos -lt 5) "$($r.Segundos)"
+    if (Test-Path -LiteralPath $pidHijo) {
+      $hijo = [int][System.IO.File]::ReadAllText($pidHijo).Trim()
+      $vivos = @(Espera-Muertos @($hijo) 5)
+      if (-not (Test-EsWindows)) { Igual 'el hijo que tenia la tuberia ya no vive' 0 $vivos.Count }
+      if ($vivos.Count -gt 0) { Stop-Process -Id $hijo -Force -ErrorAction SilentlyContinue }
+    }
+    else { Comprueba 'el falso apunto el PID de su hijo' $false $pidHijo }
+  }
+
+  'PRO-07 un programa sin permiso de ejecucion da 3 y un mensaje sin texto de .NET' = {
+    $esc = Nuevo-Escenario
+    $f = Join-Ruta $esc.Raiz 'sin-permiso.sh'
+    Write-TextoUtf8 -Ruta $f -Texto "#!/bin/sh`nexit 0`n"
+    $e = Captura { Invoke-Proceso -Exe $f -Argumentos @('x') -Dir '' -Segundos 10 }
+    Igual 'da 3' 3 (Get-CodigoKit $e)
+    Comprueba 'nombra el programa' ($null -ne $e -and $e.Exception.Message -match 'sin-permiso\.sh') "$($e.Exception.Message)"
+    Comprueba 'sin Exception ni Win32 en el mensaje' ($null -ne $e -and $e.Exception.Message -notmatch 'Exception|Win32') "$($e.Exception.Message)"
+  }
+
+  'PRO-08 -QuitarEntorno quita del hijo las variables con ese nombre o ese comodin' = {
+    $esc = Nuevo-Escenario
+    $falso = Nuevo-Falso $esc 'entorno' @('[Console]::Out.WriteLine(''a='' + $env:KIT_PRUEBA_A + '';b='' + $env:KIT_PRUEBA_B2 + '';c='' + $env:OTRA_PRUEBA)')
+    Con-Entorno @{ KIT_PRUEBA_A = '1'; KIT_PRUEBA_B2 = '2'; OTRA_PRUEBA = '3' } {
+      $sin = Invoke-Proceso -Exe $falso -Argumentos @() -Dir '' -Segundos 30
+      Igual 'sin -QuitarEntorno pasan todas' 'a=1;b=2;c=3' $sin.Salida.Trim()
+      $con = Invoke-Proceso -Exe $falso -Argumentos @() -Dir '' -Segundos 30 -QuitarEntorno @('KIT_PRUEBA_A', 'KIT_PRUEBA_B*')
+      Igual 'con -QuitarEntorno se van el nombre y el comodin' 'a=;b=;c=3' $con.Salida.Trim()
+      Igual 'y el proceso de la prueba conserva las suyas' '1' $env:KIT_PRUEBA_A
+    }
+  }
+
+  'PRO-09 dormido.ps1 apunta su llamada en FALSO_REGISTRO como los demas falsos' = {
+    $esc = Nuevo-Escenario
+    $r = Invoke-Proceso -Exe $falsoDormido -Argumentos @('x', 'y') -Dir '' -Segundos 2
+    [void](Espera-Muertos @(Get-PidsFalso $esc) 10)
+    $llamadas = @(Lee-Registro $esc 'dormido')
+    Igual 'una llamada apuntada' 1 $llamadas.Count
+    if ($llamadas.Count -eq 1) { Igual 'con sus argumentos' 'x y' (@($llamadas[0].argumentos) -join ' ') }
+  }
+
   'GIT-01 las lecturas de la lista blanca funcionan en un repo de juguete' = {
     $esc = Nuevo-Escenario
     $repo = Nuevo-Juguete $esc
@@ -348,10 +451,8 @@ $casos = [ordered]@{
     Igual 'ficheros sucios: 2' 2 $sucios.Count
     Comprueba 'incluye el sin seguimiento con espacios' (@($sucios | Where-Object { $_.Ruta -eq 'nuevo con espacio.txt' }).Count -eq 1) (($sucios | ForEach-Object { $_.Ruta }) -join ',')
     Comprueba 'incluye el modificado' (@($sucios | Where-Object { $_.Ruta -eq 'src/main/java/com/ejemplo/Calculadora.java' }).Count -eq 1)
-    # La carpeta del escenario cuelga del kit, que es un repo: el techo de git corta la busqueda hacia arriba.
-    $env:GIT_CEILING_DIRECTORIES = [System.IO.Path]::GetDirectoryName($esc.Raiz)
-    try { $e = Captura { Get-RaizRepo -Repo $esc.Raiz } }
-    finally { $env:GIT_CEILING_DIRECTORIES = $null }
+    # La carpeta del escenario cuelga del kit, que es un repo: la carpeta sin git lleva un .git que no apunta a nada.
+    $e = Captura { Get-RaizRepo -Repo (Nuevo-SinRepo $esc) }
     Igual 'una carpeta sin git da 3' 3 (Get-CodigoKit $e)
     Igual 'sin remoto, Get-RemotoGh da vacio' '' (Get-RemotoGh -Repo $repo)
     $config = Lee $repo '.git/config'
@@ -476,6 +577,88 @@ $casos = [ordered]@{
     Comprueba 'y no crea el worktree' (-not (Test-Path -LiteralPath (Join-Path $esc.Trabajo 'wt-c')))
   }
 
+  'GIT-06 las variables GIT_* del entorno no desvian a git: se lee el repo que se pide' = {
+    $esc = Nuevo-Escenario
+    $repo = Nuevo-Juguete $esc 'repo'
+    $otro = Nuevo-Juguete $esc 'otro'
+    [void](Git-J $esc $otro @('branch', 'solo-en-otro'))
+    $esperado = Get-EstadoRefs -Repo $repo
+    $hostil = @{
+      GIT_DIR = (Join-Ruta $otro '.git'); GIT_WORK_TREE = $otro; GIT_INDEX_FILE = (Join-Ruta $otro '.git/index')
+      GIT_OBJECT_DIRECTORY = (Join-Ruta $otro '.git/objects'); GIT_COMMON_DIR = (Join-Ruta $otro '.git'); GIT_NAMESPACE = 'ns'; GIT_PREFIX = 'src/'
+    }
+    $real = Con-Entorno $hostil { Get-EstadoRefs -Repo $repo }
+    Igual 'Get-EstadoRefs lee el repo pedido y no el de GIT_DIR' (@($esperado.Refs) -join '|') (@($real.Refs) -join '|')
+    $rama = Con-Entorno $hostil { (Invoke-Git -Repo $repo -Argumentos @('branch', '--show-current')).Salida.Trim() }
+    Igual 'Invoke-Git tambien' 'main' $rama
+    $raiz = Con-Entorno @{ GIT_CEILING_DIRECTORIES = $repo } { Get-RaizRepo -Repo (Join-Ruta $repo 'src/main') }
+    Igual 'GIT_CEILING_DIRECTORIES no corta la busqueda del repo' (Resolve-Path -LiteralPath $repo).Path (Resolve-Path -LiteralPath $raiz).Path
+  }
+
+  'GIT-07 Compare-EstadoRefs distingue mayusculas y minusculas en el nombre de un ref' = {
+    $a = [pscustomobject]@{ Head = 'h1'; HeadSimbolico = 'refs/heads/main'; Refs = @("refs/heads/Rama`taaa", "refs/heads/rama`tbbb"); Indice = '' }
+    $d = [pscustomobject]@{ Head = 'h1'; HeadSimbolico = 'refs/heads/main'; Refs = @("refs/heads/Rama`tccc", "refs/heads/rama`tbbb"); Indice = '' }
+    $c = Compare-EstadoRefs -Antes $a -Despues $d
+    Igual 'solo se movio Rama' 'refs/heads/Rama' (@($c.RefsMovidas) -join ',')
+    $d2 = [pscustomobject]@{ Head = 'h1'; HeadSimbolico = 'refs/heads/main'; Refs = @("refs/heads/Rama`taaa"); Indice = '' }
+    $c2 = Compare-EstadoRefs -Antes $a -Despues $d2
+    Igual 'se fue rama y no Rama' 'refs/heads/rama' (@($c2.RefsMovidas) -join ',')
+  }
+
+  'GIT-08 la foto del indice ve el contenido y no solo los nombres' = {
+    $esc = Nuevo-Escenario
+    $repo = Nuevo-Juguete $esc
+    Escribe $repo 'y.txt' 'uno'
+    [void](Git-J $esc $repo @('add', '--', 'y.txt'))
+    $a = Get-EstadoRefs -Repo $repo
+    Escribe $repo 'y.txt' 'dos'
+    [void](Git-J $esc $repo @('add', '--', 'y.txt'))
+    $b = Get-EstadoRefs -Repo $repo
+    Comprueba 'cambiar el contenido de un fichero ya preparado cambia el indice' (Compare-EstadoRefs -Antes $a -Despues $b).IndiceCambiado
+    [void](Git-J $esc $repo @('add', '--', 'y.txt'))
+    Comprueba 'preparar lo mismo otra vez no lo cambia' (-not (Compare-EstadoRefs -Antes $b -Despues (Get-EstadoRefs -Repo $repo)).IndiceCambiado)
+  }
+
+  'GIT-09 Get-EstadoRefs fuera de un repo da 3 y no una foto vacia' = {
+    $esc = Nuevo-Escenario
+    $sin = Nuevo-SinRepo $esc
+    Igual 'da 3' 3 (Codigo-De { Get-EstadoRefs -Repo $sin })
+  }
+
+  'GIT-10 quitar un worktree suelto no borra el registro de otro worktree del usuario' = {
+    $esc = Nuevo-Escenario
+    $repo = Nuevo-Juguete $esc
+    $admin = Join-Ruta (Get-GitComun -Repo $repo) 'worktrees'
+    $delUsuario = Join-Path $esc.Trabajo 'wt-usuario'
+    New-WorktreeSuelto -Repo $repo -Commit 'HEAD' -Dir $delUsuario
+    Remove-Item -LiteralPath $delUsuario -Recurse -Force
+    $wt = Join-Path $esc.Trabajo 'wt-kit'
+    New-WorktreeSuelto -Repo $repo -Commit 'HEAD' -Dir $wt
+    Igual 'antes hay 2 registros' 2 @(Get-ChildItem -LiteralPath $admin -Directory).Count
+    Remove-WorktreeSuelto -Repo $repo -Dir $wt
+    $quedan = @(Get-ChildItem -LiteralPath $admin -Directory)
+    Igual 'queda un registro' 1 $quedan.Count
+    if ($quedan.Count -eq 1) { Comprueba 'y es el del usuario' ((Lee $quedan[0].FullName 'gitdir') -match 'wt-usuario') (Lee $quedan[0].FullName 'gitdir') }
+    $wt2 = Join-Path $esc.Trabajo 'wt-kit2'
+    New-WorktreeSuelto -Repo $repo -Commit 'HEAD' -Dir $wt2
+    Remove-Item -LiteralPath $wt2 -Recurse -Force
+    Remove-WorktreeSuelto -Repo $repo -Dir $wt2
+    Igual 'con su carpeta ya borrada, quita su registro y deja el del usuario' 1 @(Get-ChildItem -LiteralPath $admin -Directory).Count
+  }
+
+  'GIT-11 un -Dir que sale de la carpeta de trabajo por un enlace simbolico da 9' = {
+    $esc = Nuevo-Escenario
+    $repo = Nuevo-Juguete $esc
+    $real = Join-Path $esc.Raiz 'fuera-real'
+    [void](New-Item -ItemType Directory -Path $real -Force)
+    Escribe $real 'dato/precioso.txt' 'no me borres'
+    Nuevo-Enlace (Join-Path $esc.Trabajo 'enlace') $real
+    Igual 'New-WorktreeSuelto por el enlace da 9' 9 (Codigo-De { New-WorktreeSuelto -Repo $repo -Commit 'HEAD' -Dir (Join-Path (Join-Path $esc.Trabajo 'enlace') 'wt') })
+    Comprueba 'y no crea nada fuera' (-not (Test-Path -LiteralPath (Join-Path $real 'wt')))
+    Igual 'Remove-WorktreeSuelto por el enlace da 9' 9 (Codigo-De { Remove-WorktreeSuelto -Repo $repo -Dir (Join-Path (Join-Path $esc.Trabajo 'enlace') 'dato') })
+    Comprueba 'y no borra nada fuera' (Test-Path -LiteralPath (Join-Ruta $real 'dato/precioso.txt'))
+  }
+
   'ARB-01 el mismo contenido da la misma huella antes y despues de un commit' = {
     $esc = Nuevo-Escenario
     $repo = Nuevo-Juguete $esc
@@ -545,6 +728,32 @@ $casos = [ordered]@{
     Remove-Item -LiteralPath (Join-Ruta $repo $nombres[0])
     $m2 = Get-ManifiestoArbol -Repo $repo
     Comprueba 'un fichero con seguimiento ya borrado se salta' (-not $m2.ContainsKey($nombres[0]))
+  }
+
+  'ARB-05 un enlace simbolico roto o a una carpeta se salta en el manifiesto' = {
+    $esc = Nuevo-Escenario
+    $repo = Nuevo-Juguete $esc
+    Nuevo-Enlace (Join-Ruta $repo 'enlace-roto') (Join-Ruta $repo 'no-hay-nada')
+    Nuevo-Enlace (Join-Ruta $repo 'enlace-carpeta') (Join-Ruta $repo 'src')
+    $c = Codigo-De { [void](Get-ManifiestoArbol -Repo $repo) }
+    Igual 'el manifiesto no da error' 'sin-error' $c
+    if ($c -ne 'sin-error') { return }
+    $m = Get-ManifiestoArbol -Repo $repo
+    Comprueba 'el enlace roto se salta' (-not $m.ContainsKey('enlace-roto'))
+    Comprueba 'el enlace a una carpeta se salta' (-not $m.ContainsKey('enlace-carpeta'))
+    Comprueba 'lo demas sigue' ($m.ContainsKey('pom.xml') -and $m.ContainsKey('src/main/java/com/ejemplo/Calculadora.java'))
+  }
+
+  'ARB-06 un fichero sin permiso de lectura da 3 y nombra el fichero, no 9' = {
+    Omitir-SiLeeTodo
+    $esc = Nuevo-Escenario
+    $repo = Nuevo-Juguete $esc
+    Escribe $repo 'cerrado.txt' 'x'
+    Pon-Permisos '000' (Join-Ruta $repo 'cerrado.txt')
+    try { $e = Captura { Get-ManifiestoArbol -Repo $repo } }
+    finally { Pon-Permisos '644' (Join-Ruta $repo 'cerrado.txt') }
+    Igual 'da 3' 3 (Get-CodigoKit $e)
+    Comprueba 'el mensaje nombra el fichero' ($null -ne $e -and $e.Exception.Message -match 'cerrado\.txt') "$($e.Exception.Message)"
   }
 
   'MVN-01 una tabla de 10 casos con el falso de mvn' = {
@@ -649,6 +858,51 @@ $casos = [ordered]@{
     Igual 'MvnExe manda sobre todo' 'mi-maven' (Get-Mvn -Repo $repo)
   }
 
+  'MVN-06 la categoria proxy solo sale de un 407 de proxy' = {
+    foreach ($t in @('Tests run: 407, Failures: 0, Errors: 0', 'Time elapsed: 407 ms', 'Downloaded 407 kB in 2 s', 'class Lote407 failed')) {
+      Igual ("'$t' no es proxy") 'otro' (Get-CategoriaMaven $t)
+    }
+    foreach ($t in @('Return code is: 407, ReasonPhrase: Proxy Authentication Required.', 'status code: 407, reason phrase: x', 'Proxy Authentication Required')) {
+      Igual ("'$t' es proxy") 'proxy' (Get-CategoriaMaven $t)
+    }
+  }
+
+  'MVN-07 NO_COMPILA solo sale de las lineas de Maven de error de compilacion' = {
+    $esc = Nuevo-Escenario
+    $r = Join-Ruta $esc.Raiz 'repo-m'
+    Escribe $r 'target/surefire-reports/TEST-p.A.xml' (Get-XmlSurefire 'p.A' @(@{ n = 'roto'; e = 'falla'; m = 'compilation failure en el mensaje'; t = 'x' }))
+    $inicio = [DateTime]::UtcNow.AddSeconds(-30)
+    foreach ($t in @("[ERROR] Failures:`n[ERROR]   A.roto:3 compilation failure en el mensaje", "[ERROR] Failures:`n[ERROR]   A.roto:3 COMPILATION ERROR en el mensaje", "Fallo el test: Compilation failure`n[INFO] BUILD FAILURE")) {
+      $res = Get-ResultadoMaven -Ejecucion ([pscustomobject]@{ Codigo = 1; Texto = $t; Agotado = $false; Inicio = $inicio }) -Repo $r
+      Igual ('un test rojo con ese texto es FALLA: ' + ($t -replace "`n", ' / ')) 'FALLA' $res.Estado
+    }
+    $reales = @(
+      "[ERROR] COMPILATION ERROR : `n[ERROR] /x/A.java:[3,5] cannot find symbol",
+      "[ERROR] Failed to execute goal org.apache.maven.plugins:maven-compiler-plugin:3.11.0:compile (default-compile) on project x: Compilation failure",
+      "[ERROR] /x/src/A.java:[3,5] cannot find symbol")
+    foreach ($t in $reales) {
+      $res = Get-ResultadoMaven -Ejecucion ([pscustomobject]@{ Codigo = 1; Texto = $t; Agotado = $false; Inicio = $inicio }) -Repo $r
+      Igual ('un error de compilacion de Maven es NO_COMPILA: ' + ($t -replace "`n", ' / ')) 'NO_COMPILA' $res.Estado
+    }
+  }
+
+  'MVN-08 un informe de Surefire ilegible o vacio impide el veredicto PASA' = {
+    $esc = Nuevo-Escenario
+    $r = Join-Ruta $esc.Raiz 'repo-i'
+    Escribe $r 'target/surefire-reports/TEST-p.A.xml' $informeVerde
+    [System.IO.File]::WriteAllBytes((Join-Ruta $r 'target/surefire-reports/TEST-p.B.xml'), (New-Object 'byte[]' 0))
+    $ej = [pscustomobject]@{ Codigo = 0; Texto = 'BUILD SUCCESS'; Agotado = $false; Inicio = [DateTime]::UtcNow.AddSeconds(-30) }
+    $res = Get-ResultadoMaven -Ejecucion $ej -Repo $r
+    Comprueba 'con un informe vacio no hay PASA' ($res.Estado -ne 'PASA') $res.Estado
+    Comprueba 'el informe vacio se nombra en el resumen' ($res.Resumen -match 'TEST-p\.B\.xml') $res.Resumen
+    $r2 = Join-Ruta $esc.Raiz 'repo-i2'
+    Escribe $r2 'target/surefire-reports/TEST-p.A.xml' $informeVerde
+    $res2 = Get-ResultadoMaven -Ejecucion $ej -Repo $r2
+    Igual 'y con todos los informes legibles, PASA' 'PASA' $res2.Estado
+    Escribe $r2 'target/surefire-reports/TEST-p.C.xml' '<testsuite><testcase'
+    Comprueba 'un XML roto tampoco da PASA' ((Get-ResultadoMaven -Ejecucion $ej -Repo $r2).Estado -ne 'PASA')
+  }
+
   'SUR-01 cuenta pasa, falla, error y saltado, con mensaje y traza' = {
     $esc = Nuevo-Escenario
     $repo = Nuevo-Juguete $esc
@@ -730,6 +984,36 @@ $casos = [ordered]@{
     Comprueba 'salta node_modules, .git y la carpeta de trabajo' (@($r.Casos | Where-Object { $_.Clase -like 'no.*' }).Count -eq 0)
   }
 
+  'SUR-05 los recorridos no siguen enlaces simbolicos a carpetas' = {
+    $esc = Nuevo-Escenario
+    $r = Join-Ruta $esc.Raiz 'repo-s'
+    Escribe $r 'target/surefire-reports/TEST-a.xml' (Get-XmlSurefire 'p.A' @(@{ n = 't'; e = 'pasa' }))
+    Nuevo-Enlace (Join-Ruta $r 'lazo') $r
+    $i = Read-Surefire -Repo $r
+    Igual 'el informe se cuenta una sola vez' 1 $i.Total
+  }
+
+  'SUR-06 una carpeta que no se puede listar va a Ilegibles y no da 9' = {
+    Omitir-SiLeeTodo
+    $esc = Nuevo-Escenario
+    $r = Join-Ruta $esc.Raiz 'repo-c'
+    Escribe $r 'target/surefire-reports/TEST-a.xml' (Get-XmlSurefire 'p.A' @(@{ n = 't'; e = 'pasa' }))
+    $cerrada = Join-Ruta $r 'cerrada'
+    [void](New-Item -ItemType Directory -Path $cerrada -Force)
+    Pon-Permisos '000' $cerrada
+    try {
+      $c = Codigo-De { [void](Read-Surefire -Repo $r) }
+      $i = $null
+      if ($c -eq 'sin-error') { $i = Read-Surefire -Repo $r }
+    }
+    finally { Pon-Permisos '755' $cerrada }
+    Igual 'no da error' 'sin-error' $c
+    if ($null -ne $i) {
+      Igual 'el informe bueno se lee' 1 $i.Total
+      Comprueba 'la carpeta cerrada va a Ilegibles' (@($i.Ilegibles | Where-Object { $_ -match 'cerrada' }).Count -eq 1) (@($i.Ilegibles) -join ' | ')
+    }
+  }
+
   'FIR-01 el mismo fallo con otra linea, otra ruta y otra hora da la misma firma' = {
     $esc = Nuevo-Escenario
     $r1 = Join-Ruta $esc.Raiz 'uno/repo'
@@ -760,6 +1044,13 @@ $casos = [ordered]@{
     Comprueba 'otra clase en la traza' ($f0 -ne (Get-FirmaFallo -Lineas @($base[0], 'at pa.OtraTest.prueba(OtraTest.java:12)') -Repo $r))
     Comprueba 'otra linea de mas' ($f0 -ne (Get-FirmaFallo -Lineas ($base + 'at pa.Mas.x(Mas.java:1)') -Repo $r))
     Comprueba 'otro simbolo de compilacion' ((Get-FirmaFallo -Lineas @('[ERROR] A.java:[1,2] cannot find symbol', '[ERROR]   symbol:   method a()') -Repo $r) -ne (Get-FirmaFallo -Lineas @('[ERROR] A.java:[1,2] cannot find symbol', '[ERROR]   symbol:   method b()') -Repo $r))
+  }
+
+  'FIR-03 la letra de unidad de Windows no cambia la firma: c:\ y C:\ dan lo mismo' = {
+    Igual 'raiz con c: y linea con C:' '<repo>\src\A.java:[3,5]' (ConvertTo-LineaSinRaiz -Linea 'C:\work\repo\src\A.java:[3,5]' -Raiz 'c:\work\repo')
+    Igual 'raiz con C: y linea con c: y /' '<repo>/src/A.java' (ConvertTo-LineaSinRaiz -Linea 'c:/work/repo/src/A.java' -Raiz 'C:\work\repo')
+    Igual 'una raiz de Linux sigue distinguiendo mayusculas' '/Work/repo/src/A.java' (ConvertTo-LineaSinRaiz -Linea '/Work/repo/src/A.java' -Raiz '/work/repo')
+    Igual 'y la quita cuando coincide' '<repo>/src/A.java' (ConvertTo-LineaSinRaiz -Linea '/work/repo/src/A.java' -Raiz '/work/repo')
   }
 
   'LCL-01 las lineas clave de FALLA y NO_COMPILA: relativas, filtradas y como mucho 40' = {
@@ -871,6 +1162,51 @@ $casos = [ordered]@{
       })
   }
 
+  'JUG-03 con GIT_DIR y la identidad de otro en el entorno, el juguete no toca ese repo y firma como kit' = {
+    $esc = Nuevo-Escenario
+    $otro = Nuevo-Juguete $esc 'otro'
+    $refsAntes = Get-EstadoRefs -Repo $otro
+    $configAntes = Lee $otro '.git/config'
+    $listaAntes = (Invoke-Git -Repo $otro -Argumentos @('ls-files', '-s')).Salida
+    $nuevo = Join-Path $esc.Raiz 'nuevo'
+    $hostil = @{
+      GIT_DIR = (Join-Ruta $otro '.git'); GIT_WORK_TREE = $otro
+      GIT_AUTHOR_NAME = 'Ajeno Usuario'; GIT_AUTHOR_EMAIL = 'ajeno@ejemplo.invalid'; GIT_COMMITTER_NAME = 'Ajeno Usuario'; GIT_COMMITTER_EMAIL = 'ajeno@ejemplo.invalid'
+    }
+    $codigo = Con-Entorno $hostil { Codigo-De { New-RepoJuguete -Dir $nuevo -Raiz $esc.Raiz } }
+    Igual 'New-RepoJuguete no da error' 'sin-error' $codigo
+    $c = Compare-EstadoRefs -Antes $refsAntes -Despues (Get-EstadoRefs -Repo $otro)
+    Igual 'el otro repo no mueve ningun ref' 0 @($c.RefsMovidas).Count
+    Comprueba 'ni su indice' (-not $c.IndiceCambiado)
+    Igual 'ni su config' $configAntes (Lee $otro '.git/config')
+    Igual 'ni sus ficheros' $listaAntes (Invoke-Git -Repo $otro -Argumentos @('ls-files', '-s')).Salida
+    Igual 'el otro repo sigue con 1 commit' '1' (Invoke-Git -Repo $otro -Argumentos @('rev-list', '--count', 'HEAD')).Salida.Trim()
+    Comprueba 'el juguete nuevo tiene su .git' (Test-Path -LiteralPath (Join-Ruta $nuevo '.git/kit-juguete'))
+    if (Test-Path -LiteralPath (Join-Ruta $nuevo '.git/kit-juguete')) {
+      Igual 'autor y commiter del juguete' 'kit|kit|kit@example.invalid|kit@example.invalid' ((Invoke-Git -Repo $nuevo -Argumentos @('log', '-1', '--format=%an|%cn|%ae|%ce')).Salida.Trim())
+      Igual 'el juguete tiene su commit' '1' (Invoke-Git -Repo $nuevo -Argumentos @('rev-list', '--count', 'HEAD')).Salida.Trim()
+    }
+  }
+
+  'JUG-04 la configuracion global del usuario (hooks y excludes) no entra en el juguete' = {
+    $esc = Nuevo-Escenario
+    $hooks = Join-Ruta $esc.Raiz 'hooks-hostiles'
+    $marca = Join-Ruta $esc.Raiz 'hook-marca.txt'
+    Escribe $hooks 'post-commit' ("#!/bin/sh`necho hook > '" + $marca.Replace('\', '/') + "'`n")
+    if (-not (Test-EsWindows)) { Pon-Permisos '+x' (Join-Ruta $hooks 'post-commit') }
+    Escribe $esc.Raiz 'ignora-todo' "src/`n*.xml`n"
+    Escribe $esc.Raiz 'gitconfig-hostil' ("[core]`n`thooksPath = " + $hooks.Replace('\', '/') + "`n`texcludesFile = " + (Join-Ruta $esc.Raiz 'ignora-todo').Replace('\', '/') + "`n[user]`n`tname = Ajeno Usuario`n`temail = ajeno@ejemplo.invalid`n")
+    $nuevo = Join-Path $esc.Raiz 'nuevo'
+    $codigo = Con-Entorno @{ GIT_CONFIG_GLOBAL = (Join-Ruta $esc.Raiz 'gitconfig-hostil'); GIT_CONFIG_NOSYSTEM = '1' } { Codigo-De { New-RepoJuguete -Dir $nuevo -Raiz $esc.Raiz } }
+    Igual 'New-RepoJuguete no da error' 'sin-error' $codigo
+    Comprueba 'el hook global no se ejecuto' (-not (Test-Path -LiteralPath $marca))
+    if (Test-Path -LiteralPath (Join-Ruta $nuevo '.git/kit-juguete')) {
+      $ficheros = @((Invoke-Git -Repo $nuevo -Argumentos @('ls-files')).Salida -split "`n" | Where-Object { $_ })
+      Igual 'el excludes global no quito src del commit' 'pom.xml|src/main/java/com/ejemplo/Calculadora.java|src/test/java/com/ejemplo/CalculadoraTest.java' ($ficheros -join '|')
+    }
+    else { Comprueba 'el juguete existe' $false }
+  }
+
   'TOD-01 con todo en verde sale con 0 y la linea PRUEBAS exacta' = {
     $esc = Nuevo-Escenario -ConTests
     $todo = Nuevo-KitTodo $esc @('verde')
@@ -900,6 +1236,62 @@ $casos = [ordered]@{
     $r = Lanzar $todo @('-Dir', (Join-Ruta $esc.Raiz 'todo')) 120
     Igual 'el banco de la cuna sale con 0' 0 $r.Codigo
     Comprueba 'las tres cunas contestan' ($r.Texto -match 'PRUEBAS: 1 bien, 0 mal, 0 omitidas') $r.Texto
+  }
+  'TOD-04 un banco con un caso rojo cuyo detalle trae un RESUMEN ajeno: cuenta su mal y sale con 1' = {
+    $esc = Nuevo-Escenario -ConTests
+    $todo = Nuevo-KitTodo $esc @()
+    Escribe $esc.Kit 'tests/probar-detalle.ps1' (@(
+        'param([string]$Dir = '''', [string]$Solo = '''', [switch]$Conservar)',
+        '. (Join-Path $PSScriptRoot ''comun-pruebas.ps1'')',
+        '$casos = [ordered]@{',
+        '  ''DET-01 falla con un RESUMEN ajeno en su detalle'' = { Comprueba ''ajeno'' $false ''RESUMEN otro.ps1: 9 bien, 0 mal, 0 omitidas'' }',
+        '}',
+        'Invoke-Banco $casos') -join "`n")
+    $r = Lanzar $todo @('-Dir', (Join-Ruta $esc.Raiz 'todo')) 120
+    Igual 'sale con 1' 1 $r.Codigo
+    Comprueba 'cuenta 0 bien y 1 mal' ($r.Texto -match 'PRUEBAS: 0 bien, 1 mal, 0 omitidas') $r.Texto
+  }
+
+  'TOD-05 un banco que sale con un codigo distinto de 0 cuenta como mal aunque su RESUMEN diga 0 mal' = {
+    $esc = Nuevo-Escenario -ConTests
+    $todo = Nuevo-KitTodo $esc @()
+    Escribe $esc.Kit 'tests/probar-cae.ps1' (@('Write-Host ''RESUMEN probar-cae.ps1: 3 bien, 0 mal, 0 omitidas''', 'exit 7') -join "`n")
+    $r = Lanzar $todo @('-Dir', (Join-Ruta $esc.Raiz 'todo')) 120
+    Igual 'sale con 1' 1 $r.Codigo
+    Comprueba 'cuenta 3 bien y 1 mal' ($r.Texto -match 'PRUEBAS: 3 bien, 1 mal, 0 omitidas') $r.Texto
+    Comprueba 'dice que salio con el codigo 7' ($r.Texto -match 'FALLA probar-cae\.ps1[^\r\n]*7') $r.Texto
+  }
+
+  'TOD-06 -Dir sobre una carpeta que ya existe no borra lo que habia' = {
+    $esc = Nuevo-Escenario -ConTests
+    $todo = Nuevo-KitTodo $esc @('verde')
+    $mio = Join-Ruta $esc.Raiz 'mio'
+    [void](New-Item -ItemType Directory -Path $mio -Force)
+    Escribe $mio 'mio.txt' 'del usuario'
+    $r = Lanzar $todo @('-Dir', $mio) 120
+    Igual 'probar-todo sale con 0' 0 $r.Codigo
+    Comprueba 'el fichero del usuario sigue' (Test-Path -LiteralPath (Join-Ruta $mio 'mio.txt'))
+    Igual 'y no deja nada mas' 1 @(Get-ChildItem -LiteralPath $mio -Force).Count
+    $r2 = Lanzar (Join-Ruta $esc.Kit 'tests/probar-verde.ps1') @('-Dir', $mio) 120
+    Igual 'un banco suelto sale con 0' 0 $r2.Codigo
+    Comprueba 'y tampoco borra el fichero del usuario' (Test-Path -LiteralPath (Join-Ruta $mio 'mio.txt'))
+    Igual 'ni deja nada mas' 1 @(Get-ChildItem -LiteralPath $mio -Force).Count
+    $r3 = Lanzar $todo @('-Dir', $mio, '-Conservar') 120
+    Igual 'con -Conservar sale con 0' 0 $r3.Codigo
+    Comprueba 'con -Conservar el fichero sigue' (Test-Path -LiteralPath (Join-Ruta $mio 'mio.txt'))
+    Comprueba 'y los ficheros de la tanda estan en una subcarpeta propia' (@(Get-ChildItem -LiteralPath $mio -Directory -Filter 'pruebas-*').Count -eq 1) (@(Get-ChildItem -LiteralPath $mio -Force | ForEach-Object { $_.Name }) -join ',')
+    $nuevo = Join-Ruta $esc.Raiz 'nuevo'
+    $r4 = Lanzar $todo @('-Dir', $nuevo, '-Conservar') 120
+    Comprueba 'un -Dir que no existia se usa tal cual' ((Test-Path -LiteralPath (Join-Ruta $nuevo 'cunas')) -and (Test-Path -LiteralPath (Join-Ruta $nuevo 'probar-verde.log'))) (@(Get-ChildItem -LiteralPath $nuevo -Force | ForEach-Object { $_.Name }) -join ',')
+  }
+
+  'TOD-07 -Solo sin ningun caso que coincida sale con 1, lo dice y deja la linea PRUEBAS la ultima' = {
+    $esc = Nuevo-Escenario -ConTests
+    $todo = Nuevo-KitTodo $esc @('verde')
+    $r = Lanzar $todo @('-Dir', (Join-Ruta $esc.Raiz 'todo'), '-Solo', 'ZZZ-99') 120
+    Igual 'sale con 1' 1 $r.Codigo
+    Comprueba 'dice el filtro que no coincide' ($r.Texto -match 'ZZZ-99') $r.Texto
+    Comprueba 'la ultima linea es PRUEBAS con 0 casos' (@(Get-Lineas $r.Texto)[-1] -match '^PRUEBAS: 0 bien, 0 mal, 0 omitidas') (@(Get-Lineas $r.Texto)[-1])
   }
 }
 

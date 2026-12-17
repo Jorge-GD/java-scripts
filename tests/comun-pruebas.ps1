@@ -37,6 +37,17 @@ function Igual([string]$Que, $Esperado, $Real) {
 # Un caso que solo vale en Windows lo llama el primero: fuera de Windows se omite.
 function Omitir-SiNoWindows { if (-not (Test-EsWindows)) { throw 'OMITIR-CASO' } }
 
+# Un caso que necesita quitar el permiso de lectura a un fichero o a una carpeta: en Windows y como root no se puede, y se omite.
+function Omitir-SiLeeTodo {
+  if ((Test-EsWindows) -or [System.Environment]::UserName -ceq 'root') { throw 'OMITIR-CASO:aqui no se puede quitar el permiso de lectura (Windows o root)' }
+}
+
+# Crea un enlace simbolico en $Ruta que apunta a $Destino. Si el sistema no deja crearlo (Windows sin permiso), el caso se omite.
+function Nuevo-Enlace([string]$Ruta, [string]$Destino) {
+  try { [void](New-Item -ItemType SymbolicLink -Path $Ruta -Value $Destino -ErrorAction Stop) }
+  catch { throw 'OMITIR-CASO:aqui no se pueden crear enlaces simbolicos' }
+}
+
 # Lanza un script (o un programa) en otro proceso, con la misma PowerShell que corre las pruebas. Devuelve lo de Invoke-Proceso:
 # Codigo, Salida, Errores, Texto (todo junto), Agotado y Segundos.
 function Lanzar([string]$Ruta, [string[]]$A = @(), [double]$Segundos = 120, [string]$DirTrabajo = '') {
@@ -159,9 +170,13 @@ function Invoke-Banco($Casos, [string]$Fichero = '') {
     $script:ConfigActiva = $null
     $script:FallosCaso = @()
     $omitido = $false
+    $motivo = 'solo Windows'
     try { & $Casos[$nombre] }
     catch {
-      if ($_.Exception.Message -eq 'OMITIR-CASO') { $omitido = $true }
+      if ($_.Exception.Message -cmatch '^OMITIR-CASO(?::(.*))?$') {
+        $omitido = $true
+        if ($Matches[1]) { $motivo = $Matches[1] }
+      }
       else {
         $pila = (($_.ScriptStackTrace -split "`n") | Select-Object -First 3) -join ' / '
         $script:FallosCaso += ('excepcion: ' + $_.Exception.Message + ' (' + $pila + ')')
@@ -169,7 +184,7 @@ function Invoke-Banco($Casos, [string]$Fichero = '') {
     }
     if ($omitido) {
       $script:Omitidas++
-      Write-Host ('omitida ' + $nombre + ' (solo Windows)') -ForegroundColor Yellow
+      Write-Host ('omitida ' + $nombre + ' (' + $motivo + ')') -ForegroundColor Yellow
     }
     elseif ($script:FallosCaso.Count -eq 0) {
       $script:Pasan++
