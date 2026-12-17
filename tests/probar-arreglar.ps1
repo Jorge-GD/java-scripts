@@ -86,7 +86,6 @@ $casos = [ordered]@{
   'ARR-02 rojo y Copilot arregla: sale con 0 tras 1 llamada; el prompt lleva la guia y el sufijo' = {
     $a = Nuevo-Arreglo
     $env:FALSO_COPILOT = 'arregla'
-    $antesRefs = Get-EstadoRefs -Repo $a.Repo
     $r = Corre $a
     Igual 'codigo' 0 $r.Codigo
     $copilot = @(Lee-Registro $a.Esc 'copilot')
@@ -104,10 +103,6 @@ $casos = [ordered]@{
     Igual 'Intentos' '1 de 3   Motivo: test pasa' (Get-Campo $r 'Intentos')
     Igual 'Ficheros cambiados' $rutaMain (Get-Campo $r 'Ficheros cambiados')
     Igual 'ultima linea' 'CREDITOS: gastados 1 de 10 en 1 llamada' (Ultima-Linea $r)
-    $despuesRefs = Get-EstadoRefs -Repo $a.Repo
-    $c = Compare-EstadoRefs $antesRefs $despuesRefs
-    Igual 'ARR-10: el kit no movio refs' 0 @($c.RefsMovidas).Count
-    Igual 'ARR-10: ni el indice' $false $c.IndiceCambiado
   }
 
   'ARR-03 NO_COMPILA antes cuenta como rojo y se sigue' = {
@@ -146,7 +141,6 @@ $casos = [ordered]@{
     $hashes = Poner-MvnRegistraTest $a.Esc
     $original = Get-HashTest $a.Repo
     $env:FALSO_COPILOT = 'toca-test'
-    $antesRefs = Get-EstadoRefs -Repo $a.Repo
     $r = Corre $a
     Igual 'codigo' 0 $r.Codigo
     Igual 'el test quedo como estaba' $original (Get-HashTest $a.Repo)
@@ -155,8 +149,6 @@ $casos = [ordered]@{
     Comprueba 'las dos veces con el test original' (@($vistos | Where-Object { $_ -ne $original }).Count -eq 0) ($vistos -join ',')
     Comprueba 'la nota dice Copilot toco tests' ((Get-Campo $r 'Notas').Contains('Copilot toco tests')) (Get-Campo $r 'Notas')
     Igual 'Ficheros cambiados sin protegidos' $rutaMain (Get-Campo $r 'Ficheros cambiados')
-    $c = Compare-EstadoRefs $antesRefs (Get-EstadoRefs -Repo $a.Repo)
-    Comprueba 'ARR-10: ni refs ni indice' ((@($c.RefsMovidas).Count -eq 0) -and (-not $c.IndiceCambiado))
   }
 
   'ARR-06 Copilot solo toca el test: se restaura, sigue rojo y el prompt del intento 2 lleva la frase' = {
@@ -212,15 +204,12 @@ $casos = [ordered]@{
   'ARR-08 la misma firma dos veces: para tras 2 llamadas con misma firma y el codigo 1' = {
     $a = Nuevo-Arreglo
     $env:FALSO_COPILOT = 'nada'
-    $antesRefs = Get-EstadoRefs -Repo $a.Repo
     $r = Corre $a
     Igual 'codigo' 1 $r.Codigo
     Igual 'dos llamadas a Copilot' 2 @(Lee-Registro $a.Esc 'copilot').Count
     Igual 'RESULTADO' 'NO_PASA' (Get-Campo $r 'RESULTADO')
     Igual 'Intentos' '2 de 3   Motivo: misma firma' (Get-Campo $r 'Intentos')
     Igual 'ultima linea' 'CREDITOS: gastados 2 de 10 en 2 llamadas' (Ultima-Linea $r)
-    $c = Compare-EstadoRefs $antesRefs (Get-EstadoRefs -Repo $a.Repo)
-    Comprueba 'ARR-10: ni refs ni indice' ((@($c.RefsMovidas).Count -eq 0) -and (-not $c.IndiceCambiado))
   }
 
   'ARR-09 Copilot hace commit: sale con 4, no hay mas llamadas y se ensenan los refs movidos' = {
@@ -232,6 +221,19 @@ $casos = [ordered]@{
     Comprueba 'ensena refs/heads/main' ($r.Texto.Contains('refs/heads/main')) $r.Texto
     Igual 'RESULTADO' 'PARADA_SEGURIDAD' (Get-Campo $r 'RESULTADO')
     Igual 'ultima linea' 'CREDITOS: gastados 1 de 10 en 1 llamada' (Ultima-Linea $r)
+  }
+
+  'ARR-10 en el arreglo bueno, con tests tocados y con la misma firma, el kit no mueve refs ni el indice' = {
+    foreach ($guion in @('arregla', 'toca-test', 'nada')) {
+      $a = Nuevo-Arreglo
+      $env:FALSO_COPILOT = $guion
+      $antes = Get-EstadoRefs -Repo $a.Repo
+      $r = Corre $a
+      Comprueba ('el guion ' + $guion + ' termina con 0 o con 1') (@(0, 1) -contains $r.Codigo) ([string]$r.Codigo)
+      $c = Compare-EstadoRefs $antes (Get-EstadoRefs -Repo $a.Repo)
+      Igual ('con ' + $guion + ': refs movidos') 0 @($c.RefsMovidas).Count
+      Igual ('con ' + $guion + ': indice cambiado') $false $c.IndiceCambiado
+    }
   }
 
   'ARR-11 la ultima linea es la de creditos en las salidas 0, 1, 3, 4 y 5' = {
@@ -311,7 +313,8 @@ $casos = [ordered]@{
   }
 
   'ARR-15 Copilot colgado: el intento cuenta como fallido, sin huerfanos, y se juzga igual' = {
-    $a = Nuevo-Arreglo @{ MinutosCopilot = 0.05 }
+    # Sin dato de gasto una llamada colgada cuenta su tope: con TopePorLlamada la segunda aun cabe.
+    $a = Nuevo-Arreglo @{ MinutosCopilot = 0.05; TopePorLlamada = 3 }
     $env:FALSO_COPILOT = 'dormido,arregla'
     $r = Corre $a @() 'CalculadoraTest' 180
     Igual 'codigo' 0 $r.Codigo
