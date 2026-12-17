@@ -50,7 +50,7 @@ function Con-Entorno([hashtable]$Valores, [scriptblock]$Bloque) {
   foreach ($k in $Valores.Keys) { $antes[$k] = [System.Environment]::GetEnvironmentVariable($k) }
   try {
     foreach ($k in $Valores.Keys) { [System.Environment]::SetEnvironmentVariable($k, $Valores[$k]) }
-    & $Bloque
+    Invoke-Command -ScriptBlock $Bloque
   }
   finally {
     foreach ($k in $Valores.Keys) { [System.Environment]::SetEnvironmentVariable($k, $antes[$k]) }
@@ -1174,7 +1174,7 @@ $casos = [ordered]@{
     $nuevo = Join-Path $esc.Raiz 'nuevo'
     $hostil = @{
       GIT_DIR = (Join-Ruta $otro '.git'); GIT_WORK_TREE = $otro
-      GIT_AUTHOR_NAME = 'Ajeno Usuario'; GIT_AUTHOR_EMAIL = 'ajeno@ejemplo.invalid'; GIT_COMMITTER_NAME = 'Ajeno Usuario'; GIT_COMMITTER_EMAIL = 'ajeno@ejemplo.invalid'
+      GIT_AUTHOR_NAME = 'Ajeno Usuario'; GIT_AUTHOR_EMAIL = 'ajeno@example.invalid'; GIT_COMMITTER_NAME = 'Ajeno Usuario'; GIT_COMMITTER_EMAIL = 'ajeno@example.invalid'
     }
     $codigo = Con-Entorno $hostil { Codigo-De { New-RepoJuguete -Dir $nuevo -Raiz $esc.Raiz } }
     Igual 'New-RepoJuguete no da error' 'sin-error' $codigo
@@ -1198,7 +1198,7 @@ $casos = [ordered]@{
     Escribe $hooks 'post-commit' ("#!/bin/sh`necho hook > '" + $marca.Replace('\', '/') + "'`n")
     if (-not (Test-EsWindows)) { Pon-Permisos '+x' (Join-Ruta $hooks 'post-commit') }
     Escribe $esc.Raiz 'ignora-todo' "src/`n*.xml`n"
-    Escribe $esc.Raiz 'gitconfig-hostil' ("[core]`n`thooksPath = " + $hooks.Replace('\', '/') + "`n`texcludesFile = " + (Join-Ruta $esc.Raiz 'ignora-todo').Replace('\', '/') + "`n[user]`n`tname = Ajeno Usuario`n`temail = ajeno@ejemplo.invalid`n")
+    Escribe $esc.Raiz 'gitconfig-hostil' ("[core]`n`thooksPath = " + $hooks.Replace('\', '/') + "`n`texcludesFile = " + (Join-Ruta $esc.Raiz 'ignora-todo').Replace('\', '/') + "`n[user]`n`tname = Ajeno Usuario`n`temail = ajeno@example.invalid`n")
     $nuevo = Join-Path $esc.Raiz 'nuevo'
     $codigo = Con-Entorno @{ GIT_CONFIG_GLOBAL = (Join-Ruta $esc.Raiz 'gitconfig-hostil'); GIT_CONFIG_NOSYSTEM = '1' } { Codigo-De { New-RepoJuguete -Dir $nuevo -Raiz $esc.Raiz } }
     Igual 'New-RepoJuguete no da error' 'sin-error' $codigo

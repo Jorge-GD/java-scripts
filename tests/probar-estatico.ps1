@@ -37,6 +37,8 @@ $alias = @{
   '%' = 'foreach-object'; 'foreach' = 'foreach-object'; 'sort' = 'sort-object'; 'select' = 'select-object'
   'gc' = 'get-content'; 'cat' = 'get-content'; 'type' = 'get-content'
   'sc' = 'set-content'; 'ac' = 'add-content'; 'iex' = 'invoke-expression'; 'iwr' = 'invoke-webrequest'; 'irm' = 'invoke-restmethod'
+  'curl' = 'invoke-webrequest'; 'wget' = 'invoke-webrequest'; 'start' = 'start-process'; 'saps' = 'start-process'
+  'measure' = 'measure-object'; 'sls' = 'select-string'
 }
 $programasDirectos = @('git', 'mvn', 'gh', 'copilot', 'java', 'cmd', 'powershell', 'pwsh', 'taskkill')
 $variablesProhibidas = @('IsWindows', 'IsLinux', 'IsMacOS', 'IsCoreCLR', 'PSStyle', 'PSNativeCommandArgumentPassing')
@@ -66,20 +68,36 @@ function Get-NombresParametro($Nodo) {
   return $lista
 }
 
-# Cuantos argumentos sin nombre lleva un Join-Path. Un parametro con nombre se come el siguiente elemento.
+# Cuantas partes de ruta lleva un Join-Path: los valores de -Path, -ChildPath y -AdditionalChildPath mas los argumentos sin nombre.
+# El valor de otro parametro con valor (-ErrorAction SilentlyContinue, -Credential x...) no es una parte, y un interruptor (-Resolve) no se come el siguiente.
 function Get-NumPosicionales($Nodo) {
-  $quitar = 0
+  $partes = @('Path', 'ChildPath', 'AdditionalChildPath')
+  $conValor = $partes + @('Credential', 'ErrorAction', 'WarningAction', 'InformationAction', 'ErrorVariable', 'WarningVariable', 'InformationVariable', 'OutVariable', 'OutBuffer', 'PipelineVariable', 'ProgressAction')
   $cuenta = 0
   $elementos = @($Nodo.CommandElements)
   for ($i = 1; $i -lt $elementos.Count; $i++) {
     $e = $elementos[$i]
     if ($e.GetType().Name -eq 'CommandParameterAst') {
-      if ($null -eq $e.Argument -and @('Path', 'ChildPath', 'AdditionalChildPath', 'Credential') -contains $e.ParameterName) { $i++ }
+      $esParte = ($partes -contains $e.ParameterName)
+      if ($null -ne $e.Argument) { if ($esParte) { $cuenta++ } }
+      elseif ($conValor -contains $e.ParameterName) {
+        $i++
+        if ($esParte) { $cuenta++ }
+      }
       continue
     }
     $cuenta++
   }
   return $cuenta
+}
+
+# Los tokens de un fichero y los de dentro de sus cadenas con comillas dobles ($(...) lleva codigo de verdad), a todos los niveles.
+function Get-TokensPlanos($Tokens) {
+  foreach ($t in @($Tokens)) {
+    $t
+    $anidados = $t.PSObject.Properties['NestedTokens']
+    if ($null -ne $anidados -and $null -ne $anidados.Value) { Get-TokensPlanos $anidados.Value }
+  }
 }
 
 # Lee un fichero y devuelve { Errores; Hallazgos }. Rel es la ruta del fichero dentro del kit (con /): de ella dependen las
@@ -94,7 +112,7 @@ function Analiza-Fichero([string]$Ruta, [string]$Rel) {
   $exento23 = ($Rel -like 'tests/falsos/*' -or $Rel -eq 'tests/comun-pruebas.ps1' -or $Rel -eq 'lib/proceso.ps1')
   $exento20 = ($Rel -eq 'lib/proceso.ps1')
 
-  foreach ($t in @($tokens)) {
+  foreach ($t in @(Get-TokensPlanos $tokens)) {
     $kind = $t.Kind.ToString()
     $regla = 0
     if ($kind -eq 'AndAnd' -or $kind -eq 'OrOr') { $regla = 2 }
@@ -126,7 +144,9 @@ function Analiza-Fichero([string]$Ruta, [string]$Rel) {
         }
       }
       'VariableExpressionAst' {
-        if ($variablesProhibidas -contains $n.VariablePath.UserPath) { [void]$h.Add([pscustomobject]@{ Regla = 17; Linea = $linea; Detalle = $n.VariablePath.UserPath }) }
+        $variable = $n.VariablePath.UserPath
+        if ($variablesProhibidas -contains ($variable -replace '^(global|script|local|private|using):', '')) { [void]$h.Add([pscustomobject]@{ Regla = 17; Linea = $linea; Detalle = $variable }) }
+        if ($variable -match '^env:(TEMP|TMP|TMPDIR)$') { [void]$h.Add([pscustomobject]@{ Regla = 26; Linea = $linea; Detalle = $variable }) }
       }
       'BinaryExpressionAst' {
         if ($n.Operator.ToString() -match 'replace$') {
@@ -142,15 +162,20 @@ function Analiza-Fichero([string]$Ruta, [string]$Rel) {
         if (-not ($aNull -and $n.FromStream.ToString() -eq 'Error')) { [void]$h.Add([pscustomobject]@{ Regla = 13; Linea = $linea; Detalle = 'redireccion a fichero' }) }
       }
       { $_ -eq 'TypeExpressionAst' -or $_ -eq 'TypeConstraintAst' -or $_ -eq 'ConvertExpressionAst' } {
-        $nombreTipo = $n.TypeName.FullName
-        if ($nombreTipo -match '^System\.Text\.Json' -or $nombreTipo -match '^System\.(Range|Index)$') { [void]$h.Add([pscustomobject]@{ Regla = 19; Linea = $linea; Detalle = $nombreTipo }) }
-        if ($nombreTipo -match '^(System\.)?Net\.WebClient$' -or $nombreTipo -match '^System\.Net\.Http') { [void]$h.Add([pscustomobject]@{ Regla = 22; Linea = $linea; Detalle = $nombreTipo }) }
+        # PowerShell completa 'System.' en un tipo corto: [Text.Json.X], [Range] y [Net.Http.X] son los mismos que con 'System.' delante.
+        # Un ConvertExpressionAst no lleva el tipo: lo lleva su TypeConstraintAst hijo, que se visita aparte.
+        $nombreTipo = ''
+        if ($null -ne $n.TypeName) { $nombreTipo = $n.TypeName.FullName }
+        $tipoLargo = $nombreTipo
+        if ($tipoLargo -ne '' -and -not $tipoLargo.StartsWith('System.', [System.StringComparison]::OrdinalIgnoreCase)) { $tipoLargo = 'System.' + $tipoLargo }
+        if ($tipoLargo -match '^System\.Text\.Json' -or $tipoLargo -match '^System\.(Range|Index)$') { [void]$h.Add([pscustomobject]@{ Regla = 19; Linea = $linea; Detalle = $nombreTipo }) }
+        if ($tipoLargo -match '^System\.Net\.WebClient$' -or $tipoLargo -match '^System\.Net\.Http') { [void]$h.Add([pscustomobject]@{ Regla = 22; Linea = $linea; Detalle = $nombreTipo }) }
       }
       { $_ -eq 'StringConstantExpressionAst' -or $_ -eq 'ExpandableStringExpressionAst' } {
         $valor = [string]$n.Value
         if ($valor -match '^utf8(No)?BOM$') { [void]$h.Add([pscustomobject]@{ Regla = 14; Linea = $linea; Detalle = 'codificacion nueva' }) }
-        if ($valor -match '^System\.Text\.Json') { [void]$h.Add([pscustomobject]@{ Regla = 19; Linea = $linea; Detalle = 'json de .NET' }) }
-        if ($valor -match '^(System\.)?Net\.WebClient$' -or $valor -match '^System\.Net\.Http') { [void]$h.Add([pscustomobject]@{ Regla = 22; Linea = $linea; Detalle = 'red' }) }
+        if ($valor -match '^(System\.)?Text\.Json') { [void]$h.Add([pscustomobject]@{ Regla = 19; Linea = $linea; Detalle = 'json de .NET' }) }
+        if ($valor -match '^(System\.)?Net\.WebClient$' -or $valor -match '^(System\.)?Net\.Http') { [void]$h.Add([pscustomobject]@{ Regla = 22; Linea = $linea; Detalle = 'red' }) }
         $dobles = ($n.StringConstantType.ToString() -like 'DoubleQuoted*' -or $tipo -eq 'ExpandableStringExpressionAst')
         if ($dobles -and $n.Extent.Text.Contains('`u{')) { [void]$h.Add([pscustomobject]@{ Regla = 14; Linea = $linea; Detalle = 'escape u{}' }) }
       }
@@ -165,14 +190,19 @@ function Analiza-Fichero([string]$Ruta, [string]$Rel) {
           if ($m -eq 'Join' -and $n.Static -and $n.Expression.GetType().Name -eq 'TypeExpressionAst' -and $n.Expression.TypeName.FullName -match '(^|\.)Path$') { [void]$h.Add([pscustomobject]@{ Regla = 19; Linea = $linea; Detalle = 'Path.Join' }) }
           if ($m -match 'Async$' -and $m -ne 'ReadToEndAsync') { [void]$h.Add([pscustomobject]@{ Regla = 19; Linea = $linea; Detalle = $m }) }
           if ($m -eq 'Kill' -and -not $exento20) { [void]$h.Add([pscustomobject]@{ Regla = 20; Linea = $linea; Detalle = '.Kill(' }) }
-          if ($m -eq 'GetTempPath') { [void]$h.Add([pscustomobject]@{ Regla = 26; Linea = $linea; Detalle = $m }) }
+          if ($m -eq 'GetTempPath' -or $m -eq 'GetTempFileName') { [void]$h.Add([pscustomobject]@{ Regla = 26; Linea = $linea; Detalle = $m }) }
+          if ($m -eq 'Start' -and $n.Static -and -not $exento23 -and $n.Expression.GetType().Name -eq 'TypeExpressionAst' -and $n.Expression.TypeName.FullName -match '^(System\.)?Diagnostics\.Process$') {
+            [void]$h.Add([pscustomobject]@{ Regla = 23; Linea = $linea; Detalle = 'Process.Start' })
+          }
         }
       }
       'CommandAst' {
         $nombre = $n.GetCommandName()
         $params = @(Get-NombresParametro $n)
         if ($null -ne $nombre) {
-          $bajo = $nombre.ToLowerInvariant()
+          # Un nombre con el modulo delante (Microsoft.PowerShell.Management\Start-Process) es el mismo comando.
+          $corto = $nombre -replace '^[A-Za-z][\w.]*\\', ''
+          $bajo = $corto.ToLowerInvariant()
           if ($alias.ContainsKey($bajo)) { $bajo = $alias[$bajo] }
           if ($reglasOrden.ContainsKey($bajo)) { [void]$h.Add([pscustomobject]@{ Regla = $reglasOrden[$bajo]; Linea = $linea; Detalle = $nombre }) }
           foreach ($r in $reglasParametro) {
@@ -186,11 +216,11 @@ function Analiza-Fichero([string]$Ruta, [string]$Rel) {
           if ($bajo -eq 'join-path' -and (Get-NumPosicionales $n) -gt 2) { [void]$h.Add([pscustomobject]@{ Regla = 11; Linea = $linea; Detalle = 'Join-Path con mas de 2 partes' }) }
           if ($bajo -eq 'add-type' -and $params -notcontains 'AssemblyName') { [void]$h.Add([pscustomobject]@{ Regla = 21; Linea = $linea; Detalle = 'Add-Type sin -AssemblyName' }) }
           if (-not $exento23) {
-            $sinExt = [System.IO.Path]::GetFileNameWithoutExtension($nombre).ToLowerInvariant()
+            $sinExt = [System.IO.Path]::GetFileNameWithoutExtension($corto).ToLowerInvariant()
             if ($bajo -eq 'start-process' -or $programasDirectos -contains $sinExt) { [void]$h.Add([pscustomobject]@{ Regla = 23; Linea = $linea; Detalle = $nombre }) }
           }
           # Regla 25: un nombre que no es exacto pero abrevia a uno real (o es su alias).
-          $info = Get-InfoComando $nombre
+          $info = Get-InfoComando $corto
           if ($null -ne $info -and $null -ne $info.Parameters) {
             $claves = @($info.Parameters.Keys)
             $aliasesParam = @()
@@ -305,10 +335,10 @@ function Get-RutaRel([string]$Ruta) {
 # Los .ps1 del kit: la raiz, lib/ y tests/, menos tests/datos/.
 function Get-ArchivosKit {
   $lista = @()
-  $lista += @(Get-ChildItem -LiteralPath $raiz -Filter '*.ps1' -File)
+  $lista += @(Get-ChildItem -LiteralPath $raiz -Filter '*.ps1' -File | Where-Object { $_.Extension -ceq '.ps1' })
   foreach ($sub in @('lib', 'tests')) {
     $d = Join-Path $raiz $sub
-    if (Test-Path -LiteralPath $d) { $lista += @(Get-ChildItem -LiteralPath $d -Filter '*.ps1' -File -Recurse) }
+    if (Test-Path -LiteralPath $d) { $lista += @(Get-ChildItem -LiteralPath $d -Filter '*.ps1' -File -Recurse | Where-Object { $_.Extension -ceq '.ps1' }) }
   }
   return @($lista | Where-Object { (Get-RutaRel $_.FullName) -notlike 'tests/datos/*' } | Sort-Object FullName)
 }
@@ -433,7 +463,7 @@ $casos = [ordered]@{
   'EST-06 cada caso de los bancos empieza por un ID y los IDs no se repiten' = {
     $vistos = @{}
     $hayBancos = 0
-    foreach ($f in @(Get-ChildItem -LiteralPath $PSScriptRoot -Filter 'probar-*.ps1' -File | Sort-Object Name)) {
+    foreach ($f in @(Get-ChildItem -LiteralPath $PSScriptRoot -Filter 'probar-*.ps1' -File | Where-Object { $_.Extension -ceq '.ps1' } | Sort-Object Name)) {
       $nombres = @(Get-NombresCasos $f.FullName)
       if ($nombres.Count -gt 0) { $hayBancos++ }
       foreach ($nombre in $nombres) {
@@ -449,7 +479,7 @@ $casos = [ordered]@{
 
   'EST-07 cada ID del contrato, de las secciones ya hechas, sale en algun caso' = {
     $nombres = @()
-    foreach ($f in @(Get-ChildItem -LiteralPath $PSScriptRoot -Filter 'probar-*.ps1' -File)) { $nombres += @(Get-NombresCasos $f.FullName) }
+    foreach ($f in @(Get-ChildItem -LiteralPath $PSScriptRoot -Filter 'probar-*.ps1' -File | Where-Object { $_.Extension -ceq '.ps1' })) { $nombres += @(Get-NombresCasos $f.FullName) }
     $contrato = Join-Path $raiz 'docs/contrato.md'
     Comprueba 'existe docs/contrato.md' (Test-Path -LiteralPath $contrato)
     $texto = [System.IO.File]::ReadAllText($contrato, (New-Object System.Text.UTF8Encoding($false)))

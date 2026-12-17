@@ -18,7 +18,7 @@ function Get-RutaReal([string]$Ruta) {
   $sep = [string][System.IO.Path]::DirectorySeparatorChar
   for ($vuelta = 0; $vuelta -lt 40; $vuelta++) {
     $raiz = [System.IO.Path]::GetPathRoot($actual)
-    $partes = @($actual.Substring($raiz.Length).Split([char[]]@([char]47, [char]92)) | Where-Object { $_ -ne '' })
+    $partes = @($actual.Substring($raiz.Length) -split [regex]::Escape($sep) | Where-Object { $_ -ne '' })
     $acumulada = $raiz
     $seguir = $false
     for ($i = 0; $i -lt $partes.Count; $i++) {

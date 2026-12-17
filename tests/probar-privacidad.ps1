@@ -6,8 +6,10 @@ Comprueba que el repo del kit no lleva datos privados: correos, rutas de usuario
 Revisa todos los ficheros de "git ls-files -co --exclude-standard" (los binarios, con un byte NUL, se saltan).
 Si existe <git-common-dir>/info/privado-patrones.txt, cada linea es una regex que no distingue mayusculas; el hallazgo se
 escribe como fichero:linea:patron #n, nunca con el texto que encontro. Si no existe, escribe SIN MEDIR y no falla.
-Las comprobaciones fijas corren siempre: correos (menos noreply y example.invalid), rutas de usuario y textos con forma
-de id de modelo. No hay excepciones por fichero.
+Las comprobaciones fijas corren siempre: correos (menos noreply, example.invalid y git@github.com), rutas de usuario de
+Linux, macOS y Windows (con barras normales, invertidas o escapadas) y textos con forma de id de modelo. No hay excepciones
+por fichero. Los ficheros UTF-16 y UTF-32 con BOM se decodifican. Tambien se revisa el NOMBRE de cada fichero: el hallazgo
+sale con la linea 0 y el nombre con lo hallado cambiado por *.
 
 .PARAMETER Dir
 Carpeta de las pruebas. Por defecto, <kit>/.trabajo/pruebas/<fecha>-<pid>.
@@ -33,19 +35,53 @@ $ErrorActionPreference = 'Stop'
 
 # ============================== EL COMPROBADOR ==============================
 # Las comprobaciones fijas. Los textos de las rutas van partidos para que este fichero no se encuentre a si mismo.
+# La ruta de Linux o de macOS (/ho-me/<usuario> o /Us-ers/<usuario>, con la mayuscula exacta) vale aunque acabe la linea.
+# La de Windows lleva cualquier unidad, una o dos barras (de las dos clases, tambien la JSON escapada) y no distingue mayusculas.
 $script:Fijas = @(
   @{ Que = 'correo'; Regex = '[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}' },
-  @{ Que = 'ruta de usuario'; Regex = ('/ho' + 'me/[A-Za-z0-9_.-]+/') },
-  @{ Que = 'ruta de usuario'; Regex = ('C:\\Us' + 'ers\\[A-Za-z0-9_.-]+') },
+  @{ Que = 'ruta de usuario'; Regex = ('(?-i:/ho' + 'me/|/Us' + 'ers/)[A-Za-z0-9_.-]+') },
+  @{ Que = 'ruta de usuario'; Regex = ('[A-Za-z]:[\\/]{1,2}Us' + 'ers[\\/]{1,2}[A-Za-z0-9_.-]+') },
   @{ Que = 'id de modelo'; Regex = '\b(gpt|claude|gemini|mai|grok|llama|o[1-9])-[a-z0-9.]+' })
 
-# Un correo de verdad: no vale ni uno noreply ni uno de example.invalid, ni el usuario git de una direccion ssh.
+# Un correo de verdad: no vale ni uno noreply ni uno de example.invalid, ni la direccion ssh de GitHub.
+# Otro usuario git@ (un servidor propio) si es un correo.
 function Test-CorreoReal([string]$Texto) {
   $baja = $Texto.ToLowerInvariant()
   if ($baja.Contains('noreply')) { return $false }
   if ($baja.EndsWith('example.invalid')) { return $false }
-  if ($baja.StartsWith('git@')) { return $false }
+  if ($baja -eq 'git@github.com') { return $false }
   return $true
+}
+
+# El texto de un fichero, o $null si es binario. Un UTF-16 o UTF-32 con BOM se decodifica (lleva bytes NUL y no es binario).
+function Get-TextoFichero([byte[]]$Bytes) {
+  $n = $Bytes.Length
+  if ($n -ge 4 -and $Bytes[0] -eq 0xFF -and $Bytes[1] -eq 0xFE -and $Bytes[2] -eq 0 -and $Bytes[3] -eq 0) { return [System.Text.Encoding]::UTF32.GetString($Bytes, 4, $n - 4) }
+  if ($n -ge 4 -and $Bytes[0] -eq 0 -and $Bytes[1] -eq 0 -and $Bytes[2] -eq 0xFE -and $Bytes[3] -eq 0xFF) { return (New-Object System.Text.UTF32Encoding($true, $false)).GetString($Bytes, 4, $n - 4) }
+  if ($n -ge 2 -and $Bytes[0] -eq 0xFF -and $Bytes[1] -eq 0xFE) { return [System.Text.Encoding]::Unicode.GetString($Bytes, 2, $n - 2) }
+  if ($n -ge 2 -and $Bytes[0] -eq 0xFE -and $Bytes[1] -eq 0xFF) { return [System.Text.Encoding]::BigEndianUnicode.GetString($Bytes, 2, $n - 2) }
+  if ([System.Array]::IndexOf($Bytes, [byte]0) -ge 0) { return $null }
+  return [System.Text.Encoding]::UTF8.GetString($Bytes)
+}
+
+# El nombre de un fichero con lo que coincide cambiado por *, y que comprobaciones saltaron en el nombre: { Mostrar; Que }.
+# El nombre privado no se escribe nunca: lo que se muestra es el enmascarado, tambien en los hallazgos del contenido.
+function Get-NombreEnmascarado([string]$Rel, $Fijas, $Privados) {
+  $mostrar = $Rel
+  $que = @()
+  $reglas = @()
+  foreach ($f in $Fijas) { $reglas += [pscustomobject]@{ Que = $f.Que; Regex = $f.Regex } }
+  foreach ($p in $Privados) { if ($null -ne $p.Regex) { $reglas += [pscustomobject]@{ Que = ('patron #' + $p.N); Regex = $p.Regex } } }
+  foreach ($r in $reglas) {
+    $hallado = $false
+    $coincidencias = @($r.Regex.Matches($mostrar) | Where-Object { $r.Que -ne 'correo' -or (Test-CorreoReal $_.Value) })
+    for ($i = $coincidencias.Count - 1; $i -ge 0; $i--) {
+      $mostrar = $mostrar.Substring(0, $coincidencias[$i].Index) + '*' + $mostrar.Substring($coincidencias[$i].Index + $coincidencias[$i].Length)
+      $hallado = $true
+    }
+    if ($hallado) { $que += $r.Que }
+  }
+  return [pscustomobject]@{ Mostrar = $mostrar; Que = $que }
 }
 
 # Los patrones del fichero privado del repo: { Existe; Patrones = lista de { N; Regex } }.
@@ -77,23 +113,24 @@ function Invoke-RevisionPrivacidad([string]$Repo) {
   $salida = (Invoke-Git -Repo $raizRepo -Argumentos @('ls-files', '-co', '--exclude-standard', '-z')).Salida
   $rutas = @($salida -split [string][char]0 | Where-Object { $_ -ne '' })
   foreach ($rel in $rutas) {
+    $nombre = Get-NombreEnmascarado $rel $fijas $privados.Patrones
+    foreach ($q in $nombre.Que) { $hallazgos += [pscustomobject]@{ Fichero = $nombre.Mostrar; Linea = 0; Que = ('nombre: ' + $q) } }
     $abs = Join-Ruta $raizRepo $rel
     if (-not (Test-Path -LiteralPath $abs -PathType Leaf)) { continue }
-    $bytes = [System.IO.File]::ReadAllBytes($abs)
-    if ([System.Array]::IndexOf($bytes, [byte]0) -ge 0) { continue }
-    $texto = [System.Text.Encoding]::UTF8.GetString($bytes)
+    $texto = Get-TextoFichero ([System.IO.File]::ReadAllBytes($abs))
+    if ($null -eq $texto) { continue }
     $lineas = @($texto -split "`n")
     for ($i = 0; $i -lt $lineas.Count; $i++) {
       $l = $lineas[$i]
       foreach ($f in $fijas) {
         foreach ($m in $f.Regex.Matches($l)) {
           if ($f.Que -eq 'correo' -and -not (Test-CorreoReal $m.Value)) { continue }
-          $hallazgos += [pscustomobject]@{ Fichero = $rel; Linea = ($i + 1); Que = $f.Que }
+          $hallazgos += [pscustomobject]@{ Fichero = $nombre.Mostrar; Linea = ($i + 1); Que = $f.Que }
           break
         }
       }
       foreach ($p in $privados.Patrones) {
-        if ($null -ne $p.Regex -and $p.Regex.IsMatch($l)) { $hallazgos += [pscustomobject]@{ Fichero = $rel; Linea = ($i + 1); Que = ('patron #' + $p.N) } }
+        if ($null -ne $p.Regex -and $p.Regex.IsMatch($l)) { $hallazgos += [pscustomobject]@{ Fichero = $nombre.Mostrar; Linea = ($i + 1); Que = ('patron #' + $p.N) } }
       }
     }
   }
