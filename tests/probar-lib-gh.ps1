@@ -126,6 +126,67 @@ $casos = [ordered]@{
     Igual 'Invoke-Gh no lanza con codigo 1: lo devuelve' 1 $sin.Codigo
     Comprueba 'y deja el error aparte' ($sin.Errores -match 'not logged') $sin.Errores
   }
+  'GHL-05 con codigo 0 mandan los bucket aunque un nombre diga no checks reported; un JSON de error con codigo 1 da 3; sin bucket es pendiente' = {
+    $esc = Nuevo-Escenario
+    $raro = Escribe-ChecksJson $esc 'raro.json' '[{"name":"no checks reported","state":"FAILURE","bucket":"fail","link":"","workflow":"ci"}]'
+    $errorJson = Escribe-ChecksJson $esc 'error.json' '{"message":"HTTP 502: Bad Gateway"}'
+    $sinBucket = Escribe-ChecksJson $esc 'sin-bucket.json' '[{"name":"build","state":"QUEUED","link":"","workflow":"ci"}]'
+    $verdeYSin = Escribe-ChecksJson $esc 'verde-sin.json' '[{"name":"a","state":"SUCCESS","bucket":"pass"},{"name":"b","state":"QUEUED"}]'
+    $rojoYSin = Escribe-ChecksJson $esc 'rojo-sin.json' '[{"name":"a","state":"FAILURE","bucket":"fail"},{"name":"b","state":"QUEUED"}]'
+    $espera = Escribe-ChecksJson $esc 'espera.json' '[{"name":"a","state":"PENDING","bucket":"pending"}]'
+    $rojo = Escribe-ChecksJson $esc 'rojo.json' '[{"name":"a","state":"FAILURE","bucket":"fail"}]'
+    $objeto = Escribe-ChecksJson $esc 'objeto.json' '{"name":"a","bucket":"pass"}'
+    $env:FALSO_GH = (@("checks-cod:0:$raro", "checks-cod:1:$errorJson", "checks-cod:0:$sinBucket", "checks-cod:0:$verdeYSin", "checks-cod:0:$rojoYSin", "checks-cod:8:$espera", "checks-cod:1:$rojo", "checks-cod:0:$objeto", 'sin-checks') -join ',')
+    $r1 = Get-ChecksPr -Pr 7 -RepoGh 'dueno/repo'
+    Igual 'codigo 0 con un fail cuyo nombre dice no checks reported: rojo' 'rojo' $r1.Estado
+    Igual 'y trae el check' 1 @($r1.Checks).Count
+    $e2 = Captura { Get-ChecksPr -Pr 7 -RepoGh 'dueno/repo' }
+    Igual 'un JSON de error con codigo 1: 3' 3 (Get-CodigoKit $e2)
+    $r3 = Get-ChecksPr -Pr 7 -RepoGh 'dueno/repo'
+    Igual 'un check sin bucket: pendiente' 'pendiente' $r3.Estado
+    Igual 'y sigue contando el check' 1 @($r3.Checks).Count
+    $r4 = Get-ChecksPr -Pr 7 -RepoGh 'dueno/repo'
+    Igual 'un pass y otro sin bucket: pendiente' 'pendiente' $r4.Estado
+    $r5 = Get-ChecksPr -Pr 7 -RepoGh 'dueno/repo'
+    Igual 'un fail y otro sin bucket: rojo' 'rojo' $r5.Estado
+    $r6 = Get-ChecksPr -Pr 7 -RepoGh 'dueno/repo'
+    Igual 'codigo 8 con un pending: pendiente' 'pendiente' $r6.Estado
+    $r7 = Get-ChecksPr -Pr 7 -RepoGh 'dueno/repo'
+    Igual 'codigo 1 con una lista que trae un fail: rojo' 'rojo' $r7.Estado
+    $e8 = Captura { Get-ChecksPr -Pr 7 -RepoGh 'dueno/repo' }
+    Igual 'un objeto suelto en vez de una lista: 3' 3 (Get-CodigoKit $e8)
+    $r9 = Get-ChecksPr -Pr 7 -RepoGh 'dueno/repo'
+    Igual 'codigo 1 con no checks reported: sin-checks' 'sin-checks' $r9.Estado
+  }
+
+  'GHL-06 la lista blanca es exacta: -R solo donde cabe, sin saltos de linea y con anclas \z' = {
+    $esc = Nuevo-Escenario
+    $nl = "`n"
+    $malas = @(
+      @('auth', 'status', '-R', 'dueno/repo'),
+      @('--version', '-R', 'dueno/repo'),
+      @('pr', 'view', '12', '--json', ('title' + $nl)),
+      @('pr', 'view', ('12' + $nl), '--json', 'title'),
+      @('pr', 'checks', '12', '--json', ('name,bucket' + $nl)),
+      @('pr', 'checks', '12', '--json', 'name,bucket', '-R', ('dueno/repo' + $nl)),
+      @('run', 'view', '5', ('--log-failed' + $nl)),
+      @('run', 'view', '5', '--log-failed', '--job', ('7' + $nl)),
+      @('repo', 'view', '--json', ('name' + $nl)),
+      @('auth', ('status' + $nl)),
+      @(('--version' + $nl)),
+      @('pr', 'view', '12', '--json', 'title', "-R$nl"))
+    foreach ($m in $malas) {
+      $e = Captura { Invoke-Gh -Argumentos $m }
+      $nombre = ((@($m) -join ' ') -replace "`n", '<LF>')
+      if ($null -eq $e) { Comprueba ("'gh $nombre' da 9") $false 'no dio error'; continue }
+      Igual ("codigo de 'gh $nombre'") 9 (Get-CodigoKit $e)
+    }
+    Igual 'ninguna llego al falso' 0 @(Get-LlamadasGh $esc).Count
+    foreach ($ok in @('pr view 12 --json title -R dueno/repo', 'pr checks 12 --json name -R dueno/repo', 'run view 5 --log-failed -R dueno/repo', 'repo view --json name -R dueno/repo')) {
+      $r = Invoke-Gh -Argumentos @($ok -split ' ')
+      Igual ("'gh $ok' sigue valiendo") 0 $r.Codigo
+    }
+  }
 }
 
 Invoke-Banco $casos

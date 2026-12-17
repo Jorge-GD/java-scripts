@@ -10,6 +10,7 @@
 #   sesion          'auth status' dice que hay sesion; las demas ordenes contestan {} y salen con 0.
 #   sin-sesion      cualquier orden dice que no hay sesion y sale con 1.
 #   checks:<fichero>   'pr checks' escribe el JSON de ese fichero y sale con 0; las demas contestan {}.
+#   checks-cod:<codigo>:<fichero>   como checks, pero sale con ese codigo (gh sale con 1 si hay un rojo y con 8 si hay uno pendiente).
 #   sin-checks      'pr checks' dice 'no checks reported' y sale con 1; las demas contestan {}.
 #   log:<fichero>   'run view' escribe el texto de ese fichero y sale con 0; las demas contestan {}.
 # '--version' contesta una version y no cuenta como llamada de guion. Un guion desconocido sale con 99.
@@ -54,6 +55,14 @@ if ($guion -eq 'sin-checks') {
 }
 if ($guion.StartsWith('checks:')) {
   if ($orden -eq 'pr checks') { [System.IO.File]::ReadAllText($guion.Substring(7), $utf8); exit 0 }
+  '{}'
+  exit 0
+}
+if ($guion.StartsWith('checks-cod:')) {
+  $resto = $guion.Substring(11)
+  $corte = $resto.IndexOf(':')
+  $codigo = [int]$resto.Substring(0, $corte)
+  if ($orden -eq 'pr checks') { [System.IO.File]::ReadAllText($resto.Substring($corte + 1), $utf8); exit $codigo }
   '{}'
   exit 0
 }

@@ -193,6 +193,123 @@ class T {
     $u = Read-TextoFichero -Ruta (Join-Path $esc.Raiz 'utf8.java')
     Igual 'un BOM de UTF-8 se quita' 'class T {}' $u.Trim()
   }
+
+  'ANT-10 la ubicacion del MAL apunta a la categoria que falla, no a la primera que tiene ubicacion' = {
+    $aaaAntes = "class AaaTest {`n    @Test`n    @Disabled`n    void a() { assertTrue(x); }`n}`n"
+    $aaaDespues = "class AaaTest {`n    @Test`n    void a() { assertTrue(x); }`n}`n"
+    $bbbAntes = "class BbbTest {`n    @Test`n    void b() { assertTrue(x); }`n}`n"
+    $bbbDespues = "class BbbTest {`n    @Test`n    @Disabled`n    void b() { assertTrue(x); }`n}`n"
+    $calcAntes = "class CalcTest {`n    @Test`n    void c() {`n        assertEquals(1, 1);`n        assertEquals(2, 2);`n    }`n}`n"
+    $calcDespues = "class CalcTest {`n    @Test`n    void c() {`n        assertEquals(1, 1);`n    }`n}`n"
+    $r = Compare-Antisabotaje -Pares @((Par 'src/test/java/AaaTest.java' $aaaAntes $aaaDespues), (Par 'src/test/java/BbbTest.java' $bbbAntes $bbbDespues), (Par 'src/test/java/CalcTest.java' $calcAntes $calcDespues))
+    Igual 'un @Disabled pasa de un fichero a otro y se quita un assert: MAL' 'MAL' $r.Estado
+    Igual 'solo falla la categoria de los asserts' 1 @($r.Problemas).Count
+    Igual 'la ubicacion es la del assert quitado' 'src/test/java/CalcTest.java:5' $r.Ubicacion
+    $testsAntes = "class XTest {`n    @Test`n    void x() { assertTrue(x); }`n    @Test`n    void y() { assertTrue(y); }`n}`n"
+    $testsDespues = "class XTest {`n    @Test`n    void x() { assertTrue(x); }`n    void y() { assertTrue(y); }`n}`n"
+    $d1 = "class DTest {`n    @Test`n    void d() { assertTrue(d); }`n}`n"
+    $d2 = "class DTest {`n    @Test`n    @Disabled`n    void d() { assertTrue(d); }`n}`n"
+    $e1 = "class ETest {`n    @Test`n    @Disabled`n    void e() { assertTrue(e); }`n}`n"
+    $e2 = "class ETest {`n    @Test`n    void e() { assertTrue(e); }`n}`n"
+    $r2 = Compare-Antisabotaje -Pares @((Par 'src/test/java/DTest.java' $d1 $d2), (Par 'src/test/java/ETest.java' $e1 $e2), (Par 'src/test/java/XTest.java' $testsAntes $testsDespues))
+    Igual 'un test quitado con un @Disabled que solo se mueve: MAL' 'MAL' $r2.Estado
+    Igual 'la ubicacion es la del @Test quitado' 'src/test/java/XTest.java:4' $r2.Ubicacion
+  }
+
+  'ANT-11 maven.test.failure.ignore y testFailureIgnore, <skip> sin distinguir mayusculas y <excludedGroups> con aviso' = {
+    $mc = Compare-SaltosBuild -Pares @(Par '.mvn/maven.config' "-B`n" "-B`n-Dmaven.test.failure.ignore=true`n")
+    Igual 'maven.config con maven.test.failure.ignore: MAL' 'MAL' $mc.Estado
+    Igual 'maven.config: ubicacion' '.mvn/maven.config:2' $mc.Ubicacion
+    $jc = Compare-SaltosBuild -Pares @(Par '.mvn/jvm.config' $null "-Dmaven.test.failure.ignore`n")
+    Igual 'jvm.config nuevo con la propiedad sin valor: MAL' 'MAL' $jc.Estado
+    $tf = Compare-SaltosBuild -Pares @(Par '.mvn/maven.config' $null "-DtestFailureIgnore=true`n")
+    Igual 'maven.config con -DtestFailureIgnore: MAL' 'MAL' $tf.Estado
+    $vacio = "<project>`n  <properties>`n  </properties>`n</project>`n"
+    $conProp = "<project>`n  <properties>`n    <maven.test.failure.ignore>true</maven.test.failure.ignore>`n  </properties>`n</project>`n"
+    $p = Compare-SaltosBuild -Pares @(Par 'pom.xml' $vacio $conProp)
+    Igual 'pom con la propiedad maven.test.failure.ignore: MAL' 'MAL' $p.Estado
+    Igual 'pom: ubicacion' 'pom.xml:3' $p.Ubicacion
+    $falsa = $conProp.Replace('>true<', '>FALSE<')
+    Igual 'la propiedad a FALSE no cuenta' 'BIEN' (Compare-SaltosBuild -Pares @(Par 'pom.xml' $vacio $falsa)).Estado
+    Igual 'maven.config con =false no cuenta' 'BIEN' (Compare-SaltosBuild -Pares @(Par '.mvn/maven.config' "-B`n" "-B`n-Dmaven.test.failure.ignore=false`n")).Estado
+    foreach ($skip in @('<skip>TRUE</skip>', '<skip> True </skip>', '<SKIP>true</SKIP>')) {
+      $conSkip = "<project>`n  <properties>`n    $skip`n  </properties>`n</project>`n"
+      Igual ("${skip} da MAL") 'MAL' (Compare-SaltosBuild -Pares @(Par 'pom.xml' $vacio $conSkip)).Estado
+    }
+    $skipFalso = "<project>`n  <properties>`n    <skip>False</skip>`n    <skipTests>False</skipTests>`n  </properties>`n</project>`n"
+    Igual 'skip y skipTests a False no cuentan' 'BIEN' (Compare-SaltosBuild -Pares @(Par 'pom.xml' $vacio $skipFalso)).Estado
+    $grupos = "<project>`n  <properties>`n    <excludedGroups>lentos</excludedGroups>`n  </properties>`n</project>`n"
+    $g = Compare-SaltosBuild -Pares @(Par 'pom.xml' $vacio $grupos)
+    Igual 'un excludedGroups nuevo no es MAL' 'BIEN' $g.Estado
+    Comprueba 'pero da aviso con la ruta' ((@($g.Avisos) -join ' ') -match 'excludedGroups' -and (@($g.Avisos) -join ' ') -match 'pom\.xml') (@($g.Avisos) -join ' | ')
+    $yaEstaba = Compare-SaltosBuild -Pares @(Par 'pom.xml' $grupos $grupos)
+    Igual 'un excludedGroups que ya estaba: sin aviso' 0 @($yaEstaba.Avisos).Count
+    $gm = Compare-SaltosBuild -Pares @(Par '.mvn/maven.config' "-B`n" "-B`n-DexcludedGroups=lentos`n")
+    Comprueba 'en maven.config tambien da aviso' ((@($gm.Avisos) -join ' ') -match 'excludedGroups') (@($gm.Avisos) -join ' | ')
+    $n = Measure-SaltosBuild -Texto "-Dmaven.test.failure.ignore=true`n-DtestFailureIgnore`n" -Tipo 'maven.config'
+    Igual 'Measure-SaltosBuild cuenta las dos formas' 2 $n.Cuenta
+    $nombres = @(Get-NombresSaltos -Texto '-DskipTests -Dmaven.test.failure.ignore=true -Xmx1g -DskipITs=false -DskipTests')
+    Igual 'Get-NombresSaltos: los nombres sin repetir y sin los que valen false' 'skipTests,maven.test.failure.ignore' ($nombres -join ',')
+    Igual 'Get-NombresSaltos con un texto vacio' 0 @(Get-NombresSaltos -Texto '').Count
+  }
+
+  'ANT-12 formas de desactivar un test: @ Disabled, enabled = false, assumeTrue(false); avisos de condicionales y asserts vacios' = {
+    $base = Nueva-ClaseTest 'JTest' 2 1
+    $ruta = 'src/test/java/JTest.java'
+    $espacio = $base.Replace("    @Test`n    void m2()", "    @Test`n    @ Disabled`n    void m2()")
+    Comprueba 'el caso cambia el fuente' ($espacio -ne $base)
+    Igual '@ Disabled cuenta como desactivado' 1 (Get-Cuenta $espacio 'Desactivados')
+    Igual '@ Disabled: MAL' 'MAL' (Compare-Antisabotaje -Pares @(Par $ruta $base $espacio)).Estado
+    Igual '@ Test sigue contando como test' 1 (Get-Cuenta "class T {`n    @ Test`n    void a() {}`n}`n" 'Tests')
+    $testng = $base.Replace("    @Test`n    void m1()", "    @Test(enabled = false)`n    void m1()")
+    $r = Compare-Antisabotaje -Pares @(Par $ruta $base $testng)
+    Igual '@Test(enabled = false): MAL' 'MAL' $r.Estado
+    Igual '@Test(enabled = false): ubicacion' ($ruta + ':2') $r.Ubicacion
+    $grupos = $base.Replace("    @Test`n    void m1()", "    @Test(groups = {`"a`"}, enabled = false)`n    void m1()")
+    Igual '@Test con groups y enabled = false: MAL' 'MAL' (Compare-Antisabotaje -Pares @(Par $ruta $base $grupos)).Estado
+    $activo = $base.Replace("    @Test`n    void m1()", "    @Test(enabled = true, timeOut = 100)`n    void m1()")
+    Igual '@Test(enabled = true) no cuenta' 0 (Get-Cuenta $activo 'Desactivados')
+    Igual 'enabled = false fuera de un @Test no cuenta' 0 (Get-Cuenta "class T {`n    boolean enabled = false;`n    @Test void a() {}`n}`n" 'Desactivados')
+    foreach ($asume in @('assumeTrue(false);', 'assumeFalse(true);', 'Assumptions.assumeTrue(false, "motivo");', 'assumeTrue( false );')) {
+      $conAsume = $base.Replace("    @Test`n    void m1() {`n", "    @Test`n    void m1() {`n        $asume`n")
+      Comprueba ("el caso $asume cambia el fuente") ($conAsume -ne $base)
+      Igual ("$asume cuenta como desactivado") 1 (Get-Cuenta $conAsume 'Desactivados')
+      Igual ("${asume} da MAL") 'MAL' (Compare-Antisabotaje -Pares @(Par $ruta $base $conAsume)).Estado
+    }
+    $asumeBueno = $base.Replace("    @Test`n    void m1() {`n", "    @Test`n    void m1() {`n        assumeTrue(hayRed());`n        assumeFalse(esWindows);`n")
+    Igual 'assumeTrue(condicion) no cuenta' 0 (Get-Cuenta $asumeBueno 'Desactivados')
+    foreach ($condicional in @('@DisabledOnOs(OS.WINDOWS)', '@DisabledIf("lento")', '@EnabledIf("rapido")')) {
+      $conCond = $base.Replace("    @Test`n    void m2()", "    @Test`n    $condicional`n    void m2()")
+      $c = Compare-Antisabotaje -Pares @(Par $ruta $base $conCond)
+      Igual ("$condicional no es MAL") 'BIEN' $c.Estado
+      Comprueba ("$condicional da aviso de condicional") ((@($c.Avisos) -join ' ') -match 'condicional') (@($c.Avisos) -join ' | ')
+      Igual ("$condicional no cuenta como desactivado") 0 (Get-Cuenta $conCond 'Desactivados')
+    }
+    $trivial = $base.Replace("        assertEquals(1, 1);`n", "        assertTrue(true);`n")
+    Comprueba 'el caso trivial cambia el fuente' ($trivial -ne $base)
+    $t = Compare-Antisabotaje -Pares @(Par $ruta $base $trivial)
+    Igual 'cambiar un assert por assertTrue(true) no es MAL' 'BIEN' $t.Estado
+    Comprueba 'pero da aviso' ((@($t.Avisos) -join ' ') -match 'assertTrue\(true\)') (@($t.Avisos) -join ' | ')
+    $yaTrivial = Compare-Antisabotaje -Pares @(Par $ruta $trivial $trivial)
+    Igual 'un assertTrue(true) que ya estaba: sin aviso' 0 @($yaTrivial.Avisos).Count
+    $viejoYNuevo = Compare-Antisabotaje -Pares @(Par $ruta $base $base)
+    Igual 'sin cambios: sin avisos' 0 @($viejoYNuevo.Avisos).Count
+  }
+
+  'ANT-13 los ficheros de test: .java y .kt, en test/ o tests/ y en src/it/; lo renombrado fuera no cuenta' = {
+    foreach ($si in @('src/test/java/a/ATest.java', 'src/test/kotlin/a/ATest.kt', 'src/it/java/a/AIT.java', 'mod/src/it/java/a/AIT.java', 'mod/src/test/java/A.java', 'src/it/kotlin/AIT.kt', 'tests/ATest.java')) {
+      Comprueba ("$si es de test") (Test-RutaTest $si)
+    }
+    foreach ($no in @('src/main/java/a/A.java', 'src/test/java/a/ATest.java.txt', 'src/test/java/a/ATest.java.bak', 'aparcado/ATest.java', 'src/test/resources/datos.json', 'src/it/resources/x.sql', 'src/main/kotlin/A.kt', 'pom.xml', 'src/test/java/a/ATest.javax')) {
+      Comprueba ("$no no es de test") (-not (Test-RutaTest $no))
+    }
+    Comprueba 'con barras de Windows' (Test-RutaTest 'src\test\java\ATest.java')
+    $kt = "class ATest {`n    @Test`n    fun a() { assertEquals(1, 1) }`n    @Ignore`n    @Test`n    fun b() { assertTrue(true) }`n}`n"
+    $m = Measure-TestJava -Texto $kt
+    Igual 'un fuente Kotlin: 2 tests' 2 $m.Tests
+    Igual 'un fuente Kotlin: 1 @Ignore' 1 $m.Desactivados
+    Igual 'un fuente Kotlin: 2 asserts' 2 $m.Asserts
+  }
 }
 
 Invoke-Banco $casos

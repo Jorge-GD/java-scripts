@@ -109,6 +109,45 @@ $casos = [ordered]@{
     Save-Veredicto -Repo $repo -Huella ('cd' * 32) -Estado 'MAL' -Resumen 'FALLA'
     Igual 'guardar otra vez pisa' 'MAL' (Get-Veredicto -Repo $repo).Estado
   }
+
+  'JAC-03 un CSV sin filas con numeros, o con 0 lineas, no mide nada: SIN DATOS y nunca presente' = {
+    $esc = Nuevo-Escenario
+    $cabecera = "GROUP,PACKAGE,CLASS,INSTRUCTION_MISSED,INSTRUCTION_COVERED,BRANCH_MISSED,BRANCH_COVERED,LINE_MISSED,LINE_COVERED`n"
+    $casosVacios = [ordered]@{
+      'solo la cabecera' = $cabecera
+      'filas sin numeros' = ($cabecera + "j,p,C,x,y,z,w,?,?`nj,p,D,a,b,c,d,e,f`n")
+      'filas con 0 lineas' = ($cabecera + "j,p,C,0,4,3,2,0,0`n")
+      'un fichero de 0 bytes' = ''
+    }
+    $n = 0
+    foreach ($nombre in $casosVacios.Keys) {
+      $n++
+      $repo = Nuevo-Juguete $esc ('vacio' + $n)
+      Pon-Hora (Join-Ruta $repo 'src/main/java/com/ejemplo/Calculadora.java') ([DateTime]::UtcNow.AddHours(-2))
+      Escribe $repo 'target/site/jacoco/jacoco.csv' $casosVacios[$nombre]
+      $j = Read-Jacoco -Repo $repo
+      Comprueba ("$nombre : no esta presente") (-not $j.Presente)
+      Comprueba ("$nombre : dice que no hay datos") ([bool]$j.SinDatos)
+    }
+    $sin = Nuevo-Juguete $esc 'sin-csv'
+    Comprueba 'sin ningun CSV no hay SinDatos' (-not (Read-Jacoco -Repo $sin).SinDatos)
+    $mezcla = Nuevo-Juguete $esc 'mezcla'
+    Pon-Hora (Join-Ruta $mezcla 'src/main/java/com/ejemplo/Calculadora.java') ([DateTime]::UtcNow.AddHours(-2))
+    Escribe $mezcla 'a/target/site/jacoco/jacoco.csv' $cabecera
+    [void](Escribe-Csv $mezcla 'b' 1 9 0 0)
+    $m = Read-Jacoco -Repo $mezcla
+    Comprueba 'con un modulo vacio y otro bueno, cuenta el bueno' ($m.Presente -and -not $m.SinDatos -and $m.LineasCubiertas -eq 9 -and $m.LineasPerdidas -eq 1) "$($m.LineasCubiertas)/$($m.LineasPerdidas)"
+    $basura = Nuevo-Juguete $esc 'basura'
+    Pon-Hora (Join-Ruta $basura 'src/main/java/com/ejemplo/Calculadora.java') ([DateTime]::UtcNow.AddHours(-2))
+    Escribe $basura 'target/site/jacoco/jacoco.csv' ($cabecera + "j,p,C,0,9,0,0,1,9`nj,p,D,x,y,z,w,?,?`n")
+    $b = Read-Jacoco -Repo $basura
+    Comprueba 'una fila sin numeros se ignora y no suma ceros' ($b.Presente -and $b.LineasCubiertas -eq 9 -and $b.LineasPerdidas -eq 1) "$($b.LineasCubiertas)/$($b.LineasPerdidas)"
+  }
+
+  'POM-03 una version minima solo vale si es numerica' = {
+    foreach ($si in @('2.7.0', '3', '10.0.1', '3.1.0-SNAPSHOT', '2.7.18.RELEASE', ' 2.7.0 ')) { Comprueba ("'$si' es numerica") (Test-VersionNumerica $si) }
+    foreach ($no in @('latest', 'v3.0', '', '1..2', '.1', '2.x', '${revision}', 'x.y.z', '3.0 beta')) { Comprueba ("'$no' no es numerica") (-not (Test-VersionNumerica $no)) }
+  }
 }
 
 Invoke-Banco $casos
