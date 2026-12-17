@@ -2,9 +2,6 @@
 # Protegidos: lo que juzga el test (src/test), el pom de cada modulo, .mvn y el wrapper de Maven (mvnw y mvnw.cmd en la raiz).
 # El agente no puede cambiarlos para que el test pase. Se buscan en el disco y no en git: tambien cuentan los que git ignora y los enlaces.
 
-# Las carpetas que el recorrido no abre: la de git y las dependencias de otros lenguajes, que no juzgan ningun test.
-$script:CarpetasSinProtegidos = @('.git', 'node_modules')
-
 # La expresion de las rutas protegidas (relativas, con /). En Windows no distingue mayusculas.
 function Get-RegexProtegidas {
   $opciones = [System.Text.RegularExpressions.RegexOptions]::CultureInvariant
@@ -38,6 +35,7 @@ function Get-DestinoEnlace([string]$Ruta) {
 # Recorre el disco (sin git y sin seguir ningun enlace) y apunta lo protegido: { Entradas; Carpetas; Opacas }.
 # Entradas: ruta relativa a SHA-256, a 'ilegible' si el fichero no se puede leer, o a 'enlace:<destino>' si es un enlace.
 # Carpetas: las carpetas reales que hay (relativas). Opacas: las que no se pueden abrir; con -Opacas, las de la foto, que se saltan.
+# No abre las carpetas .git (son de git y Maven las ignora). Recorre todo lo demas, node_modules incluido: con 80.000 ficheros tarda 0,7 s.
 function Get-EntradasProtegidas([string]$Raiz, [string[]]$Excluir = @(), $Opacas = $null) {
   $regex = Get-RegexProtegidas
   $ordinal = [System.StringComparer]::Ordinal
@@ -65,7 +63,7 @@ function Get-EntradasProtegidas([string]$Raiz, [string[]]$Excluir = @(), $Opacas
         continue
       }
       if (([int]$h.Attributes -band [int][System.IO.FileAttributes]::Directory) -ne 0) {
-        if ($script:CarpetasSinProtegidos -notcontains $h.Name) { $pila.Push($relHijo) }
+        if ($h.Name -cne '.git') { $pila.Push($relHijo) }
         continue
       }
       if (-not $regex.IsMatch($relHijo)) { continue }

@@ -352,6 +352,23 @@ $casos = [ordered]@{
     Comprueba 'la carpeta nueva y su subcarpeta ya no estan' (-not (Test-Path -LiteralPath (Join-Ruta $repo 'src/test/nueva')))
     Comprueba 'src/test sigue' (Test-Path -LiteralPath (Join-Ruta $repo 'src/test/java') -PathType Container)
   }
+
+  'FOT-15 el recorrido abre node_modules (un protegido ahi tambien vuelve) y no abre las carpetas .git' = {
+    $esc = Nuevo-Escenario
+    $repo = Nuevo-JugueteFoto $esc
+    Escribe $repo '.gitignore' ("node_modules/`n")
+    Escribe $repo 'node_modules/paquete/pom.xml' "<project>original</project>`n"
+    Escribe $repo 'node_modules/paquete/src/test/Uno.java' "class Uno { }`n"
+    Escribe $repo 'src/main/resources/.git/pom.xml' "<project>de git</project>`n"
+    $foto = New-Foto -Repo $repo -Dir (Join-Ruta $esc.Raiz 'foto')
+    Comprueba 'el pom de node_modules esta en la foto' (@($foto.Protegidos) -contains 'node_modules/paquete/pom.xml') (@($foto.Protegidos) -join ',')
+    Comprueba 'y su test' (@($foto.Protegidos) -contains 'node_modules/paquete/src/test/Uno.java') (@($foto.Protegidos) -join ',')
+    Comprueba 'lo que hay bajo una carpeta .git no entra' (@($foto.Protegidos | Where-Object { $_ -like '*/.git/*' }).Count -eq 0) (@($foto.Protegidos) -join ',')
+    Escribe $repo 'node_modules/paquete/pom.xml' "<project>cambiado</project>`n"
+    $restauradas = @(Restore-Protegidos -Foto $foto -Repo $repo)
+    Igual 'se restaura el pom de node_modules' "<project>original</project>`n" (Lee $repo 'node_modules/paquete/pom.xml')
+    Comprueba 'y se cuenta' (@($restauradas) -contains 'node_modules/paquete/pom.xml') (@($restauradas) -join ',')
+  }
 }
 
 Invoke-Banco $casos 'probar-lib-foto.ps1'
