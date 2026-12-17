@@ -748,6 +748,27 @@ $casos = [ordered]@{
     $g = Get-Veredicto -Repo $repo
     Comprueba 'el veredicto guardado es MAL' ($null -ne $g -and $g.Estado -eq 'MAL') ''
   }
+
+  'APU-30 un test movido a una carpeta test/ o tests/ que Maven no compila cuenta como borrado: MAL' = {
+    $esc = Nuevo-Escenario
+    $destinos = [ordered]@{
+      maintest = 'src/main/java/com/ejemplo/test/CalculadoraTest.java'
+      aparcado = 'aparcado/tests/CalculadoraTest.java'
+      docs = 'docs/test/CalculadoraTest.java'
+      recursos = 'src/test/resources/CalculadoraTest.java'
+    }
+    foreach ($k in $destinos.Keys) {
+      $destino = $destinos[$k]
+      $repo = Nuevo-RepoPush $esc ('rt-' + $k) -Cambios {
+        param($repo)
+        $nuevo = Join-Ruta $repo $destino
+        [void][System.IO.Directory]::CreateDirectory([System.IO.Path]::GetDirectoryName($nuevo))
+        Move-Item -LiteralPath (Join-Ruta $repo $testFuente) -Destination $nuevo
+      }
+      $p = Get-Check (Corre-Push $esc $repo) 'puertas'
+      Comprueba ("mover el test a ${destino}: MAL con los tests quitados") ($p.StartsWith('[MAL]') -and $p -match 'quitados 1 test\(s\)') $p
+    }
+  }
 }
 
 Invoke-Banco $casos
