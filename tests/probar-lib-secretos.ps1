@@ -1,0 +1,114 @@
+# probar-lib-secretos.ps1 - Pruebas de lib/secretos.ps1 (contrato 5.3): el filtro de secretos. Solo ASCII.
+# Todos los secretos de este banco son inventados.
+param([string]$Dir = '', [string]$Solo = '', [switch]$Conservar)
+. (Join-Path $PSScriptRoot 'comun-pruebas.ps1')
+
+# Un ejemplo inventado de cada tipo: { Tipo; Texto; Secreto }. Secreto es lo que no puede quedar en el texto filtrado.
+function Get-Ejemplos {
+  $pem = "-----BEGIN RSA PRIVATE KEY-----`nMIIBOgIBAAJBAKj34GkxFhD90vcNLYLInFEX6Ppy1tPf9Cnzj4p4WGeKLs1Pt8Qu`nKUpRKfFLfRYC9AIKjbJTWit+CqvjWYzvQwECAwEAAQ==`n-----END RSA PRIVATE KEY-----"
+  return @(
+    @{ Tipo = 'JWT'; Texto = 'sesion eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJwcnVlYmEifQ.c2lnbmF0dXJhcHJ1ZWJh fin'; Secreto = 'c2lnbmF0dXJhcHJ1ZWJh' },
+    @{ Tipo = 'AUTHORIZATION'; Texto = "GET /x HTTP/1.1`nAuthorization: Digest usuario-de-prueba-0123`nHost: example.invalid"; Secreto = 'usuario-de-prueba-0123' },
+    @{ Tipo = 'AUTHORIZATION'; Texto = "Proxy-Authorization: ZmFrZXByb3h5Y3JlZA`nfin"; Secreto = 'ZmFrZXByb3h5Y3JlZA' },
+    @{ Tipo = 'BEARER'; Texto = 'cabecera Bearer abcdefgh12345678xyz y mas'; Secreto = 'abcdefgh12345678xyz' },
+    @{ Tipo = 'BASIC'; Texto = 'cabecera Basic dXNlcjpwYXNzd29yZA== y mas'; Secreto = 'dXNlcjpwYXNzd29yZA' },
+    @{ Tipo = 'GITHUB_PAT'; Texto = 'valor github_pat_11ABCDEFG0abcdefghijkl_mnopqrstuvwxyz0123 fin'; Secreto = 'github_pat_11ABCDEFG0' },
+    @{ Tipo = 'GITHUB'; Texto = 'valor ghp_abcdefghijklmnopqrstuvwxyz0123456789 fin'; Secreto = 'ghp_abcdefghijklmnopqrstuvwxyz' },
+    @{ Tipo = 'SK'; Texto = 'valor sk-abcdefghijklmnopqrstuvwxyz0123 fin'; Secreto = 'sk-abcdefghijklmnopqrstuvwxyz' },
+    @{ Tipo = 'GOOGLE'; Texto = 'valor AIzaSyA1b2C3d4E5f6G7h8I9j0K1l2M3n4O5p6Q fin'; Secreto = 'AIzaSyA1b2C3d4E5f6G7h8I9j0K1l2M3n4O5p6Q' },
+    @{ Tipo = 'GROQ'; Texto = 'valor gsk_abcdefghijklmnopqrstuvwx fin'; Secreto = 'gsk_abcdefghijklmnopqrstuvwx' },
+    @{ Tipo = 'XAI'; Texto = 'valor xai-abcdefghijklmnopqrstuvwx fin'; Secreto = 'xai-abcdefghijklmnopqrstuvwx' },
+    @{ Tipo = 'URL'; Texto = 'conecta a https://usuario:claveSecreta99@servidor.example.invalid/ruta ya'; Secreto = 'claveSecreta99' },
+    @{ Tipo = 'PASSWORD'; Texto = 'db.password=SuperClave123 listo'; Secreto = 'SuperClave123' },
+    @{ Tipo = 'PASSWORD'; Texto = 'passwd: otraClave4567'; Secreto = 'otraClave4567' },
+    @{ Tipo = 'PASSWORD'; Texto = 'pwd = "clave con espacios"'; Secreto = 'clave con espacios' },
+    @{ Tipo = 'TOKEN'; Texto = 'auth.token=abcdef1234567890xyz'; Secreto = 'abcdef1234567890xyz' },
+    @{ Tipo = 'SECRET'; Texto = 'app.secret: "valorSecretoLargo123"'; Secreto = 'valorSecretoLargo123' },
+    @{ Tipo = 'API_KEY'; Texto = 'api_key=ABCDEF0123456789ZZ'; Secreto = 'ABCDEF0123456789ZZ' },
+    @{ Tipo = 'ACCESS_KEY'; Texto = 'access_key=abcdef0123456789AA'; Secreto = 'abcdef0123456789AA' },
+    @{ Tipo = 'CLIENT_SECRET'; Texto = 'client_secret=abc123def456ghi789'; Secreto = 'abc123def456ghi789' },
+    @{ Tipo = 'AWS_KEY'; Texto = 'clave AKIAIOSFODNN7EXAMPLE fin'; Secreto = 'AKIAIOSFODNN7EXAMPLE' },
+    @{ Tipo = 'AWS_KEY'; Texto = 'aws_secret_access_key = abcdEFGH0123ijklMNOP4567'; Secreto = 'abcdEFGH0123ijklMNOP4567' },
+    @{ Tipo = 'PRIVATE_KEY'; Texto = ('antes' + "`n" + $pem + "`n" + 'despues'); Secreto = 'MIIBOgIBAAJBAKj34GkxFhD90vcNLYLInFEX6Ppy1tPf9Cnzj4p4WGeKLs1Pt8Qu' },
+    @{ Tipo = 'PRIVATE_IP'; Texto = 'servidor en 192.168.1.25 arriba'; Secreto = '192.168.1.25' },
+    @{ Tipo = 'PRIVATE_IP'; Texto = 'servidor en 10.0.0.7 arriba'; Secreto = '10.0.0.7' },
+    @{ Tipo = 'PRIVATE_IP'; Texto = 'servidor en 172.16.5.9 arriba'; Secreto = '172.16.5.9' }
+  )
+}
+
+$casos = [ordered]@{
+  'SEC-01 una tabla con un ejemplo inventado de cada tipo: todos salen como REDACTED' = {
+    foreach ($e in @(Get-Ejemplos)) {
+      $r = Protect-Secretos -Texto $e.Texto
+      $marca = '[REDACTED_' + $e.Tipo + ']'
+      Comprueba ($e.Tipo + ': sale ' + $marca) ($r.Texto.Contains($marca)) $r.Texto
+      Comprueba ($e.Tipo + ': el secreto ya no esta') (-not $r.Texto.Contains($e.Secreto)) $r.Texto
+      Comprueba ($e.Tipo + ': Cuenta es 1 o mas') ($r.Cuenta -ge 1) "$($r.Cuenta)"
+      $tipos = @(Find-Secretos -Texto $e.Texto)
+      Comprueba ($e.Tipo + ': Find-Secretos lo encuentra') ($tipos -contains $e.Tipo) ($tipos -join ',')
+    }
+    Igual 'un texto limpio no cuenta nada' 0 (Protect-Secretos -Texto 'nada que ocultar aqui').Cuenta
+    Igual 'un texto vacio da vacio' '' (Protect-Secretos -Texto '').Texto
+    Igual 'Find-Secretos de un texto limpio' 0 @(Find-Secretos -Texto 'nada que ocultar aqui').Count
+  }
+
+  'SEC-02 no toca resultados de tests, anotaciones, llamadas ni un SHA de git' = {
+    $limpios = @(
+      '[INFO] Tests run: 3, Failures: 1, Errors: 0, Skipped: 0',
+      '@Value("${db.password}")',
+      'String cifrada = passwordEncoder.encode(x);',
+      'commit 3f786850e387550fdab836ed7e6dc881de23001b',
+      'Basic information about the build',
+      '[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.2.5:test',
+      'private String token;',
+      'if (password == null) { return; }',
+      'https://repo.example.invalid/maven2/org/ejemplo/lib/1.0/lib-1.0.pom',
+      'version 10.0.0.7.RELEASE del parent'
+    )
+    foreach ($l in $limpios) {
+      $r = Protect-Secretos -Texto $l
+      Comprueba ('no cambia: ' + $l) ($r.Texto -ceq $l) $r.Texto
+      Igual ('Cuenta 0: ' + $l) 0 $r.Cuenta
+    }
+  }
+
+  'SEC-03 filtrar dos veces da lo mismo que filtrar una' = {
+    $todo = (@(Get-Ejemplos | ForEach-Object { $_.Texto }) -join "`n")
+    $uno = Protect-Secretos -Texto $todo
+    $dos = Protect-Secretos -Texto $uno.Texto
+    Comprueba 'el texto es el mismo' ($dos.Texto -ceq $uno.Texto) 'el segundo filtrado cambio algo'
+    Igual 'la segunda vez no cuenta nada' 0 $dos.Cuenta
+    Comprueba 'la primera si cuenta' ($uno.Cuenta -ge 20) "$($uno.Cuenta)"
+    Igual 'Find-Secretos no encuentra nada en lo ya filtrado' 0 @(Find-Secretos -Texto $uno.Texto).Count
+  }
+
+  'SEC-04 un log de Maven de 5 MB con 3 secretos termina en menos de 5 s' = {
+    $bloque = New-Object System.Text.StringBuilder
+    for ($i = 0; $i -lt 40; $i++) {
+      [void]$bloque.Append("[INFO] Downloading from central: https://repo.example.invalid/maven2/org/ejemplo/lib$i/1.0/lib$i-1.0.pom`n")
+      [void]$bloque.Append("[INFO] --- maven-surefire-plugin:3.2.5:test (default-test) @ juguete ---`n")
+      [void]$bloque.Append("[DEBUG] passwordEncoder bean creado; tokenizer listo; secretaria del job $i`n")
+      [void]$bloque.Append("[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.01 s`n")
+    }
+    $unBloque = $bloque.ToString()
+    $sb = New-Object System.Text.StringBuilder
+    $n = [int](5MB / $unBloque.Length)
+    $mitad = [int]($n / 2)
+    for ($i = 0; $i -lt $n; $i++) {
+      [void]$sb.Append($unBloque)
+      if ($i -eq 10) { [void]$sb.Append("[DEBUG] db.password=ClaveInventada12345 cargada`n") }
+      if ($i -eq $mitad) { [void]$sb.Append("[DEBUG] cabecera Bearer abcdefgh12345678xyz enviada`n") }
+      if ($i -eq ($n - 10)) { [void]$sb.Append("[DEBUG] nodo en 192.168.10.20 listo`n") }
+    }
+    $texto = $sb.ToString()
+    Comprueba 'el texto mide al menos 5 MB' ($texto.Length -ge 5MB) "$($texto.Length)"
+    $reloj = [System.Diagnostics.Stopwatch]::StartNew()
+    $r = Protect-Secretos -Texto $texto
+    $reloj.Stop()
+    Igual 'Cuenta es 3' 3 $r.Cuenta
+    Comprueba 'tarda menos de 5 s' ($reloj.Elapsed.TotalSeconds -lt 5) ([string]$reloj.Elapsed.TotalSeconds)
+    Comprueba 'los 3 secretos salieron' ((-not $r.Texto.Contains('ClaveInventada12345')) -and (-not $r.Texto.Contains('abcdefgh12345678xyz')) -and (-not $r.Texto.Contains('192.168.10.20'))) 'queda algun secreto'
+  }
+}
+
+Invoke-Banco $casos 'probar-lib-secretos.ps1'
