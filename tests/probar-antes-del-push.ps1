@@ -159,9 +159,9 @@ $casos = [ordered]@{
     $c = Get-Check $r 'cobertura'
     Comprueba 'MAL con el porcentaje y el minimo' ($c.StartsWith('[MAL]') -and $c -match 'lineas 10\.0 % < 50\.0 %') $c
     Igual 'salida 1' 1 $r.Codigo
+    $ramas = Nuevo-RepoPush $esc 'ramas' -Ajustes @{ CoberturaMinimaRamas = 80 }
     Escribe $esc.Raiz 'jacoco-alto.csv' "GROUP,PACKAGE,CLASS,INSTRUCTION_MISSED,INSTRUCTION_COVERED,BRANCH_MISSED,BRANCH_COVERED,LINE_MISSED,LINE_COVERED`nprueba,com.ejemplo,Clase,0,9,5,5,1,9`n"
     $env:FALSO_JACOCO = Join-Ruta $esc.Raiz 'jacoco-alto.csv'
-    $ramas = Nuevo-RepoPush $esc 'ramas' -Ajustes @{ CoberturaMinimaRamas = 80 }
     $c2 = Get-Check (Corre-Push $esc $ramas @('-Construir')) 'cobertura'
     Comprueba 'las ramas por debajo del minimo tambien dan MAL' ($c2.StartsWith('[MAL]') -and $c2 -match 'ramas 50\.0 % < 80\.0 %') $c2
   }
