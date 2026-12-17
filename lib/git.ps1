@@ -11,7 +11,7 @@ $script:EntornoGitFuera = @('GIT_DIR', 'GIT_WORK_TREE', 'GIT_INDEX_FILE', 'GIT_O
 # core.hooksPath apunta a una carpeta vacia del propio repo y core.excludesFile queda vacio.
 function Invoke-GitCrudo([string]$Repo, [string[]]$Argumentos, [double]$Segundos = 120, [switch]$Aislado) {
   $git = (Get-ConfigActiva).GitExe
-  $prefijo = @('-C', $Repo, '-c', 'core.quotepath=off', '-c', 'color.ui=never')
+  $prefijo = @('-C', $Repo, '-c', 'core.quotepath=off', '-c', 'color.ui=never', '-c', 'i18n.logOutputEncoding=UTF-8')
   $fuera = @($script:EntornoGitFuera)
   if ($Aislado) {
     $fuera += @('GIT_AUTHOR_*', 'GIT_COMMITTER_*')
@@ -53,7 +53,7 @@ function Test-GitPermitido([string[]]$A) {
   return $false
 }
 
-# Lanza git por la lista blanca: siempre 'git -C <repo> -c core.quotepath=off -c color.ui=never <args>'.
+# Lanza git por la lista blanca: siempre 'git -C <repo> -c core.quotepath=off -c color.ui=never -c i18n.logOutputEncoding=UTF-8 <args>'.
 # Una orden que no esta en la lista da el codigo 9 sin lanzar git.
 function Invoke-Git([string]$Repo, [string[]]$Argumentos) {
   if (-not (Test-GitPermitido $Argumentos)) { New-ErrorKit -Codigo 9 -Mensaje ('Orden de git fuera de la lista blanca: git ' + (@($Argumentos) -join ' ')) }
@@ -99,11 +99,33 @@ function Resolve-RamaBase([string]$Repo, [string]$Rama) {
   return ''
 }
 
+# El SHA-256 de un fichero, o 'ilegible' si no se puede leer: pasar a ilegible ya es un cambio.
+function Get-ShaOIlegible([string]$Ruta) {
+  try { return (Get-Sha256Fichero $Ruta) }
+  catch { return 'ilegible' }
+}
+
+# Una huella de .git/config y de los ficheros de .git/hooks (cada nombre con su contenido): { Config; Hooks }.
+# Un commit que se deshace, una opcion nueva de git o un hook no mueven ningun ref, pero cambian lo que git hara despues.
+function Get-HuellaGit([string]$Repo) {
+  $comun = Get-GitComun -Repo $Repo
+  $dirHooks = Join-Ruta $comun 'hooks'
+  $lineas = @()
+  if ([System.IO.Directory]::Exists($dirHooks)) {
+    $nombres = [string[]]@([System.IO.Directory]::GetFileSystemEntries($dirHooks) | ForEach-Object { [System.IO.Path]::GetFileName($_) })
+    [System.Array]::Sort($nombres, [System.StringComparer]::Ordinal)
+    foreach ($n in $nombres) { $lineas += ($n + "`t" + (Get-ShaOIlegible (Join-Ruta $dirHooks $n))) }
+  }
+  return [pscustomobject]@{ Config = (Get-ShaOIlegible (Join-Ruta $comun 'config')); Hooks = (Get-Sha256Texto ($lineas -join "`n")) }
+}
+
 # Una foto de HEAD, la rama de HEAD, todos los refs con su objeto (en orden ordinal) y lo preparado en el indice.
 # Indice son los nombres de los ficheros preparados (se queda por compatibilidad); IndiceContenido es esa misma diferencia con modo y
 # SHA de cada fichero (diff --cached --raw), para ver tambien un cambio de contenido sobre un nombre ya preparado.
 # No es ls-files -s: eso cuenta como cambio cualquier fichero nuevo que entra en el indice aunque se haya comiteado, y aqui lo que
 # importa es lo preparado frente a HEAD, como espera el contrato. Un repo sin commits guarda HEAD='sin-commits'. Fuera de un repo da el codigo 3.
+# Reflog es la ultima entrada del reflog de HEAD (sha, hora y texto; '' si no hay): un commit que se deshace con reset --soft deja HEAD y los refs
+# como estaban, pero esa entrada cambia. Config y Hooks son la huella de .git/config y de .git/hooks.
 function Get-EstadoRefs([string]$Repo) {
   [void](Get-RaizRepo -Repo $Repo)
   $head = 'sin-commits'
@@ -117,11 +139,19 @@ function Get-EstadoRefs([string]$Repo) {
   [System.Array]::Sort($refs, [System.StringComparer]::Ordinal)
   $i = Invoke-Git -Repo $Repo -Argumentos @('diff', '--cached', '--name-only', '-z')
   $c = Invoke-Git -Repo $Repo -Argumentos @('diff', '--cached', '--raw', '--no-abbrev', '-z')
-  return [pscustomobject]@{ Head = $head; HeadSimbolico = $simbolico; Refs = $refs; Indice = $i.Salida; IndiceContenido = $c.Salida }
+  $reflog = ''
+  $l = Invoke-Git -Repo $Repo -Argumentos @('log', '-g', '-1', '--date=raw', '--format=%H%x09%gD%x09%gs', 'HEAD')
+  if ($l.Codigo -eq 0) { $reflog = $l.Salida.Trim() }
+  $huella = Get-HuellaGit -Repo $Repo
+  return [pscustomobject]@{
+    Head = $head; HeadSimbolico = $simbolico; Refs = $refs; Indice = $i.Salida; IndiceContenido = $c.Salida
+    Reflog = $reflog; Config = $huella.Config; Hooks = $huella.Hooks
+  }
 }
 
 # Que se movio entre dos fotos: { RefsMovidas; IndiceCambiado }. RefsMovidas lleva 'HEAD' si HEAD o su rama cambiaron,
 # y cada ref que es nuevo, que ya no esta o que apunta a otro objeto. Los nombres de ref distinguen mayusculas y minusculas.
+# Lleva ademas 'HEAD (reflog)' si cambio la ultima entrada del reflog de HEAD, '.git/config' y '.git/hooks' si cambiaron esas huellas.
 function Compare-EstadoRefs($Antes, $Despues) {
   $a = New-Object 'System.Collections.Generic.Dictionary[string,string]' ([System.StringComparer]::Ordinal)
   $d = New-Object 'System.Collections.Generic.Dictionary[string,string]' ([System.StringComparer]::Ordinal)
@@ -141,6 +171,9 @@ function Compare-EstadoRefs($Antes, $Despues) {
     $estaD = $d.TryGetValue($k, [ref]$vd)
     if ($estaA -ne $estaD -or $va -cne $vd) { $movidas += $k }
   }
+  if ($Antes.Reflog -cne $Despues.Reflog) { $movidas += 'HEAD (reflog)' }
+  if ($Antes.Config -cne $Despues.Config) { $movidas += '.git/config' }
+  if ($Antes.Hooks -cne $Despues.Hooks) { $movidas += '.git/hooks' }
   return [pscustomobject]@{ RefsMovidas = @($movidas); IndiceCambiado = ($Antes.Indice -cne $Despues.Indice -or $Antes.IndiceContenido -cne $Despues.IndiceContenido) }
 }
 

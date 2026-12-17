@@ -4,7 +4,8 @@ Arregla con Copilot un test que falla, y lo decide el test. Nunca hace commit.
 
 .DESCRIPTION
 Pasa el test con Maven. Si ya pasa, no gasta nada. Si falla, llama a Copilot con la guia de pasos medida, la tarea y la orden
-de Maven que decide. Despues del intento deshace cualquier cambio en src/test, pom.xml o .mvn, y vuelve a pasar el test original.
+de Maven que decide. Despues del intento deshace cualquier cambio en src/test, pom.xml, .mvn o el wrapper de Maven (mvnw), aunque git los
+ignore, y vuelve a pasar el test original.
 Para si el test pasa, si dos intentos seguidos fallan por lo mismo, si se acaban los intentos o si se acaba el tope de creditos.
 Si Copilot mueve una rama o un ref, para y no lo toca. El kit no hace add, commit, stash ni checkout: el cambio queda en el
 arbol de trabajo para que lo revises. Todo lo que genera (prompts, JSONL, logs y la foto del arbol) va a la carpeta de trabajo.
@@ -31,6 +32,9 @@ El tope de creditos de toda la orden, entre 1 y 10000. Por defecto, la clave Top
 .PARAMETER Intentos
 Cuantas veces como mucho se llama a Copilot, de 1 a 3. Por defecto, 3.
 
+.PARAMETER Sobrantes
+No se usa: recoge lo que no es un parametro de este script para dar el codigo 2 y no el 1 de PowerShell.
+
 .EXAMPLE
 .\arreglar.ps1 -Test CalculadoraTest
 
@@ -43,11 +47,12 @@ Codigos de salida:
   1  no pasa: se acabaron los intentos, dos intentos fallan por lo mismo o se acabo el tope de creditos.
   2  uso: falta un parametro o un ajuste, o no vale. No se ha gastado nada.
   3  entorno: falta un programa, Maven no llega a su repositorio o Copilot no tiene sesion, cuota o modelo.
-  4  parada de seguridad: Copilot movio una rama o un ref.
+  4  parada de seguridad: Copilot movio una rama o un ref, cambio .git/config o los hooks, tocaba la foto o se cambiaron los protegidos al juzgar.
   5  el test ya pasaba: no hay nada que arreglar y no se llamo a Copilot.
   9  defecto del kit: un error inesperado. El mensaje dice donde esta el log.
 Al final escribe un bloque fijo (RESULTADO, Intentos, Ficheros cambiados, Notas, Carpeta) y la linea CREDITOS.
 #>
+[CmdletBinding()]
 param(
   [string]$Test = '',
   [string]$Tarea = '',
@@ -55,7 +60,8 @@ param(
   [string]$Modulo = '',
   [string]$Modelo = '',
   [string]$TopeCreditos = '',
-  [string]$Intentos = '3'
+  [string]$Intentos = '3',
+  [Parameter(ValueFromRemainingArguments = $true)][string[]]$Sobrantes = @()
 )
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'lib/comun.ps1')
@@ -130,11 +136,12 @@ function Get-CambiadosFoto($Comparacion) {
 }
 
 # El flujo entero. Devuelve el codigo de salida; los errores del kit salen como excepcion y los traduce el try de abajo.
-function Invoke-FlujoArreglar([string]$Test, [string]$Tarea, [string]$Repo, [string]$Modulo, [string]$Modelo, [string]$TopeCreditos, [string]$Intentos) {
+function Invoke-FlujoArreglar([string]$Test, [string]$Tarea, [string]$Repo, [string]$Modulo, [string]$Modelo, [string]$TopeCreditos, [string]$Intentos, [string[]]$Sobrantes = @()) {
   $st = $script:St
   $cfg = Get-ConfigKit
 
   # 1. Comprobaciones previas: uso (2), entorno (3) y kit (9).
+  if (@($Sobrantes).Count -gt 0) { New-ErrorKit -Codigo 2 -Mensaje ('Parametro desconocido: ' + (@($Sobrantes) -join ' ') + '. Mira los parametros con Get-Help .\arreglar.ps1.') }
   if ($Test -eq '') { New-ErrorKit -Codigo 2 -Mensaje 'Falta -Test: la clase o el metodo que decide, por ejemplo -Test CalculadoraTest.' }
   $argsTest = Get-ArgsTest -Test $Test -Modulo $Modulo
   $modeloOk = Resolve-Modelo -Valor $Modelo -Config $cfg
@@ -224,15 +231,22 @@ function Invoke-FlujoArreglar([string]$Test, [string]$Tarea, [string]$Repo, [str
     }
     if ($null -ne $llamada.ModeloUsado -and $llamada.ModeloUsado -ne $modeloOk) { Add-Nota 'Copilot uso otro modelo' }
 
-    # Lo que haya tocado el agente en los ficheros protegidos se deshace, pase lo que pase.
-    $comparacion = Compare-Foto -Foto $foto -Repo $raiz
-    $tocados = @()
-    if (@($comparacion.ProtegidosTocados).Count -gt 0) {
-      $tocados = @(Restore-Protegidos -Foto $foto -Repo $raiz)
+    # Lo que haya tocado el agente en los ficheros protegidos se deshace, pase lo que pase. Si la foto no es la de antes, se para.
+    try { $tocados = @(Restore-Protegidos -Foto $foto -Repo $raiz) }
+    catch {
+      if ((Get-CodigoKit $_) -eq 4) {
+        $st.Pendiente = $false
+        $st.Hechos = $st.Hechos + 1
+        $st.Resultado = 'PARADA_SEGURIDAD'
+        $st.Motivo = 'foto manipulada'
+      }
+      throw
+    }
+    if ($tocados.Count -gt 0) {
       Add-Nota 'Copilot toco tests: se deshizo'
       Write-Aviso ('Copilot cambio ficheros protegidos y se han deshecho: ' + ($tocados -join ', '))
-      $comparacion = Compare-Foto -Foto $foto -Repo $raiz
     }
+    $comparacion = Compare-Foto -Foto $foto -Repo $raiz
     $st.Pendiente = $false
     $st.Cambiados = @(Get-CambiadosFoto $comparacion)
 
@@ -252,9 +266,21 @@ function Invoke-FlujoArreglar([string]$Test, [string]$Tarea, [string]$Repo, [str
     if ($llamada.Estado -ne 'OK') { Write-Aviso ('Copilot no termino bien (' + $llamada.Estado + '): se juzga igual el test.') }
     if ($llamada.IndiceCambiado) { Write-Aviso 'Copilot cambio el indice de git (el kit no lo toca).' }
 
-    # Se juzga siempre el test original, ya restaurado.
+    # Se juzga siempre el test original, ya restaurado. Si algo lo cambia mientras se juzga, el resultado no vale.
     Write-Info 'Paso el test otra vez.'
+    $st.Pendiente = $true
     $despues = Invoke-Juicio -Raiz $raiz -ArgsTest $argsTest -Log (Join-Ruta $dirOrden ('maven-' + [string]$i + '.log'))
+    $cambiadosAlJuzgar = @(Get-ProtegidosTocados -Foto $foto -Repo $raiz)
+    if ($cambiadosAlJuzgar.Count -gt 0) {
+      $st.Resultado = 'PARADA_SEGURIDAD'
+      $st.Motivo = 'protegidos cambiados durante el juicio'
+      Write-Fallo ('Los ficheros protegidos cambiaron mientras se juzgaba (' + ($cambiadosAlJuzgar -join ', ') + '): el resultado no vale y se para todo.')
+      try { [void](Restore-Protegidos -Foto $foto -Repo $raiz) }
+      catch { Write-Aviso ('No pude restaurar los ficheros protegidos: ' + $_.Exception.Message) }
+      $st.Pendiente = $false
+      return 4
+    }
+    $st.Pendiente = $false
     if ($despues.Estado -eq 'PASA') {
       $st.Resultado = 'PASA'
       $st.Motivo = 'test pasa'
@@ -292,7 +318,7 @@ function Invoke-FlujoArreglar([string]$Test, [string]$Tarea, [string]$Repo, [str
 
 $codigo = 9
 try {
-  $devuelto = @(Invoke-FlujoArreglar -Test $Test -Tarea $Tarea -Repo $Repo -Modulo $Modulo -Modelo $Modelo -TopeCreditos $TopeCreditos -Intentos $Intentos)
+  $devuelto = @(Invoke-FlujoArreglar -Test $Test -Tarea $Tarea -Repo $Repo -Modulo $Modulo -Modelo $Modelo -TopeCreditos $TopeCreditos -Intentos $Intentos -Sobrantes $Sobrantes)
   $codigo = [int]$devuelto[$devuelto.Count - 1]
 }
 catch {

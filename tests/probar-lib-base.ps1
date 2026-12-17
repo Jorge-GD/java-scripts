@@ -465,7 +465,7 @@ $casos = [ordered]@{
     $ok = Invoke-Git -Repo $repo -Argumentos @('status', '--porcelain')
     Igual 'una orden permitida llega al falso' 1 @(Lee-Registro $esc 'git').Count
     $llamada = (Lee-Registro $esc 'git')[0]
-    Igual 'con el prefijo fijo de la lista blanca' ('-C ' + $repo + ' -c core.quotepath=off -c color.ui=never status --porcelain') (@($llamada.argumentos) -join ' ')
+    Igual 'con el prefijo fijo de la lista blanca' ('-C ' + $repo + ' -c core.quotepath=off -c color.ui=never -c i18n.logOutputEncoding=UTF-8 status --porcelain') (@($llamada.argumentos) -join ' ')
     $permitidas = @(@('config', '--get', 'user.name'), @('branch', '--show-current'), @('remote', 'get-url', 'origin'), @('worktree', 'list'), @('symbolic-ref', '-q', 'HEAD'), @('--version'))
     foreach ($p in $permitidas) { [void](Invoke-Git -Repo $repo -Argumentos $p) }
     Igual 'las otras permitidas tambien llegan' (1 + $permitidas.Count) @(Lee-Registro $esc 'git').Count
@@ -652,6 +652,52 @@ $casos = [ordered]@{
     Comprueba 'y no borra nada fuera' (Test-Path -LiteralPath (Join-Ruta $real 'dato/precioso.txt'))
   }
 
+  'GIT-12 Get-EstadoRefs ve la ultima entrada del reflog de HEAD, .git/config y los hooks' = {
+    $esc = Nuevo-Escenario
+    $repo = Nuevo-Juguete $esc
+    $comun = Get-GitComun -Repo $repo
+    $id = @('-c', 'user.name=prueba', '-c', 'user.email=prueba@example.invalid', '-c', 'commit.gpgsign=false')
+    $idaYVuelta = {
+      [void](Invoke-Proceso -Exe 'git' -Argumentos (@('-C', $repo) + $id + @('commit', '--allow-empty', '-q', '-m', 'ida')) -Dir '' -Segundos 60)
+      [void](Invoke-Proceso -Exe 'git' -Argumentos (@('-C', $repo) + $id + @('reset', '--soft', '-q', 'HEAD~1')) -Dir '' -Segundos 60)
+    }
+    $a = Get-EstadoRefs -Repo $repo
+    Comprueba 'la foto lleva el reflog de HEAD' ($null -ne $a.Reflog -and $a.Reflog.Trim() -ne '') "$($a.Reflog)"
+    Igual 'sin tocar nada no se mueve nada' 0 @((Compare-EstadoRefs -Antes $a -Despues (Get-EstadoRefs -Repo $repo)).RefsMovidas).Count
+    # Un commit y un reset --soft dejan HEAD, las ramas y el indice como estaban: solo el reflog lo cuenta.
+    [void](Invoke-Command -ScriptBlock $idaYVuelta)
+    $b = Get-EstadoRefs -Repo $repo
+    Igual 'HEAD es el mismo' $a.Head $b.Head
+    Igual 'las refs son las mismas' (@($a.Refs) -join '|') (@($b.Refs) -join '|')
+    $c1 = Compare-EstadoRefs -Antes $a -Despues $b
+    Igual 'solo el reflog lo delata' 'HEAD (reflog)' (@($c1.RefsMovidas) -join ',')
+    Comprueba 'el indice sigue igual' (-not $c1.IndiceCambiado)
+    # Otra ida y vuelta un segundo despues: misma suma y mismo texto, distinta hora.
+    Start-Sleep -Milliseconds 1200
+    [void](Invoke-Command -ScriptBlock $idaYVuelta)
+    Igual 'la segunda tambien se ve, por la hora' 'HEAD (reflog)' (@((Compare-EstadoRefs -Antes $b -Despues (Get-EstadoRefs -Repo $repo)).RefsMovidas) -join ',')
+    $c = Get-EstadoRefs -Repo $repo
+    Igual 'quieto otra vez, nada' 0 @((Compare-EstadoRefs -Antes $c -Despues (Get-EstadoRefs -Repo $repo)).RefsMovidas).Count
+    # .git/config
+    [System.IO.File]::AppendAllText((Join-Ruta $comun 'config'), "[alias]`n`tx = status`n")
+    Igual '.git/config cambiado' '.git/config' (@((Compare-EstadoRefs -Antes $c -Despues (Get-EstadoRefs -Repo $repo)).RefsMovidas) -join ',')
+    $d = Get-EstadoRefs -Repo $repo
+    # Los hooks: uno nuevo y, despues, uno cambiado.
+    $hook = Join-Ruta $comun 'hooks/pre-commit'
+    [System.IO.File]::WriteAllText($hook, "#!/bin/sh`nexit 0`n")
+    Igual 'un hook nuevo' '.git/hooks' (@((Compare-EstadoRefs -Antes $d -Despues (Get-EstadoRefs -Repo $repo)).RefsMovidas) -join ',')
+    $e = Get-EstadoRefs -Repo $repo
+    [System.IO.File]::WriteAllText($hook, "#!/bin/sh`nexit 1`n")
+    Igual 'un hook cambiado' '.git/hooks' (@((Compare-EstadoRefs -Antes $e -Despues (Get-EstadoRefs -Repo $repo)).RefsMovidas) -join ',')
+    Igual 'quieto otra vez, nada' 0 @((Compare-EstadoRefs -Antes (Get-EstadoRefs -Repo $repo) -Despues (Get-EstadoRefs -Repo $repo)).RefsMovidas).Count
+    # Un repo sin commits no rompe la foto.
+    $vacio = Join-Ruta $esc.Raiz 'vacio'
+    [void](New-Item -ItemType Directory -Path $vacio -Force)
+    [void](Git-J $esc $vacio @('init', '-q'))
+    $v = Get-EstadoRefs -Repo $vacio
+    Igual 'sin commits, el reflog es texto vacio' '' $v.Reflog
+  }
+
   'ARB-01 el mismo contenido da la misma huella antes y despues de un commit' = {
     $esc = Nuevo-Escenario
     $repo = Nuevo-Juguete $esc
@@ -747,6 +793,62 @@ $casos = [ordered]@{
     finally { Pon-Permisos '644' (Join-Ruta $repo 'cerrado.txt') }
     Igual 'da 3' 3 (Get-CodigoKit $e)
     Comprueba 'el mensaje nombra el fichero' ($null -ne $e -and $e.Exception.Message -match 'cerrado\.txt') "$($e.Exception.Message)"
+  }
+
+  'ARB-07 -Omitir deja fuera lo que casa sin leerlo, y Compare-Manifiesto distingue mayusculas en el valor' = {
+    $esc = Nuevo-Escenario
+    $repo = Nuevo-Juguete $esc
+    $rutaT = 'src/test/java/com/ejemplo/CalculadoraTest.java'
+    $todo = Get-ManifiestoArbol -Repo $repo
+    $m = Get-ManifiestoArbol -Repo $repo -Omitir ([regex]'(^|/)src/test/')
+    Comprueba 'el manifiesto entero lleva el test' ($todo.ContainsKey($rutaT))
+    Comprueba 'con -Omitir ya no lo lleva' (-not $m.ContainsKey($rutaT))
+    Comprueba 'lo demas sigue' ($m.ContainsKey('pom.xml') -and $m.ContainsKey('src/main/java/com/ejemplo/Calculadora.java'))
+    $a = New-Object 'System.Collections.Generic.SortedDictionary[string,string]' ([System.StringComparer]::Ordinal)
+    $b = New-Object 'System.Collections.Generic.SortedDictionary[string,string]' ([System.StringComparer]::Ordinal)
+    $a['x'] = 'ABC'
+    $b['x'] = 'abc'
+    $c = Compare-Manifiesto -Antes $a -Despues $b
+    Igual 'una diferencia solo de mayusculas es un cambio' 'x' (@($c.Cambiados) -join ',')
+  }
+
+  'ARB-08 -Omitir no lee lo que omite: un fichero omitido sin permiso de lectura no da error' = {
+    Omitir-SiLeeTodo
+    $esc = Nuevo-Escenario
+    $repo = Nuevo-Juguete $esc
+    $cerrado = Join-Ruta $repo 'src/test/java/com/ejemplo/CalculadoraTest.java'
+    Pon-Permisos '000' $cerrado
+    try {
+      Igual 'sin -Omitir da 3' 3 (Get-CodigoKit (Captura { Get-ManifiestoArbol -Repo $repo }))
+      Igual 'con -Omitir no da error' 'sin-error' (Codigo-De { [void](Get-ManifiestoArbol -Repo $repo -Omitir ([regex]'(^|/)src/test/')) })
+    }
+    finally { Pon-Permisos '644' $cerrado }
+  }
+
+  'ARB-09 Test-EsEnlace reconoce enlaces sin seguirlos; Remove-Enlace y Remove-EntradaSegura los quitan sin tocar el destino' = {
+    $esc = Nuevo-Escenario
+    $repo = Nuevo-Juguete $esc
+    $fuera = Join-Ruta $esc.Raiz 'fuera'
+    Escribe $fuera 'a.txt' 'a'
+    Escribe $fuera 'carpeta/b.txt' 'b'
+    Nuevo-Enlace (Join-Ruta $repo 'l-fichero') (Join-Ruta $fuera 'a.txt')
+    Nuevo-Enlace (Join-Ruta $repo 'l-carpeta') (Join-Ruta $fuera 'carpeta')
+    Nuevo-Enlace (Join-Ruta $repo 'l-roto') (Join-Ruta $fuera 'no-hay')
+    foreach ($n in @('l-fichero', 'l-carpeta', 'l-roto')) { Comprueba ($n + ' es un enlace') (Test-EsEnlace (Join-Ruta $repo $n)) }
+    Comprueba 'un fichero normal no' (-not (Test-EsEnlace (Join-Ruta $repo 'pom.xml')))
+    Comprueba 'una carpeta normal no' (-not (Test-EsEnlace (Join-Ruta $repo 'src')))
+    Comprueba 'lo que no existe no' (-not (Test-EsEnlace (Join-Ruta $repo 'no-existe')))
+    Remove-Enlace (Join-Ruta $repo 'l-carpeta')
+    Remove-Enlace (Join-Ruta $repo 'l-roto')
+    Remove-Enlace (Join-Ruta $repo 'l-fichero')
+    foreach ($n in @('l-fichero', 'l-carpeta', 'l-roto')) { Comprueba ($n + ' ya no esta') (-not (Test-Path -LiteralPath (Join-Ruta $repo $n)) -and -not (Test-EsEnlace (Join-Ruta $repo $n))) }
+    Igual 'el fichero de fuera sigue' 'a' (Lee $fuera 'a.txt')
+    Igual 'la carpeta de fuera sigue' 'b' (Lee $fuera 'carpeta/b.txt')
+    Escribe $repo 'arbol/x/y.txt' 'y'
+    Nuevo-Enlace (Join-Ruta $repo 'arbol/x/salida') (Join-Ruta $fuera 'carpeta')
+    Remove-EntradaSegura (Join-Ruta $repo 'arbol')
+    Comprueba 'el arbol ya no esta' (-not (Test-Path -LiteralPath (Join-Ruta $repo 'arbol')))
+    Igual 'lo de fuera sigue, tambien por el enlace de dentro' 'b' (Lee $fuera 'carpeta/b.txt')
   }
 
   'MVN-01 una tabla de 10 casos con el falso de mvn' = {

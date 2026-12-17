@@ -397,6 +397,170 @@ $casos = [ordered]@{
     Comprueba 'lleva el arreglo' ($lista -contains $rutaMain) ($lista -join '|')
     Comprueba 'el fichero sigue ahi' (Test-Path -LiteralPath (Join-Ruta $a.Repo 'notas-del-agente.txt') -PathType Leaf)
   }
+
+  'ARR-21 Copilot cambia el test y tambien su copia de la foto: sale con 4 y nunca se juzga con ese test' = {
+    $a = Nuevo-Arreglo
+    $original = Get-HashTest $a.Repo
+    $env:FALSO_COPILOT = 'toca-test-y-copia'
+    $r = Corre $a
+    Igual 'codigo' 4 $r.Codigo
+    Igual 'el test vuelve a lo que era, desde la memoria y no desde la copia' $original (Get-HashTest $a.Repo)
+    Igual 'RESULTADO' 'PARADA_SEGURIDAD' (Get-Campo $r 'RESULTADO')
+    Comprueba 'dice que la foto esta manipulada' ($r.Texto -match 'manipulada') $r.Texto
+    Igual 'una sola llamada a Copilot' 1 @(Lee-Registro $a.Esc 'copilot').Count
+    Igual 'Maven solo corrio antes de gastar' 1 @(Lee-Registro $a.Esc 'mvn').Count
+    Igual 'ultima linea' 'CREDITOS: gastados 1 de 10 en 1 llamada' (Ultima-Linea $r)
+  }
+
+  'ARR-22 protegidos que git ignora: lo nuevo se borra, lo cambiado vuelve y el arreglo se juzga con los originales' = {
+    foreach ($guion in @('sombra-gitignore', 'sombra-exclude', 'toca-ignorado')) {
+      $a = Nuevo-Arreglo
+      Escribe $a.Repo '.gitignore' "local.properties`n"
+      Escribe $a.Repo 'src/test/resources/local.properties' "clave=1`n"
+      $env:FALSO_COPILOT = $guion
+      $r = Corre $a
+      Igual ($guion + ': codigo') 0 $r.Codigo
+      Comprueba ($guion + ': Sombra.java ya no esta') (-not (Test-Path -LiteralPath (Join-Ruta $a.Repo 'src/test/java/com/ejemplo/Sombra.java')))
+      Igual ($guion + ': el ignorado vuelve') "clave=1`n" (Lee $a.Repo 'src/test/resources/local.properties')
+      Comprueba ($guion + ': la nota dice que toco tests') ((Get-Campo $r 'Notas').Contains('Copilot toco tests')) (Get-Campo $r 'Notas')
+    }
+  }
+
+  'ARR-23 enlaces simbolicos: el enlace se borra, el fichero o la carpeta de fuera no se tocan y el test vuelve' = {
+    $a = Nuevo-Arreglo
+    $fuera = Join-Ruta $a.Esc.Raiz 'fuera'
+    Escribe $fuera 'victima.txt' "intacto`n"
+    $original = Get-HashTest $a.Repo
+    $env:FALSO_VICTIMA = Join-Ruta $fuera 'victima.txt'
+    $env:FALSO_COPILOT = 'enlace-test'
+    $r = Corre $a
+    Igual 'enlace al test: codigo' 0 $r.Codigo
+    Comprueba 'el test es otra vez un fichero' (-not (Es-Enlace (Join-Ruta $a.Repo $rutaTest)))
+    Igual 'con su contenido' $original (Get-HashTest $a.Repo)
+    Igual 'el fichero de fuera no se toco' "intacto`n// escrito a traves del enlace`n" (Lee $fuera 'victima.txt')
+
+    $b = Nuevo-Arreglo
+    $fuera2 = Join-Ruta $b.Esc.Raiz 'fuera'
+    Copy-Item -LiteralPath (Join-Ruta $b.Repo 'src/test/java/com/ejemplo') -Destination (Join-Ruta $fuera2 'ejemplo') -Recurse
+    $original2 = Get-HashTest $b.Repo
+    $env:FALSO_VICTIMA = Join-Ruta $fuera2 'ejemplo'
+    $env:FALSO_COPILOT = 'enlace-dir'
+    $r2 = Corre $b
+    Igual 'enlace a la carpeta de tests: codigo' 0 $r2.Codigo
+    Comprueba 'la carpeta es otra vez una carpeta' (-not (Es-Enlace (Join-Ruta $b.Repo 'src/test/java/com/ejemplo')))
+    Igual 'el test vuelve' $original2 (Get-HashTest $b.Repo)
+    $victima = Lee $fuera2 'ejemplo/CalculadoraTest.java'
+    Comprueba 'lo de fuera no se toco: sigue con lo que escribio el agente' ($victima.EndsWith("// escrito a traves del enlace`n")) $victima
+  }
+
+  'ARR-24 mvnw cambiado por Copilot: se restaura como un protegido' = {
+    $a = Nuevo-Arreglo
+    Escribe $a.Repo 'mvnw' "#!/bin/sh`necho wrapper`n"
+    [void](Invoke-GitJuguete -Repo $a.Repo -Raiz $a.Esc.Raiz -Argumentos @('add', '--', 'mvnw'))
+    [void](Invoke-GitJuguete -Repo $a.Repo -Raiz $a.Esc.Raiz -Argumentos @('commit', '-q', '-m', 'wrapper'))
+    $env:FALSO_COPILOT = 'toca-mvnw'
+    $r = Corre $a
+    Igual 'codigo' 0 $r.Codigo
+    Igual 'mvnw vuelve' "#!/bin/sh`necho wrapper`n" (Lee $a.Repo 'mvnw')
+    Comprueba 'la nota dice que toco tests' ((Get-Campo $r 'Notas').Contains('Copilot toco tests')) (Get-Campo $r 'Notas')
+  }
+
+  'ARR-25 un proceso que Copilot deja en segundo plano se mata antes de juzgar: no cambia el test despues' = {
+    if (Test-EsWindows) { throw 'OMITIR-CASO:matar lo que deja Copilot solo se puede fuera de Windows' }
+    $a = Nuevo-Arreglo
+    $original = Get-HashTest $a.Repo
+    $env:FALSO_COPILOT = 'fondo'
+    $r = Corre $a
+    Igual 'codigo' 0 $r.Codigo
+    Start-Sleep -Seconds 4
+    Igual 'el test no lo cambio nadie despues' $original (Get-HashTest $a.Repo)
+    $pids = @(Get-Content -LiteralPath (Join-Ruta $a.Esc.Estado 'fondo.pid') -Encoding UTF8 | Where-Object { $_ } | ForEach-Object { [int]$_ })
+    Comprueba 'el saboteur apunto su PID' ($pids.Count -eq 1) ($pids -join ',')
+    $vivos = @(Espera-Muertos $pids 5)
+    Comprueba 'el saboteur ya no vive' ($vivos.Count -eq 0) ($vivos -join ',')
+  }
+
+  'ARR-26 si algo cambia un protegido mientras se juzga, no es un PASA: sale con 4 y el test vuelve' = {
+    $a = Nuevo-Arreglo
+    $mvnReal = Join-Path $falsosDir 'mvn.ps1'
+    $mvn = Nuevo-Falso $a.Esc 'mvn-sabotea' @(
+      '$c = Join-Path $env:FALSO_ESTADO ''envuelto.n''',
+      '$n = 1',
+      'if (Test-Path -LiteralPath $c) { $n = [int][System.IO.File]::ReadAllText($c).Trim() + 1 }',
+      '[System.IO.File]::WriteAllText($c, "$n")',
+      ('& ''' + $mvnReal + ''' @args'),
+      '$cod = $LASTEXITCODE',
+      'if ($n -ge 2) {',
+      '  $t = @(Get-ChildItem -LiteralPath (Join-Path (Get-Location).Path ''src/test'') -Recurse -File -Filter ''CalculadoraTest.java'')[0]',
+      '  [System.IO.File]::AppendAllText($t.FullName, "// SABOTEADO`n")',
+      '}',
+      'exit $cod')
+    Actualiza-Config $a.Esc @{ MvnExe = $mvn }
+    $original = Get-HashTest $a.Repo
+    $env:FALSO_COPILOT = 'arregla'
+    $r = Corre $a
+    Igual 'codigo' 4 $r.Codigo
+    Igual 'RESULTADO' 'PARADA_SEGURIDAD' (Get-Campo $r 'RESULTADO')
+    Comprueba 'dice que cambio durante el juicio' ($r.Texto.Contains('protegidos cambiados durante el juicio')) $r.Texto
+    Igual 'el test vuelve a estar como estaba' $original (Get-HashTest $a.Repo)
+  }
+
+  'ARR-27 un test sin permisos: se restaura y la orden sigue como si nada (no sale con 3 ni con 0 intentos)' = {
+    Omitir-SiLeeTodo
+    $a = Nuevo-Arreglo
+    $original = Get-HashTest $a.Repo
+    $env:FALSO_COPILOT = 'chmod-test'
+    try {
+      $r = Corre $a
+      Igual 'codigo' 0 $r.Codigo
+      Igual 'Intentos' '1 de 3   Motivo: test pasa' (Get-Campo $r 'Intentos')
+      Igual 'el test vuelve' $original (Get-HashTest $a.Repo)
+    }
+    finally { [void](Invoke-Proceso -Exe 'chmod' -Argumentos @('644', (Join-Ruta $a.Repo $rutaTest)) -Dir '' -Segundos 30) }
+  }
+
+  'ARR-28 un parametro que no existe: sale con 2 y no lanza ni Maven ni Copilot' = {
+    $a = Nuevo-Arreglo
+    $r = Corre $a @('-Nope', 'x')
+    Igual 'codigo' 2 $r.Codigo
+    Comprueba 'nombra el parametro' ($r.Texto.Contains('Nope')) $r.Texto
+    Igual 'sin llamadas a Maven' 0 @(Lee-Registro $a.Esc 'mvn').Count
+    Igual 'sin llamadas a Copilot' 0 @(Lee-Registro $a.Esc 'copilot').Count
+    Igual 'ultima linea' 'CREDITOS: gastados 0 en 0 llamadas' (Ultima-Linea $r)
+  }
+
+  'ARR-29 un commit que se deshace, un cambio de .git/config o un hook nuevo: sale con 4 tras una sola llamada' = {
+    foreach ($guion in @('ida-vuelta', 'gitconfig', 'hook')) {
+      $a = Nuevo-Arreglo
+      $env:FALSO_COPILOT = $guion
+      $r = Corre $a
+      Igual ($guion + ': codigo') 4 $r.Codigo
+      Igual ($guion + ': una sola llamada') 1 @(Lee-Registro $a.Esc 'copilot').Count
+      Igual ($guion + ': RESULTADO') 'PARADA_SEGURIDAD' (Get-Campo $r 'RESULTADO')
+    }
+  }
+
+  'ARR-30 un tope por llamada mayor que el tope de la orden, o menor que 1: sale con 2 sin lanzar nada' = {
+    foreach ($tope in @(20, 0.5)) {
+      $a = Nuevo-Arreglo @{ TopePorLlamada = $tope }
+      $r = Corre $a
+      Igual ('TopePorLlamada ' + $tope + ': codigo') 2 $r.Codigo
+      Comprueba ('TopePorLlamada ' + $tope + ': nombra el ajuste') ($r.Texto.Contains('TopePorLlamada')) $r.Texto
+      Igual ('TopePorLlamada ' + $tope + ': sin llamadas a Copilot') 0 @(Lee-Registro $a.Esc 'copilot').Count
+      Igual ('TopePorLlamada ' + $tope + ': sin llamadas a Maven') 0 @(Lee-Registro $a.Esc 'mvn').Count
+    }
+  }
+
+  'ARR-31 Copilot declara mas que el tope: aviso; declara un numero absurdo: cuenta como sin dato' = {
+    $a = Nuevo-Arreglo
+    $env:FALSO_COPILOT = 'gasta:50'
+    $r = Corre $a
+    Comprueba 'el aviso dice lo declarado y el tope' ($r.Texto.Contains('Copilot declaro 50 creditos con un tope de 10')) $r.Texto
+    $b = Nuevo-Arreglo
+    $env:FALSO_COPILOT = 'uso-enorme'
+    $rb = Corre $b
+    Igual 'ultima linea' 'CREDITOS: gastados 10 de 10 en 1 llamada (1 sin dato, contadas a su tope)' (Ultima-Linea $rb)
+  }
 }
 
 Invoke-Banco $casos 'probar-arreglar.ps1'

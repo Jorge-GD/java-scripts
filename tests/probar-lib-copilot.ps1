@@ -337,6 +337,120 @@ $casos = [ordered]@{
     }
     finally { $hilo.CurrentCulture = $antes }
   }
+
+  'COP-12 FlagEsfuerzo: solo --letras-y-guiones y nunca uno de los que pone el kit; si no, 2 sin lanzar nada' = {
+    $esc = Nuevo-Escenario
+    $repo = Nuevo-Juguete $esc
+    $d = Join-Ruta $esc.Raiz 'llamada-flag'
+    foreach ($bueno in @('--reasoning-effort', '--esfuerzo-prueba', '--effort')) {
+      Actualiza-Config $esc @{ FlagEsfuerzo = $bueno }
+      $a = Get-ArgsCopilot -Perfil edita -Modelo 'modelo-prueba' -Cap 3 -FicheroPrompt (Join-Ruta $d 'prompt.md') -FicheroUso (Join-Ruta $d 'uso.json') -Repo $repo -Esfuerzo 'high'
+      Comprueba ($bueno + ' vale') (@($a.Argumentos) -contains ($bueno + '=high')) (@($a.Argumentos) -join ' ')
+    }
+    $malos = @('--model', '--max-ai-credits', '--deny-tool', '--allow-all-paths', '--allow-all-tools', '--allow-tool', '--usage-output-file', '--prompt', '-p',
+      '--add-dir', '--no-ask-user', '--output-format', '--available-tools', '--disable-builtin-mcps', '--no-custom-instructions',
+      'reasoning', '--Reasoning', '--effort2', '--effort=high', '--effort high', '--', '')
+    foreach ($malo in $malos) {
+      Actualiza-Config $esc @{ FlagEsfuerzo = $malo }
+      $c = Codigo-De { [void](Get-ArgsCopilot -Perfil edita -Modelo 'modelo-prueba' -Cap 3 -FicheroPrompt (Join-Ruta $d 'prompt.md') -FicheroUso (Join-Ruta $d 'uso.json') -Repo $repo -Esfuerzo 'high') }
+      Igual ('"' + $malo + '" da 2') 2 $c
+    }
+    Actualiza-Config $esc @{ FlagEsfuerzo = '--allow-all-paths'; Esfuerzo = 'high' }
+    $libro = New-LibroCreditos -Tope 10 -TopePorLlamada 0
+    $env:FALSO_COPILOT = 'nada'
+    Igual 'Invoke-Copilot con un flag peligroso da 2' 2 (Codigo-De { [void](Llama $esc $repo $libro) })
+    Igual 'y no lanza a Copilot' 0 @(Lee-Registro $esc 'copilot').Count
+    Igual 'ni gasta del libro' 0 $libro.Reservado
+  }
+
+  'COP-13 si Copilot declara mas que el tope de la llamada, sale un aviso con los dos numeros; si no, ninguno' = {
+    $esc = Nuevo-Escenario
+    $repo = Nuevo-Juguete $esc
+    $libro = New-LibroCreditos -Tope 10 -TopePorLlamada 0
+    $env:FALSO_COPILOT = 'gasta:50'
+    $todo = @(Llama $esc $repo $libro 'edita' 'x' 'modelo-prueba' 1 6>&1)
+    $avisos = @($todo | Where-Object { $_ -is [System.Management.Automation.InformationRecord] } | ForEach-Object { [string]$_.MessageData.Message })
+    Comprueba 'el aviso dice lo declarado y el tope' (@($avisos | Where-Object { $_.Contains('Copilot declaro 50 creditos con un tope de 10') }).Count -eq 1) ($avisos -join ' | ')
+    $x = @($todo | Where-Object { $_ -isnot [System.Management.Automation.InformationRecord] })[-1]
+    Igual 'el gasto declarado se cuenta tal cual' 50 $x.R.Creditos
+    $env:FALSO_COPILOT = 'gasta:2'
+    $libro2 = New-LibroCreditos -Tope 10 -TopePorLlamada 0
+    $otro = @(Llama $esc $repo $libro2 'edita' 'x' 'modelo-prueba' 2 6>&1)
+    Igual 'con 2 de 10 no hay aviso de gasto' 0 @($otro | Where-Object { $_ -is [System.Management.Automation.InformationRecord] -and ([string]$_.MessageData.Message).Contains('declaro') }).Count
+  }
+
+  'COP-14 un gasto absurdo (mas de 1e15 nano) cuenta como sin dato, en el fichero de uso y en el JSONL' = {
+    $esc = Nuevo-Escenario
+    $repo = Nuevo-Juguete $esc
+    $libro = New-LibroCreditos -Tope 10 -TopePorLlamada 0
+    $env:FALSO_COPILOT = 'uso-enorme'
+    $x = Llama $esc $repo $libro
+    Igual 'cuenta el tope de la llamada' 10 $x.R.Creditos
+    Igual 'SinDato en la llamada' $true $x.R.SinDato
+    Igual 'SinDato en el libro' 1 $libro.SinDato
+    Escribe $esc.Raiz 'uso-enorme.json' '{"totalNanoAiu": 1e30}'
+    $u = Read-UsoCopilot -Fichero (Join-Ruta $esc.Raiz 'uso-enorme.json')
+    Comprueba 'el fichero de uso con 1e30 da null' ($null -eq $u.Creditos -and $null -eq $u.NanoAiu)
+    Escribe $esc.Raiz 'uso-limite.json' '{"totalNanoAiu": 1000000000000000}'
+    Igual 'justo 1e15 nano vale: un millon de creditos' 1000000 (Read-UsoCopilot -Fichero (Join-Ruta $esc.Raiz 'uso-limite.json')).Creditos
+    Escribe $esc.Raiz 'uso-pasado.json' '{"totalNanoAiu": 1000000000000001}'
+    Comprueba 'un nano mas de 1e15 ya es absurdo' ($null -eq (Read-UsoCopilot -Fichero (Join-Ruta $esc.Raiz 'uso-pasado.json')).Creditos)
+    Escribe $esc.Raiz 'salida-enorme.jsonl' "{`"type`":`"session.usage_checkpoint`",`"data`":{`"totalNanoAiu`":1e30}}`n"
+    Comprueba 'el JSONL con 1e30 da null' ($null -eq (Read-JsonlCopilot -Fichero (Join-Ruta $esc.Raiz 'salida-enorme.jsonl')).NanoAiu)
+  }
+
+  'COP-15 el JSONL lee el evento result y una linea que no es un objeto cuenta como mala' = {
+    $esc = Nuevo-Escenario
+    Escribe $esc.Raiz 'solo-result.jsonl' ('{"type":"result","exitCode":0,"result":"texto del resultado","usage":{"totalNanoAiu":4000000000},"data":{"model":"modelo-r"}}' + "`n")
+    $r = Read-JsonlCopilot -Fichero (Join-Ruta $esc.Raiz 'solo-result.jsonl')
+    Igual 'nano de usage' 4000000000 $r.NanoAiu
+    Igual 'texto de result' 'texto del resultado' $r.TextoFinal
+    Igual 'modelo de data.model' 'modelo-r' $r.ModeloUsado
+    Escribe $esc.Raiz 'result-data.jsonl' ('{"type":"result","data":{"totalNanoAiu":5000000000}}' + "`n")
+    Igual 'nano de data.totalNanoAiu' 5000000000 (Read-JsonlCopilot -Fichero (Join-Ruta $esc.Raiz 'result-data.jsonl')).NanoAiu
+    Escribe $esc.Raiz 'result-data-usage.jsonl' ('{"type":"result","data":{"usage":{"totalNanoAiu":6000000000}}}' + "`n")
+    Igual 'nano de data.usage.totalNanoAiu' 6000000000 (Read-JsonlCopilot -Fichero (Join-Ruta $esc.Raiz 'result-data-usage.jsonl')).NanoAiu
+    Escribe $esc.Raiz 'result-despues.jsonl' ((@(
+          '{"type":"assistant.message","data":{"content":"el mensaje","model":"modelo-a"}}',
+          '{"type":"session.usage_checkpoint","data":{"totalNanoAiu":1000000000}}',
+          '{"type":"result","result":"otro texto","usage":{"totalNanoAiu":3000000000}}') -join "`n") + "`n")
+    $c = Read-JsonlCopilot -Fichero (Join-Ruta $esc.Raiz 'result-despues.jsonl')
+    Igual 'el gasto final de result gana al punto de control' 3000000000 $c.NanoAiu
+    Igual 'el texto ya dicho no se pisa' 'el mensaje' $c.TextoFinal
+    Escribe $esc.Raiz 'no-objetos.jsonl' ((@('12', '"x"', 'true', 'null', '[1,2]', 'esto no es json {', '{"type":"assistant.message","content":"bien"}') -join "`n") + "`n")
+    $n = Read-JsonlCopilot -Fichero (Join-Ruta $esc.Raiz 'no-objetos.jsonl')
+    Igual 'seis lineas que no son un objeto' 6 $n.LineasMalas
+    Igual 'la buena se lee' 'bien' $n.TextoFinal
+  }
+
+  'COP-16 un proceso que Copilot deja vivo en segundo plano muere al acabar la llamada y la marca del entorno no se queda' = {
+    if (Test-EsWindows) { throw 'OMITIR-CASO:matar lo que deja Copilot solo se puede fuera de Windows' }
+    $esc = Nuevo-Escenario
+    $repo = Nuevo-Juguete $esc
+    $libro = New-LibroCreditos -Tope 10 -TopePorLlamada 0
+    $env:FALSO_COPILOT = 'fondo'
+    $antes = [System.Environment]::GetEnvironmentVariable('JSKIT_MARCA_COPILOT')
+    $x = Llama $esc $repo $libro
+    Igual 'estado' 'OK' $x.R.Estado
+    Igual 'la marca del entorno queda como estaba' $antes ([System.Environment]::GetEnvironmentVariable('JSKIT_MARCA_COPILOT'))
+    $pids = @([System.IO.File]::ReadAllLines((Join-Ruta $esc.Estado 'fondo.pid')) | Where-Object { $_ } | ForEach-Object { [int]$_ })
+    Igual 'el falso apunto un proceso' 1 $pids.Count
+    $vivos = @(Espera-Muertos $pids 5)
+    Comprueba 'ya no vive' ($vivos.Count -eq 0) ($vivos -join ',')
+    Start-Sleep -Seconds 3
+    Comprueba 'y no pudo escribir en el test' (-not (Lee $repo 'src/test/java/com/ejemplo/CalculadoraTest.java').Contains('SABOTEADO'))
+  }
+
+  'CRE-02 un tope por llamada mayor que el tope de la orden, o menor que 1, da 2 al crear el libro' = {
+    Igual 'mayor que el tope' 2 (Codigo-De { [void](New-LibroCreditos -Tope 10 -TopePorLlamada 20) })
+    Igual 'menor que 1' 2 (Codigo-De { [void](New-LibroCreditos -Tope 10 -TopePorLlamada 0.5) })
+    $e = Captura { [void](New-LibroCreditos -Tope 10 -TopePorLlamada 20) }
+    Comprueba 'el mensaje nombra el ajuste y su fichero' ($null -ne $e -and $e.Exception.Message.Contains('TopePorLlamada') -and $e.Exception.Message.Contains('config.local.psd1')) "$($e.Exception.Message)"
+    Igual 'igual al tope vale' 'sin-error' (Codigo-De { [void](New-LibroCreditos -Tope 10 -TopePorLlamada 10) })
+    Igual 'cero (sin tope por llamada) vale' 'sin-error' (Codigo-De { [void](New-LibroCreditos -Tope 10 -TopePorLlamada 0) })
+    Igual 'uno vale' 'sin-error' (Codigo-De { [void](New-LibroCreditos -Tope 10 -TopePorLlamada 1) })
+    Igual 'un tope de orden menor que 1 sin tope por llamada vale' 'sin-error' (Codigo-De { [void](New-LibroCreditos -Tope 0.5 -TopePorLlamada 0) })
+  }
 }
 
 Invoke-Banco $casos 'probar-lib-copilot.ps1'
