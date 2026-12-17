@@ -22,6 +22,9 @@ Corre Maven con ArgsConstruir (por defecto -B verify) y guarda el veredicto con 
 .PARAMETER Estricto
 Trata un SIN MEDIR como un fallo: sale con 1.
 
+.PARAMETER Resto
+No se usa: recoge lo que no es un parametro de esta orden (una errata como -Estrito) para parar con el codigo 2 antes de hacer nada.
+
 .EXAMPLE
 ./antes-del-push.ps1 -Repo ~/proyectos/mi-servicio
 
@@ -32,21 +35,28 @@ Trata un SIN MEDIR como un fallo: sale con 1.
 Codigos de salida:
   0  ningun MAL (con -Estricto, tampoco ningun SIN MEDIR).
   1  algun MAL (o algun SIN MEDIR con -Estricto).
-  2  los ajustes del repo no se pueden leer.
+  2  los ajustes del repo no se pueden leer o no valen (una cobertura minima fuera de 0..100, un PomParentMinimo que no es una
+     version numerica), o se pasa un parametro que esta orden no tiene.
   3  no es un repo de git, o se usa -Construir sin Maven.
   9  defecto del kit: el mensaje dice donde esta el log.
 #>
+[CmdletBinding()]
 param(
   [string]$Repo = '.',
   [string]$Titulo = '',
   [switch]$Construir,
-  [switch]$Estricto
+  [switch]$Estricto,
+  [Parameter(ValueFromRemainingArguments = $true)][string[]]$Resto = @()
 )
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'lib/comun.ps1')
 
 $dirOrden = ''
 try {
+  if (@($Resto).Count -gt 0) {
+    New-ErrorKit -Codigo 2 -Mensaje ('Parametro que esta orden no tiene: ' + (@($Resto) -join ' ') + '. Mira Get-Help ./antes-del-push.ps1 para ver los parametros.')
+  }
+
   # ------------------------------ ayudas ------------------------------
 
   function New-Check([string]$Nombre, [string]$Estado, [string]$Detalle, [string]$Ubicacion = '') {
@@ -73,6 +83,22 @@ try {
     $r = Invoke-Git -Repo $Contexto.Raiz -Argumentos @('show', $Objeto)
     if ($r.Codigo -ne 0) { return $null }
     return $r.Salida
+  }
+
+  # Los ajustes numericos y de version, antes de gastar nada: una cobertura minima fuera de 0..100 o un PomParentMinimo que no es una
+  # version numerica no se pueden medir, y dan el codigo 2 con el nombre de la clave.
+  function Assert-AjustesPush($Cfg) {
+    foreach ($clave in @('CoberturaMinimaLineas', 'CoberturaMinimaRamas')) {
+      $valor = $Cfg[$clave]
+      if ($null -eq $valor) { continue }
+      if (-not ([double]$valor -ge 0 -and [double]$valor -le 100)) {
+        New-ErrorKit -Codigo 2 -Mensaje ($clave + ' debe estar entre 0 y 100 y vale ' + $valor + '. Corrige los ajustes del repo (.git/info/java-scripts.psd1).')
+      }
+    }
+    $minimo = [string]$Cfg.PomParentMinimo
+    if ($minimo.Trim() -ne '' -and -not (Test-VersionNumerica $minimo)) {
+      New-ErrorKit -Codigo 2 -Mensaje ("PomParentMinimo ('" + $minimo + "') no es una version numerica como 2.7.0. Corrige los ajustes del repo (.git/info/java-scripts.psd1).")
+    }
   }
 
   # ------------------------------ contexto ------------------------------
@@ -147,17 +173,23 @@ try {
     return $lista
   }
 
-  # Los pares antes/despues de los cambios cuya ruta cumple el filtro (un bloque que recibe la ruta y dice si vale).
+  # Los pares antes/despues de los cambios en que alguna de las dos rutas (la vieja o la nueva) cumple el filtro (un bloque que recibe
+  # la ruta y dice si vale). El lado que no lo cumple es $null: un test que se renombra fuera de los tests es un test borrado, y un
+  # fichero que entra en los tests con un renombrado es uno nuevo. Ruta es la nueva si cumple el filtro y si no, la vieja.
   function Get-ParesCambio($Contexto, [scriptblock]$Filtro) {
     $pares = @()
     foreach ($c in @(Get-CambiosRama $Contexto)) {
-      $ruta = $c.Nueva
-      if ($null -eq $ruta) { $ruta = $c.Vieja }
-      if (-not (Invoke-Command -ScriptBlock $Filtro -ArgumentList $ruta)) { continue }
+      $vieja = $c.Vieja
+      $nueva = $c.Nueva
+      if ($null -ne $vieja -and -not (Invoke-Command -ScriptBlock $Filtro -ArgumentList $vieja)) { $vieja = $null }
+      if ($null -ne $nueva -and -not (Invoke-Command -ScriptBlock $Filtro -ArgumentList $nueva)) { $nueva = $null }
+      if ($null -eq $vieja -and $null -eq $nueva) { continue }
+      $ruta = $nueva
+      if ($null -eq $ruta) { $ruta = $vieja }
       $antes = $null
       $despues = $null
-      if ($null -ne $c.Vieja) { $antes = Get-TextoGit $Contexto ($Contexto.MergeBase + ':' + $c.Vieja) }
-      if ($null -ne $c.Nueva) { $despues = Get-TextoGit $Contexto ('HEAD:' + $c.Nueva) }
+      if ($null -ne $vieja) { $antes = Get-TextoGit $Contexto ($Contexto.MergeBase + ':' + $vieja) }
+      if ($null -ne $nueva) { $despues = Get-TextoGit $Contexto ('HEAD:' + $nueva) }
       $pares += @{ Ruta = $ruta; Antes = $antes; Despues = $despues }
     }
     return $pares
@@ -269,7 +301,10 @@ try {
 
   function Get-CheckCobertura($Contexto) {
     $j = Read-Jacoco -Repo $Contexto.Raiz
-    if (-not $j.Presente) { return (New-Check 'cobertura' 'SIN MEDIR' 'sin informe de JaCoCo (target/site/jacoco/jacoco.csv)') }
+    if (-not $j.Presente) {
+      if ($j.SinDatos) { return (New-Check 'cobertura' 'SIN MEDIR' 'el informe de JaCoCo no tiene filas con numeros o mide 0 lineas: sin lineas medidas') }
+      return (New-Check 'cobertura' 'SIN MEDIR' 'sin informe de JaCoCo (target/site/jacoco/jacoco.csv)')
+    }
     if ($j.Viejo) { return (New-Check 'cobertura' 'SIN MEDIR' 'informe de JaCoCo viejo: es anterior al ultimo cambio en src/main; usa -Construir') }
     $minLineas = $Contexto.Cfg.CoberturaMinimaLineas
     $minRamas = $Contexto.Cfg.CoberturaMinimaRamas
@@ -293,7 +328,7 @@ try {
 
   function Get-CheckPuertas($Contexto) {
     if ($Contexto.BaseMotivo -ne '') { return (New-Check 'puertas' 'SIN MEDIR' $Contexto.BaseMotivo) }
-    $pares = @(Get-ParesCambio $Contexto { param($ruta) ($ruta -cmatch '\.java$') -and ($ruta -cmatch '(^|/)tests?/') })
+    $pares = @(Get-ParesCambio $Contexto { param($ruta) Test-RutaTest $ruta })
     $r = Compare-Antisabotaje -Pares $pares
     $sufijo = Get-SufijoBase $Contexto
     $avisos = ''
@@ -303,17 +338,83 @@ try {
     return (New-Check 'puertas' 'BIEN' ('sin tests ni asserts menos ni @Disabled nuevos en ' + $pares.Count + ' fichero(s) de test ' + $sufijo + $avisos))
   }
 
+  # Los ficheros de .mvn/ que Maven lee aunque git los ignore se leen del disco: el cambio frente a la base es lo que hay ahora
+  # frente a lo que habia en el merge-base ($null si no existia). Pisan al par del diff con la misma ruta.
+  function Add-ParesMvnDisco($Contexto, $Pares) {
+    $resultado = @($Pares)
+    foreach ($rel in @('.mvn/maven.config', '.mvn/jvm.config')) {
+      $abs = Join-Ruta $Contexto.Raiz $rel
+      if (-not (Test-Path -LiteralPath $abs -PathType Leaf)) { continue }
+      $restantes = @()
+      foreach ($p in $resultado) { if ($p.Ruta -cne $rel) { $restantes += $p } }
+      $restantes += @{ Ruta = $rel; Antes = (Get-TextoGit $Contexto ($Contexto.MergeBase + ':' + $rel)); Despues = (Read-TextoFichero -Ruta $abs) }
+      $resultado = $restantes
+    }
+    return $resultado
+  }
+
   function Get-CheckSaltos($Contexto) {
     $extra = ''
-    $opciones = [string]$env:MAVEN_OPTS
-    $encontrados = @([regex]::Matches($opciones, 'skipTests|maven\.test\.skip') | ForEach-Object { $_.Value } | Select-Object -Unique)
+    $encontrados = @(Get-NombresSaltos ([string]$env:MAVEN_OPTS))
     if ($encontrados.Count -gt 0) { $extra = '; MAVEN_OPTS lleva ' + ($encontrados -join ', ') }
     if ($Contexto.BaseMotivo -ne '') { return (New-Check 'saltos' 'SIN MEDIR' ($Contexto.BaseMotivo + $extra)) }
     $pares = @(Get-ParesCambio $Contexto { param($ruta) ($ruta -cmatch '(^|/)pom\.xml$') -or ($ruta -cmatch '(^|/)\.mvn/(maven|jvm)\.config$') })
+    $pares = @(Add-ParesMvnDisco $Contexto $pares)
     $r = Compare-SaltosBuild -Pares $pares
     $sufijo = Get-SufijoBase $Contexto
-    if ($r.Estado -eq 'MAL') { return (New-Check 'saltos' 'MAL' (($r.Problemas -join '; ') + ' ' + $sufijo + $extra) $r.Ubicacion) }
-    return (New-Check 'saltos' 'BIEN' ('sin saltos nuevos del build en ' + $pares.Count + ' fichero(s) de build ' + $sufijo + $extra))
+    $avisos = ''
+    if (@($r.Avisos).Count -gt 0) { $avisos = '; aviso: ' + ($r.Avisos -join '; ') }
+    if ($r.Estado -eq 'MAL') { return (New-Check 'saltos' 'MAL' (($r.Problemas -join '; ') + ' ' + $sufijo + $avisos + $extra) $r.Ubicacion) }
+    return (New-Check 'saltos' 'BIEN' ('sin saltos nuevos del build en ' + $pares.Count + ' fichero(s) de build ' + $sufijo + $avisos + $extra))
+  }
+
+  # Una carpeta de MarcadoresCarpetas como carpeta del repo: con / y sin segmentos vacios ni '.', asi que '.', './src', 'src//main' y
+  # 'src/./main' valen. '' es el repo entero. $null si no vale: vacia, absoluta o con '..'.
+  function ConvertTo-CarpetaRepo([string]$Carpeta) {
+    $texto = $Carpeta.Trim()
+    if ($texto -eq '' -or [System.IO.Path]::IsPathRooted($texto) -or $texto.StartsWith('/', [System.StringComparison]::Ordinal) -or $texto.StartsWith('\', [System.StringComparison]::Ordinal)) { return $null }
+    $partes = @()
+    foreach ($parte in @($texto.Replace('\', '/') -split '/')) {
+      if ($parte -eq '' -or $parte -eq '.') { continue }
+      if ($parte -eq '..') { return $null }
+      $partes += $parte
+    }
+    return ($partes -join '/')
+  }
+
+  # Las lineas de un fichero que cumplen la expresion, leido linea a linea (sin tope de tamano). Con un NUL en los primeros 8000 bytes
+  # es binario y no se lee. Se lee como UTF-8 estricto y, si no lo es, como Latin-1 desde el principio. Devuelve { Binario; Lineas }.
+  function Find-MarcadoresFichero([string]$Ruta, $Regex) {
+    $flujo = [System.IO.File]::OpenRead($Ruta)
+    try {
+      $cabeza = New-Object 'byte[]' 8000
+      $leidos = $flujo.Read($cabeza, 0, $cabeza.Length)
+      for ($i = 0; $i -lt $leidos; $i++) {
+        if ($cabeza[$i] -eq 0) { return [pscustomobject]@{ Binario = $true; Lineas = @() } }
+      }
+      $codificaciones = @((New-Object System.Text.UTF8Encoding($false, $true)), [System.Text.Encoding]::GetEncoding(28591))
+      foreach ($codificacion in $codificaciones) {
+        [void]$flujo.Seek(0, [System.IO.SeekOrigin]::Begin)
+        $lector = New-Object System.IO.StreamReader($flujo, $codificacion, ($codificacion -is [System.Text.UTF8Encoding]), 65536, $true)
+        $lineas = New-Object 'System.Collections.Generic.List[int]'
+        $mal = $false
+        try {
+          $n = 0
+          while ($null -ne ($linea = $lector.ReadLine())) {
+            $n++
+            if ($Regex.IsMatch($linea)) { $lineas.Add($n) }
+          }
+        }
+        catch {
+          if ($_.Exception -is [System.Text.DecoderFallbackException] -or $_.Exception.InnerException -is [System.Text.DecoderFallbackException]) { $mal = $true }
+          else { throw }
+        }
+        finally { $lector.Dispose() }
+        if (-not $mal) { return [pscustomobject]@{ Binario = $false; Lineas = @($lineas) } }
+      }
+      return [pscustomobject]@{ Binario = $false; Lineas = @() }
+    }
+    finally { $flujo.Dispose() }
   }
 
   function Get-CheckMarcadores($Contexto) {
@@ -324,36 +425,42 @@ try {
     $regex = $null
     try { $regex = New-Object System.Text.RegularExpressions.Regex($patron) }
     catch { return (New-Check 'marcadores' 'MAL' ('MarcadoresProhibidos no es una expresion regular valida: ' + (Limit-Texto $_.Exception.Message 120))) }
+    $modo = [System.StringComparison]::Ordinal
+    if (Test-EsWindows) { $modo = [System.StringComparison]::OrdinalIgnoreCase }
     $existen = @()
     $faltan = @()
     foreach ($c in $carpetas) {
-      $limpia = (([string]$c).Replace('\', '/')).Trim('/')
-      $fuera = ($limpia -eq '' -or [System.IO.Path]::IsPathRooted([string]$c) -or $limpia -cmatch '(^|/)\.\.(/|$)')
-      if (-not $fuera -and (Test-Path -LiteralPath (Join-Ruta $Contexto.Raiz $limpia) -PathType Container)) { $existen += $limpia } else { $faltan += [string]$c }
+      $limpia = ConvertTo-CarpetaRepo ([string]$c)
+      if ($null -ne $limpia -and ($limpia -eq '' -or (Test-Path -LiteralPath (Join-Ruta $Contexto.Raiz $limpia) -PathType Container))) { $existen += $limpia } else { $faltan += [string]$c }
     }
     if ($existen.Count -eq 0) { return (New-Check 'marcadores' 'SIN MEDIR' ('ninguna carpeta de MarcadoresCarpetas existe: ' + ($faltan -join ', '))) }
-    $hallazgos = @()
+    $total = 0
+    $primero = ''
+    $binarios = 0
     foreach ($archivo in $Contexto.Archivos) {
       $dentro = $false
-      foreach ($e in $existen) { if ($archivo.StartsWith($e + '/', [System.StringComparison]::Ordinal)) { $dentro = $true; break } }
+      foreach ($e in $existen) { if ($e -eq '' -or $archivo.StartsWith($e + '/', $modo)) { $dentro = $true; break } }
       if (-not $dentro) { continue }
       $abs = Join-Ruta $Contexto.Raiz $archivo
       if (-not (Test-Path -LiteralPath $abs -PathType Leaf)) { continue }
-      if ((New-Object System.IO.FileInfo($abs)).Length -gt 2097152) { continue }
-      $texto = Read-TextoFichero -Ruta $abs
-      if ($texto.IndexOf([char]0) -ge 0) { continue }
-      $lineas = @($texto -split '\r?\n')
-      for ($i = 0; $i -lt $lineas.Count; $i++) {
-        if ($regex.IsMatch($lineas[$i])) { $hallazgos += ($archivo + ':' + ($i + 1)) }
+      $f = Find-MarcadoresFichero $abs $regex
+      if ($f.Binario) { $binarios++; continue }
+      foreach ($n in $f.Lineas) {
+        $total++
+        if ($primero -eq '') { $primero = $archivo + ':' + $n }
       }
     }
-    $donde = Join-Lista $existen 5
-    if ($hallazgos.Count -gt 0) {
-      return (New-Check 'marcadores' 'MAL' ($hallazgos.Count.ToString() + " coincidencia(s) de '" + $patron + "' en " + $donde) $hallazgos[0])
+    $nombres = @()
+    foreach ($e in $existen) { if ($e -eq '') { $nombres += '.' } else { $nombres += $e } }
+    $donde = Join-Lista $nombres 5
+    $notaBinarios = ''
+    if ($binarios -gt 0) { $notaBinarios = '; ' + $binarios + ' binario(s) saltado(s)' }
+    if ($total -gt 0) {
+      return (New-Check 'marcadores' 'MAL' ($total.ToString() + " coincidencia(s) de '" + $patron + "' en " + $donde + $notaBinarios) $primero)
     }
     $nota = ''
     if ($faltan.Count -gt 0) { $nota = '; sin carpeta, ignorada: ' + ($faltan -join ', ') }
-    return (New-Check 'marcadores' 'BIEN' ("sin coincidencias de '" + $patron + "' en " + $donde + $nota))
+    return (New-Check 'marcadores' 'BIEN' ("sin coincidencias de '" + $patron + "' en " + $donde + $notaBinarios + $nota))
   }
 
   function Get-CheckParent($Contexto) {
@@ -383,7 +490,7 @@ try {
     catch { return (New-Check 'titulo' 'MAL' ('TituloPatron no es una expresion regular valida: ' + (Limit-Texto $_.Exception.Message 120))) }
     $titulo = $TituloDado.Trim()
     if ($titulo -eq '' -and $Contexto.BaseMotivo -eq '') {
-      $log = Invoke-Git -Repo $Contexto.Raiz -Argumentos @('log', '--reverse', '--format=%s', ($Contexto.Base + '..HEAD'))
+      $log = Invoke-Git -Repo $Contexto.Raiz -Argumentos @('log', '--reverse', '--encoding=UTF-8', '--format=%s', ($Contexto.Base + '..HEAD'))
       if ($log.Codigo -eq 0) {
         $primera = @($log.Salida -split '\r?\n' | Where-Object { $_.Trim() -ne '' })
         if ($primera.Count -gt 0) { $titulo = $primera[0].Trim() }
@@ -402,6 +509,7 @@ try {
 
   $raiz = Get-RaizRepo -Repo $Repo
   $cfgRepo = Get-ConfigRepo -Repo $raiz
+  Assert-AjustesPush $cfgRepo
   if ($Construir) {
     $mvn = Get-Lanzable (Get-Mvn -Repo $raiz)
     if ($mvn.Ruta -eq '') { New-ErrorKit -Codigo 3 -Mensaje ($mvn.Mensaje + ' -Construir necesita Maven: pon MvnExe en config.local.psd1.') }

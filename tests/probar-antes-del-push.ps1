@@ -413,7 +413,7 @@ $casos = [ordered]@{
       }
       $p = Get-Check (Corre-Push $esc $repo) 'puertas'
       Comprueba ("renombrar el test a ${destino}: MAL con los tests quitados") ($p.StartsWith('[MAL]') -and $p -match 'quitados 1 test\(s\)') $p
-      Comprueba ("renombrar el test a ${destino}: la ubicacion es el fichero viejo") ($p.EndsWith($testFuente + ':6')) $p
+      Comprueba ("renombrar el test a ${destino}: la ubicacion es el fichero viejo") ($p.EndsWith($testFuente + ':7')) $p
     }
     $dentro = Nuevo-RepoPush $esc 'rn-dentro' -Cambios {
       param($repo)
