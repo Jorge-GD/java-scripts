@@ -197,33 +197,51 @@ try {
 
   # ------------------------------ las nueve comprobaciones ------------------------------
 
+  # Los argumentos con que se lanza Maven: ArgsConstruir, -o si MavenOffline y los extras del kit.
+  function Get-ArgumentosBuild($Contexto) {
+    $cfgKit = Get-ConfigActiva
+    $argumentos = @($Contexto.Cfg.ArgsConstruir)
+    if ($cfgKit.MavenOffline) { $argumentos += '-o' }
+    foreach ($extra in @($cfgKit.MavenArgsExtra)) { $argumentos += $extra }
+    return $argumentos
+  }
+
   function Get-CheckVeredicto($Contexto, [bool]$Construye, [string]$Carpeta) {
     $raiz = $Contexto.Raiz
+    $argumentos = @(Get-ArgumentosBuild $Contexto)
+    $opciones = [string]$env:MAVEN_OPTS
     if (-not $Construye) {
       $guardado = Get-Veredicto -Repo $raiz
       if ($null -eq $guardado) { return (New-Check 'veredicto' 'SIN MEDIR' 'sin veredicto: usa -Construir') }
-      $huella = Get-HuellaArbol (Get-ManifiestoArbol -Repo $raiz)
-      if ($guardado.Huella -ne $huella) { return (New-Check 'veredicto' 'SIN MEDIR' 'el arbol cambio: usa -Construir') }
+      $huella = Get-HuellaVeredicto -Manifiesto (Get-ManifiestoBuild -Repo $raiz) -ArgsMaven $argumentos -MavenOpts $opciones
+      if ($guardado.Huella -ne $huella) {
+        if (($guardado.Huella -split ':')[0] -ceq ($huella -split ':')[0]) {
+          return (New-Check 'veredicto' 'SIN MEDIR' 'los argumentos de Maven o MAVEN_OPTS cambiaron desde el ultimo build: usa -Construir')
+        }
+        return (New-Check 'veredicto' 'SIN MEDIR' 'el arbol cambio: usa -Construir')
+      }
       $estado = 'MAL'
       if ($guardado.Estado -eq 'BIEN') { $estado = 'BIEN' }
       return (New-Check 'veredicto' $estado ($guardado.Resumen + ' (vigente)'))
     }
-    $cfgKit = Get-ConfigActiva
-    $manifiestoAntes = Get-ManifiestoArbol -Repo $raiz
-    $huellaAntes = Get-HuellaArbol $manifiestoAntes
-    $argumentos = @($Contexto.Cfg.ArgsConstruir)
-    if ($cfgKit.MavenOffline) { $argumentos += '-o' }
-    foreach ($extra in @($cfgKit.MavenArgsExtra)) { $argumentos += $extra }
+    $manifiestoAntes = Get-ManifiestoBuild -Repo $raiz
+    $refsAntes = Get-EstadoRefs -Repo $raiz
+    $huellaAntes = Get-HuellaVeredicto -Manifiesto $manifiestoAntes -ArgsMaven $argumentos -MavenOpts $opciones
     $ejecucion = Invoke-Maven -Repo $raiz -Argumentos $argumentos -Log (Join-Ruta $Carpeta 'maven.log')
     $resultado = Get-ResultadoMaven -Ejecucion $ejecucion -Repo $raiz
-    $manifiestoDespues = Get-ManifiestoArbol -Repo $raiz
+    $manifiestoDespues = Get-ManifiestoBuild -Repo $raiz
+    $movido = Compare-EstadoRefs $refsAntes (Get-EstadoRefs -Repo $raiz)
     $estado = 'MAL'
     $resumen = ''
-    if ((Get-HuellaArbol $manifiestoDespues) -ne $huellaAntes) {
+    $cambios = @()
+    if ((Get-HuellaArbol $manifiestoDespues) -ne (Get-HuellaArbol $manifiestoAntes)) {
       $cambio = Compare-Manifiesto $manifiestoAntes $manifiestoDespues
       $quien = @($cambio.Nuevos) + @($cambio.Cambiados) + @($cambio.Borrados)
-      $resumen = 'el build cambio ficheros del arbol: ' + (Join-Lista $quien 3)
+      $cambios += ('el build cambio ficheros del arbol: ' + (Join-Lista $quien 3))
     }
+    if (@($movido.RefsMovidas).Count -gt 0) { $cambios += ('el build movio refs: ' + (Join-Lista @($movido.RefsMovidas) 3)) }
+    if ($movido.IndiceCambiado) { $cambios += 'el build cambio el indice de git' }
+    if ($cambios.Count -gt 0) { $resumen = $cambios -join '; ' }
     elseif ($resultado.Estado -eq 'PASA') { $estado = 'BIEN'; $resumen = 'build verde sobre este arbol' }
     elseif ($resultado.Estado -eq 'SIN_TESTS') { $estado = 'BIEN'; $resumen = 'build verde sobre este arbol, pero sin tests que correr' }
     else {
@@ -272,6 +290,47 @@ try {
     return $ruta
   }
 
+  # Las suites de los informes TEST-*.xml (desde -Desde, con la misma tolerancia que Read-Surefire) cuyo <testsuite> dice errors o
+  # failures mayores que 0, aunque sus testcases parezcan verdes (un @BeforeAll o un @AfterAll que falla no sale como caso rojo).
+  # Devuelve { Clase; Errores; Fallos } de cada una. Un informe que no se lee ya lo cuenta Read-Surefire como ilegible.
+  function Get-SuitesRojas($Contexto, [DateTime]$Desde) {
+    $raizAbs = Get-RutaAbsoluta $Contexto.Raiz
+    $trabajo = ''
+    $cfgKit = Get-ConfigActiva
+    if ($cfgKit.DirTrabajo -ne '') { $trabajo = (Get-RutaAbsoluta $cfgKit.DirTrabajo).TrimEnd('/', '\') }
+    $corte = [DateTime]::MinValue
+    if ($Desde -ne [DateTime]::MinValue) { $corte = $Desde.ToUniversalTime().AddSeconds(-2) }
+    $rojas = @()
+    foreach ($carpeta in @(Find-CarpetasInforme -Carpeta $raizAbs -Nivel 1 -Trabajo $trabajo)) {
+      $ficheros = @()
+      try { $ficheros = @([System.IO.Directory]::GetFiles($carpeta, 'TEST-*.xml')) } catch { continue }
+      foreach ($fichero in $ficheros) {
+        if ($corte -ne [DateTime]::MinValue -and [System.IO.File]::GetLastWriteTimeUtc($fichero) -lt $corte) { continue }
+        $ajustes = New-Object System.Xml.XmlReaderSettings
+        $ajustes.DtdProcessing = [System.Xml.DtdProcessing]::Prohibit
+        $ajustes.XmlResolver = $null
+        $flujo = [System.IO.File]::OpenRead($fichero)
+        try {
+          $lector = [System.Xml.XmlReader]::Create($flujo, $ajustes)
+          try {
+            while ($lector.Read()) {
+              if ($lector.NodeType -ne [System.Xml.XmlNodeType]::Element -or $lector.LocalName -cne 'testsuite') { continue }
+              $errores = 0
+              $fallos = 0
+              [void][int]::TryParse([string]$lector.GetAttribute('errors'), [ref]$errores)
+              [void][int]::TryParse([string]$lector.GetAttribute('failures'), [ref]$fallos)
+              if ($errores -gt 0 -or $fallos -gt 0) { $rojas += [pscustomobject]@{ Clase = [string]$lector.GetAttribute('name'); Errores = $errores; Fallos = $fallos } }
+            }
+          }
+          catch { $null = $_ }
+          finally { $lector.Dispose() }
+        }
+        finally { $flujo.Dispose() }
+      }
+    }
+    return $rojas
+  }
+
   function Get-CheckTests($Contexto) {
     $raiz = $Contexto.Raiz
     $todos = Read-Surefire -Repo $raiz
@@ -290,11 +349,21 @@ try {
       $detalle = 'fallaron ' + $rojos.Count + ' test(s) de ' + $recientes.Ejecutados + ' (' + $primero.Clase + '#' + $primero.Nombre + ')'
       return (New-Check 'tests' 'MAL' $detalle (Get-UbicacionCaso $Contexto $primero))
     }
+    $suites = @(Get-SuitesRojas $Contexto $ultimo)
+    if ($suites.Count -gt 0) {
+      $primera = $suites[0]
+      $detalle = 'la suite ' + $primera.Clase + ' dice errors=' + $primera.Errores + ' failures=' + $primera.Fallos + ' aunque sus casos parezcan verdes'
+      if ($suites.Count -gt 1) { $detalle += ' (y ' + ($suites.Count - 1) + ' suite(s) mas)' }
+      return (New-Check 'tests' 'MAL' $detalle (Get-UbicacionCaso $Contexto ([pscustomobject]@{ Clase = $primera.Clase; Traza = '' })))
+    }
     if (@($todos.Ilegibles).Count -gt 0) {
       return (New-Check 'tests' 'SIN MEDIR' ('informes ilegibles: ' + (Join-Lista @($todos.Ilegibles) 3)))
     }
     if ($recientes.Total -lt $todos.Total -or $recientes.Total -eq 0) {
       return (New-Check 'tests' 'SIN MEDIR' 'informes viejos: son anteriores al ultimo cambio en src; usa -Construir')
+    }
+    if ($recientes.Ejecutados -eq 0) {
+      return (New-Check 'tests' 'SIN MEDIR' ([string]$recientes.Total + ' tests (0 ejecutados, ' + $recientes.Saltados + ' saltados): no se ha probado nada'))
     }
     return (New-Check 'tests' 'BIEN' ([string]$recientes.Total + ' tests (' + $recientes.Ejecutados + ' ejecutados, ' + $recientes.Saltados + ' saltados)'))
   }
