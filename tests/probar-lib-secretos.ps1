@@ -148,6 +148,35 @@ $casos = [ordered]@{
     Igual 'con un END al final, todo queda en una sola' '[REDACTED_PRIVATE_KEY]' $rf.Texto
     Comprueba 'tarda menos de 5 s' ($reloj2.Elapsed.TotalSeconds -lt 5) ([string]$reloj2.Elapsed.TotalSeconds)
   }
+
+  'SEC-06 la clave privada en tiempo lineal tambien con miles de BEGIN y END cruzados o sin etiqueta (5 MB, menos de 5 s)' = {
+    # Cada BEGIN de clave privada lleva detras un END de otro tipo, o un END sin etiqueta: ninguno cierra la clave.
+    $cruzado = "-----BEGIN RSA PRIVATE KEY-----`nMIIabc`n-----END CERTIFICATE-----`n-----BEGIN PRIVATE KEY"
+    $sinEtiqueta = "-----BEGIN PRIVATE KEY-----`n-----END "
+    foreach ($par in @(@('END de otro tipo', $cruzado), @('END sin etiqueta', $sinEtiqueta))) {
+      $sb = New-Object System.Text.StringBuilder
+      while ($sb.Length -lt 5MB) { [void]$sb.Append($par[1]) }
+      $texto = $sb.ToString()
+      $reloj = [System.Diagnostics.Stopwatch]::StartNew()
+      $r = Protect-ClavesPrivadas -Texto $texto
+      $reloj.Stop()
+      Comprueba ($par[0] + ': tarda menos de 5 s') ($reloj.Elapsed.TotalSeconds -lt 5) ([string]$reloj.Elapsed.TotalSeconds)
+      Igual ($par[0] + ': no cierra ninguna clave') 0 $r.Cuenta
+      Igual ($par[0] + ': el texto no cambia') $texto.Length $r.Texto.Length
+    }
+    # Con un END bueno al final, todo desde el primer BEGIN es una sola clave.
+    $sb = New-Object System.Text.StringBuilder
+    while ($sb.Length -lt 5MB) { [void]$sb.Append($cruzado) }
+    [void]$sb.Append("-----`n-----END PRIVATE KEY-----`nfin")
+    $reloj = [System.Diagnostics.Stopwatch]::StartNew()
+    $r = Protect-ClavesPrivadas -Texto $sb.ToString()
+    $reloj.Stop()
+    Comprueba 'con un END al final: tarda menos de 5 s' ($reloj.Elapsed.TotalSeconds -lt 5) ([string]$reloj.Elapsed.TotalSeconds)
+    Igual 'con un END al final: una sola clave' "[REDACTED_PRIVATE_KEY]`nfin" $r.Texto
+    # Un END de clave privada antes de cualquier BEGIN no abre nada.
+    $suelto = "-----END PRIVATE KEY-----`nx`n-----BEGIN PRIVATE KEY-----`ny`n-----END PRIVATE KEY-----`nz"
+    Igual 'un END suelto delante no cuenta' "-----END PRIVATE KEY-----`nx`n[REDACTED_PRIVATE_KEY]`nz" (Protect-ClavesPrivadas -Texto $suelto).Texto
+  }
 }
 
 Invoke-Banco $casos 'probar-lib-secretos.ps1'
