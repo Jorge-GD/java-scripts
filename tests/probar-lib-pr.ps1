@@ -168,22 +168,27 @@ $casos = [ordered]@{
     Comprueba 'cambiar el codigo si' ($antes -ne (Get-HuellaArbol (Get-ManifiestoBuild -Repo $repo)))
   }
 
-  'VER-03 la huella del veredicto lleva el arbol y, aparte, los argumentos de Maven y MAVEN_OPTS' = {
+  'VER-03 la huella del veredicto son 64 hex: el arbol y, aparte, los argumentos de Maven y MAVEN_OPTS' = {
     $esc = Nuevo-Escenario
     $repo = Nuevo-Juguete $esc
     $m = Get-ManifiestoBuild -Repo $repo
     $h = Get-HuellaVeredicto -Manifiesto $m -ArgsMaven @('-B', 'verify') -MavenOpts '-Xmx1g'
-    Comprueba 'forma arbol:contexto' ($h -match '^[0-9a-f]{64}:[0-9a-f]{16}$') $h
-    Igual 'la primera parte es la huella del arbol' (Get-HuellaArbol $m) ($h -split ':')[0]
+    Comprueba 'son 64 hex' ($h -match '^[0-9a-f]{64}$') $h
+    Igual 'los 48 primeros son los de la huella del arbol' (Get-HuellaArbol $m).Substring(0, 48) $h.Substring(0, 48)
     Igual 'lo mismo da lo mismo' $h (Get-HuellaVeredicto -Manifiesto $m -ArgsMaven @('-B', 'verify') -MavenOpts '-Xmx1g')
     $otrosArgs = Get-HuellaVeredicto -Manifiesto $m -ArgsMaven @('-B', 'verify', '-Dx=1') -MavenOpts '-Xmx1g'
-    Comprueba 'otros argumentos: cambia solo el contexto' ((($otrosArgs -split ':')[0] -eq ($h -split ':')[0]) -and (($otrosArgs -split ':')[1] -ne ($h -split ':')[1]))
+    Comprueba 'otros argumentos: cambia solo el contexto' (($otrosArgs.Substring(0, 48) -eq $h.Substring(0, 48)) -and ($otrosArgs.Substring(48) -ne $h.Substring(48)))
     $otrasOpts = Get-HuellaVeredicto -Manifiesto $m -ArgsMaven @('-B', 'verify') -MavenOpts ''
-    Comprueba 'otro MAVEN_OPTS: cambia solo el contexto' ((($otrasOpts -split ':')[0] -eq ($h -split ':')[0]) -and (($otrasOpts -split ':')[1] -ne ($h -split ':')[1]))
+    Comprueba 'otro MAVEN_OPTS: cambia solo el contexto' (($otrasOpts.Substring(0, 48) -eq $h.Substring(0, 48)) -and ($otrasOpts.Substring(48) -ne $h.Substring(48)))
     $unido = Get-HuellaVeredicto -Manifiesto $m -ArgsMaven @('-B verify') -MavenOpts '-Xmx1g'
     Comprueba 'dos argumentos no son uno con un espacio' ($unido -ne $h)
     $sinNada = Get-HuellaVeredicto -Manifiesto $m -ArgsMaven @() -MavenOpts ''
-    Comprueba 'sin argumentos ni MAVEN_OPTS tambien da una huella con forma' ($sinNada -match '^[0-9a-f]{64}:[0-9a-f]{16}$') $sinNada
+    Comprueba 'sin argumentos ni MAVEN_OPTS tambien da 64 hex' ($sinNada -match '^[0-9a-f]{64}$') $sinNada
+    Comprueba 'mismo arbol con otro contexto: Test-MismoArbolHuella cierto' (Test-MismoArbolHuella $h $otrosArgs)
+    Escribe $repo 'src/main/java/com/ejemplo/Extra.java' 'class Extra {}'
+    $conExtra = Get-HuellaVeredicto -Manifiesto (Get-ManifiestoBuild -Repo $repo) -ArgsMaven @('-B', 'verify') -MavenOpts '-Xmx1g'
+    Comprueba 'con otro arbol: falso' (-not (Test-MismoArbolHuella $h $conExtra))
+    Comprueba 'una huella corta o rota no es de ningun arbol' (-not (Test-MismoArbolHuella 'basura' $h) -and -not (Test-MismoArbolHuella $h ''))
   }
 }
 

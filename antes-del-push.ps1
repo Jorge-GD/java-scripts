@@ -215,7 +215,7 @@ try {
       if ($null -eq $guardado) { return (New-Check 'veredicto' 'SIN MEDIR' 'sin veredicto: usa -Construir') }
       $huella = Get-HuellaVeredicto -Manifiesto (Get-ManifiestoBuild -Repo $raiz) -ArgsMaven $argumentos -MavenOpts $opciones
       if ($guardado.Huella -ne $huella) {
-        if (($guardado.Huella -split ':')[0] -ceq ($huella -split ':')[0]) {
+        if (Test-MismoArbolHuella $guardado.Huella $huella) {
           return (New-Check 'veredicto' 'SIN MEDIR' 'los argumentos de Maven o MAVEN_OPTS cambiaron desde el ultimo build: usa -Construir')
         }
         return (New-Check 'veredicto' 'SIN MEDIR' 'el arbol cambio: usa -Construir')
