@@ -491,7 +491,7 @@ $casos = [ordered]@{
       Igual ('tope ' + $tope + ': los topes de las llamadas') $esperado ($topes -join ',')
       Igual ('tope ' + $tope + ': el fichero de ajustes del usuario no cambia') $antes (Get-Sha256Fichero $v.Esc.Config)
     }
-    $v1 = Nuevo-Vdi @{ TopePorLlamada = 3 }
+    $v1 = Nuevo-Vdi @{ TopePorLlamada = 1 }
     $env:FALSO_COPILOT = 'ejecuta-git,arregla'
     $r1 = Corre-Vdi $v1 (Normal $v1 '1')
     Comprueba 'tope 1: arreglar se omite porque no queda ni un credito' ((Get-Seccion $r1.Texto 6) -match 'omitido: no queda') (Get-Seccion $r1.Texto 6)
