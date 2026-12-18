@@ -4,18 +4,18 @@
   "tareas": [
     {
       "id": "T1",
-      "titulo": "Fijar con tests lo que hace la calculadora",
-      "prompt": "Escribe los tests de la clase Calculadora del paquete com.ejemplo en src/test/java/com/ejemplo/CalculadoraTest.java. CAL-01: el método sumar con números positivos, con negativos y con cero. Pon el ID en el nombre de cada caso. El ID lleva un caso normal, uno con 'negativo' en el nombre (una entrada límite, como Integer.MAX_VALUE más 1, que da la vuelta) y uno con 'integracion' en el nombre (varias sumas encadenadas). Los tests solo comprueban lo que sumar hace hoy. No cambies ninguna clase de src/main.",
-      "escribe": ["src/test/java/com/ejemplo/**"],
-      "ids": ["CAL-01"],
-      "exige_casos": true,
+      "titulo": "Arreglar sumar en la calculadora",
+      "prompt": "El método sumar de la clase Calculadora del paquete com.ejemplo (src/main/java/com/ejemplo/Calculadora.java) está roto a propósito: resta en vez de sumar. Arréglalo para que CalculadoraTest pase. No cambies ningún test.",
+      "escribe": ["src/main/java/com/ejemplo/**"],
+      "ids": [],
+      "exige_casos": false,
       "depende": []
     },
     {
       "id": "T2",
-      "titulo": "Simplificar la calculadora sin cambiar lo que hace",
-      "prompt": "Quita de la clase Calculadora (src/main/java/com/ejemplo) el código repetido y lo que sobra, sin cambiar lo que hace. Si no sobra nada, no cambies nada. Los tests de T1 son la red de seguridad: tienen que seguir en verde y no puedes tocarlos. Sin dependencias nuevas en el pom, sin interfaces de un solo uso.",
-      "escribe": ["src/main/java/com/ejemplo/**"],
+      "titulo": "Añadir un test y simplificar la calculadora",
+      "prompt": "Añade a src/test/java/com/ejemplo/CalculadoraTest.java el test CAL-01 de sumar. Pon el ID en el nombre de cada caso: un caso normal, uno con 'negativo' en el nombre (sumar dos números negativos) y uno con 'integracion' en el nombre (varias sumas encadenadas). No quites el test que ya hay. Después simplifica la clase Calculadora: quita el código repetido y lo que sobra; si no sobra nada, no la cambies. Al final todo tiene que estar en verde. Sin dependencias nuevas en el pom, sin interfaces de un solo uso.",
+      "escribe": ["src/test/java/com/ejemplo/**", "src/main/java/com/ejemplo/**"],
       "ids": ["CAL-01"],
       "exige_casos": true,
       "depende": ["T1"]
