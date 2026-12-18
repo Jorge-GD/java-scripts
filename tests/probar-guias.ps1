@@ -509,6 +509,90 @@ $casos = [ordered]@{
     Comprueba 'dice que son minimalist y ponytail' ($t.Contains('minimalist') -and $t.Contains('ponytail') -and $t.Contains('codigo abierto')) ''
   }
 
+  'RDM-11 el README no promete del informe de la VDI mas de lo que hace y pide leerlo antes de compartirlo' = {
+    $t = Sin-Acentos (Lee-Kit 'README.md')
+    Comprueba 'no dice que el informe va sin rutas ni nombres tuyos' (-not $t.Contains('sin rutas ni nombres')) ''
+    Comprueba 'no dice que se puede compartir sin mas' (-not [regex]::IsMatch($t, 'asi que se puede compartir')) ''
+    $uso = Sin-Acentos (Get-SeccionReadme (Lee-Kit 'README.md') 'uso pieza a pieza')
+    foreach ($w in @('usuario', 'equipo', 'dominio', 'rutas', 'servidores', 'correos', 'palabra normal')) { Comprueba ('dice que quita o deja pasar: ' + $w) ($uso.Contains($w)) '' }
+    Comprueba 'dice que un nombre de proyecto escrito como palabra normal puede pasar' ($uso -match 'proyecto[^.]*palabra normal[^.]*pasar|palabra normal[^.]*proyecto[^.]*pasar') ''
+    Comprueba 'pide leer el informe antes de compartirlo' ($uso -match 'lee(?:lo| el informe)[^.]*antes de compartirlo') ''
+  }
+
+  'RDM-12 los codigos dicen cuando sale un 4, que es un ref, y que errores de parametros dan 1 y cuales 2' = {
+    $codigos = Get-SeccionReadme (Lee-Kit 'README.md') 'codigos de salida'
+    $s = Sin-Acentos $codigos
+    $f4 = Sin-Acentos (@(($codigos -split "`r?`n") | Where-Object { $_ -match '^\|\s*4\s*\|' }) -join ' ')
+    Comprueba 'el 4 dice que es un ref' ($f4 -match 'ref[^.]*nombre que apunta a un commit') $f4
+    Comprueba 'el 4 dice que lo que el kit no puede deshacer para' ($f4.Contains('no puede deshacer')) $f4
+    Comprueba 'el 4 dice el fichero especial bajo los tests' ($f4.Contains('fichero especial')) $f4
+    Comprueba 'dice que si solo toco un test, el kit lo deshace y sigue' ($s -match 'solo toco un test[^.]*deshace y sigue') $s
+    Comprueba 'un parametro sin valor o repetido da 1 antes de empezar' ($s -match 'sin valor[^.]*repetido[^.]*\b1\b') $s
+    Comprueba 'un parametro que no existe da 2' ($s -match 'no existe[^.]*\b2\b') $s
+    Comprueba 'ya no dice que choca: 1 no con 2' (-not $s.Contains('sale con 1, no con 2')) ''
+  }
+
+  'RDM-13 los codigos llevan una tabla de que codigos da cada script, con lo que da antes-del-push con un MAL o un SIN MEDIR' = {
+    $codigos = Get-SeccionReadme (Lee-Kit 'README.md') 'codigos de salida'
+    $filas = @{}
+    foreach ($l in @($codigos -split "`r?`n")) {
+      $m = [regex]::Match($l, '^\|\s*`?([a-z-]+\.ps1)`?\s*\|(.*)\|\s*$')
+      if ($m.Success) { $filas[$m.Groups[1].Value] = $m.Groups[2].Value }
+    }
+    Igual 'una fila por script' 'antes-del-push.ps1,arreglar.ps1,probar-en-vdi.ps1' ((@($filas.Keys) | Sort-Object) -join ',')
+    $esperados = @{ 'arreglar.ps1' = '0 1 2 3 4 5 9'; 'antes-del-push.ps1' = '0 1 2 3 9'; 'probar-en-vdi.ps1' = '0 1 2 3 4 9' }
+    foreach ($k in $esperados.Keys) {
+      if (-not $filas.ContainsKey($k)) { continue }
+      $nums = @([regex]::Matches(([string]$filas[$k]), '\b[0-9]\b') | ForEach-Object { $_.Value } | Select-Object -Unique)
+      Igual ('los codigos de ' + $k) $esperados[$k] ($nums -join ' ')
+    }
+    $adp = Sin-Acentos ([string]$filas['antes-del-push.ps1'])
+    Comprueba 'antes-del-push: un MAL da 1' ($adp -match 'mal[^|]*\b1\b|\b1\b[^|]*mal') $adp
+    Comprueba 'antes-del-push: un SIN MEDIR da 0, o 1 con -Estricto' ($adp.Contains('sin medir') -and $adp.Contains('-estricto')) $adp
+  }
+
+  'RDM-14 el README no se contradice: las pruebas piden PowerShell y git, un solo otro agente, sin carpeta temporal y con la URL real' = {
+    $t = Lee-Kit 'README.md'
+    $s = Sin-Acentos $t
+    $probado = Sin-Acentos (Get-SeccionReadme $t 'que esta probado')
+    Comprueba 'las pruebas del kit necesitan PowerShell y git' ($probado -match 'necesitan powershell y git') $probado
+    Comprueba 'no dice otros agentes' (-not $s.Contains('otros agentes')) ''
+    Comprueba 'no dice carpeta temporal' (-not $s.Contains('carpeta temporal')) ''
+    Comprueba 'la URL de git clone es la real' ($t.Contains('git clone https://github.com/Jorge-GD/java-scripts')) ''
+    Comprueba 'no queda la URL de mentira' (-not $t.Contains('<url-del-repositorio>')) ''
+  }
+
+  'RDM-15 el README contesta las preguntas de la segunda prueba de lectura' = {
+    $t = Lee-Kit 'README.md'
+    $s = Sin-Acentos $t
+    $inst = Get-SeccionReadme $t 'instalar'
+    Comprueba 'dice cuantas llamadas caben en TopeCreditos = 10' ($s -match 'topecreditos = 10[^.]*caben|caben[^.]*topecreditos = 10') ''
+    Comprueba 'dice que significa VDI' ($s.Contains('virtual desktop infrastructure')) ''
+    Comprueba 'la lista de opciones de arreglar lleva -Repo y su valor por defecto' ($s -match '(?m)^- `-repo`[^\r\n]*por defecto') ''
+    Comprueba 'dice que es fallar por lo mismo: la misma firma dos veces seguidas' ($s -match 'misma firma[^.]*dos intentos seguidos|dos intentos seguidos[^.]*misma firma') ''
+    Comprueba 'dice donde se guarda el ultimo resultado de -Construir' ($s.Contains('veredicto.txt')) ''
+    Comprueba 'dice que cuenta como un cambio' ($s -match 'cuenta como (?:un )?cambio') ''
+    Comprueba 'dice que pasa sin RamaBase' ($s -match 'ramabase[^\r\n]*sin valor[^\r\n]*sin medir') ''
+    foreach ($w in @('maven.test.skip', 'testfailureignore', 'skipits')) { Comprueba ('enumera las opciones que vigila: ' + $w) ($s.Contains($w)) '' }
+    $tsv = @(($s -split "`r?`n") | Where-Object { $_.Contains('probado.tsv') } | Select-Object -First 1)
+    Comprueba 'la primera vez que sale probado.tsv dice que es' ($tsv.Count -eq 1 -and $tsv[0].Contains('tabla')) ($tsv -join '')
+    $wt = @(($s -split "`r?`n") | Where-Object { $_.Contains('worktree') } | Select-Object -First 1)
+    if ($wt.Count -eq 1) { Comprueba 'si nombra un worktree, dice que es' ($wt[0].Contains('segunda carpeta')) $wt[0] }
+    $iCfg = $inst.IndexOf('Copy-Item config.ejemplo.psd1')
+    $iLanza = $inst.IndexOf('powershell -ExecutionPolicy Bypass -File')
+    Comprueba 'Instalar crea los ajustes antes de lanzar el primer script' ($iCfg -ge 0 -and $iLanza -gt $iCfg) ([string]$iCfg + ' ' + [string]$iLanza)
+  }
+
+  'RDM-16 minimalist y ponytail sin enlaces inventados y con cuando se usa la guia' = {
+    $s = Sin-Acentos (Lee-Kit 'README.md')
+    $linea = @(($s -split "`r?`n") | Where-Object { $_.Contains('minimalist') -and $_.Contains('ponytail') } | Select-Object -First 1)
+    Igual 'una linea con los dos' 1 $linea.Count
+    if ($linea.Count -eq 1) {
+      Comprueba 'no lleva un enlace inventado: sus cabeceras no traen URL' (-not $linea[0].Contains('http')) $linea[0]
+      Comprueba 'dice cuando se usa la guia' ($linea[0] -match 'se usa|la usara|usarla|pegala') $linea[0]
+    }
+  }
+
   'RDM-01 el README tiene las 9 secciones, en orden, y la primera cabe en 3 lineas' = {
     Comprueba 'existe README.md' (Existe-Kit 'README.md')
     $t = Lee-Kit 'README.md'
