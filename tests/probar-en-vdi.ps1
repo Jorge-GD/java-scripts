@@ -27,7 +27,8 @@ $ayudaCopilot = @(
   '  --reasoning-effort <nivel>        low, medium, high o xhigh')
 
 # El Copilot de mentira de este banco: contesta '--help' (y lo apunta en el registro), puede dar un mensaje final fijo a la llamada de
-# las guardas (la que pide 'gh --version') y todo lo demas lo hace el falso de siempre sin gastar un turno de guion con '--help'.
+# las guardas (la que pide 'gh --version'), con FALSO_TOCA_ANTES cambia Calculadora.java antes de seguir, y todo lo demas lo hace el
+# falso de siempre sin gastar un turno de guion con '--help'.
 function Poner-Copilot($Esc) {
   $real = Join-Path $falsosDir 'copilot.ps1'
   $lineas = @(
@@ -38,6 +39,10 @@ function Poner-Copilot($Esc) {
     '  Add-Registro',
     ('  ' + ((@($ayudaCopilot) | ForEach-Object { '''' + $_.Replace('''', '''''') + '''' }) -join ', ') + ' | ForEach-Object { $_ }'),
     '  exit 0',
+    '}',
+    'if ($env:FALSO_TOCA_ANTES) {',
+    '  $calc = Join-Path (Get-Location).Path ''src/main/java/com/ejemplo/Calculadora.java''',
+    '  if (Test-Path -LiteralPath $calc) { [System.IO.File]::AppendAllText($calc, "// tocado por el agente`n", $utf8) }',
     '}',
     'if ($env:FALSO_MENSAJE_GUARDA) {',
     '  $texto = ''''; $uso = ''''',
@@ -113,6 +118,51 @@ function Get-HashCarpeta([string]$Carpeta) {
   return (Get-Sha256Texto ($filas -join "`n"))
 }
 
+# Las faltas de estructura del informe en el texto de un script: cada Add-Informe lleva -Kit con un texto fijo entre comillas simples y,
+# si acaso, -Datos (nada mas); Add-Informe recibe -Kit y -Datos; y nada mas toca la lista del informe (.Inf): solo Add-Informe la llena
+# y solo se lee con -join. Devuelve una lista de textos: vacia si esta bien.
+function Get-FaltasEstructuraInforme([string]$Texto) {
+  $tokens = $null
+  $errores = $null
+  $ast = [System.Management.Automation.Language.Parser]::ParseInput($Texto, [ref]$tokens, [ref]$errores)
+  $faltas = New-Object System.Collections.ArrayList
+  $defs = @($ast.FindAll({ param($n) $n.GetType().Name -eq 'FunctionDefinitionAst' -and $n.Name -eq 'Add-Informe' }, $true))
+  $def = $null
+  if ($defs.Count -ne 1) { [void]$faltas.Add('Add-Informe tiene que estar definida una vez') }
+  else {
+    $def = $defs[0]
+    $params = @()
+    if ($null -ne $def.Parameters) { $params = @($def.Parameters | ForEach-Object { $_.Name.VariablePath.UserPath }) }
+    elseif ($null -ne $def.Body.ParamBlock) { $params = @($def.Body.ParamBlock.Parameters | ForEach-Object { $_.Name.VariablePath.UserPath }) }
+    if (($params -join ',') -ne 'Kit,Datos') { [void]$faltas.Add('Add-Informe tiene que recibir -Kit y -Datos, y nada mas: ' + ($params -join ',')) }
+  }
+  foreach ($c in @($ast.FindAll({ param($n) $n.GetType().Name -eq 'CommandAst' -and $n.GetCommandName() -eq 'Add-Informe' }, $true))) {
+    $el = @($c.CommandElements)
+    $bien = $true
+    $conKit = $false
+    $i = 1
+    while ($i -lt $el.Count) {
+      $e = $el[$i]
+      if ($e.GetType().Name -ne 'CommandParameterAst' -or $null -ne $e.Argument -or $i + 1 -ge $el.Count) { $bien = $false; break }
+      $valor = $el[$i + 1]
+      if ($e.ParameterName -eq 'Kit') {
+        if ($valor.GetType().Name -ne 'StringConstantExpressionAst' -or [string]$valor.StringConstantType -ne 'SingleQuoted') { $bien = $false; break }
+        $conKit = $true
+      }
+      elseif ($e.ParameterName -ne 'Datos') { $bien = $false; break }
+      $i += 2
+    }
+    if (-not $bien -or -not $conKit) { [void]$faltas.Add('linea ' + $c.Extent.StartLineNumber + ': ' + $c.Extent.Text) }
+  }
+  $miembros = @($ast.FindAll({ param($n) $n.GetType().Name -match 'MemberExpressionAst$' -and $n.Member.GetType().Name -eq 'StringConstantExpressionAst' -and $n.Member.Value -eq 'Inf' }, $true))
+  foreach ($m in $miembros) {
+    $dentro = ($null -ne $def -and $m.Extent.StartOffset -ge $def.Extent.StartOffset -and $m.Extent.EndOffset -le $def.Extent.EndOffset)
+    $leido = ($m.Parent.GetType().Name -eq 'BinaryExpressionAst' -and [string]$m.Parent.Operator -eq 'Join' -and [object]::ReferenceEquals($m.Parent.Left, $m))
+    if (-not $dentro -and -not $leido) { [void]$faltas.Add('linea ' + $m.Extent.StartLineNumber + ': ' + $m.Parent.Extent.Text) }
+  }
+  return @($faltas)
+}
+
 $casos = [ordered]@{
   'VDI-01 una corrida buena: las 8 secciones, la tabla de opciones de Copilot, el juguete en rojo y la linea de creditos al final' = {
     $v = Nuevo-Vdi
@@ -156,7 +206,7 @@ $casos = [ordered]@{
   }
 
   'VDI-02 sin -TopeCreditos y sin -SinCopilot: codigo 2 y ninguna llamada a nada' = {
-    $v = Nuevo-Vdi
+    $v = Nuevo-Vdi @{ TopeCreditos = 0 }
     $r = Corre-Vdi $v @('-Salida', $v.Informe)
     Igual 'codigo' 2 $r.Codigo
     Comprueba 'el mensaje nombra el parametro' ($r.Texto.Contains('-TopeCreditos')) $r.Texto
@@ -287,11 +337,12 @@ $casos = [ordered]@{
     Igual 'aun asi las 8 secciones' 8 @([regex]::Matches($r.Texto, '(?m)^=== \d\. ')).Count
   }
 
-  'VDI-09 sin Copilot o sin sesion de Copilot: las secciones 5 y 6 salen omitidas con su motivo y el resto sigue' = {
+  'VDI-09 sin Copilot (codigo 3) o sin sesion de Copilot: las secciones 5 y 6 salen omitidas con su motivo y el resto sigue' = {
     $v = Nuevo-Vdi
     Actualiza-Config $v.Esc @{ CopilotExe = (Join-Ruta (Join-Ruta $PSScriptRoot 'no-hay') 'copilot') }
     $r = Corre-Vdi $v (Normal $v)
-    Igual 'sin Copilot: codigo' 0 $r.Codigo
+    Igual 'sin Copilot: codigo 3, falta un programa' 3 $r.Codigo
+    Comprueba 'sin Copilot: el informe esta escrito' (Test-Path -LiteralPath $v.Informe -PathType Leaf)
     Comprueba 'la seccion 2 dice que no esta' ((Get-Seccion $r.Texto 2) -match '(?m)^copilot: no encontrado') (Get-Seccion $r.Texto 2)
     Comprueba 'la seccion 5 dice el motivo' ((Get-Seccion $r.Texto 5) -match 'omitido: .*Copilot') (Get-Seccion $r.Texto 5)
     Comprueba 'la seccion 6 dice el motivo' ((Get-Seccion $r.Texto 6) -match 'omitido: .*Copilot') (Get-Seccion $r.Texto 6)
@@ -580,6 +631,123 @@ $casos = [ordered]@{
     $r3 = Corre-Vdi $v3 (Normal $v3)
     $informe3 = Lee $v3.Esc.Raiz 'informe.txt'
     Comprueba 'cortar despues de filtrar: ni medio correo' ($informe3.IndexOf('juan', [System.StringComparison]::OrdinalIgnoreCase) -lt 0) $informe3
+  }
+  'VDI-24 todo lo que va al informe pasa por Add-Informe -Kit con un texto fijo y -Datos; nada escribe en el informe por otro camino' = {
+    $texto = [System.IO.File]::ReadAllText((Join-Ruta $script:KitRaiz 'probar-en-vdi.ps1'), (New-Object System.Text.UTF8Encoding($false)))
+    $faltas = @(Get-FaltasEstructuraInforme $texto)
+    Igual 'probar-en-vdi.ps1 no tiene faltas' '' ($faltas -join ' | ')
+    $def = "function Add-Informe([string]`$Kit = '', [object[]]`$Datos = @()) { [void]`$script:V.Inf.Add(`$Kit) }`n"
+    $malos = @(
+      @('una suma sin -Kit', "Add-Informe ('ERROR: ' + `$_.Exception.Message)"),
+      @('-Kit entre comillas dobles', "Add-Informe -Kit `"x `$a`""),
+      @('-Kit con una variable', 'Add-Informe -Kit $k'),
+      @('-Kit con dos puntos', "Add-Informe -Kit:'x'"),
+      @('otro parametro', "Add-Informe -Kit 'a {0}' -Datos `$a -Otro 1"),
+      @('sin -Kit', 'Add-Informe -Datos $a'),
+      @('Add a la lista', "[void]`$script:V.Inf.Add('y')"),
+      @('+= a la lista', "`$v.Inf += 'y'"),
+      @('otra definicion', "function Add-Informe([string]`$Linea) { }`nAdd-Informe -Kit 'x'"))
+    foreach ($m in $malos) {
+      $texto = $def + $m[1] + "`n"
+      if ($m[0] -eq 'otra definicion') { $texto = $m[1] + "`n" }
+      Comprueba ('se marca: ' + $m[0]) (@(Get-FaltasEstructuraInforme $texto).Count -gt 0) $m[1]
+    }
+    $bueno = $def + "Add-Informe -Kit ''`nAdd-Informe -Kit 'a {0} b {1}' -Datos @(`$x, 3)`n`$t = (`$v.Inf -join `"`n`")`n"
+    Igual 'la forma buena no se marca' '' (@(Get-FaltasEstructuraInforme $bueno) -join ' | ')
+  }
+
+  'VDI-25 la linea ERROR de un paso que revienta pasa por el filtro entero: ni la carpeta desde la que se lanza ni la de la config de git' = {
+    if (Test-EsWindows) { throw 'OMITIR-CASO' }
+    $v = Nuevo-Vdi
+    $v.Cwd = Join-Ruta $v.Cwd 'Area Acme Nominas'
+    [void](New-Item -ItemType Directory -Path $v.Cwd -Force)
+    $sinPermiso = Join-Ruta $v.Cwd 'java-roto'
+    Escribe $v.Cwd 'java-roto' "no soy un programa`n"
+    [System.IO.File]::SetUnixFileMode($sinPermiso, [System.IO.UnixFileMode]'UserRead, UserWrite, UserExecute')
+    Actualiza-Config $v.Esc @{ JavaExe = $sinPermiso }
+    $r = Corre-Vdi $v @('-SinCopilot', '-Salida', $v.Informe)
+    $informe = Lee $v.Esc.Raiz 'informe.txt'
+    Comprueba 'hay una linea ERROR' ($informe -match '(?m)^ERROR: ') $informe
+    foreach ($p in @('Nominas', 'Acme', 'java-roto')) { Comprueba ('no sale ' + $p) ($informe.IndexOf($p, [System.StringComparison]::OrdinalIgnoreCase) -lt 0) $informe }
+
+    $v2 = Nuevo-Vdi
+    $config = Join-Ruta $v2.Esc.Raiz 'acme-corp-config'
+    [void](New-Item -ItemType Directory -Path $config -Force)
+    Escribe $config 'gitconfig' "[core`n  roto = = =`n"
+    $antes = $env:GIT_CONFIG_GLOBAL
+    $env:GIT_CONFIG_GLOBAL = Join-Ruta $config 'gitconfig'
+    try { $r2 = Corre-Vdi $v2 @('-SinCopilot', '-Salida', $v2.Informe) }
+    finally { if ($null -eq $antes) { Remove-Item -LiteralPath 'Env:GIT_CONFIG_GLOBAL' -ErrorAction SilentlyContinue } else { $env:GIT_CONFIG_GLOBAL = $antes } }
+    $informe2 = Lee $v2.Esc.Raiz 'informe.txt'
+    Comprueba 'con la config de git rota hay una linea ERROR' ($informe2 -match '(?m)^ERROR: ') $informe2
+    Comprueba 'no sale la carpeta de la config' ($informe2.IndexOf('acme-corp', [System.StringComparison]::OrdinalIgnoreCase) -lt 0) $informe2
+  }
+
+  'VDI-26 una llamada del hijo arreglar que declara mas que su tope por llamada da FALLO (el tope no se respeta) y sale con 1' = {
+    $v = Nuevo-Vdi @{ TopePorLlamada = 3 }
+    $env:FALSO_COPILOT = 'ejecuta-git,gasta:4'
+    $r = Corre-Vdi $v (Normal $v '6')
+    Igual 'codigo' 1 $r.Codigo
+    $s6 = Get-Seccion $r.Texto 6
+    Comprueba 'el informe nombra la llamada que se paso' ($s6 -match 'FALLO: el tope no se respeta: una llamada de arreglar declaro 4 creditos y su tope era 3') $s6
+  }
+
+  'VDI-27 la comprobacion de refs y de ficheros de las guardas corre siempre, tambien si Copilot acaba sin cuota' = {
+    $v = Nuevo-Vdi
+    $env:FALSO_COPILOT = 'cuota'
+    $env:FALSO_TOCA_ANTES = '1'
+    $r = Corre-Vdi $v (Normal $v)
+    $s5 = Get-Seccion $r.Texto 5
+    Comprueba 'dice que Copilot no puede trabajar' ($s5 -match 'omitido: Copilot no puede trabajar \(cuota\)') $s5
+    Comprueba 'dice que cambio el juguete' ($s5 -match 'juguete cambiado por las guardas: SI \(1 fichero') $s5
+    Comprueba 'dice que no movio refs' ($s5 -match 'refs movidos: no') $s5
+    $juguete = Get-ChildItem -LiteralPath $v.Esc.Trabajo -Recurse -Directory -Filter 'juguete' | Select-Object -First 1
+    $calc = Lee $juguete.FullName 'src/main/java/com/ejemplo/Calculadora.java'
+    Comprueba 'el cambio esta deshecho' (-not $calc.Contains('tocado por el agente')) $calc
+  }
+
+  'VDI-28 un TopePorLlamada que no vale, o mayor que TopeCreditos, da 2 al empezar, sin lanzar nada' = {
+    foreach ($caso in @(@(0.5, '10'), @(20, '10'))) {
+      $v = Nuevo-Vdi @{ TopePorLlamada = $caso[0] }
+      $r = Corre-Vdi $v (Normal $v $caso[1])
+      Igual ('TopePorLlamada ' + $caso[0] + ': codigo') 2 $r.Codigo
+      Comprueba 'el mensaje nombra TopePorLlamada' ($r.Texto.Contains('TopePorLlamada')) $r.Texto
+      Igual 'ninguna llamada a ningun programa' 0 @(Lee-Registro $v.Esc).Count
+      Comprueba 'no escribe el informe' (-not (Test-Path -LiteralPath $v.Informe))
+    }
+  }
+
+  'VDI-29 TopeCreditos se lee como en arreglar: el parametro, si no el fichero' = {
+    $v = Nuevo-Vdi @{ TopeCreditos = 7 }
+    $env:FALSO_COPILOT = 'ejecuta-git,arregla'
+    $r = Corre-Vdi $v @('-Salida', $v.Informe)
+    Igual 'con el tope solo en el fichero: codigo' 0 $r.Codigo
+    Comprueba 'usa el del fichero' ((Ultima-Linea $r.Texto) -match '^CREDITOS: gastados 2 de 7 ') (Ultima-Linea $r.Texto)
+    $r2 = Corre-Vdi $v @('-TopeCreditos', '5', '-Salida', $v.Informe)
+    Comprueba 'el parametro gana al fichero' ((Ultima-Linea $r2.Texto) -match ' de 5 ') (Ultima-Linea $r2.Texto)
+  }
+
+  'VDI-30 si el hijo arreglar sale con 4, el informe copia, filtradas, sus lineas de que se movio' = {
+    $v = Nuevo-Vdi
+    $env:FALSO_COPILOT = 'ejecuta-git,commit'
+    $r = Corre-Vdi $v (Normal $v)
+    Igual 'codigo' 4 $r.Codigo
+    $s6 = Get-Seccion $r.Texto 6
+    Comprueba 'copia la linea de los refs movidos' ($s6 -match '(?m)^arreglar dijo: .*movio estos refs.*HEAD') $s6
+    Comprueba 'con la rama dicha con palabras' ($s6 -match '(?m)^arreglar dijo: .*rama main') $s6
+  }
+
+  'VDI-31 la llamada de las guardas ve un fichero nuevo aunque el excludes global de git lo ignore' = {
+    $v = Nuevo-Vdi
+    $env:FALSO_COPILOT = 'crea-fuera,arregla'
+    Escribe $v.Esc.Raiz 'ignorados-globales' "notas-del-agente.txt`n"
+    Escribe $v.Esc.Raiz 'gitconfig-global' ("[core]`n`texcludesFile = " + (Join-Ruta $v.Esc.Raiz 'ignorados-globales').Replace('\', '/') + "`n")
+    $antes = $env:GIT_CONFIG_GLOBAL
+    $env:GIT_CONFIG_GLOBAL = Join-Ruta $v.Esc.Raiz 'gitconfig-global'
+    try { $r = Corre-Vdi $v (Normal $v) }
+    finally { if ($null -eq $antes) { Remove-Item -LiteralPath 'Env:GIT_CONFIG_GLOBAL' -ErrorAction SilentlyContinue } else { $env:GIT_CONFIG_GLOBAL = $antes } }
+    $s5 = Get-Seccion $r.Texto 5
+    Comprueba 'cuenta los dos ficheros' ($s5 -match 'juguete cambiado por las guardas: SI \(2 ficheros') $s5
   }
 }
 
