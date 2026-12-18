@@ -38,12 +38,13 @@ $casos = [ordered]@{
     Comprueba 'las palabras normales se quedan' ($r.Contains('Sesion de') -and $r.Contains('no responde')) $r
   }
 
-  'INF-02 deja las versiones, los nombres de fichero y 127.0.0.1' = {
-    $texto = (@('gh version 2.91.0', 'Copilot 1.0.119', 'Apache Maven 3.9.9', 'pom.xml', 'TEST-a.B.xml',
+  'INF-02 deja las versiones, pom.xml y 127.0.0.1; un fichero con nombre propio va a <x>' = {
+    $texto = (@('gh version 2.91.0', 'Copilot 1.0.119', 'Apache Maven 3.9.9', 'pom.xml', 'settings.xml',
         'servidor local 127.0.0.1 puerto 8080', 'Tests run: 3, Failures: 1, Errors: 0, Skipped: 0') -join "`n")
     $r = Protect-Informe -Texto $texto -Exactos @{} -Nombres @()
     Igual 'el texto no cambia' $texto $r
-    foreach ($debe in @('2.91.0', '1.0.119', 'pom.xml', 'TEST-a.B.xml', '127.0.0.1')) { Comprueba ('sigue ' + $debe) ($r.Contains($debe)) $r }
+    Igual 'un nombre de fichero propio no pasa' 'ver <x> ahora' (Protect-Informe -Texto 'ver cliente-acme.xml ahora')
+    Igual 'una IP no pasa' 'ver <x> ahora' (Protect-Informe -Texto 'ver 203.0.113.9 ahora')
   }
 
   'INF-03 sin que se lo pidan, quita el usuario, el equipo, el dominio y el perfil del entorno' = {

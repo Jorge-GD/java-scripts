@@ -4,6 +4,15 @@
 # Nombres de usuario o de equipo tan comunes que no identifican a nadie: se dejan, porque quitarlos estropea el informe.
 $script:NombresGenericos = @('root', 'user', 'users', 'admin', 'administrator', 'test', 'git', 'java', 'maven', 'mvn', 'kit', 'copilot', 'default', 'localhost', 'runner', 'ubuntu', 'debian', 'pwsh', 'powershell')
 
+# Las marcas que pone el propio kit. Pasan el filtro de palabras tal cual.
+$script:MarcasKit = @('<kit>', '<trabajo>', '<modelo>', '<redactado>', '<x>', '%USERPROFILE%')
+
+# Los unicos nombres de fichero que pasan el filtro: los de siempre de un proyecto Maven.
+$script:FicherosConocidos = @('pom.xml', 'settings.xml', 'mvnw', 'mvnw.cmd')
+
+# El principio de una ruta: unidad (C:\), UNC (\\ o //), Linux con dos carpetas (/a/b), ~/ y %USERPROFILE%\, con comillas o parentesis delante.
+$script:PatronInicioRuta = '^["''(\[]*(?:[A-Za-z]:[\\/]|\\\\|//|/[^/\s]+/|~[\\/]|%USERPROFILE%[\\/])'
+
 # Un texto y sus variantes con las barras de las dos formas y con las barras dobladas del JSON, de la mas larga a la mas corta.
 function Get-VariantesRuta([string]$Texto) {
   $t = $Texto.Trim().TrimEnd('\', '/')
@@ -19,26 +28,97 @@ function Get-NombresSesion {
   return @($crudos | Where-Object { -not [string]::IsNullOrWhiteSpace($_) })
 }
 
-# Quita de un texto lo que no puede salir de la maquina. Primero pasa Protect-Secretos. Despues, en este orden:
-# 1. Los textos que se conocen, en -Exactos (texto -> marca), y el perfil del usuario: la mas larga primero.
-# 2. Remotos (ssh://, git://, file://, git@host:dueno/repo.git), correos y URLs web (salvo las locales).
-# 3. Cualquier otra ruta absoluta: de unidad, UNC o de Linux con dos carpetas o mas.
-# 4. Los servidores sueltos: tres etiquetas o mas con un final que no es de fichero, o dos con un final de red conocido.
-# 5. Los nombres: el usuario, el equipo y el dominio de esta sesion y los de -Nombres. Los de 5 letras o mas, en cualquier sitio; los cortos,
-#    solo como palabra entera.
-# Las versiones (2.91.0) y los nombres de fichero (pom.xml) no se tocan.
+# Pasa una palabra? Solo si, sin los signos [ ] ( ) , ; : . ! ? ' " de los extremos, es vacia, son letras ASCII con guiones sueltos dentro
+# (non-resolvable), es un numero o una version (21.0.2, pero no una IP salvo 127.0.0.1) o es un fichero de build de siempre (pom.xml).
+function Test-PalabraSegura([string]$Palabra) {
+  $nucleo = $Palabra.Trim([char[]]'[](),;:.!?''"')
+  if ($nucleo -eq '') { return $true }
+  if ($nucleo -cmatch '^[A-Za-z]+(?:-[A-Za-z]+)*$') { return $true }
+  if ($nucleo -cmatch '^[0-9]{1,9}(?:\.[0-9]{1,9})*$') {
+    $ip = '^(?:(?:25[0-5]|2[0-4][0-9]|1?[0-9]{1,2})\.){3}(?:25[0-5]|2[0-4][0-9]|1?[0-9]{1,2})$'
+    return ($nucleo -ceq '127.0.0.1' -or $nucleo -cnotmatch $ip)
+  }
+  return (@($script:FicherosConocidos) -ccontains $nucleo)
+}
+
+# Una palabra (sin blancos). Lo que ya es una marca se queda; lo que no pasa va a <x>, y las <x> seguidas se juntan en una.
+function Protect-Palabra([string]$Palabra, [string]$PatronMarcas) {
+  $partes = New-Object System.Collections.ArrayList
+  foreach ($trozo in @([regex]::Split($Palabra, '(' + $PatronMarcas + ')'))) {
+    if ($trozo -eq '') { continue }
+    if ($trozo -cmatch ('^(?:' + $PatronMarcas + ')$') -or (Test-PalabraSegura $trozo)) { [void]$partes.Add($trozo) }
+    else { [void]$partes.Add('<x>') }
+  }
+  return ([string]::Join('', @($partes)) -creplace '(?:<x>){2,}', '<x>')
+}
+
+# El ultimo trozo (indice) que se lleva una ruta que empieza en $Partes[$Desde]. Las carpetas pueden llevar blancos, asi que se sigue:
+# hasta la comilla que cierra, si abrio una; si no, hasta la primera palabra que acaba en , ; . ! ? ) ] o :, y si no la hay, hasta el final.
+function Get-FinRuta($Partes, [int]$Desde) {
+  $inicio = [string]$Partes[$Desde]
+  $comilla = ''
+  $lead = [regex]::Match($inicio, '^["''(\[]*').Value
+  if ($lead.Contains('"')) { $comilla = '"' }
+  elseif ($lead.Contains([string][char]39)) { $comilla = [string][char]39 }
+  $resto = $inicio.Substring($lead.Length)
+  if ($comilla -ne '' -and $resto.Contains($comilla)) { return $Desde }
+  if ($comilla -eq '' -and $inicio -cmatch '[,;.!?)\]:]$') { return $Desde }
+  $fin = $Desde
+  for ($j = $Desde + 1; $j -lt $Partes.Count; $j++) {
+    $t = [string]$Partes[$j]
+    if ($t -match '^\s') { continue }
+    $fin = $j
+    if ($comilla -ne '' -and $t.Contains($comilla)) { break }
+    if ($comilla -eq '' -and $t -cmatch '[,;.!?)\]:]$') { break }
+  }
+  return $fin
+}
+
+# Una linea: palabra por palabra, por defecto no. Los blancos se dejan como estaban.
+function Protect-Linea([string]$Linea, [string]$PatronMarcas) {
+  $partes = @([regex]::Matches($Linea, '\S+|\s+') | ForEach-Object { $_.Value })
+  $salida = New-Object System.Text.StringBuilder
+  $pendiente = ''
+  $ultimaX = $false
+  $i = 0
+  while ($i -lt $partes.Count) {
+    $p = [string]$partes[$i]
+    if ($p -match '^\s') { $pendiente = $p; $i++; continue }
+    if ([regex]::IsMatch($p, $script:PatronInicioRuta)) {
+      $nuevo = '<x>'
+      if ($p -cmatch '^["''(\[]*%USERPROFILE%') { $nuevo = '%USERPROFILE%<x>' }
+      $i = (Get-FinRuta $partes $i) + 1
+    }
+    else { $nuevo = Protect-Palabra $p $PatronMarcas; $i++ }
+    if ($nuevo -ceq '<x>' -and $ultimaX) { $pendiente = ''; continue }
+    [void]$salida.Append($pendiente).Append($nuevo)
+    $pendiente = ''
+    $ultimaX = ($nuevo -ceq '<x>')
+  }
+  [void]$salida.Append($pendiente)
+  return $salida.ToString()
+}
+
+# Quita de un texto que viene de fuera lo que no puede salir de la maquina. En este orden:
+# 1. Los NUL (un texto en UTF-16 leido como UTF-8) y los secretos (Protect-Secretos).
+# 2. Lo que se conoce: los textos de -Exactos (texto -> marca), el perfil del usuario y los nombres de esta sesion y de -Nombres.
+# 3. Palabra por palabra, y por defecto no: pasa solo una palabra de letras ASCII con guiones sueltos, un numero o una version.
+#    Todo lo demas (rutas, correos, servidores, ids, hashes, letras con tilde) va a <x>. Una ruta que empieza por unidad, UNC, /a/b,
+#    ~/ o %USERPROFILE%\ se lleva tambien lo que sigue hasta donde acaba, porque una carpeta puede llevar blancos.
+# Con -SoloConocidos hace solo los pasos 1 y 2: es para un texto que ya escribio el kit, que no se tacha por palabras.
+# El corte a 160 o 200 caracteres va despues, nunca antes: un corte a medias podria dejar media ruta.
 function Protect-Informe {
   param(
     [string]$Texto,
     [hashtable]$Exactos = @{},
-    [string[]]$Nombres = @()
+    [string[]]$Nombres = @(),
+    [switch]$SoloConocidos
   )
   if ([string]::IsNullOrEmpty($Texto)) { return '' }
   $ic = [System.Text.RegularExpressions.RegexOptions]::IgnoreCase
-  $fuera = $Texto
+  $fuera = $Texto.Replace([string][char]0, '')
   $fuera = [string](Protect-Secretos -Texto $fuera).Texto
 
-  # 1. Lo que se conoce.
   $conocidos = New-Object System.Collections.ArrayList
   foreach ($k in $Exactos.Keys) { [void]$conocidos.Add([pscustomobject]@{ Texto = [string]$k; Marca = [string]$Exactos[$k] }) }
   foreach ($perfil in @($env:USERPROFILE, $env:HOME)) { [void]$conocidos.Add([pscustomobject]@{ Texto = [string]$perfil; Marca = '%USERPROFILE%' }) }
@@ -50,28 +130,7 @@ function Protect-Informe {
   foreach ($v in @($variantes | Sort-Object { $_.Texto.Length } -Descending)) {
     $fuera = [regex]::Replace($fuera, '(?<![A-Za-z0-9])' + [regex]::Escape($v.Texto) + '(?![A-Za-z0-9])', $v.Marca.Replace('$', '$$'), $ic)
   }
-  $fuera = [regex]::Replace($fuera, '(?i)(?<![A-Za-z0-9])[A-Z]:[\\/]+Users[\\/]+[^\\/\s"''<>|:*?]+', '%USERPROFILE%')
 
-  # 2. Remotos, correos y URLs.
-  $fuera = [regex]::Replace($fuera, '(?i)\b(?:ssh|git|file|git\+ssh|ssh\+git)://[^\s"''<>)]+', '<remoto>')
-  $fuera = [regex]::Replace($fuera, '(?<![\w.%+\-])[\w.\-]+@[\w.\-]+:(?![\\/]{2})[^\s"''<>)]+', '<remoto>')
-  $fuera = [regex]::Replace($fuera, '[A-Za-z0-9._%+\-]+@[A-Za-z0-9\-]+(?:\.[A-Za-z0-9\-]+)+', '<redactado>')
-  $fuera = [regex]::Replace($fuera, '(?i)\bhttps?://(?!(?:127\.0\.0\.1|localhost)(?:[:/]|$))[^\s"''<>)]+', '<url>')
-  $fuera = [regex]::Replace($fuera, '(?i)(token=)[0-9a-f]+', '${1}<oculto>')
-
-  # 3. Otras rutas absolutas. Las carpetas de en medio de una ruta de unidad pueden llevar espacios; la ultima, no.
-  $carpeta = '[^\\/:*?"<>|\r\n]+'
-  $fuera = [regex]::Replace($fuera, '(?<![A-Za-z0-9<])[A-Za-z]:[\\/](?:' + $carpeta + '[\\/])*[^\\/:*?"<>|\s]*', '<ruta>')
-  $fuera = [regex]::Replace($fuera, '(?<![\\\w])\\\\[^\\/:*?"<>|\s]+(?:[\\/](?:' + $carpeta + '[\\/])*[^\\/:*?"<>|\s]*)?', '<ruta>')
-  $fuera = [regex]::Replace($fuera, '(?<![\w.:/<>%~\-])/(?:[A-Za-z0-9._@+~\-]+/)+[A-Za-z0-9._@+~\-]*', '<ruta>')
-
-  # 4. Servidores sueltos.
-  $ficheros = 'java|xml|txt|json|jar|class|properties|md|log|out|err|cmd|bat|exe|ps1|psd1|sh|xlsx|xls|yml|yaml|html|css|js|zip|gz|lock|sql|csv|tmp|bak|git|ini|cfg|conf|tsv'
-  $redes = 'com|net|org|io|dev|local|lan|corp|internal|intranet|example|invalid|test|es|eu|gov|edu|int|cloud|app'
-  $fuera = [regex]::Replace($fuera, '(?i)(?<![\w.\-@/\\%<])(?:[a-z][a-z0-9\-]*\.){2,}(?!(?:' + $ficheros + ')\b)[a-z]{2,24}(?![\w\-]|\.\w)', '<host>')
-  $fuera = [regex]::Replace($fuera, '(?i)(?<![\w.\-@/\\%<])[a-z][a-z0-9\-]*\.(?:' + $redes + ')(?![\w\-]|\.\w)', '<host>')
-
-  # 5. Nombres.
   $conjunto = New-Object 'System.Collections.Generic.HashSet[string]' ([System.StringComparer]::OrdinalIgnoreCase)
   foreach ($crudo in (@(Get-NombresSesion) + @($Nombres))) {
     if ([string]::IsNullOrWhiteSpace($crudo)) { continue }
@@ -88,7 +147,65 @@ function Protect-Informe {
     else { $patron = '(?<![A-Za-z])' + [regex]::Escape($n) + '(?![A-Za-z])' }
     $fuera = [regex]::Replace($fuera, $patron, '<redactado>', $ic)
   }
-  return $fuera
+  if ($SoloConocidos) { return $fuera }
+
+  $marcas = @($script:MarcasKit | ForEach-Object { [regex]::Escape($_) })
+  foreach ($m in @($Exactos.Values)) { if (-not [string]::IsNullOrWhiteSpace([string]$m)) { $marcas += [regex]::Escape([string]$m) } }
+  $patronMarcas = ([string]::Join('|', @($marcas | Select-Object -Unique))) + '|\[REDACTED_[A-Z0-9_]+\]'
+  $lineas = @($fuera -split "`r?`n" | ForEach-Object { Protect-Linea $_ $patronMarcas })
+  return [string]::Join("`n", $lineas)
+}
+
+# Las primeras -N lineas que no estan vacias de un texto de fuera, ya filtradas y despues cortadas a -Max caracteres (160).
+function Get-PrimerasLineas([string]$Texto, [int]$N, [hashtable]$Exactos = @{}, [int]$Max = 160) {
+  $salida = New-Object System.Collections.ArrayList
+  foreach ($l in @($Texto.Replace([string][char]0, '') -split "`r?`n")) {
+    if ($l.Trim() -eq '') { continue }
+    $limpia = Protect-Informe -Texto $l.Trim() -Exactos $Exactos
+    if ($limpia.Length -gt $Max) { $limpia = $limpia.Substring(0, $Max) }
+    [void]$salida.Add($limpia)
+    if ($salida.Count -ge $N) { break }
+  }
+  return @($salida)
+}
+
+# Un texto de fuera en una sola linea (los blancos juntos pasan a uno), ya filtrado y despues cortado a -Max caracteres (200).
+function Get-TextoUnaLinea([string]$Texto, [int]$Max = 200, [hashtable]$Exactos = @{}) {
+  $uno = ($Texto.Replace([string][char]0, '') -replace '\s+', ' ').Trim()
+  $limpio = Protect-Informe -Texto $uno -Exactos $Exactos
+  if ($limpio.Length -gt $Max) { $limpio = $limpio.Substring(0, $Max) }
+  return $limpio
+}
+
+# De la salida de '<programa> --version', solo el nombre del producto y el numero: git, gh, java, copilot o mvn. No se copia ninguna linea.
+# Devuelve una lista de textos ('git 2.47.1'; con mvn, tambien 'Java version: 17.0.9'); vacia si no reconoce nada.
+function Get-VersionesProducto([string]$Texto, [string]$Producto) {
+  $t = $Texto.Replace([string][char]0, '')
+  $salida = New-Object System.Collections.ArrayList
+  if ($Producto -eq 'git' -or $Producto -eq 'gh') {
+    $m = [regex]::Match($t, '(?mi)^\s*' + $Producto + ' version (\d+(?:\.\d+)+)')
+    if ($m.Success) { [void]$salida.Add($Producto + ' ' + $m.Groups[1].Value) }
+  }
+  elseif ($Producto -eq 'java') {
+    $m = [regex]::Match($t, '(?mi)^\s*(openjdk|java) version "(\d+(?:\.\d+)*(?:_\d+)?)"')
+    if ($m.Success) { [void]$salida.Add($m.Groups[1].Value.ToLowerInvariant() + ' ' + $m.Groups[2].Value) }
+  }
+  elseif ($Producto -eq 'copilot') {
+    $m = [regex]::Match($t, '(?i)copilot[^\r\n\d]{0,20}(\d+(?:\.\d+)+)')
+    if (-not $m.Success) {
+      $primera = ''
+      foreach ($l in @($t -split "`r?`n")) { if ($l.Trim() -ne '') { $primera = $l; break } }
+      $m = [regex]::Match($primera, '(\d+(?:\.\d+)+)')
+    }
+    if ($m.Success) { [void]$salida.Add('copilot ' + $m.Groups[1].Value) }
+  }
+  elseif ($Producto -eq 'mvn') {
+    $m = [regex]::Match($t, '(?mi)^\s*Apache Maven (\d+(?:\.\d+)+)')
+    if ($m.Success) { [void]$salida.Add('Apache Maven ' + $m.Groups[1].Value) }
+    $j = [regex]::Match($t, '(?m)^\s*Java version: (\d+(?:\.\d+)*(?:_\d+)?)')
+    if ($j.Success) { [void]$salida.Add('Java version: ' + $j.Groups[1].Value) }
+  }
+  return @($salida)
 }
 
 # La version mayor de Java que dice la salida de 'java -version': 17 en "17.0.9", 8 en "1.8.0_392". 0 si no se lee.
