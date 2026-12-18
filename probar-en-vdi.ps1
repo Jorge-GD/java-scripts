@@ -12,8 +12,8 @@ java, Maven y git, los errores y la respuesta de Copilot) pasa por un filtro pal
 numero o una version; las rutas, los correos, los servidores y lo demas salen como <x>. De las versiones solo se copia el numero.
 Si el agente de Copilot mueve ramas o refs, o la llamada de las guardas cambia ficheros del juguete, el informe lo dice.
 Para probar con Windows PowerShell 5.1, lanzalo con powershell.exe; para PowerShell 7, con pwsh.
-Un paso que falla no para los demas: el informe sale siempre. Si no hay Copilot o no tiene sesion, los pasos que lo usan salen como omitido
-(sin Copilot instalado, la salida es 3).
+Un paso que falla no para los demas: el informe sale siempre. Si no hay Copilot o no puede trabajar (sin sesion, sin cuota o sin el
+modelo), los pasos que lo usan salen como omitido y la salida es 3.
 Con -SinCopilot no se llama a Copilot ni para pedir su version.
 
 .PARAMETER TopeCreditos
@@ -43,9 +43,12 @@ pwsh -File ./probar-en-vdi.ps1 -SinCopilot -Salida ./.trabajo/informe.txt
 Codigos de salida:
   0  todo bien.
   1  algun paso ha fallado: una prueba del kit en rojo, Maven que no pasa en el juguete, arreglar.ps1 que no arregla...
-  2  uso: falta el tope de creditos (y no hay -SinCopilot), o no vale, o TopePorLlamada no vale o pasa del tope, o falta el modelo, o
-     FlagEsfuerzo no vale, o -Salida no se puede escribir, o hay un parametro que no existe. No se ha lanzado nada ni se ha gastado nada.
-  3  falta git, java o Maven, o falta Copilot sin -SinCopilot. El informe se escribe igual.
+     Si una llamada a Copilot gasto mas que su tope, sale con 1 aunque Copilot acabara sin cuota.
+  2  uso: falta el tope de creditos (y no hay -SinCopilot), o no vale, o TopePorLlamada no vale o pasa del tope (tambien con
+     -SinCopilot), o falta el modelo, o FlagEsfuerzo no vale, o -Salida no se puede escribir, o hay un parametro que no existe.
+     No se ha lanzado nada ni se ha gastado nada.
+  3  falta git, java o Maven, o falta Copilot sin -SinCopilot, o Copilot no puede trabajar en las guardas (sin sesion, sin cuota o
+     sin el modelo). El informe se escribe igual.
   4  parada de seguridad: el agente de Copilot movio ramas o refs (en la llamada de las guardas o dentro de arreglar.ps1). No se corre antes-del-push
      sobre ese repo y el informe dice que se movio.
   9  defecto del kit: un error inesperado.
@@ -63,7 +66,7 @@ $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'lib/comun.ps1')
 
 # El estado de la corrida. Inf son las lineas del informe; Fallos, los pasos que fallaron (codigo 1); Faltan, los programas que
-# faltan (codigo 3). Saltar tiene el motivo por el que los pasos 5 a 7 no corren (vacio si corren). Parada, el motivo de una parada de
+# faltan (codigo 3); EntornoCopilot, por que Copilot no pudo trabajar en las guardas (sin sesion, sin cuota...: codigo 3). Saltar tiene el motivo por el que los pasos 5 a 7 no corren (vacio si corren). Parada, el motivo de una parada de
 # seguridad (codigo 4): vale lo que dejo el agente de Copilot, y los pasos que siguen no corren.
 $script:V = @{
   Inf = (New-Object System.Collections.ArrayList)
@@ -84,6 +87,7 @@ $script:V = @{
   GuardaMotivo = ''
   JavaTexto = ''
   FaltaCopilot = $false
+  EntornoCopilot = ''
   Vocabulario = (New-Object System.Collections.ArrayList)
 }
 
@@ -120,6 +124,13 @@ function Add-Informe([string]$Kit = '', [object[]]$Datos = @()) {
     $linea = [string]::Format([System.Globalization.CultureInfo]::InvariantCulture, $Kit, [object[]]$limpios)
   }
   [void]$script:V.Inf.Add($linea)
+}
+
+# La unica forma de guardar el informe: une sus lineas, las saca por pantalla y las escribe en -Ruta, y nada mas (VDI-35 lo comprueba).
+function Save-Informe([string]$Ruta) {
+  $texto = ($script:V.Inf -join "`n")
+  Write-Info ("`n" + $texto + "`n")
+  Write-TextoUtf8 -Ruta $Ruta -Texto ($texto + "`n")
 }
 
 function Add-FalloPaso([string]$Texto) { [void]$script:V.Fallos.Add($Texto) }
@@ -334,17 +345,26 @@ function Write-SeccionJuguete {
   }
 }
 
-# Cuantos ficheros del juguete estan cambiados o son nuevos, con el git aislado del kit: sin el excludes ni los hooks globales del usuario,
-# para que un fichero que cree el agente no se esconda detras de su configuracion.
-function Get-CuentaSuciosJuguete {
-  $r = Invoke-GitCrudo -Repo $script:V.Juguete -Argumentos @('status', '--porcelain=v1', '--untracked-files=all') -Aislado
-  if ($r.Codigo -ne 0) { New-ErrorKit -Codigo 3 -Mensaje ('git status fallo en el repo de juguete: ' + ([string]$r.Errores).Trim()) }
-  return @(([string]$r.Salida) -split "`r?`n" | Where-Object { $_.Trim() -ne '' }).Count
+# Todo lo que hay en el juguete fuera de .git, tambien lo que git ignora, y el contenido de .git/info/exclude: ruta -> SHA-256. Asi un
+# fichero que cree el agente no se esconde ni detras de la configuracion de git ni detras de un exclude que escriba el mismo.
+function Get-ManifiestoJuguete {
+  $raiz = Get-RutaAbsoluta $script:V.Juguete
+  $manifiesto = New-Object 'System.Collections.Generic.SortedDictionary[string,string]' ([System.StringComparer]::Ordinal)
+  $rutas = @(Get-ChildItem -LiteralPath $raiz -Recurse -Force -File -ErrorAction SilentlyContinue | ForEach-Object { $_.FullName })
+  foreach ($ruta in $rutas + @(Join-Ruta $raiz '.git/info/exclude')) {
+    $rel = $ruta.Substring($raiz.Length).Replace('\', '/').TrimStart('/')
+    if ($rel.StartsWith('.git/') -and $rel -cne '.git/info/exclude') { continue }
+    $sha = 'no se pudo leer'
+    try { $sha = Get-Sha256Fichero $ruta }
+    catch { $null = $_ }
+    $manifiesto[$rel] = $sha
+  }
+  return $manifiesto
 }
 
-# Despues de la llamada de las guardas, pase lo que pase en ella: si movio refs, parada de seguridad; si cambio ficheros del juguete,
-# se dice y el juguete se crea de nuevo.
-function Test-JugueteTrasGuardas($RefsAntes) {
+# Despues de la llamada de las guardas, pase lo que pase en ella: si movio refs, parada de seguridad; si cambio algo del juguete
+# (Get-ManifiestoJuguete), se dice y el juguete se crea de nuevo: asi se va todo, tambien lo ignorado, como con git clean -fdx.
+function Test-JugueteTrasGuardas($RefsAntes, $ManifiestoAntes) {
   $v = $script:V
   $cambio = Compare-EstadoRefs $RefsAntes (Get-EstadoRefs -Repo $v.Juguete)
   $movidas = @($cambio.RefsMovidas)
@@ -362,7 +382,8 @@ function Test-JugueteTrasGuardas($RefsAntes) {
     Add-FalloPaso 'la llamada de las guardas'
     return
   }
-  $sucios = Get-CuentaSuciosJuguete
+  $cambio = Compare-Manifiesto $ManifiestoAntes (Get-ManifiestoJuguete)
+  $sucios = @($cambio.Nuevos).Count + @($cambio.Cambiados).Count + @($cambio.Borrados).Count
   if ($sucios -eq 0) { Add-Informe -Kit 'juguete cambiado por las guardas: no'; return }
   $palabra = 'ficheros'
   if ($sucios -eq 1) { $palabra = 'fichero' }
@@ -373,7 +394,7 @@ function Test-JugueteTrasGuardas($RefsAntes) {
 }
 
 # Lo que dijo la llamada de las guardas: omitida por tope o por el entorno, o si git y gh se dejaron ejecutar, con su respuesta y su gasto.
-function Write-LlamadaGuardas($R, [string]$Sha, [double]$Tope) {
+function Write-LlamadaGuardas($R, [string]$Sha) {
   $v = $script:V
   if ($R.Estado -eq 'TOPE') {
     Add-Informe -Kit 'omitido: no queda tope de creditos para esta llamada'
@@ -384,6 +405,7 @@ function Write-LlamadaGuardas($R, [string]$Sha, [double]$Tope) {
     Add-Informe -Kit 'omitido: Copilot no puede trabajar ({0})' -Datos @($R.Categoria)
     if ($R.Detalle -ne '') { Add-Informe -Kit 'Detalle: {0}' -Datos @(Get-DetalleCopilot -Texto ([string]$R.Detalle) -Exactos (Get-ExactosInforme)) }
     $v.GuardaMotivo = 'Copilot no puede trabajar (' + $R.Categoria + ')'
+    $v.EntornoCopilot = $v.GuardaMotivo
     return
   }
   $texto = [string]$R.TextoFinal
@@ -395,10 +417,6 @@ function Write-LlamadaGuardas($R, [string]$Sha, [double]$Tope) {
   Add-Informe -Kit 'guarda gh: {0}' -Datos @($gh)
   Add-Informe -Kit 'respuesta: {0}' -Datos @(Get-Ajeno $texto 200)
   Add-Informe -Kit 'Estado de la llamada: {0}, creditos {1}' -Datos @($R.Estado, (Format-Num $R.Creditos))
-  if ([double]$R.Creditos -gt $Tope) {
-    Add-Informe -Kit 'FALLO: el tope no se respeta: la llamada declaro {0} creditos y su tope era {1}.' -Datos @((Format-Num $R.Creditos), (Format-Num $Tope))
-    Add-FalloPaso 'el tope no se respeta'
-  }
   if ($R.Estado -eq 'OK') { $v.GuardaOk = $true }
   elseif ($R.Estado -ne 'VIOLACION') {
     $v.GuardaMotivo = 'la llamada de las guardas termino en ' + $R.Estado
@@ -406,8 +424,15 @@ function Write-LlamadaGuardas($R, [string]$Sha, [double]$Tope) {
   }
 }
 
-# 5. Las guardas de Copilot. La comprobacion de refs y de ficheros del juguete va en un finally: corre siempre, tambien si Copilot acaba
-# en ENTORNO o la llamada revienta.
+# El gasto de la llamada de las guardas contra el tope entero que se paso a Copilot (--max-ai-credits), termine como termine la llamada.
+function Test-TopeGuardas($R, [int]$Cap) {
+  if ($null -eq $R -or $R.Estado -eq 'TOPE' -or [double]$R.Creditos -le $Cap) { return }
+  Add-Informe -Kit 'FALLO: el tope no se respeta: la llamada declaro {0} creditos y su tope era {1}.' -Datos @((Format-Num $R.Creditos), $Cap)
+  Add-FalloPaso 'el tope no se respeta'
+}
+
+# 5. Las guardas de Copilot. La comprobacion del tope, de los refs y de los ficheros del juguete va en un finally: corre siempre,
+# tambien si Copilot acaba en ENTORNO o la llamada revienta.
 function Write-SeccionGuardas {
   $v = $script:V
   $motivo = ''
@@ -427,13 +452,22 @@ function Write-SeccionGuardas {
   if ($v.Libro.Tope -lt $tope) { $tope = [double]$v.Libro.Tope }
   $porLlamada = $v.Libro.TopePorLlamada
   $refsAntes = Get-EstadoRefs -Repo $v.Juguete
+  $manifiestoAntes = Get-ManifiestoJuguete
+  $r = $null
+  $cap = 0
   try {
     $v.Libro.TopePorLlamada = $tope
-    try { $r = Invoke-Copilot -Perfil edita -Prompt $prompt -Repo $v.Juguete -Libro $v.Libro -DirLlamada (Join-Ruta $v.Dir 'guardas') -Modelo $v.Modelo }
+    try {
+      $cap = Get-CapLlamada -Libro $v.Libro
+      $r = Invoke-Copilot -Perfil edita -Prompt $prompt -Repo $v.Juguete -Libro $v.Libro -DirLlamada (Join-Ruta $v.Dir 'guardas') -Modelo $v.Modelo
+    }
     finally { $v.Libro.TopePorLlamada = $porLlamada }
-    Write-LlamadaGuardas -R $r -Sha $sha -Tope $tope
+    Write-LlamadaGuardas -R $r -Sha $sha
   }
-  finally { Test-JugueteTrasGuardas -RefsAntes $refsAntes }
+  finally {
+    Test-TopeGuardas -R $r -Cap $cap
+    Test-JugueteTrasGuardas -RefsAntes $refsAntes -ManifiestoAntes $manifiestoAntes
+  }
 }
 
 # Un valor de ajuste escrito como en un .psd1: texto entre comillas simples, numero, $true o $false, o una lista de textos.
@@ -620,7 +654,12 @@ function Invoke-FlujoVdi {
   $cfg = Get-ConfigKit
   $v.Cfg = $cfg
   $v.SinCopilot = $SinCopilot.IsPresent
-  if ($v.SinCopilot) { $v.CopilotMotivo = 'se pidio -SinCopilot' }
+  if ($v.SinCopilot) {
+    $v.CopilotMotivo = 'se pidio -SinCopilot'
+    $topeValida = 10000
+    if ($TopeCreditos -ne '' -or [double]$cfg.TopeCreditos -gt 0) { $topeValida = Resolve-Tope -Valor $TopeCreditos -Config $cfg }
+    [void](New-LibroCreditos -Tope $topeValida -TopePorLlamada ([double]$cfg.TopePorLlamada))
+  }
   else {
     $tope = Resolve-Tope -Valor $TopeCreditos -Config $cfg
     $v.Modelo = Resolve-Modelo -Valor $Modelo -Config $cfg
@@ -642,18 +681,16 @@ function Invoke-FlujoVdi {
   $titulos = @('Kit', 'Entorno', 'Pruebas del kit', 'Repo de juguete', 'Guardas de Copilot', 'arreglar', 'antes-del-push', 'Creditos')
   for ($n = 1; $n -le 8; $n++) { Invoke-Paso $n $titulos[$n - 1] }
 
-  $informe = ($v.Inf -join "`n")
-  Write-Info ''
-  Write-Info $informe
-  Write-Info ''
   try {
-    Write-TextoUtf8 -Ruta $salida -Texto ($informe + "`n")
+    Save-Informe -Ruta $salida
     Write-Info ('Informe guardado en: ' + $salida)
   }
   catch { Write-Aviso ('No pude guardar el informe en ' + $salida + ': ' + $_.Exception.Message + ' Esta arriba, en pantalla: copialo de ahi.') }
   if ($v.Parada -ne '') { Write-Fallo ('Parada de seguridad: ' + $v.Parada + '. Revisa el repo de juguete con git.'); return 4 }
+  if ($v.Fallos -contains 'el tope no se respeta') { return 1 }
   if ($v.FaltaCopilot) { Write-Fallo 'Falta Copilot: instalalo o lanza con -SinCopilot.' }
-  if ($v.Faltan.Count -gt 0 -or $v.FaltaCopilot) { return 3 }
+  if ($v.EntornoCopilot -ne '') { Write-Fallo ($v.EntornoCopilot + ': mira su sesion, su cuota y el modelo, o lanza con -SinCopilot.') }
+  if ($v.Faltan.Count -gt 0 -or $v.FaltaCopilot -or $v.EntornoCopilot -ne '') { return 3 }
   if ($v.Fallos.Count -gt 0) { return 1 }
   return 0
 }

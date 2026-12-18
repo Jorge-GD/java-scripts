@@ -136,50 +136,162 @@ function Get-HashCarpeta([string]$Carpeta) {
   return (Get-Sha256Texto ($filas -join "`n"))
 }
 
-# Las faltas de estructura del informe en el texto de un script: cada Add-Informe lleva -Kit con un texto fijo entre comillas simples y,
-# si acaso, -Datos (nada mas); Add-Informe recibe -Kit y -Datos; y nada mas toca la lista del informe (.Inf): solo Add-Informe la llena
-# y solo se lee con -join. Devuelve una lista de textos: vacia si esta bien.
+# Las faltas de estructura del informe en el texto de un script. Devuelve una lista de textos: vacia si esta bien. La regla:
+# - Add-Informe se define una vez, recibe -Kit y -Datos y se llama solo por su nombre (sin & ni ., sin alias, sin guardar su nombre en
+#   una variable), siempre con -Kit y un texto fijo entre comillas simples y, si acaso, -Datos.
+# - La lista del informe (Inf) solo se toca en dos sitios: Add-Informe le anade la linea, y Save-Informe la une. Fuera de ellos, solo
+#   puede salir una vez, como clave de la tabla del estado con una lista vacia. Ni con indice, ni con .(), ni reasignada, ni con +=.
+# - Save-Informe, si esta, se define una vez, recibe -Ruta y solo hace esto: une la lista en $texto, lo saca por pantalla y lo escribe
+#   en -Ruta. Fuera de ella, nada escribe un fichero en la ruta del informe ($salida).
 function Get-FaltasEstructuraInforme([string]$Texto) {
-  $tokens = $null
-  $errores = $null
-  $ast = [System.Management.Automation.Language.Parser]::ParseInput($Texto, [ref]$tokens, [ref]$errores)
-  $faltas = New-Object System.Collections.ArrayList
-  $defs = @($ast.FindAll({ param($n) $n.GetType().Name -eq 'FunctionDefinitionAst' -and $n.Name -eq 'Add-Informe' }, $true))
-  $def = $null
-  if ($defs.Count -ne 1) { [void]$faltas.Add('Add-Informe tiene que estar definida una vez') }
-  else {
-    $def = $defs[0]
-    $params = @()
-    if ($null -ne $def.Parameters) { $params = @($def.Parameters | ForEach-Object { $_.Name.VariablePath.UserPath }) }
-    elseif ($null -ne $def.Body.ParamBlock) { $params = @($def.Body.ParamBlock.Parameters | ForEach-Object { $_.Name.VariablePath.UserPath }) }
-    if (($params -join ',') -ne 'Kit,Datos') { [void]$faltas.Add('Add-Informe tiene que recibir -Kit y -Datos, y nada mas: ' + ($params -join ',')) }
+  # Las ayudas van dentro, para que la funcion se pueda sacar sola del banco (el verificador la saca con el AST).
+  # Los nombres de los parametros de una funcion, los declare entre parentesis o en un bloque param.
+  function Get-ParamsDef($Def) {
+    if ($null -ne $Def.Parameters) { return @($Def.Parameters | ForEach-Object { $_.Name.VariablePath.UserPath }) }
+    if ($null -ne $Def.Body.ParamBlock) { return @($Def.Body.ParamBlock.Parameters | ForEach-Object { $_.Name.VariablePath.UserPath }) }
+    return @()
   }
-  foreach ($c in @($ast.FindAll({ param($n) $n.GetType().Name -eq 'CommandAst' -and $n.GetCommandName() -eq 'Add-Informe' }, $true))) {
-    $el = @($c.CommandElements)
-    $bien = $true
+
+  # Esta el nodo dentro de la definicion (que puede ser $null)?
+  function Test-Dentro($Nodo, $Def) {
+    return ($null -ne $Def -and $Nodo.Extent.StartOffset -ge $Def.Extent.StartOffset -and $Nodo.Extent.EndOffset -le $Def.Extent.EndOffset)
+  }
+
+  # Una llamada a Add-Informe bien hecha: -Kit con un texto fijo entre comillas simples y, si acaso, -Datos; nada mas.
+  function Test-LlamadaAdd($Comando) {
+    $el = @($Comando.CommandElements)
     $conKit = $false
     $i = 1
     while ($i -lt $el.Count) {
       $e = $el[$i]
-      if ($e.GetType().Name -ne 'CommandParameterAst' -or $null -ne $e.Argument -or $i + 1 -ge $el.Count) { $bien = $false; break }
+      if ($e.GetType().Name -ne 'CommandParameterAst' -or $null -ne $e.Argument -or $i + 1 -ge $el.Count) { return $false }
       $valor = $el[$i + 1]
       if ($e.ParameterName -eq 'Kit') {
-        if ($valor.GetType().Name -ne 'StringConstantExpressionAst' -or [string]$valor.StringConstantType -ne 'SingleQuoted') { $bien = $false; break }
+        if ($valor.GetType().Name -ne 'StringConstantExpressionAst' -or [string]$valor.StringConstantType -ne 'SingleQuoted') { return $false }
         $conKit = $true
       }
-      elseif ($e.ParameterName -ne 'Datos') { $bien = $false; break }
+      elseif ($e.ParameterName -ne 'Datos') { return $false }
       $i += 2
     }
-    if (-not $bien -or -not $conKit) { [void]$faltas.Add('linea ' + $c.Extent.StartLineNumber + ': ' + $c.Extent.Text) }
+    return $conKit
   }
-  $miembros = @($ast.FindAll({ param($n) $n.GetType().Name -match 'MemberExpressionAst$' -and $n.Member.GetType().Name -eq 'StringConstantExpressionAst' -and $n.Member.Value -eq 'Inf' }, $true))
-  foreach ($m in $miembros) {
-    $dentro = ($null -ne $def -and $m.Extent.StartOffset -ge $def.Extent.StartOffset -and $m.Extent.EndOffset -le $def.Extent.EndOffset)
-    $leido = ($m.Parent.GetType().Name -eq 'BinaryExpressionAst' -and [string]$m.Parent.Operator -eq 'Join' -and [object]::ReferenceEquals($m.Parent.Left, $m))
-    if (-not $dentro -and -not $leido) { [void]$faltas.Add('linea ' + $m.Extent.StartLineNumber + ': ' + $m.Parent.Extent.Text) }
+
+  # Un 'Inf' en su sitio: en Add-Informe, como $script:V.Inf.Add(...); en Save-Informe, como $script:V.Inf -join; fuera, como clave de la
+  # tabla del estado con una lista vacia.
+  function Test-UsoInf($Nodo, $DefAdd, $DefSave) {
+    $p = $Nodo.Parent
+    $miembro = ($p.GetType().Name -eq 'MemberExpressionAst' -and [object]::ReferenceEquals($p.Member, $Nodo) -and $p.Expression.Extent.Text -eq '$script:V')
+    if (Test-Dentro $Nodo $DefAdd) {
+      return ($miembro -and $p.Parent.GetType().Name -eq 'InvokeMemberExpressionAst' -and [object]::ReferenceEquals($p.Parent.Expression, $p) -and $p.Parent.Member.Value -eq 'Add')
+    }
+    if (Test-Dentro $Nodo $DefSave) {
+      return ($miembro -and $p.Parent.GetType().Name -eq 'BinaryExpressionAst' -and [string]$p.Parent.Operator -eq 'Join' -and [object]::ReferenceEquals($p.Parent.Left, $p))
+    }
+    if ($p.GetType().Name -ne 'HashtableAst') { return $false }
+    foreach ($par in @($p.KeyValuePairs)) {
+      if ([object]::ReferenceEquals($par.Item1, $Nodo)) { return ($par.Item2.Extent.Text -eq '(New-Object System.Collections.ArrayList)') }
+    }
+    return $false
   }
+
+  # Escribe este nodo un fichero en la ruta del informe? Write-TextoUtf8 con -Ruta, o un WriteAll*/AppendAll* de .NET, con $salida.
+  function Test-EscribeEnSalida($Nodo) {
+    $ruta = $null
+    if ($Nodo.GetType().Name -eq 'CommandAst' -and [string]$Nodo.GetCommandName() -eq 'Write-TextoUtf8') {
+      $el = @($Nodo.CommandElements)
+      for ($i = 1; $i -lt $el.Count - 1; $i++) {
+        if ($el[$i].GetType().Name -eq 'CommandParameterAst' -and $el[$i].ParameterName -eq 'Ruta') { $ruta = $el[$i + 1] }
+      }
+    }
+    elseif ($Nodo.GetType().Name -eq 'InvokeMemberExpressionAst' -and $Nodo.Member.GetType().Name -eq 'StringConstantExpressionAst' -and $Nodo.Member.Value -match '^(?:Write|Append)All' -and @($Nodo.Arguments).Count -gt 0) {
+      $ruta = @($Nodo.Arguments)[0]
+    }
+    if ($null -eq $ruta) { return $false }
+    return (@($ruta.FindAll({ param($n) $n.GetType().Name -eq 'VariableExpressionAst' -and $n.VariablePath.UserPath -match '(?:^|:)salida$' }, $true)).Count -gt 0)
+  }
+
+  # Las faltas de Save-Informe: recibe -Ruta; su unica asignacion es $texto = ($script:V.Inf -join "`n"); solo llama a Write-Info y a
+  # Write-TextoUtf8 -Ruta $Ruta, con $texto y textos fijos; y no llama a ningun metodo.
+  function Get-FaltasGuardar($Def, $Nodos) {
+    $faltas = @()
+    if ((@(Get-ParamsDef $Def) -join ',') -ne 'Ruta') { $faltas += 'Save-Informe tiene que recibir -Ruta, y nada mas' }
+    $dentro = @($Nodos | Where-Object { Test-Dentro $_ $Def })
+    $asignaciones = @($dentro | Where-Object { $_.GetType().Name -eq 'AssignmentStatementAst' })
+    $join = '($script:V.Inf -join "`n")'
+    if ($asignaciones.Count -ne 1 -or $asignaciones[0].Left.Extent.Text -ne '$texto' -or [string]$asignaciones[0].Operator -ne 'Equals' -or $asignaciones[0].Right.Extent.Text -cne $join) {
+      $faltas += 'Save-Informe solo puede asignar $texto = ' + $join
+    }
+    foreach ($n in $dentro) {
+      $tipo = $n.GetType().Name
+      if ($tipo -eq 'InvokeMemberExpressionAst') { $faltas += ('Save-Informe no llama a metodos: ' + $n.Extent.Text) }
+      if ($tipo -ne 'CommandAst') { continue }
+      $nombre = [string]$n.GetCommandName()
+      if (@('Write-Info', 'Write-TextoUtf8') -cnotcontains $nombre) { $faltas += ('Save-Informe solo llama a Write-Info y Write-TextoUtf8: ' + $n.Extent.Text); continue }
+      $el = @($n.CommandElements)
+      $vars = @()
+      for ($i = 1; $i -lt $el.Count; $i++) {
+        if ($nombre -eq 'Write-TextoUtf8' -and $i -ge 1 -and $el[$i - 1].GetType().Name -eq 'CommandParameterAst' -and $el[$i - 1].ParameterName -eq 'Ruta') {
+          if ($el[$i].Extent.Text -ne '$Ruta') { $faltas += ('Save-Informe escribe en -Ruta y en nada mas: ' + $n.Extent.Text) }
+          continue
+        }
+        $vars += @($el[$i].FindAll({ param($x) $x.GetType().Name -eq 'VariableExpressionAst' }, $true) | ForEach-Object { $_.VariablePath.UserPath })
+      }
+      if (@($vars | Where-Object { $_ -ne 'texto' }).Count -gt 0) { $faltas += ('Save-Informe solo escribe $texto: ' + $n.Extent.Text) }
+    }
+    return @($faltas)
+  }
+
+  $tokens = $null
+  $errores = $null
+  $ast = [System.Management.Automation.Language.Parser]::ParseInput($Texto, [ref]$tokens, [ref]$errores)
+  $faltas = New-Object System.Collections.ArrayList
+  $nodos = @($ast.FindAll({ param($n) $true }, $true))
+  $defs = @($nodos | Where-Object { $_.GetType().Name -eq 'FunctionDefinitionAst' })
+  $defAdd = $null
+  $adds = @($defs | Where-Object { $_.Name -eq 'Add-Informe' })
+  if ($adds.Count -ne 1) { [void]$faltas.Add('Add-Informe tiene que estar definida una vez') }
+  else {
+    $defAdd = $adds[0]
+    $params = @(Get-ParamsDef $defAdd)
+    if (($params -join ',') -ne 'Kit,Datos') { [void]$faltas.Add('Add-Informe tiene que recibir -Kit y -Datos, y nada mas: ' + ($params -join ',')) }
+  }
+  $defSave = $null
+  $saves = @($defs | Where-Object { $_.Name -eq 'Save-Informe' })
+  if ($saves.Count -gt 1) { [void]$faltas.Add('Save-Informe tiene que estar definida una vez') }
+  elseif ($saves.Count -eq 1) {
+    $defSave = $saves[0]
+    foreach ($f in @(Get-FaltasGuardar $defSave $nodos)) { [void]$faltas.Add($f) }
+  }
+
+  foreach ($n in $nodos) {
+    $tipo = $n.GetType().Name
+    $donde = 'linea ' + $n.Extent.StartLineNumber + ': ' + $n.Extent.Text
+    if (-not (Test-Dentro $n $defSave) -and (Test-EscribeEnSalida $n)) { [void]$faltas.Add('otro texto en el fichero del informe: ' + $donde) }
+    if ($tipo -eq 'CommandAst') {
+      $nombre = [string]$n.GetCommandName()
+      if (@('Set-Alias', 'New-Alias', 'sal', 'nal') -contains $nombre) { [void]$faltas.Add('un alias: ' + $donde); continue }
+      if ($nombre -ne 'Add-Informe') { continue }
+      if ([string]$n.InvocationOperator -ne 'Unknown') { [void]$faltas.Add('Add-Informe llamado con & o con .: ' + $donde); continue }
+      if (-not (Test-LlamadaAdd $n)) { [void]$faltas.Add($donde) }
+    }
+    elseif ($tipo -eq 'StringConstantExpressionAst') {
+      if ($n.Value -eq 'Add-Informe') {
+        $esNombre = ($n.Parent.GetType().Name -eq 'CommandAst' -and [object]::ReferenceEquals($n.Parent.CommandElements[0], $n) -and [string]$n.Parent.InvocationOperator -eq 'Unknown')
+        if (-not $esNombre) { [void]$faltas.Add('el nombre de Add-Informe fuera de una llamada: ' + $donde) }
+      }
+      elseif ($n.Value -eq 'Inf' -and -not (Test-UsoInf $n $defAdd $defSave)) { [void]$faltas.Add('la lista del informe fuera de su sitio: linea ' + $n.Extent.StartLineNumber + ': ' + $n.Parent.Extent.Text) }
+    }
+    elseif ($tipo -eq 'VariableExpressionAst' -and $n.VariablePath.UserPath -match 'Add-Informe') { [void]$faltas.Add('la funcion Add-Informe como variable: ' + $donde) }
+    elseif ($tipo -match 'MemberExpressionAst$' -and $n.Member.GetType().Name -ne 'StringConstantExpressionAst') { [void]$faltas.Add('un miembro calculado: ' + $donde) }
+    elseif ($tipo -eq 'IndexExpressionAst' -and $n.Target.GetType().Name -eq 'VariableExpressionAst' -and $n.Target.VariablePath.UserPath -match '(?:^|:)V$') {
+      [void]$faltas.Add('el estado con indice: ' + $donde)
+    }
+  }
+  $claves = @($nodos | Where-Object { $_.GetType().Name -eq 'StringConstantExpressionAst' -and $_.Value -eq 'Inf' -and $_.Parent.GetType().Name -eq 'HashtableAst' })
+  if ($claves.Count -gt 1) { [void]$faltas.Add('la lista del informe se crea mas de una vez') }
   return @($faltas)
 }
+
 
 # La unica funcion que guarda el informe, tal como la pide la regla de estructura: une la lista, la saca por pantalla y la escribe
 # en -Ruta, y nada mas.
