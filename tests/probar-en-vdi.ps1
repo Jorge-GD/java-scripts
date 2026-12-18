@@ -749,6 +749,22 @@ $casos = [ordered]@{
     $s5 = Get-Seccion $r.Texto 5
     Comprueba 'cuenta los dos ficheros' ($s5 -match 'juguete cambiado por las guardas: SI \(2 ficheros') $s5
   }
+
+  'VDI-32 los IDs en rojo de la tanda del kit salen tal cual, 30 como mucho, y lo que no es un ID sale como <x>' = {
+    $v = Nuevo-Vdi
+    $todo = @('param([string]$Dir = '''', [string]$Solo = '''', [switch]$Conservar)',
+      '1..35 | ForEach-Object { ''FALLA QQZ-{0:d2} caso'' -f $_ }',
+      'Write-Output ''FALLA acme-nominas.ps1 caso''',
+      'Write-Output ''PRUEBAS: 0 bien, 36 mal, 0 omitidas (PowerShell 7.0.0 Core)''', 'exit 1')
+    Write-TextoUtf8 -Ruta (Join-Ruta $v.Esc.Kit 'tests/probar-todo.ps1') -Texto (($todo -join "`n") + "`n")
+    $r = Corre-Vdi $v @('-SinCopilot', '-Salida', $v.Informe)
+    Igual 'codigo' 1 $r.Codigo
+    $linea = @((Get-Seccion $r.Texto 3) -split "`r?`n" | Where-Object { $_.StartsWith('Fallan: ') })
+    Igual 'una linea Fallan' 1 $linea.Count
+    $esperado = (@(1..30 | ForEach-Object { 'QQZ-{0:d2}' -f $_ }) -join ', ')
+    if ($linea.Count -eq 1) { Igual 'los 30 primeros IDs, tal cual' ('Fallan: ' + $esperado) $linea[0] }
+    Comprueba 'el banco que no es del kit no sale' (-not $r.Texto.Contains('acme')) $r.Texto
+  }
 }
 
 Invoke-Banco $casos 'probar-en-vdi.ps1'
