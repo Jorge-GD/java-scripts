@@ -84,7 +84,7 @@ $casos = [ordered]@{
     $r3 = Protect-Informe -Texto 'Dijo "D:\work\cliente acme" y nada mas'
     Igual 'entre comillas acaba en la comilla de cierre' 'Dijo <x> y nada mas' $r3
     $r4 = Protect-Informe -Texto 'Corre cmd /c dir sin tocar nada'
-    Igual 'una opcion como /c no es una ruta' 'Corre cmd <x> dir sin tocar nada' $r4
+    Igual 'una barra al principio de una palabra empieza una ruta, tambien en /c (la privacidad manda)' 'Corre cmd <x>' $r4
   }
 
   'INF-06 los valores conocidos se quitan primero: el kit sale como <kit> y no se mezcla con el filtro de palabras' = {
@@ -338,6 +338,36 @@ $casos = [ordered]@{
       Igual ('sin cambios: ' + $t) $t (Protect-Informe -Texto $t)
     }
     Igual 'una palabra con cifras sigue sin pasar' 'host <x>' (Protect-Informe -Texto 'host SRV_ACME01')
+  }
+
+  'INF-21 una barra al principio de una palabra o detras de un signo empieza una ruta, aunque su primera carpeta lleve blancos' = {
+    $j = '\\'
+    $tabla = @(
+      @('Linux tras un blanco', 'leido /Nominas Banco Acme/pom.xml ya'),
+      @('Windows sin unidad tras un blanco', 'leido \Nominas Banco Acme\pom.xml ya'),
+      @('en negrita', 'El repo esta en **D:\Nominas Banco Acme\juguete** ahora'),
+      @('en negrita sin unidad', 'en **/srv/Nominas Banco Acme/x**'),
+      @('UNC en negrita', 'en **\\srv01\Nominas Banco Acme\x**'),
+      @('en cursiva', 'carpeta _D:\Nominas Banco Acme_ creada'),
+      @('celda de tabla', '|D:\Nominas Banco Acme\x|'),
+      @('celda de tabla con blancos', '| ruta | /Nominas Banco Acme/x |'),
+      @('detras de =', 'dir=/Nominas Banco Acme/x'),
+      @('detras de dos puntos', 'dir:\Nominas Banco Acme\x'),
+      @('detras de <', 'ver </Nominas Banco Acme/x ya'),
+      @('detras de (', 'fallo (\Nominas Banco Acme\x'),
+      @('detras de [', 'fallo [/Nominas Banco Acme/x'),
+      @('detras de comillas', ('cwd "' + $j + 'Nominas Banco Acme' + $j + 'x')),
+      @('detras de un parentesis de cierre', 'fallo)D:\Nominas Banco Acme\x'),
+      @('detras de una arroba', 'mvn -f@D:\Nominas Banco Acme\pom.xml'),
+      @('file:/ de Java', 'jar file:/D:/Nominas Banco Acme/x.jar no esta')
+    )
+    foreach ($fila in $tabla) {
+      $r = Protect-Informe -Texto $fila[1] -Exactos @{} -Nombres @()
+      Comprueba ($fila[0] + ': no queda nada de la ruta') ($r -notmatch '(?i)nominas|banco|acme|srv01|juguete') ($fila[1] + '  ->  ' + $r)
+    }
+    Igual 'la celda de tabla se va hasta el final de la linea' '<x>' (Protect-Informe -Texto '|D:\Nominas Banco Acme\x|')
+    Igual 'y/o y 1/2 no empiezan una ruta: no se llevan el resto de la linea' 'pasa <x> falla en <x> casos' (Protect-Informe -Texto 'pasa y/o falla en 1/2 casos')
+    Igual 'entre comillas sigue acabando en su cierre' 'Dijo <x> y nada mas' (Protect-Informe -Texto 'Dijo "/Nominas Banco Acme/x" y nada mas')
   }
 }
 
