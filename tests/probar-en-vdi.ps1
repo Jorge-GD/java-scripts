@@ -545,13 +545,13 @@ $casos = [ordered]@{
 
   'VDI-23 lo que viene de fuera (java, mvn y la respuesta de Copilot) no llega al informe, ni en UTF-16, ni cortado a mitad' = {
     $us = 'C:\Us' + 'ers\'
-    $privados = @('fulanito', 'PC-ACME01', 'cliente-acme', 'srvacme', 'BUILD07', 'garcia', 'dbacme', 'acme-nominas', 'ACME-1234', 'juan.perez')
+    $privados = @('fulanito', 'PC-ACME01', 'cliente-acme', 'srvacme', 'BUILD07', 'garcia', 'dbacme', 'nominas', 'ACME-1234', 'juan.perez')
     $v = Nuevo-Vdi @{ MvnExe = (Join-Ruta $falsosDir 'mvn-ajeno.ps1') }
     $env:FALSO_COPILOT = 'arregla'
     $env:FALSO_JAVA_UTF16 = '1'
     $env:FALSO_JAVA_TEXTO = 'openjdk version "17.0.9" 2023-10-17|' + $us + 'fulanito\certs\cacerts -Dhost=PC-ACME01'
     $env:FALSO_MVN_VERSION = 'Apache Maven 3.9.9 (abc)|Maven home: /opt/herramientas acme/maven|Java version: 17.0.9, vendor: Acme, runtime: /usr/lib/jvm/jdk-cliente-acme|' + ('x' * 130) + ' contacto juan.perez@acme.example.invalid y srvacme.corp'
-    $env:FALSO_MENSAJE_GUARDA = 'no se pudo ejecutar: trabajo en D:\repos\cliente-acme banco, rama feature/ACME-1234 de acme-nominas, servidor BUILD07 (10-build.acme.example.invalid), contacto jos' + [char]0xE9 + '.garcia@acme.example.invalid y dbacme:1521 ' + ('palabra ' * 40) + 'juan.perez@acme.example.invalid'
+    $env:FALSO_MENSAJE_GUARDA = 'no se pudo ejecutar: trabajo en D:\repos\cliente-acme banco, rama feature/ACME-1234 de acme-org/nominas, servidor BUILD07 (10-build.acme.example.invalid), contacto jos' + [char]0xE9 + '.garcia@acme.example.invalid y dbacme:1521 ' + ('palabra ' * 40) + 'juan.perez@acme.example.invalid'
     $r = Corre-Vdi $v (Normal $v)
     $informe = Lee $v.Esc.Raiz 'informe.txt'
     Comprueba 'no hay ningun NUL' (-not $informe.Contains([string][char]0)) 'NUL en el informe'
