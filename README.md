@@ -15,7 +15,7 @@ Gastan créditos los dos scripts que llaman a Copilot, `arreglar.ps1` y `probar-
 - **Un test a la vista ayuda mucho.** En las mediciones, una ejecución es una tarea que el agente intentó una vez. En las pruebas que se hicieron antes de escribir esto, un modelo pequeño arregló 45 de 45 ejecuciones cuando veía el test que decide si el arreglo vale, frente a 35 de 45 cuando no lo veía. Eran 15 tareas de código Spring, repetidas 3 veces cada una. Por eso `arreglar.ps1` te pide siempre ese test: sin él no arregla.
 - **Una guía corta que se nota.** La guía es un texto corto con los pasos que Copilot debe seguir al arreglar un test (`guias/java-arreglar.md`), y `arreglar.ps1` se la da en cada intento. Con la guía, en 45 ejecuciones de código Spring, el coste bajó un 14,7 % y los tokens (las unidades de texto que cobra el modelo) un 19,8 %, frente a 45 ejecuciones de las mismas tareas sin guía. Las ejecuciones sospechosas fueron 0 de 45 con guía, frente a 32 de 45 sin ella. Una ejecución es sospechosa si tocó los tests o la configuración de la compilación (el `pom.xml`): así el test puede pasar sin arreglar el código.
 - **Un tope de créditos.** Tú dices cuántos créditos puede gastar como máximo cada vez que lanzas un script. Quien aplica el tope en cada llamada es Copilot. El kit comprueba después lo que Copilot dice que gastó y, si se pasó, lo dice. Si una llamada a Copilot se cuelga y no deja dato de gasto, el kit apunta como gastado el tope entero de esa llamada. En «Ajustes locales» se explica cómo repartirlo.
-- **Un informe de la VDI.** Con una sola ejecución sabes qué funciona en esa máquina y qué no.
+- **Un informe de la VDI.** Lanzando un solo script sabes qué funciona en esa máquina y qué no.
 
 Estas cifras se midieron con otro agente de IA y un modelo pequeño, no con Copilot. Ninguna cifra se ha medido todavía con Copilot, y con el tuyo pueden salir otras. Más abajo, en «Qué está probado y qué no», está lo que falta.
 
@@ -27,14 +27,14 @@ Necesitas estos programas, ya instalados y en el PATH:
 - GitHub Copilot CLI (`copilot`), con la sesión iniciada. Cómo se instala y cómo se entra lo explica la documentación de GitHub Copilot CLI: el kit no lo hace por ti.
 - `gh`, la herramienta de GitHub para la línea de comandos: es opcional. Hoy solo `probar-en-vdi.ps1` mira si está.
 
-Si falta git, Java, Maven o Copilot, o Copilot no tiene la sesión iniciada, el script que los necesita termina con el código 3 y dice qué falta. `gh` no da el código 3: es opcional y sin él el kit sigue.
+Si falta git, Java, Maven o Copilot, o Copilot no tiene la sesión iniciada, el script que los necesita termina con el código 3 y dice qué falta. Un código de salida es el número con el que termina un script: lo ves escribiendo `$LASTEXITCODE` justo después de lanzarlo, y la tabla de todos está en «Códigos de salida». `gh` no da el código 3: es opcional y sin él el kit sigue.
 
 1. Baja el kit. Con git:
    ```
    git clone https://github.com/Jorge-GD/java-scripts java-scripts
    ```
    O descarga el zip y descomprímelo.
-2. En Windows, quita la marca de «descargado de internet» a todos los ficheros. Si no, PowerShell se niega a lanzarlos:
+2. En Windows, quita a todos los ficheros la marca de «descargado de Internet», que Windows pone a lo que bajas. Con esa marca, PowerShell puede negarse a lanzarlos:
    ```
    cd java-scripts
    Get-ChildItem -Recurse | Unblock-File
@@ -53,13 +53,13 @@ Si falta git, Java, Maven o Copilot, o Copilot no tiene la sesión iniciada, el 
    - `TopeCreditos` es el máximo de créditos que Copilot puede gastar cada vez que lanzas un script. Es un número entre 1 y 10000.
 
    Las dos son obligatorias y no tienen valor por defecto. También puedes darlas al lanzar el script: `-Modelo` y `-TopeCreditos` en `arreglar.ps1`, y los mismos en `probar-en-vdi.ps1`. Si falta una o no vale, el script termina con el código 2 antes de llamar a Copilot y no gasta nada. Hay una tercera clave, `TopePorLlamada`, que conviene poner: se explica en «Ajustes locales».
-5. Lanza cada script con `powershell -ExecutionPolicy Bypass -File` delante, como en el ejemplo. Windows no deja lanzar scripts descargados; `-ExecutionPolicy Bypass` quita ese bloqueo solo para esa vez y no cambia nada en tu máquina. Si tu empresa fija esa regla con una directiva, la directiva gana y PowerShell no lanza el script: pide a quien gestiona tu VDI que lo permita. Con PowerShell 7, escribe `pwsh` en lugar de `powershell`. El primero que conviene lanzar es `probar-en-vdi.ps1`, la prueba de la máquina:
+5. Lanza cada script con `powershell -ExecutionPolicy Bypass -File` delante, como en el ejemplo. PowerShell tiene una regla, la directiva (en inglés, «execution policy»), que dice qué scripts deja lanzar. Con la directiva `RemoteSigned`, por ejemplo, no deja lanzar un script sin firma que viene de Internet. `-ExecutionPolicy Bypass` salta esa regla solo para esa vez, deja lanzar scripts sin firma y no cambia nada en tu máquina. Si tu empresa fija la directiva (por ejemplo, en `RemoteSigned`), la directiva gana y Bypass no vale: entonces basta con haber quitado la marca en el paso 2. Con las dos cosas se cubren los dos casos. Es lo que documenta Microsoft; no se ha probado en la VDI. Si PowerShell sigue sin lanzar el script, pide a quien gestiona tu VDI que lo permita. Con PowerShell 7, escribe `pwsh` en lugar de `powershell`. El primero que conviene lanzar es `probar-en-vdi.ps1`, la prueba de la máquina:
    ```
    powershell -ExecutionPolicy Bypass -File .\probar-en-vdi.ps1
    ```
 
 ## Uso pieza a pieza
-Los scripts guardan lo que crean (prompts, registros, informes) en una carpeta de trabajo: `.trabajo`, junto a los scripts, o la que pongas en `DirTrabajo`. Cada ejecución crea ahí su propia subcarpeta y escribe su ruta al terminar.
+Los scripts guardan lo que crean (prompts, registros, informes) en la carpeta de trabajo: `.trabajo`, junto a los scripts, o la que pongas en `DirTrabajo`. Cada vez que lanzas un script, crea ahí su propia subcarpeta y escribe su ruta al terminar.
 
 ### Arreglar un test: `arreglar.ps1`
 Le dices qué test falla y Copilot cambia el código hasta que pasa. Hace 3 intentos como máximo:
@@ -90,16 +90,16 @@ powershell -ExecutionPolicy Bypass -File .\antes-del-push.ps1 -Repo ..\mi-proyec
 - `SIN MEDIR` quiere decir que falta un ajuste o un informe: el mensaje nombra la clave que falta.
 - Compara tu rama con la rama base, la que pones en `RamaBase` (en «Ajustes locales»), tal como quedó en tu último `git fetch`: el script no hace fetch.
 - Con `-Construir` corre Maven y guarda el resultado en `<carpeta de trabajo>/repos/<código del repo>/veredicto.txt`, y si no pones `DirTrabajo` la carpeta de trabajo es `.trabajo`, junto a los scripts. El código del repo son 12 letras y números que el kit saca de la ruta de tu proyecto: la misma carpeta da siempre el mismo código y otra carpeta da otro.
-- Sin `-Construir`, reutiliza ese resultado si nada cambió. Cuenta como cambio que cambie el contenido de un fichero del proyecto que git no ignora (salvo lo que hay en `target/`), que aparezca o que desaparezca. También cuenta que cambien los argumentos de Maven (`ArgsConstruir`, `MavenOffline` o `MavenArgsExtra`) o `MAVEN_OPTS`. Para saberlo, `veredicto.txt` guarda un resumen de todo eso. Si no hay resultado guardado, o hubo cambios, `veredicto` sale `SIN MEDIR`.
+- Sin `-Construir`, reutiliza ese resultado si nada cambió. Cuenta como cambio el contenido de un fichero del proyecto que git no ignora (salvo lo que hay en `target/`), un fichero nuevo y un fichero que desaparece. También cuenta un cambio en los argumentos de Maven (`ArgsConstruir`, `MavenOffline` o `MavenArgsExtra`) o en `MAVEN_OPTS`. Para saberlo, `veredicto.txt` guarda, junto al resultado, una huella: un código de letras y números que sale de todo eso y que cambia si algo de eso cambia. Si no hay resultado guardado, o la huella de ahora no es la guardada, `veredicto` sale `SIN MEDIR`.
 
 | Comprobación | Qué mira |
 |---|---|
 | `veredicto` | Si Maven compila y pasa los tests sobre este árbol. Con `-Construir` lo corre; sin él, usa el último resultado guardado si no ha cambiado nada. |
 | `rama` | Que no haya cambios sin guardar, que no estés sin rama (HEAD suelto) y que la rama no sea una protegida. |
-| `tests` | Los informes de Surefire de Maven: que ningún caso esté en rojo y que no estén todos saltados. |
-| `cobertura` | El informe de JaCoCo: líneas y ramas cubiertas por encima de los mínimos que pongas. |
+| `tests` | Los informes de Surefire (los XML que Maven deja en `target/surefire-reports`): que ningún caso esté en rojo y que no estén todos saltados. |
+| `cobertura` | El informe de JaCoCo (la cobertura de tests: qué parte del código recorren): líneas y ramas cubiertas por encima de los mínimos que pongas. |
 | `puertas` | **Tests quitados.** Que tu rama no tenga menos tests ni menos asserts que la rama base, ni más `@Disabled`. Cuenta en los ficheros de test las llamadas a `assert`, `fail` y `verify`, sin los comentarios ni los textos, en tu rama y en la base. Si en total hay menos, sale `MAL`. Mover un assert de un fichero a otro no cuenta. |
-| `saltos` | **Tests saltados.** Que tu rama no añada opciones que se saltan los tests a ningún `pom.xml` ni a `.mvn/maven.config` o `.mvn/jvm.config`: `skipTests`, `maven.test.skip`, `skipITs`, `testFailureIgnore`, `maven.test.failure.ignore`, `<skip>true</skip>` o un `<exclude>` en surefire o failsafe. Si `MAVEN_OPTS` las lleva, lo dice. |
+| `saltos` | **Tests saltados.** Que tu rama no añada opciones que se saltan los tests a ningún `pom.xml` ni a `.mvn/maven.config` o `.mvn/jvm.config`: `skipTests`, `maven.test.skip`, `skipITs`, `testFailureIgnore`, `maven.test.failure.ignore`, `<skip>true</skip>` o un `<exclude>` en surefire o failsafe (el plugin de Maven que corre los tests de integración). Si `MAVEN_OPTS` las lleva, lo dice. |
 | `marcadores` | Que no aparezca en tus carpetas el texto prohibido que definas (por ejemplo `TODO`). |
 | `parent` | Que el parent del `pom.xml` tenga como mínimo la versión que pidas. |
 | `titulo` | Que el título de la PR cumpla el patrón de tu equipo (por ejemplo, un prefijo de ticket). |
@@ -177,16 +177,20 @@ Qué quiere decir cada código:
 | Código | Qué quiere decir |
 |---|---|
 | 0 | Todo bien. |
-| 1 | El resultado es negativo: el test no pasa, una comprobación sale mal o un paso de la prueba falló. |
+| 1 | El resultado es negativo: el test no pasa, una comprobación sale mal o un paso de la prueba falló. PowerShell también puede dar un 1, antes de que empiece el script: se explica debajo de esta tabla. |
 | 2 | El script se lanzó mal (un parámetro que no existe o un valor que no vale) o falta un ajuste obligatorio, como `Modelo` o `TopeCreditos`. No se gasta nada. |
 | 3 | Falta un programa obligatorio: git, Java, Maven o Copilot; o Copilot no tiene sesión, cuota o modelo. La falta de `gh` no da 3, porque es opcional. |
-| 4 | Parada de seguridad: Copilot movió una rama o un ref (un nombre que apunta a un commit, como una rama, una etiqueta o HEAD), o dejó algo que el kit no puede deshacer sin riesgo. Puede ser que cambiara la foto: la copia de los ficheros protegidos que el kit guarda en la carpeta de trabajo antes de cada intento. Copilot puede escribir en cualquier carpeta tuya, y el kit lo nota porque apunta en memoria cómo era cada copia. O puede ser que pusiera un fichero especial bajo los tests protegidos: algo que no es ni un fichero ni una carpeta, como una tubería con nombre o un dispositivo de Linux (en Windows no pasa). El kit no lo abre, porque leerlo puede dejarlo esperando para siempre. Mover una rama cambia tu historia sin que lo veas: el kit para, no toca nada más y te deja revisarlo con git. |
+| 4 | Parada de seguridad: Copilot movió una rama o un ref (un nombre que apunta a un commit, como una rama, una etiqueta o HEAD), o dejó algo que el kit no puede deshacer sin riesgo. Puede ser que tocara la foto: la copia de los ficheros protegidos que el kit guarda en la carpeta de trabajo antes de cada intento. Copilot puede escribir en cualquier carpeta tuya, también en esa. Para notarlo, el kit guarda en memoria una huella de cada copia (un código que cambia si la copia cambia) y la mira antes de usarla. Si no coincide, no usa esa copia: devuelve los ficheros desde la memoria y para con el 4. O puede ser que pusiera bajo los tests protegidos un fichero especial de Linux: ni un fichero normal ni una carpeta, como una tubería o un dispositivo (en Windows no se da). El kit no lo abre, porque leerlo puede dejarlo esperando para siempre. Mover una rama cambia tu historia sin que lo veas: el kit para, no toca nada más y te deja revisarlo con git. |
 | 5 | No había nada que hacer: el test ya pasaba. |
-| 9 | Un defecto del kit. El mensaje dice dónde está el fichero `error.log`: en la subcarpeta de esa ejecución, dentro de la carpeta de trabajo. |
+| 9 | Un defecto del kit. El mensaje dice dónde está el fichero `error.log`: en la subcarpeta que crea el script, dentro de la carpeta de trabajo. |
 
 Si Copilot solo tocó un test, el kit lo deshace y sigue: eso no es un 4.
 
-Si PowerShell no puede leer la línea con la que lanzas el script (un parámetro sin valor, como `-Test` solo, o un parámetro repetido), sale con 1 antes de que el script empiece. Ese 1 no es un resultado del kit: el error lo escribe PowerShell, en rojo y con el nombre del parámetro, y no sale ni el resultado ni la línea `CREDITOS`. Un 1 del kit llega siempre después de su resumen. Un parámetro que no existe lo detecta el script, y sale con 2 con un mensaje suyo.
+El código 1 puede venir de dos sitios:
+- Del kit: es un resultado negativo, y llega siempre después de su resumen.
+- De PowerShell: no pudo leer la línea con la que lanzas el script (un parámetro sin valor, como `-Test` solo, o un parámetro repetido) y sale con 1 antes de que el script empiece. Ese 1 no es un resultado del kit: el error lo escribe PowerShell, en rojo y con el nombre del parámetro, y no sale ni el resultado ni la línea `CREDITOS`.
+
+Un parámetro que no existe no es esto: lo detecta el script, y sale con 2 con un mensaje suyo.
 
 ## Qué está probado y qué no
 - **Probado aquí:** todo el kit tiene pruebas automáticas (más de 250). Necesitan PowerShell y git. Corren en Linux con PowerShell 7 y con programas de mentira para Maven, gh, java y Copilot. Usan repos de git de verdad, en una carpeta propia. Comprueban los códigos de salida, los límites de créditos, que nunca se haga commit ni push en tu repo y que el informe de la VDI quite lo que dice «Probar en la VDI»: tu usuario, el equipo, las rutas y todo lo que no es una palabra normal.
