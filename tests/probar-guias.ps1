@@ -417,7 +417,7 @@ $casos = [ordered]@{
     $lineas = @((Lee-Kit 'README.md') -split "`r?`n" | ForEach-Object { Sin-Acentos $_ })
     $terminos = @(
       @{ Que = 'credito'; Busca = 'credito'; Debe = 'unidad' },
-      @{ Que = 'ejecucion'; Busca = 'ejecucion'; Debe = 'cada vez que lanzas' },
+      @{ Que = 'ejecucion'; Busca = 'ejecucion'; Debe = 'una tarea que el agente intento una vez' },
       @{ Que = 'guia'; Busca = '\bguia\b'; Debe = 'texto' },
       @{ Que = 'especificacion'; Busca = 'especificacion'; Debe = 'texto que dice' },
       @{ Que = '.psd1'; Busca = '\.psd1'; Debe = 'fichero de texto' },
@@ -695,7 +695,8 @@ $casos = [ordered]@{
     $t = Lee-Kit 'README.md'
     $que = Sin-Acentos ([regex]::Match($t, '(?ms)^## [^\r\n]*\r?\n(.*?)(?=^## |\z)').Groups[1].Value)
     Comprueba 'Que es limita la regla a tu repo' ($que -match 'en tu repo[^.]*ninguno hace commit') $que
-    Comprueba 'Que es dice que probar-en-vdi hace commits en sus repos de prueba, dentro de su carpeta de trabajo' ($que -match 'probar-en-vdi\.ps1[^\r\n]*hace commits[^\r\n]*repos? de prueba[^\r\n]*carpeta de trabajo') $que
+    Comprueba 'Que es dice que el script que prueba la maquina (probar-en-vdi) hace commits en sus repos de prueba, dentro de su carpeta de trabajo' ($que -match 'solo el (?:script )?que prueba la maquina[^\r\n]*hace commits[^\r\n]*repos? de prueba[^\r\n]*carpeta de trabajo') $que
+    Comprueba 'la seccion de probar-en-vdi dice que su repo de juguete lleva un commit' ((Sin-Acentos (Get-SeccionReadme $t 'uso pieza a pieza')) -match 'repo de juguete[^\r\n]*commit') ''
     Comprueba 'el kit hace un commit en el repo de juguete' ((Lee-Kit 'lib/juguete.ps1').Contains("'commit', '-q'")) ''
     Comprueba 'probar-en-vdi crea el juguete dentro de su carpeta de trabajo' ((Lee-Kit 'probar-en-vdi.ps1').Contains('New-RepoJuguete -Dir $v.Juguete -Raiz $v.Dir')) ''
     Comprueba 'arreglar y antes-del-push no crean el juguete' (-not (Lee-Kit 'arreglar.ps1').Contains('New-RepoJuguete') -and -not (Lee-Kit 'antes-del-push.ps1').Contains('New-RepoJuguete')) ''

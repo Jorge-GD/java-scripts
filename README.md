@@ -2,11 +2,11 @@
 
 ## Qué es
 Scripts de PowerShell que ponen reglas a GitHub Copilot CLI cuando trabaja en un proyecto Java con Maven: arreglan un test que falla, comprueban una rama antes del push y prueban que todo funciona en una máquina nueva.
-Ninguno hace commit, push ni pull request.
+En tu repo, ninguno hace commit, push ni pull request. Solo el script que prueba la máquina nueva hace commits, en los repos de prueba que crea él mismo dentro de su carpeta de trabajo (`.trabajo`).
 
 ## Qué problema resuelve
 Copilot puede trabajar solo, pero sin reglas a su alrededor da por bueno un arreglo que no lo es, cambia los tests para que pasen o gasta más de lo que quieres. Copilot mide lo que gasta en créditos: un crédito es la unidad en la que tu cuenta de Copilot apunta cada llamada al modelo. Cuánto vale un crédito en dinero lo dice tu plan de GitHub Copilot, no el kit. Al terminar cada llamada, Copilot escribe un fichero con lo que gastó, y el kit lo lee. Cuántos créditos te quedan en la cuenta no lo sabe el kit: míralo en la página de uso de tu cuenta de GitHub Copilot.
-Estos scripts hacen lo que Copilot no controla por sí mismo. Un test decide si el arreglo vale, y no la opinión del modelo. Cada vez que lanzas un script es una ejecución, y cada ejecución que llama a Copilot tiene un tope de créditos que no pasa. Todo lo que cambia queda en tu carpeta sin commit, para que lo revises tú.
+Estos scripts hacen lo que Copilot no controla por sí mismo. Un test decide si el arreglo vale, y no la opinión del modelo. Tú pones un tope de créditos para cada vez que lanzas un script que llama a Copilot. El kit pasa ese tope a Copilot y después comprueba lo que Copilot dice que gastó. Si se pasó, el kit no puede deshacer el gasto, pero lo dice. Todo lo que cambia queda en tu carpeta sin commit, para que lo revises tú.
 Están pensados para un escritorio de empresa muy cerrado: una VDI (Virtual Desktop Infrastructure, un escritorio virtual que la empresa te da en remoto), donde no se puede instalar Python ni Node. Por eso solo usan PowerShell. Fuera de una VDI funcionan igual.
 Gastan créditos los dos scripts que llaman a Copilot, `arreglar.ps1` y `probar-en-vdi.ps1`; `antes-del-push.ps1` no llama a Copilot y no gasta créditos.
 
@@ -14,7 +14,7 @@ Gastan créditos los dos scripts que llaman a Copilot, `arreglar.ps1` y `probar-
 - **Arreglos que se comprueban.** El script solo da por bueno un arreglo si el test que fallaba ahora pasa. Antes de llamar a Copilot guarda una foto, que es una copia de los ficheros protegidos: los tests de `src/test`, el `pom.xml`, la carpeta `.mvn` y el `mvnw`. Después de cada intento deshace cualquier cambio en ellos: devuelve cada fichero desde esa copia, también los que git ignora, y borra los que Copilot creó. Luego ejecuta el test original para ver si pasa.
 - **Un test a la vista ayuda mucho.** En las mediciones, una ejecución es una tarea que el agente intentó una vez. En las pruebas que se hicieron antes de escribir esto, un modelo pequeño arregló 45 de 45 ejecuciones cuando veía el test que decide si el arreglo vale, frente a 35 de 45 cuando no lo veía. Eran 15 tareas de código Spring, repetidas 3 veces cada una. Por eso `arreglar.ps1` te pide siempre ese test: sin él no arregla.
 - **Una guía corta que se nota.** La guía es un texto corto con los pasos que Copilot debe seguir al arreglar un test (`guias/java-arreglar.md`), y `arreglar.ps1` se la da en cada intento. Con la guía, en 45 ejecuciones de código Spring, el coste bajó un 14,7 % y los tokens (las unidades de texto que cobra el modelo) un 19,8 %, frente a 45 ejecuciones de las mismas tareas sin guía. Las ejecuciones sospechosas fueron 0 de 45 con guía, frente a 32 de 45 sin ella. Una ejecución es sospechosa si tocó los tests o la configuración de la compilación (el `pom.xml`): así el test puede pasar sin arreglar el código.
-- **Un tope de créditos.** Tú dices cuántos créditos puede gastar como máximo cada ejecución y no gasta más. Si una llamada a Copilot se cuelga y no deja dato de gasto, el kit apunta como gastado el tope entero de esa llamada. En «Ajustes locales» se explica cómo repartirlo.
+- **Un tope de créditos.** Tú dices cuántos créditos puede gastar como máximo cada vez que lanzas un script. Quien aplica el tope en cada llamada es Copilot. El kit comprueba después lo que Copilot dice que gastó y, si se pasó, lo dice. Si una llamada a Copilot se cuelga y no deja dato de gasto, el kit apunta como gastado el tope entero de esa llamada. En «Ajustes locales» se explica cómo repartirlo.
 - **Un informe de la VDI.** Con una sola ejecución sabes qué funciona en esa máquina y qué no.
 
 Estas cifras se midieron con otro agente de IA y un modelo pequeño, no con Copilot. Ninguna cifra se ha medido todavía con Copilot, y con el tuyo pueden salir otras. Más abajo, en «Qué está probado y qué no», está lo que falta.
@@ -39,25 +39,24 @@ Si falta git, Java, Maven o Copilot, o Copilot no tiene la sesión iniciada, el 
    cd java-scripts
    Get-ChildItem -Recurse | Unblock-File
    ```
-3. Crea tu fichero de ajustes. Es un fichero `.psd1`: un fichero de texto de PowerShell con líneas `Clave = valor`, parecido a un `.properties` de Java. Copia la plantilla `config.ejemplo.psd1` en un fichero nuevo, `config.local.psd1`. La plantilla está en git; tu copia `config.local.psd1` no se sube nunca, porque git la ignora. En ella pondrás las dos claves que se explican justo debajo del paso 4:
+3. Crea tu fichero de ajustes. Es un fichero `.psd1`: un fichero de texto de PowerShell con líneas `Clave = valor`, parecido a un `.properties` de Java. Copia la plantilla `config.ejemplo.psd1` en un fichero nuevo, `config.local.psd1`. La plantilla está en git; tu copia `config.local.psd1` no se sube nunca, porque git la ignora. En ella pondrás las dos claves del paso 4:
    ```
    Copy-Item config.ejemplo.psd1 config.local.psd1
    ```
    Si prefieres guardarlo en otro sitio, pon su ruta en la variable de entorno `JSKIT_CONFIG` (de «java-scripts kit»).
-4. Lanza cada script con `powershell -ExecutionPolicy Bypass -File` delante, como en el ejemplo. Windows no deja lanzar scripts descargados; `-ExecutionPolicy Bypass` quita ese bloqueo solo para esa vez y no cambia nada en tu máquina. Si tu empresa fija esa regla con una directiva, la directiva gana y PowerShell no lanza el script: pide a quien gestiona tu VDI que lo permita. Con PowerShell 7, escribe `pwsh` en lugar de `powershell`. El primero que conviene lanzar es `probar-en-vdi.ps1`, la prueba de la máquina:
+4. Pon en `config.local.psd1` las dos claves que hacen falta para lo que llama a Copilot:
    ```
-   powershell -ExecutionPolicy Bypass -File .\probar-en-vdi.ps1 -TopeCreditos 10
+   Modelo = 'el-nombre-de-tu-modelo'
+   TopeCreditos = 10
    ```
+   - `Modelo` es el nombre del modelo de Copilot tal como lo muestra el comando `/model` de Copilot CLI. `auto` no vale: con `auto` Copilot elige el modelo y el kit no sabría qué gasta.
+   - `TopeCreditos` es el máximo de créditos que Copilot puede gastar cada vez que lanzas un script. Es un número entre 1 y 10000.
 
-Para lo que llama a Copilot hacen falta dos claves en `config.local.psd1`:
-```
-Modelo = 'el-nombre-de-tu-modelo'
-TopeCreditos = 10
-```
-- `Modelo` es el nombre del modelo de Copilot tal como lo muestra el comando `/model` de Copilot CLI. `auto` no vale: con `auto` Copilot elige el modelo y el kit no sabría qué gasta.
-- `TopeCreditos` es el máximo de créditos que gasta cada ejecución. Es un número entre 1 y 10000.
-
-Las dos son obligatorias y no tienen valor por defecto. También puedes darlas al lanzar el script: `-Modelo` y `-TopeCreditos` en `arreglar.ps1`, y los mismos en `probar-en-vdi.ps1`. Si falta una o no vale, el script termina con el código 2 antes de llamar a Copilot y no gasta nada. Hay una tercera clave, `TopePorLlamada`, que conviene poner: se explica en «Ajustes locales».
+   Las dos son obligatorias y no tienen valor por defecto. También puedes darlas al lanzar el script: `-Modelo` y `-TopeCreditos` en `arreglar.ps1`, y los mismos en `probar-en-vdi.ps1`. Si falta una o no vale, el script termina con el código 2 antes de llamar a Copilot y no gasta nada. Hay una tercera clave, `TopePorLlamada`, que conviene poner: se explica en «Ajustes locales».
+5. Lanza cada script con `powershell -ExecutionPolicy Bypass -File` delante, como en el ejemplo. Windows no deja lanzar scripts descargados; `-ExecutionPolicy Bypass` quita ese bloqueo solo para esa vez y no cambia nada en tu máquina. Si tu empresa fija esa regla con una directiva, la directiva gana y PowerShell no lanza el script: pide a quien gestiona tu VDI que lo permita. Con PowerShell 7, escribe `pwsh` en lugar de `powershell`. El primero que conviene lanzar es `probar-en-vdi.ps1`, la prueba de la máquina:
+   ```
+   powershell -ExecutionPolicy Bypass -File .\probar-en-vdi.ps1
+   ```
 
 ## Uso pieza a pieza
 Los scripts guardan lo que crean (prompts, registros, informes) en una carpeta de trabajo: `.trabajo`, junto a los scripts, o la que pongas en `DirTrabajo`. Cada ejecución crea ahí su propia subcarpeta y escribe su ruta al terminar.
@@ -108,14 +107,14 @@ powershell -ExecutionPolicy Bypass -File .\antes-del-push.ps1 -Repo ..\mi-proyec
 Las normas de tu equipo van en un fichero `.psd1` que no se sube: `.git/info/java-scripts.psd1`. «Ajustes locales» dice qué se puede poner.
 
 ### Probar en la VDI: `probar-en-vdi.ps1`
-Es lo primero que conviene lanzar en una máquina nueva, después de instalar y de crear `config.local.psd1`. Mira los programas y sus versiones, ejecuta las pruebas automáticas del propio kit (necesitan PowerShell y git), crea un repo de juguete con un test roto, deja que `arreglar.ps1` lo arregle con Copilot y le pasa `antes-del-push.ps1`:
+Es lo primero que conviene lanzar en una máquina nueva, después de instalar y de crear `config.local.psd1`. Mira los programas y sus versiones, ejecuta las pruebas automáticas del propio kit (necesitan PowerShell y git), crea un repo de juguete con un test roto (con un solo commit, el inicial), deja que `arreglar.ps1` lo arregle con Copilot y le pasa `antes-del-push.ps1`:
 ```
 powershell -ExecutionPolicy Bypass -File .\probar-en-vdi.ps1 -TopeCreditos 10
 ```
-- Escribe un informe de texto en la carpeta de trabajo y dice dónde lo dejó. Antes de escribir el informe, el script quita tu usuario, el nombre del equipo y el dominio, las rutas, los servidores, los correos, el nombre del modelo y todo lo que no sea una palabra normal, y deja `<x>` en su lugar. Una palabra normal son letras sin tilde ni eñe, con guiones si acaso, o un número o una versión, como `21.0.2`. Tú no tienes que quitar nada. Un nombre de proyecto escrito como una palabra normal puede pasar: léelo antes de compartirlo.
+- Escribe un informe de texto en la carpeta de trabajo y dice dónde lo dejó. Antes de escribir el informe, el script quita casi todo lo que podría delatarte: tu usuario, el nombre del equipo y el dominio, las rutas, los servidores, los correos, el nombre del modelo y todo lo que no sea una palabra normal, y deja `<x>` en su lugar. Una palabra normal son letras sin tilde ni eñe, unidas si acaso por guiones, o un número o una versión, como `21.0.2`. Un nombre de proyecto que parece una palabra normal puede pasar: por ejemplo, `facturacion` o `mi-proyecto` se quedan tal cual, y `facturación` (con tilde) o `proyecto2` (letras y un número) se cambian por `<x>`. Por eso léelo antes de compartirlo.
 - `-TopeCreditos` funciona como en `arreglar.ps1`: si no lo das, usa el de tus ajustes.
 - Con `-SinCopilot` no llama a Copilot y no gasta créditos. Si Copilot no está instalado, o no puede trabajar porque está sin sesión, sin cuota o sin el modelo, y no pones `-SinCopilot`, escribe el informe igual y sale con 3. Con `-Salida` eliges dónde se escribe el informe.
-- Lo que no puede hacer sale como «omitido» y con su motivo, y el resto sigue. Si una llamada a Copilot gasta más que su tope, el informe lo dice y sale con 1.
+- Lo que no puede hacer sale como «omitido» y con su motivo, y el resto sigue. El kit pasa el tope a Copilot y después comprueba lo que Copilot dice que gastó. Si se pasó, el informe lo dice y sale con 1.
 
 Faltan por escribir otras piezas: medir cuánto ayuda una guía (comparar tareas con ella y sin ella), revisar una rama con Copilot sin que cambie nada, leer el informe de Sonar (la herramienta de calidad de código del equipo), mirar el resultado de las comprobaciones automáticas de una pull request en GitHub y un bucle que hace una lista de tareas (un plan) una a una. Los textos que usarán ya están en `guias/` y `prompts/`.
 
@@ -131,7 +130,7 @@ Los ajustes viven en dos ficheros `.psd1`. Ninguno se sube a git, y los dos tien
 | Clave | Para qué |
 |---|---|
 | `Modelo` | Obligatoria. El modelo de Copilot, como se explica en «Instalar». |
-| `TopeCreditos` | Obligatoria. El máximo de créditos de cada ejecución. |
+| `TopeCreditos` | Obligatoria. El máximo de créditos que se pueden gastar cada vez que lanzas un script. |
 | `TopePorLlamada` | Recomendada, con valor 3. Se explica justo debajo. |
 | `ModeloFuerte` | Un segundo modelo, más potente, para cuando el primero no consigue la tarea. Lo usará el bucle de tareas, que todavía no existe: déjalo vacío. |
 | `Esfuerzo`, `FlagEsfuerzo` | `Esfuerzo` es el nivel de razonamiento de Copilot: `low`, `medium`, `high` o `xhigh`. Vacío, no se pasa. `FlagEsfuerzo` es el nombre de la opción de Copilot que lo recibe (`--reasoning-effort` por defecto). `probar-en-vdi.ps1` dice si tu Copilot la admite. |
@@ -190,7 +189,7 @@ Si Copilot solo tocó un test, el kit lo deshace y sigue: eso no es un 4.
 Si PowerShell no puede leer la línea con la que lanzas el script (un parámetro sin valor, como `-Test` solo, o un parámetro repetido), sale con 1 antes de que el script empiece. Ese 1 no es un resultado del kit: el error lo escribe PowerShell, en rojo y con el nombre del parámetro, y no sale ni el resultado ni la línea `CREDITOS`. Un 1 del kit llega siempre después de su resumen. Un parámetro que no existe lo detecta el script, y sale con 2 con un mensaje suyo.
 
 ## Qué está probado y qué no
-- **Probado aquí:** todo el kit tiene pruebas automáticas (más de 250). Necesitan PowerShell y git. Corren en Linux con PowerShell 7 y con programas de mentira para Maven, gh, java y Copilot. Usan repos de git de verdad, en una carpeta propia. Comprueban los códigos de salida, los límites de créditos, que nunca se haga commit ni push y que el informe de la VDI no lleve datos privados.
+- **Probado aquí:** todo el kit tiene pruebas automáticas (más de 250). Necesitan PowerShell y git. Corren en Linux con PowerShell 7 y con programas de mentira para Maven, gh, java y Copilot. Usan repos de git de verdad, en una carpeta propia. Comprueban los códigos de salida, los límites de créditos, que nunca se haga commit ni push en tu repo y que el informe de la VDI quite lo que dice «Probar en la VDI»: tu usuario, el equipo, las rutas y todo lo que no es una palabra normal.
 - **Sin probar en la VDI:** Windows PowerShell 5.1 y Windows en general; el Copilot de verdad (sus opciones, su formato de salida, sus mensajes de error y qué hace al llegar al tope); Maven contra un repositorio privado o con proxy; matar un proceso colgado y sus hijos; y la marca de descarga de los ficheros. Por eso existe `probar-en-vdi.ps1`.
 - **Medido con otro agente, todavía no con Copilot:** las cifras de «Qué ganas». Con el modelo de Copilot que pongas en `Modelo` pueden salir otras. `medidas/probado.tsv` es una tabla de texto con una fila por cada medida hecha con Copilot: la fecha, qué se probó, el antes y el después, el coste y el veredicto. La llenará la pieza que mide cuánto ayuda una guía, que aún no existe. Por eso empieza vacía.
 - **No incluido todavía:** las piezas que faltan por escribir, nombradas en «Uso pieza a pieza». Los textos de la revisión y del plan ya están escritos, pero ningún script los usa aún.
