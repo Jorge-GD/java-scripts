@@ -10,8 +10,13 @@ $script:MarcasKit = @('<kit>', '<trabajo>', '<modelo>', '<redactado>', '<x>', '%
 # Los unicos nombres de fichero que pasan el filtro: los de siempre de un proyecto Maven.
 $script:FicherosConocidos = @('pom.xml', 'settings.xml', 'mvnw', 'mvnw.cmd')
 
-# El principio de una ruta: unidad (C:\), UNC (\\ o //), Linux con dos carpetas (/a/b), ~/ y %USERPROFILE%\, con comillas o parentesis delante.
-$script:PatronInicioRuta = '^["''(\[]*(?:[A-Za-z]:[\\/]|\\\\|//|/[^/\s]+/|~[\\/]|%USERPROFILE%[\\/])'
+# El principio de una ruta: unidad (C:\ o C:/), UNC (\\ o //), Windows sin unidad (\a\), Linux con dos carpetas (/a/b), ~/, ./, ../ y
+# %USERPROFILE%\, con file:// o file:/// delante. Empieza al principio de una palabra o detras de = : , ; una comilla, una comilla invertida,
+# < > ( [ o {: asi se ve tambien a mitad de palabra (MAVEN_OPTS=D:\..., "cwd":"D:\\...", `D:\...`).
+$script:PatronInicioRuta = '(?<=^|[\s=:,;"''`<>(\[{])(?:file:/{2,3})?(?:[A-Za-z]:[\\/]|\\\\|//|\\[^\\\s]+\\|/[^/\s]+/|~[\\/]|\.{1,2}[\\/]|%USERPROFILE%[\\/])'
+
+# El cierre de cada caracter que puede abrir una ruta.
+$script:CierresRuta = @{ '"' = '"'; "'" = "'"; '`' = '`'; '<' = '>'; '(' = ')'; '[' = ']'; '{' = '}' }
 
 # Un texto y sus variantes con las barras de las dos formas y con las barras dobladas del JSON, de la mas larga a la mas corta.
 function Get-VariantesRuta([string]$Texto) {
@@ -28,15 +33,15 @@ function Get-NombresSesion {
   return @($crudos | Where-Object { -not [string]::IsNullOrWhiteSpace($_) })
 }
 
-# Pasa una palabra? Solo si, sin los signos [ ] ( ) , ; : . ! ? ' " de los extremos, es vacia, son letras ASCII con guiones sueltos dentro
-# (non-resolvable), es un numero o una version (21.0.2, pero no una IP salvo 127.0.0.1) o es un fichero de build de siempre (pom.xml).
+# Pasa una palabra? Solo si, sin los signos [ ] ( ) , ; : . ! ? ' " de los extremos, es vacia; son letras ASCII con guiones o guiones bajos
+# sueltos dentro y hasta dos guiones delante (non-resolvable, --max-ai-credits, FALLO_BUILD); es un numero o una version (21.0.2, 1.8.0_392),
+# pero no cuatro tramos de numeros, que pueden ser una IP (salvo 127.0.0.1); o es un fichero de build de siempre (pom.xml).
 function Test-PalabraSegura([string]$Palabra) {
   $nucleo = $Palabra.Trim([char[]]'[](),;:.!?''"')
   if ($nucleo -eq '') { return $true }
-  if ($nucleo -cmatch '^[A-Za-z]+(?:-[A-Za-z]+)*$') { return $true }
-  if ($nucleo -cmatch '^[0-9]{1,9}(?:\.[0-9]{1,9})*$') {
-    $ip = '^(?:(?:25[0-5]|2[0-4][0-9]|1?[0-9]{1,2})\.){3}(?:25[0-5]|2[0-4][0-9]|1?[0-9]{1,2})$'
-    return ($nucleo -ceq '127.0.0.1' -or $nucleo -cnotmatch $ip)
+  if ($nucleo -cmatch '^-{0,2}[A-Za-z]+(?:[-_][A-Za-z]+)*$') { return $true }
+  if ($nucleo -cmatch '^[0-9]{1,9}(?:\.[0-9]{1,9})*(?:_[0-9]{1,9})?$') {
+    return ($nucleo -ceq '127.0.0.1' -or $nucleo -cnotmatch '^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$')
   }
   return (@($script:FicherosConocidos) -ccontains $nucleo)
 }
@@ -52,59 +57,49 @@ function Protect-Palabra([string]$Palabra, [string]$PatronMarcas) {
   return ([string]::Join('', @($partes)) -creplace '(?:<x>){2,}', '<x>')
 }
 
-# El ultimo trozo (indice) que se lleva una ruta que empieza en $Partes[$Desde]. Las carpetas pueden llevar blancos, asi que se sigue:
-# hasta la comilla que cierra, si abrio una; si no, hasta la primera palabra que acaba en , ; . ! ? ) ] o :, y si no la hay, hasta el final.
-function Get-FinRuta($Partes, [int]$Desde) {
-  $inicio = [string]$Partes[$Desde]
-  $comilla = ''
-  $lead = [regex]::Match($inicio, '^["''(\[]*').Value
-  if ($lead.Contains('"')) { $comilla = '"' }
-  elseif ($lead.Contains([string][char]39)) { $comilla = [string][char]39 }
-  $resto = $inicio.Substring($lead.Length)
-  if ($comilla -ne '' -and $resto.Contains($comilla)) { return $Desde }
-  if ($comilla -eq '' -and $inicio -cmatch '[,;.!?)\]:]$') { return $Desde }
-  $fin = $Desde
-  for ($j = $Desde + 1; $j -lt $Partes.Count; $j++) {
-    $t = [string]$Partes[$j]
-    if ($t -match '^\s') { continue }
-    $fin = $j
-    if ($comilla -ne '' -and $t.Contains($comilla)) { break }
-    if ($comilla -eq '' -and $t -cmatch '[,;.!?)\]:]$') { break }
+# Un trozo de linea sin rutas: palabra por palabra, por defecto no. Los blancos se dejan como estaban.
+function Protect-Palabras([string]$Trozo, [string]$PatronMarcas) {
+  $salida = New-Object System.Text.StringBuilder
+  foreach ($m in [regex]::Matches($Trozo, '\S+|\s+')) {
+    if ($m.Value -match '^\s') { [void]$salida.Append($m.Value) } else { [void]$salida.Append((Protect-Palabra $m.Value $PatronMarcas)) }
   }
-  return $fin
+  return $salida.ToString()
 }
 
-# Una linea: palabra por palabra, por defecto no. Los blancos se dejan como estaban.
+# Una linea. Cada ruta va a <x> (o a %USERPROFILE%<x>) desde su principio: si la abre una comilla o un < ( [ {, hasta su cierre, que
+# tambien se va; si no, hasta el final de la linea, porque una carpeta puede llevar blancos y puntos. Lo demas, palabra por palabra.
+# Al final, las <x> seguidas se juntan en una.
 function Protect-Linea([string]$Linea, [string]$PatronMarcas) {
-  $partes = @([regex]::Matches($Linea, '\S+|\s+') | ForEach-Object { $_.Value })
   $salida = New-Object System.Text.StringBuilder
-  $pendiente = ''
-  $ultimaX = $false
-  $i = 0
-  while ($i -lt $partes.Count) {
-    $p = [string]$partes[$i]
-    if ($p -match '^\s') { $pendiente = $p; $i++; continue }
-    if ([regex]::IsMatch($p, $script:PatronInicioRuta)) {
-      $nuevo = '<x>'
-      if ($p -cmatch '^["''(\[]*%USERPROFILE%') { $nuevo = '%USERPROFILE%<x>' }
-      $i = (Get-FinRuta $partes $i) + 1
+  $resto = $Linea
+  while ($resto -ne '') {
+    $m = [regex]::Match($resto, $script:PatronInicioRuta)
+    if (-not $m.Success) { [void]$salida.Append((Protect-Palabras $resto $PatronMarcas)); break }
+    $antes = $resto.Substring(0, $m.Index)
+    $cierre = ''
+    if ($antes -ne '' -and $script:CierresRuta.ContainsKey([string]$antes[$antes.Length - 1])) {
+      $cierre = $script:CierresRuta[[string]$antes[$antes.Length - 1]]
+      $antes = $antes.Substring(0, $antes.Length - 1)
     }
-    else { $nuevo = Protect-Palabra $p $PatronMarcas; $i++ }
-    if ($nuevo -ceq '<x>' -and $ultimaX) { $pendiente = ''; continue }
-    [void]$salida.Append($pendiente).Append($nuevo)
-    $pendiente = ''
-    $ultimaX = ($nuevo -ceq '<x>')
+    [void]$salida.Append((Protect-Palabras $antes $PatronMarcas))
+    if ($m.Value.EndsWith('%USERPROFILE%\') -or $m.Value.EndsWith('%USERPROFILE%/')) { [void]$salida.Append('%USERPROFILE%<x>') }
+    else { [void]$salida.Append('<x>') }
+    $fin = $resto.Length
+    if ($cierre -ne '') {
+      $donde = $resto.IndexOf($cierre, $m.Index + $m.Length, [System.StringComparison]::Ordinal)
+      if ($donde -ge 0) { $fin = $donde + 1 }
+    }
+    $resto = $resto.Substring($fin)
   }
-  [void]$salida.Append($pendiente)
-  return $salida.ToString()
+  return ($salida.ToString() -creplace '<x>(?:\s*<x>)+', '<x>')
 }
 
 # Quita de un texto que viene de fuera lo que no puede salir de la maquina. En este orden:
 # 1. Los NUL (un texto en UTF-16 leido como UTF-8) y los secretos (Protect-Secretos).
 # 2. Lo que se conoce: los textos de -Exactos (texto -> marca), el perfil del usuario y los nombres de esta sesion y de -Nombres.
-# 3. Palabra por palabra, y por defecto no: pasa solo una palabra de letras ASCII con guiones sueltos, un numero o una version.
-#    Todo lo demas (rutas, correos, servidores, ids, hashes, letras con tilde) va a <x>. Una ruta que empieza por unidad, UNC, /a/b,
-#    ~/ o %USERPROFILE%\ se lleva tambien lo que sigue hasta donde acaba, porque una carpeta puede llevar blancos.
+# 3. Las rutas (PatronInicioRuta), tambien a mitad de palabra: cada una va a <x> hasta su cierre o hasta el final de la linea.
+# 4. Palabra por palabra, y por defecto no: pasa solo lo que dice Test-PalabraSegura. Todo lo demas (correos, servidores, IPs, ids,
+#    hashes, letras con tilde, nombres de fichero) va a <x>.
 # Con -SoloConocidos hace solo los pasos 1 y 2: es para un texto que ya escribio el kit, que no se tacha por palabras.
 # El corte a 160 o 200 caracteres va despues, nunca antes: un corte a medias podria dejar media ruta.
 function Protect-Informe {
@@ -167,6 +162,16 @@ function Get-PrimerasLineas([string]$Texto, [int]$N, [hashtable]$Exactos = @{}, 
     if ($salida.Count -ge $N) { break }
   }
   return @($salida)
+}
+
+# El Detalle de un fallo de Copilot (lib/copilot.ps1), para una linea del informe. Llega cortado a 300 caracteres: si mide 300 o mas,
+# su ultima palabra puede ser medio dato, asi que se quita antes de filtrar. Despues, su primera linea, filtrada y cortada a 160.
+function Get-DetalleCopilot([string]$Texto, [hashtable]$Exactos = @{}) {
+  $t = $Texto.Replace([string][char]0, '')
+  if ($t.Length -ge 300) { $t = $t -replace '\S*$', '' }
+  $lineas = @(Get-PrimerasLineas -Texto $t -N 1 -Exactos $Exactos)
+  if ($lineas.Count -eq 0) { return '' }
+  return [string]$lineas[0]
 }
 
 # Un texto de fuera en una sola linea (los blancos juntos pasan a uno), ya filtrado y despues cortado a -Max caracteres (200).

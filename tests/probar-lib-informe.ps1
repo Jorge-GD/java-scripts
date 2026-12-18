@@ -317,7 +317,7 @@ $casos = [ordered]@{
 
   'INF-18 una IP de cuatro tramos numericos va a <x>, tambien con ceros delante; 127.0.0.1 se queda' = {
     Igual 'con ceros delante' 'proxy <x> rechazado' (Protect-Informe -Texto 'proxy 010.020.030.040 rechazado')
-    Igual 'cuatro tramos sin ceros' 'proxy <x> rechazado' (Protect-Informe -Texto 'proxy 10.20.30.40 rechazado')
+    Igual 'cuatro tramos sin ceros' 'proxy <x> rechazado' (Protect-Informe -Texto 'proxy 203.0.113.40 rechazado')
     Igual 'cuatro tramos que no son una IP valida' 'host <x> fuera' (Protect-Informe -Texto 'host 999.1.2.3 fuera')
     Igual 'la de la propia maquina' 'local 127.0.0.1 puerto 8080' (Protect-Informe -Texto 'local 127.0.0.1 puerto 8080')
     Igual 'una version de tres tramos sigue' 'git 2.47.1' (Protect-Informe -Texto 'git 2.47.1')
