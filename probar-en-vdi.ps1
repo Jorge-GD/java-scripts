@@ -426,7 +426,7 @@ function Write-LlamadaGuardas($R, [string]$Sha) {
 
 # El gasto de la llamada de las guardas contra el tope entero que se paso a Copilot (--max-ai-credits), termine como termine la llamada.
 function Test-TopeGuardas($R, [int]$Cap) {
-  if ($null -eq $R -or $R.Estado -eq 'TOPE' -or [double]$R.Creditos -le $Cap) { return }
+  if ($null -eq $R -or [double]$R.Creditos -le $Cap) { return }
   Add-Informe -Kit 'FALLO: el tope no se respeta: la llamada declaro {0} creditos y su tope era {1}.' -Datos @((Format-Num $R.Creditos), $Cap)
   Add-FalloPaso 'el tope no se respeta'
 }
