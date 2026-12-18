@@ -666,6 +666,58 @@ $casos = [ordered]@{
     Comprueba 'puertas dice como cuenta los asserts' ($uso -match 'cuenta[^\n]*`assert`[^\n]*`fail`[^\n]*`verify`') ''
   }
 
+  'RDM-20 el README no promete que el tope no se pueda pasar: dice que lo pasa a Copilot y que despues comprueba lo que Copilot dice que gasto' = {
+    $s = Sin-Acentos (Lee-Kit 'README.md')
+    Comprueba 'no dice un tope que no pasa' (-not [regex]::IsMatch($s, 'tope[^.\r\n]*que no pasa')) ([regex]::Match($s, '.{30}tope[^.\r\n]*que no pasa').Value)
+    Comprueba 'no dice y no gasta mas' (-not $s.Contains('y no gasta mas')) ([regex]::Match($s, '.{40}y no gasta mas').Value)
+    Comprueba 'no dice que el tope no se pasa nunca' (-not [regex]::IsMatch($s, 'nunca (?:pasa|se pasa|gasta mas)[^.\r\n]*tope|tope[^.\r\n]*nunca (?:se )?pasa')) ''
+    Comprueba 'dice que el kit pasa el tope a Copilot' ($s -match 'pasa (?:el|ese) tope a copilot') ''
+    Comprueba 'dice que despues comprueba lo que Copilot dice que gasto' ($s -match 'comprueba[^.\r\n]*lo que copilot dice que gasto') ''
+    Comprueba 'dice que si se paso, el informe lo dice y sale con 1' ($s -match 'si se paso[^.\r\n]*lo dice[^.\r\n]*sale con 1') ''
+  }
+
+  'RDM-21 ningun ejemplo de lanzamiento va antes de explicar Modelo, salvo que lleve -Modelo' = {
+    $lineas = @((Lee-Kit 'README.md') -split "`r?`n")
+    $iModelo = -1
+    for ($i = 0; $i -lt $lineas.Count; $i++) { if ($lineas[$i] -match '^\s*[-*]\s+`Modelo`') { $iModelo = $i; break } }
+    Comprueba 'el README explica Modelo en una lista' ($iModelo -ge 0) ''
+    $ejemplos = 0
+    for ($i = 0; $i -lt $lineas.Count; $i++) {
+      if ($lineas[$i] -match '(?:powershell|pwsh)(?:\.exe)?\s[^\r\n]*-File\s+\S*\.ps1' -and $lineas[$i] -notmatch '-Modelo\b') {
+        $ejemplos++
+        Comprueba ('el ejemplo de la linea ' + ($i + 1) + ' va despues de explicar Modelo') ($iModelo -ge 0 -and $i -gt $iModelo) $lineas[$i]
+      }
+    }
+    Comprueba 'el README lleva ejemplos de lanzamiento' ($ejemplos -ge 1) ''
+  }
+
+  'RDM-22 el README dice que probar-en-vdi hace commits solo en sus repos de prueba, y el codigo lo confirma' = {
+    $t = Lee-Kit 'README.md'
+    $que = Sin-Acentos ([regex]::Match($t, '(?ms)^## [^\r\n]*\r?\n(.*?)(?=^## |\z)').Groups[1].Value)
+    Comprueba 'Que es limita la regla a tu repo' ($que -match 'en tu repo[^.]*ninguno hace commit') $que
+    Comprueba 'Que es dice que probar-en-vdi hace commits en sus repos de prueba, dentro de su carpeta de trabajo' ($que -match 'probar-en-vdi\.ps1[^\r\n]*hace commits[^\r\n]*repos? de prueba[^\r\n]*carpeta de trabajo') $que
+    Comprueba 'el kit hace un commit en el repo de juguete' ((Lee-Kit 'lib/juguete.ps1').Contains("'commit', '-q'")) ''
+    Comprueba 'probar-en-vdi crea el juguete dentro de su carpeta de trabajo' ((Lee-Kit 'probar-en-vdi.ps1').Contains('New-RepoJuguete -Dir $v.Juguete -Raiz $v.Dir')) ''
+    Comprueba 'arreglar y antes-del-push no crean el juguete' (-not (Lee-Kit 'arreglar.ps1').Contains('New-RepoJuguete') -and -not (Lee-Kit 'antes-del-push.ps1').Contains('New-RepoJuguete')) ''
+  }
+
+  'RDM-23 el README dice lo mismo del informe de la VDI en todas partes: se quita casi todo, un nombre que parece una palabra normal puede pasar y se lee antes de compartirlo' = {
+    $t = Lee-Kit 'README.md'
+    $s = Sin-Acentos $t
+    $probado = Sin-Acentos (Get-SeccionReadme $t 'que esta probado')
+    Comprueba 'no dice que no tienes que quitar nada' (-not $s.Contains('no tienes que quitar nada')) ''
+    Comprueba 'no promete que el informe no lleve datos privados' (-not $s.Contains('datos privados')) ([regex]::Match($s, '.{40}datos privados').Value)
+    $uso = Sin-Acentos (Get-SeccionReadme $t 'uso pieza a pieza')
+    $linea = @(($uso -split "`n") | Where-Object { $_.Contains('antes de escribir el informe') } | Select-Object -First 1)
+    Igual 'una linea explica lo que quita el script' 1 $linea.Count
+    if ($linea.Count -eq 1) {
+      Comprueba 'la linea dice que quita casi todo' ($linea[0].Contains('casi todo')) $linea[0]
+      Comprueba 'la linea dice que un nombre que parece una palabra normal puede pasar' ($linea[0] -match 'parece una palabra normal[^.]*puede pasar') $linea[0]
+      Comprueba 'la linea pide leer el informe antes de compartirlo' ($linea[0] -match 'lee(?:lo| el informe)[^.]*antes de compartirlo') $linea[0]
+    }
+    Comprueba 'Probado aqui no promete mas que eso del informe' ($probado.Contains('palabra normal') -and -not $probado.Contains('privados')) $probado
+  }
+
   'RDM-01 el README tiene las 9 secciones, en orden, y la primera cabe en 3 lineas' = {
     Comprueba 'existe README.md' (Existe-Kit 'README.md')
     $t = Lee-Kit 'README.md'
