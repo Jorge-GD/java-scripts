@@ -13,18 +13,66 @@ function Get-PowerShellExe {
     if (Test-Path -LiteralPath $enHome -PathType Leaf) { return $enHome }
   }
   foreach ($c in @('pwsh', 'powershell')) {
-    $cmd = Get-Command -Name $c -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
-    if ($null -ne $cmd) { return $cmd.Source }
+    $ruta = Find-EnPath $c
+    if ($ruta -ne '') { return $ruta }
   }
   New-ErrorKit -Codigo 3 -Mensaje 'No encuentro PowerShell (pwsh ni powershell) para lanzar un script .ps1.'
 }
 
+# Las carpetas de $env:PATH, en orden, sin las vacias ni las que no existen.
+function Get-CarpetasPath {
+  $carpetas = @()
+  foreach ($c in @(([string]$env:PATH) -split [regex]::Escape([string][System.IO.Path]::PathSeparator))) {
+    $limpia = $c.Trim().Trim('"')
+    if ($limpia -ne '' -and [System.IO.Directory]::Exists($limpia)) { $carpetas += $limpia }
+  }
+  return @($carpetas)
+}
+
+# Se puede lanzar este fichero? Tiene que existir y, fuera de Windows, tener algun permiso de ejecucion (73 es 0111 en octal), si este
+# .NET sabe leerlo (GetUnixFileMode llega con .NET 7); si no, vale con que exista.
+function Test-FicheroEjecutable([string]$Ruta) {
+  if (-not [System.IO.File]::Exists($Ruta)) { return $false }
+  if (Test-EsWindows) { return $true }
+  if ($null -eq [System.IO.File].GetMethod('GetUnixFileMode', [type[]]@([string]))) { return $true }
+  return (([int][System.IO.File]::GetUnixFileMode($Ruta) -band 73) -ne 0)
+}
+
+# Las extensiones que Windows puede lanzar, en el orden de PATHEXT (las que no estan ahi van detras, en el orden de siempre).
+function Get-ExtensionesLanzables {
+  $lanzables = @('.exe', '.com', '.cmd', '.bat', '.ps1')
+  $orden = @()
+  foreach ($e in @(([string]$env:PATHEXT) -split ';')) {
+    $minus = $e.Trim().ToLowerInvariant()
+    if ($lanzables -contains $minus -and $orden -notcontains $minus) { $orden += $minus }
+  }
+  foreach ($e in $lanzables) { if ($orden -notcontains $e) { $orden += $e } }
+  return @($orden)
+}
+
+# La primera ruta del PATH donde se puede lanzar -Nombre, o ''. No usa Get-Command: al listar las carpetas del PATH, .NET ha llegado a
+# morir con AccessViolation. En Windows, un nombre sin extension lanzable prueba las de Get-ExtensionesLanzables.
+function Find-EnPath([string]$Nombre) {
+  $nombres = @($Nombre)
+  if (Test-EsWindows) {
+    $extensiones = @(Get-ExtensionesLanzables)
+    if ($extensiones -notcontains [System.IO.Path]::GetExtension($Nombre).ToLowerInvariant()) { $nombres = @($extensiones | ForEach-Object { $Nombre + $_ }) }
+  }
+  foreach ($carpeta in @(Get-CarpetasPath)) {
+    foreach ($n in $nombres) {
+      $ruta = Join-Path $carpeta $n
+      if (Test-FicheroEjecutable $ruta) { return $ruta }
+    }
+  }
+  return ''
+}
+
 # Donde esta un programa: { Ruta; Mensaje }. Ruta vale '' si no se puede lanzar, y Mensaje dice por que, con el nombre.
-# Un nombre sin ruta se busca con Get-Command -All. En Windows solo vale un fichero con extension lanzable:
+# Un nombre sin ruta se busca en el PATH con Find-EnPath. En Windows solo vale un fichero con extension lanzable:
 # el 'copilot' sin extension que deja npm no.
 function Get-Lanzable([string]$Exe) {
   if ([string]::IsNullOrWhiteSpace($Exe)) { return [pscustomobject]@{ Ruta = ''; Mensaje = 'No se indico el programa que hay que lanzar.' } }
-  $lanzables = @('.exe', '.com', '.cmd', '.bat', '.ps1')
+  $lanzables = @(Get-ExtensionesLanzables)
   $esRuta = ($Exe.Contains('/') -or $Exe.Contains('\') -or [System.IO.Path]::IsPathRooted($Exe))
   if ($esRuta) {
     $abs = Get-RutaAbsoluta $Exe
@@ -34,15 +82,17 @@ function Get-Lanzable([string]$Exe) {
     }
     return [pscustomobject]@{ Ruta = $abs; Mensaje = '' }
   }
-  $hallados = @(Get-Command -Name $Exe -All -CommandType Application, ExternalScript -ErrorAction SilentlyContinue)
-  foreach ($h in $hallados) {
-    $ruta = [string]$h.Source
-    if ($ruta -eq '' -or -not (Test-Path -LiteralPath $ruta -PathType Leaf)) { continue }
-    if ((Test-EsWindows) -and ($lanzables -notcontains [System.IO.Path]::GetExtension($ruta).ToLowerInvariant())) { continue }
-    return [pscustomobject]@{ Ruta = $ruta; Mensaje = '' }
-  }
+  $ruta = Find-EnPath $Exe
+  if ($ruta -ne '') { return [pscustomobject]@{ Ruta = $ruta; Mensaje = '' } }
   $mensaje = 'No encuentro el programa ' + $Exe + ' en el PATH.'
-  if ((Test-EsWindows) -and $hallados.Count -gt 0) { $mensaje = 'El programa ' + $Exe + ' esta en el PATH pero sin una extension que Windows pueda lanzar (.exe, .cmd, .bat o .ps1).' }
+  if (Test-EsWindows) {
+    foreach ($carpeta in @(Get-CarpetasPath)) {
+      if ([System.IO.File]::Exists((Join-Path $carpeta $Exe))) {
+        $mensaje = 'El programa ' + $Exe + ' esta en el PATH pero sin una extension que Windows pueda lanzar (.exe, .cmd, .bat o .ps1).'
+        break
+      }
+    }
+  }
   return [pscustomobject]@{ Ruta = ''; Mensaje = $mensaje }
 }
 
