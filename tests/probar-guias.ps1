@@ -96,6 +96,28 @@ function Get-HuecosSinExplicar([string]$Texto) {
   return @($malos)
 }
 
+# El cuerpo de la seccion '## <titulo>' del README: el titulo se busca sin acentos y empezando por esas palabras.
+function Get-SeccionReadme([string]$Texto, [string]$Titulo) {
+  $dentro = $false
+  $cuerpo = @()
+  foreach ($linea in @($Texto -split "`r?`n")) {
+    if ($linea -match '^## ') { $dentro = (Sin-Acentos $linea.Substring(3)).Trim().StartsWith($Titulo); continue }
+    if ($dentro) { $cuerpo += $linea }
+  }
+  return ($cuerpo -join "`n")
+}
+
+# Las primeras celdas (sin comillas invertidas ni espacios) de las filas de tabla de un texto.
+function Get-PrimerasCeldas([string]$Texto) {
+  $celdas = @()
+  foreach ($linea in @($Texto -split "`r?`n")) {
+    if ($linea -notmatch '^\|.*\|\s*$') { continue }
+    $partes = @($linea.Trim().Trim('|') -split '\|')
+    $celdas += $partes[0].Replace('`', '').Trim()
+  }
+  return @($celdas)
+}
+
 $casos = [ordered]@{
   'GUI-02 revisar.md tiene R1 a R8 con la forma exacta, los dos marcadores y un JSON de ejemplo que se lee' = {
     Comprueba 'existe guias/revisar.md' (Existe-Kit 'guias/revisar.md')
@@ -369,6 +391,102 @@ $casos = [ordered]@{
         Comprueba ('el metodo ' + $inventado + ' no existe: una tarea lo crea con su test antes') $crea ''
       }
     }
+  }
+
+  'RDM-06 el README define cada palabra la primera vez que sale' = {
+    $lineas = @((Lee-Kit 'README.md') -split "`r?`n" | ForEach-Object { Sin-Acentos $_ })
+    $terminos = @(
+      @{ Que = 'credito'; Busca = 'credito'; Debe = 'unidad' },
+      @{ Que = 'ejecucion'; Busca = 'ejecucion'; Debe = 'cada vez que lanzas' },
+      @{ Que = 'guia'; Busca = '\bguia\b'; Debe = 'texto' },
+      @{ Que = 'especificacion'; Busca = 'especificacion'; Debe = 'texto que dice' },
+      @{ Que = '.psd1'; Busca = '\.psd1'; Debe = 'fichero de texto' },
+      @{ Que = 'JSKIT_CONFIG'; Busca = 'jskit_config'; Debe = 'java-scripts kit' },
+      @{ Que = 'VDI'; Busca = '\bvdi\b'; Debe = 'escritorio virtual' },
+      @{ Que = 'carpeta de trabajo'; Busca = 'carpeta de trabajo'; Debe = '.trabajo' }
+    )
+    foreach ($t in $terminos) {
+      $primera = @($lineas | Where-Object { $_ -match $t.Busca } | Select-Object -First 1)
+      Comprueba ('sale ' + $t.Que) ($primera.Count -eq 1) ''
+      if ($primera.Count -eq 1) { Comprueba ('la primera vez que sale ' + $t.Que + ' lo define (lleva "' + $t.Debe + '")') ($primera[0].Contains($t.Debe)) $primera[0] }
+    }
+  }
+
+  'RDM-07 Instalar dice que hace falta, donde van el modelo y el tope y que pasa si faltan; TopePorLlamada va en Ajustes locales' = {
+    $t = Lee-Kit 'README.md'
+    $inst = Sin-Acentos (Get-SeccionReadme $t 'instalar')
+    $ajus = Sin-Acentos (Get-SeccionReadme $t 'ajustes locales')
+    foreach ($w in @('powershell', 'git', 'java', 'maven', 'copilot')) { Comprueba ('Instalar nombra ' + $w) ($inst -match ('\b' + $w + '\b')) '' }
+    Comprueba 'Instalar dice que gh es opcional' ($inst -match '\bgh\b[^\r\n]*opcional|opcional[^\r\n]*\bgh\b') ''
+    Comprueba 'Instalar dice como se ve el nombre del modelo' ($inst.Contains('/model')) ''
+    Comprueba 'Instalar dice que las claves obligatorias son dos' ($inst.Contains('dos claves')) ''
+    Comprueba 'Instalar nombra Modelo y TopeCreditos' ($inst.Contains('modelo =') -and $inst.Contains('topecreditos =')) ''
+    Comprueba 'Instalar dice que se pueden dar al lanzar el script' ($inst.Contains('-topecreditos')) ''
+    Comprueba 'Instalar dice que si faltan sale el codigo 2 sin gastar' ($inst -match 'falta[^\r\n]*codigo 2[^\r\n]*no gasta') ''
+    Comprueba 'Instalar no explica la llamada colgada' (-not $inst.Contains('cuelg')) ''
+    Comprueba 'Ajustes locales explica TopePorLlamada' ($ajus.Contains('topeporllamada')) ''
+    Comprueba 'Ajustes locales dice la llamada colgada' ($ajus.Contains('cuelg')) ''
+    Comprueba 'Ajustes locales recomienda 3' ($ajus -match 'recomendad[^\r\n]*\b3\b') ''
+    Comprueba 'Ajustes locales explica los niveles de esfuerzo' ($ajus.Contains('low') -and $ajus.Contains('xhigh')) ''
+    Comprueba 'Ajustes locales dice que normas van en el fichero del repo' ($ajus.Contains('titulopatron') -and $ajus.Contains('coberturaminimalineas')) ''
+    Comprueba 'Ajustes locales dice quien gana' ($ajus -match '\bgana\b') ''
+    Comprueba 'no dice que no haga falta instalar nada mas' (-not (Sin-Acentos $t).Contains('nada mas que')) ''
+    $mentira = [regex]::Match((Sin-Acentos $t), 'de mentira para ([^.]*)\.').Groups[1].Value
+    Comprueba 'dice con que programas de mentira se prueba' ($mentira -ne '') ''
+    Comprueba 'no hay git de mentira' ($mentira -notmatch '\bgit\b') $mentira
+  }
+
+  'RDM-08 el README lleva la tabla de las 9 comprobaciones de antes-del-push y la de los resultados de arreglar' = {
+    $uso = Get-SeccionReadme (Lee-Kit 'README.md') 'uso pieza a pieza'
+    $celdas = @(Get-PrimerasCeldas $uso)
+    $comprobaciones = @($celdas | Where-Object { @('veredicto', 'rama', 'tests', 'cobertura', 'puertas', 'saltos', 'marcadores', 'parent', 'titulo') -contains $_ })
+    Igual 'las 9 comprobaciones, en orden' 'veredicto rama tests cobertura puertas saltos marcadores parent titulo' ($comprobaciones -join ' ')
+    $resultados = @($celdas | Where-Object { @('PASA', 'NO_PASA', 'YA_PASA', 'ENTORNO', 'PARADA_SEGURIDAD') -contains $_ })
+    Igual 'los 5 resultados de arreglar' 'PASA NO_PASA YA_PASA ENTORNO PARADA_SEGURIDAD' ($resultados -join ' ')
+    foreach ($fila in @(($uso -split "`r?`n") | Where-Object { $_ -match '^\|.*\|\s*$' })) {
+      $partes = @($fila.Trim().Trim('|') -split '\|')
+      $c = $partes[0].Replace('`', '').Trim()
+      if (@('veredicto', 'rama', 'tests', 'cobertura', 'puertas', 'saltos', 'marcadores', 'parent', 'titulo', 'PASA', 'NO_PASA', 'YA_PASA', 'ENTORNO', 'PARADA_SEGURIDAD') -contains $c) {
+        Comprueba ('la fila ' + $c + ' dice lo que mira o lo que significa') ($partes.Count -ge 2 -and $partes[1].Trim().Length -ge 25) $fila
+      }
+    }
+    Comprueba 'dice que SIN MEDIR nombra la clave que falta' ((Sin-Acentos $uso) -match 'sin medir[^\r\n]*(?:falta|nombra)') ''
+  }
+
+  'RDM-09 los codigos 4 y 9 dicen que no se permite y donde queda error.log; las cifras dicen con que se comparan y sobre cuantas ejecuciones' = {
+    $t = Lee-Kit 'README.md'
+    $codigos = Get-SeccionReadme $t 'codigos de salida'
+    $f4 = @(($codigos -split "`r?`n") | Where-Object { $_ -match '^\|\s*4\s*\|' })
+    $f9 = @(($codigos -split "`r?`n") | Where-Object { $_ -match '^\|\s*9\s*\|' })
+    Igual 'una fila del 4' 1 $f4.Count
+    Igual 'una fila del 9' 1 $f9.Count
+    if ($f4.Count -eq 1) {
+      $s4 = Sin-Acentos $f4[0]
+      Comprueba 'el 4 dice mover ramas o refs' ($s4 -match 'rama' -and $s4 -match 'ref') $f4[0]
+      Comprueba 'el 4 dice tocar los tests protegidos' ($s4 -match 'tests protegidos') $f4[0]
+      Comprueba 'el 4 dice manipular la foto y que es' ($s4 -match 'foto' -and $s4 -match 'copia') $f4[0]
+    }
+    if ($f9.Count -eq 1) {
+      $s9 = Sin-Acentos $f9[0]
+      Comprueba 'el 9 dice donde queda error.log' ($s9.Contains('error.log') -and $s9.Contains('carpeta de trabajo')) $f9[0]
+    }
+    $gana = Sin-Acentos (Get-SeccionReadme $t 'que ganas')
+    foreach ($linea in @($gana -split "`r?`n" | Where-Object { $_ -match '\d+ de \d+|\d+,\d+ ?%' })) {
+      Comprueba 'una cifra dice sobre cuantas ejecuciones' ($linea.Contains('ejecuciones')) $linea
+      Comprueba 'una cifra dice con que se compara' ($linea -match 'frente a') $linea
+    }
+    Comprueba 'dice el 19,8 % de tokens y el 14,7 % de coste' ($gana.Contains('19,8') -and $gana.Contains('14,7')) ''
+    Comprueba 'no nombra el modelo pequeno' ((Sin-Acentos $t) -notmatch '\b(?:haiku|sonnet|opus|fable)\b') ''
+  }
+
+  'RDM-10 el README no usa orden, contrato ni build, y no deja siglas sin explicar' = {
+    $t = Sin-Acentos (Lee-Kit 'README.md')
+    $sinEnlaces = $t.Replace('docs/contrato.md', '')
+    Comprueba 'no dice orden ni ordenes' (-not [regex]::IsMatch($sinEnlaces, '\bordenes?\b')) ([regex]::Match($sinEnlaces, '.{25}\bordenes?\b.{25}').Value)
+    Comprueba 'no dice contrato (salvo en el enlace)' (-not [regex]::IsMatch($sinEnlaces, '\bcontrato\b')) ([regex]::Match($sinEnlaces, '.{25}\bcontrato\b.{25}').Value)
+    Comprueba 'no dice build' (-not [regex]::IsMatch($sinEnlaces, '\bbuild\b')) ([regex]::Match($sinEnlaces, '.{25}\bbuild\b.{25}').Value)
+    Comprueba 'no cita papers' (-not [regex]::IsMatch($sinEnlaces, 'et al|arxiv|\(\d{4}\)')) ''
+    Comprueba 'dice que son minimalist y ponytail' ($t.Contains('minimalist') -and $t.Contains('ponytail') -and $t.Contains('codigo abierto')) ''
   }
 
   'RDM-01 el README tiene las 9 secciones, en orden, y la primera cabe en 3 lineas' = {
