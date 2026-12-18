@@ -95,7 +95,7 @@ powershell -ExecutionPolicy Bypass -File .\antes-del-push.ps1 -Repo ..\mi-proyec
 | `tests` | Los informes de Surefire de Maven: que ningún caso esté en rojo y que no estén todos saltados. |
 | `cobertura` | El informe de JaCoCo: líneas y ramas cubiertas por encima de los mínimos que pongas. |
 | `puertas` | Que tu rama no quite tests ni asserts ni añada `@Disabled` respecto a la rama base. |
-| `saltos` | Que tu rama no añada `skipTests` ni parecidos al `pom.xml`, ni que `MAVEN_OPTS` los lleve. |
+| `saltos` | Que tu rama no añada `skipTests` ni parecidos al `pom.xml` ni a otros ficheros de compilación. Si `MAVEN_OPTS` los lleva, lo dice. |
 | `marcadores` | Que no aparezca en tus carpetas el texto prohibido que definas (por ejemplo `TODO`). |
 | `parent` | Que el parent del `pom.xml` tenga como mínimo la versión que pidas. |
 | `titulo` | Que el título de la PR cumpla el patrón de tu equipo (por ejemplo, un prefijo de ticket). |
