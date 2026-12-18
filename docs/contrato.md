@@ -61,6 +61,8 @@ Palabras que usa el contrato:
 | Documentación de VS Code: «Language models» y «Copilot settings» | Selector de modelo, «Thinking Effort», ajustes de aprobación automática | `guias/modelos-copilot.html` | Adoptar | Nombres exactos de los ajustes y avisos de seguridad oficiales. Se enlazan. |
 | Faro de Alejandría (proyecto propio, fuera del repo): página Modelos | Citas literales comprobadas contra copias de las guías oficiales, precios del 13-12-2026 y lectura de Terminal-Bench | `guias/modelos-copilot.html` | Adaptar | Ahorra la búsqueda: el 18-12 se volvieron a comprobar y los precios coinciden. Lo que Faro saca de Artificial Analysis no se usa: sus términos prohíben publicarlo. |
 | Terminal-Bench 4.1 (tbench.ai) | Tasa de resolución con intervalo, coste por tarea | `guias/modelos-copilot.html` | Adoptar, solo para enseñar a leer un benchmark | Los datos no tienen licencia explícita: se cita la fuente y la versión. Casi todo se mide con esfuerzo máximo y con otros agentes, no con Copilot; la guía lo dice y no saca de ahí el esfuerzo recomendado. |
+| Claude Code: `claude doctor`, `/doctor`, `/skill-doctor`, `/insights` (code.claude.com) | Revisar instalación, configuración, extensiones sin usar frente a su coste de contexto y permisos; informar primero y cambiar solo con permiso | `doctor.ps1` | Adaptar la idea | Las categorías sirven tal cual. `/doctor` usa un modelo y cómo lee los datos no consta: aquí se cuenta con un script, gratis. |
+| Copilot CLI: `/chronicle tips`, `cost-tips`, `improve`, `/diagnose`, `/context` | Recomendaciones de uso y coste, fricción, logs de una sesión, contexto actual | `doctor.ps1` | Complementar, no copiar | Mandan las sesiones a un modelo; no consta su coste ni si están en Enterprise. El doctor cuenta sin gastar y los nombra como siguiente paso. |
 | Copilot CLI: `--max-ai-credits`, `--deny-tool`, `--available-tools`, `--usage-output-file` | Tope y permisos | `lib/copilot.ps1` | Adoptar | El tope y los permisos los aplica Copilot. El kit pone los valores y comprueba después lo que Copilot dice que gastó. No puede impedir que gaste de más: lo avisa, y en `probar-en-vdi.ps1` es un fallo (5.11). |
 
 ---
@@ -125,6 +127,7 @@ Hay dos ficheros `.psd1`, que se leen con `Import-PowerShellDataFile`, disponibl
 |---|---|---|
 | `Modelo` | `''` | Obligatoria para lo que llama a Copilot. Cumple `^[A-Za-z0-9][A-Za-z0-9._:-]{0,79}$`. `auto` no vale, en ninguna forma de mayúsculas. |
 | `ModeloFuerte` | `''` | Solo para `bucle.ps1`. Vacío: no escala y bloquea. |
+| `ModelosBaratos` | `@()` | Solo para `doctor.ps1` (8.6): los ids que el usuario cuenta como baratos. Lista de cadenas con la forma de `Modelo`; no distingue mayúsculas. Vacía: las comprobaciones de modelo salen OMITIDA. |
 | `TopeCreditos` | `0` | Obligatorio para lo que llama a Copilot. Entre 1 y 10000. |
 | `TopePorLlamada` | `0` | Vale 0 o un número entre 1 y `TopeCreditos`; otro valor da 2. Con 0, el tope de cada llamada es lo que queda del total. `config.ejemplo.psd1` trae 3, el valor recomendado: un Copilot colgado sin dato de gasto cuenta el tope entero de su llamada (5.2), y así cuesta 3 como mucho. Con 3, un `TopeCreditos` menor que 3 da 2 hasta que se baje `TopePorLlamada`; el README lo dice. |
 | `Esfuerzo` | `''` | `low`, `medium`, `high` o `xhigh`. Vacío: no se pasa. |
@@ -172,7 +175,7 @@ Hay dos ficheros `.psd1`, que se leen con `Import-PowerShellDataFile`, disponibl
 | 6 | La respuesta del agente no vale ni después del reintento (entrega 2). |
 | 9 | Defecto del kit: un error inesperado o una orden de git o gh fuera de la lista blanca. El mensaje dice dónde está el log. |
 
-**Forma de cada script de cara al usuario** (`arreglar`, `antes-del-push`, `probar-en-vdi`, `medir`, `revisar`, `sonar`, `checks-pr` y `bucle`):
+**Forma de cada script de cara al usuario** (`arreglar`, `antes-del-push`, `probar-en-vdi`, `medir`, `revisar`, `sonar`, `checks-pr`, `bucle` y `doctor`):
 
 1. Empieza con la ayuda en comentario: `.SYNOPSIS`, `.DESCRIPTION`, un `.PARAMETER` por parámetro, al menos un `.EXAMPLE` y `.NOTES` con la sección «Codigos de salida». `Get-Help <script> -Full` la enseña entera.
 2. Después vienen `[CmdletBinding()]`, `param(...)`, `$ErrorActionPreference = 'Stop'` y `. (Join-Path $PSScriptRoot 'lib/comun.ps1')`.
@@ -1702,6 +1705,108 @@ bucle.ps1 -Plan <plan.json> [-Repo <ruta>] [-Modelo <id>] [-ModeloFuerte <id>] [
 
 ---
 
+### 8.6 lib/sesiones.ps1, doctor.ps1
+
+**Qué hace.** Enseña los problemas de cómo se usa Copilot en esta máquina y qué hacer con cada uno, como el `/doctor` de Claude Code pero sin modelo. Lee la configuración de Copilot y sus registros de sesión, cuenta y compara con umbrales fijos. No llama a Copilot, no gasta créditos, no usa la red y no cambia nada: el arreglo lo escribe para que lo aplique el usuario.
+
+**Por qué sin modelo.** Lo que se puede contar no necesita un modelo. `/chronicle tips`, `cost-tips` e `improve` sí mandan las sesiones a un modelo (documentación de GitHub); no consta cuánto gastan ni si están en Enterprise. El doctor hace gratis lo que se cuenta y, al final, nombra esos comandos como siguiente paso.
+
+**Interfaz.**
+```
+doctor.ps1 [-Dias 7] [-Repo <ruta>] [-CopilotHome <ruta>] [-Salida <fichero>]
+```
+- Sigue la forma de 5.0 (ayuda, parámetro que recoge lo que sobra, `try` de nivel superior, mensajes ASCII sin tildes). No escribe línea `CREDITOS`: nunca llama a Copilot.
+- `-Dias`: entero entre 1 y 90. El plazo es desde ahora menos `Dias`×24 h, en UTC.
+- `-Repo`: añade las instrucciones de ese repo al recuento de contexto (DR-05).
+- `-CopilotHome`: por defecto `$env:COPILOT_HOME` y, si no está, `~/.copilot`.
+- `-Salida`: por defecto `<DirTrabajo>/doctor/<aaaaMMdd-HHmmss>/doctor.txt` (5.0). Siempre escribe también por pantalla. Un `-Salida` dentro de `-CopilotHome` o de `-Repo` da 2.
+- Códigos: 0 sin avisos; 1 con algún aviso; 2 uso mal; 3 no existe `-CopilotHome` o no tiene `session-state`; 5 no hay sesiones en el plazo; 9 defecto del kit.
+- Ajuste local nuevo `ModelosBaratos` (sección 4).
+
+**Fuentes que lee.** Solo lectura y solo dentro de `-CopilotHome` y de `-Repo`.
+- `settings.json`: `model`, `effortLevel`, `disabledSkills`, `disabledMcpServers`.
+- `mcp-config.json`: solo los nombres de los servidores. Nunca lee ni guarda `env`, `args`, `headers` ni `url`.
+- `skills/<carpeta>/`: los nombres de las carpetas.
+- Instrucciones que carga la CLI siempre (lista de `copilot help config`, 1.0.112): en `-CopilotHome`, `copilot-instructions.md` e `instructions/*.instructions.md`; en `-Repo`, `.github/copilot-instructions.md`, `.github/instructions/**/*.instructions.md`, `AGENTS.md`, `CLAUDE.md`, `GEMINI.md` y `.claude/rules/**/*.md`. Solo su tamaño.
+- `session-state/<carpeta>/events.jsonl`. Cada línea es un evento con `type` y `data`. Se usan estos tipos y campos, comprobados con Copilot CLI 1.0.112 sobre 171 sesiones reales el 18-12-2026:
+
+| Evento | Campos |
+|---|---|
+| `session.start` | `startTime` (cadena ISO), `reasoningEffort` (en 63 de 171) |
+| `session.model_change` | `reasoningEffort` (en 84 de 129) |
+| `session.shutdown` | `modelMetrics.<modelo>.usage.outputTokens`, `systemTokens`, `toolDefinitionsTokens` (en los 169), `totalNanoAiu` (en 39 de 169) |
+| `session.compaction_start` | (se cuenta) |
+| `session.error` | `errorType` |
+| `tool.execution_start` | `toolCallId`, `toolName`, `mcpServerName` |
+| `tool.execution_complete` | `toolCallId`, `success`, `error.code` (`failure`, `denied`, `rejected`) |
+| `permission.requested` | `requestId`, `permissionRequest.kind`, `permissionRequest.commands[].identifier`. Nunca `fullCommandText`, `path`, `url`, `diff` ni `args` |
+| `permission.completed` | `requestId`, `result.kind` (`approved`, `approved-for-location`, `denied-…`) |
+| `skill.invoked` | `path` |
+| `hook.end` | `success` |
+| `subagent.failed` | (se cuenta) |
+
+**Cómo lee mucho sin cargarlo.** `lib/sesiones.ps1`:
+- `Read-EventosSesion -Fichero` abre con `FileStream` y `FileShare` `ReadWrite` y `Delete`, porque Copilot puede tener el fichero abierto (la sesión desde la que se lanza el doctor). Lo lee línea a línea con un `StreamReader`.
+- Una regex sin anclar busca `"type":"<tipo>"` de la tabla; solo esas líneas pasan por `ConvertFrom-Json`, y después se comprueba el `type` de primer nivel. Si el primer evento leído es un `session.start` fuera del plazo, deja el fichero sin seguir.
+- Medido aquí con pwsh 7 y la lista de la tabla: 868 MB, 268.983 líneas, 156.213 parseadas, en unos 4 s. En 5.1 no está medido (sección 9).
+- Una línea que no es JSON se cuenta en `LineasMalas` y no para. Un fichero que no se puede abrir se cuenta en `SesionesSinLeer` y no para.
+- `Get-ResumenSesiones -Dir -Dias` devuelve solo contadores por sesión: nunca guarda prompts, respuestas, argumentos, resultados ni el nombre de la carpeta de la sesión.
+- `Get-Diagnostico -Resumen -Config` aplica las reglas y devuelve filas `{ Id; Estado (AVISO|BIEN|OMITIDA); Dato; QueHacer }`.
+
+**Cómo se cuenta.**
+- Una sesión es una carpeta de `session-state` con `events.jsonl` y un `session.start` dentro del plazo. `startTime` se compara como `DateTimeOffset` en UTC, venga como cadena (5.1) o como fecha (pwsh 7).
+- Si un fichero tiene varios `session.shutdown` (sesión reanudada), vale el último.
+- Esfuerzo de la sesión: el último `reasoningEffort` visto en `session.start` o en `session.model_change`. Sin ninguno, la sesión no tiene dato de esfuerzo; no se toma de `settings.json`.
+- Una regla con campo por sesión sale OMITIDA solo si ninguna sesión del plazo tiene el campo. Si no, se calcula con las que lo tienen y `Dato` dice «n de m sesiones».
+- Un fallo de herramienta es un `tool.execution_complete` con `success` falso y `error.code` = `failure`. Se une con su `tool.execution_start` por `toolCallId`; un `complete` sin `start` no cuenta. `denied` y `rejected` son negativas de permiso, no fallos.
+- Las comparaciones de nombres de modelo no distinguen mayúsculas.
+- «Más de» es estricto: en el umbral exacto no avisa.
+
+**Comprobaciones.** Los umbrales son iniciales: salen de las 171 sesiones de aquí y se recalibran con las de la VDI. Viven en una tabla al principio de `lib/sesiones.ps1`.
+
+| Id | Qué mira | Aviso si | Qué hacer (texto fijo) |
+|---|---|---|---|
+| DR-01 | `effortLevel` de `settings.json` | es `high`, `xhigh` o `max`. Sin la clave: BIEN | Bajarlo a `medium` con `/config`; subirlo solo para una tarea que falla dos veces |
+| DR-02 | `model` de `settings.json` | vale `auto` o no está en `ModelosBaratos`. Sin la clave o sin `ModelosBaratos`: OMITIDA | Poner uno barato con `/config model`; el caro, solo para planificar (`/model plan`) |
+| DR-03 | Esfuerzo de las sesiones con dato | más del 50 % en `high`, `xhigh` o `max` | Igual que DR-01 |
+| DR-04 | Suma de `outputTokens` de todos los modelos en los `shutdown` del plazo | más del 50 % en modelos fuera de `ModelosBaratos`. Sin `ModelosBaratos`: OMITIDA | Empezar barato; el caro para planificar (guía, sección elegir) |
+| DR-05 | Mediana de `systemTokens + toolDefinitionsTokens` en las sesiones con `shutdown` (con n par, media de las dos centrales) | más de 20.000 tokens | Quitar servidores MCP y skills que no se usan (DR-07, DR-08) y recortar instrucciones; da el tamaño de cada fichero de instrucciones, con su ruta relativa a `-CopilotHome` o a `-Repo` |
+| DR-06 | Sesiones con algún `session.compaction_start`, sobre todas las del plazo | más del 20 % | Una sesión por tarea; `/clear` al cambiar de tarea |
+| DR-07 | Servidores de `mcp-config.json` que no están en `disabledMcpServers` | alguno sin ningún `tool.execution_start` con su `mcpServerName` en el plazo | Añadirlo a `disabledMcpServers` o quitarlo con `/mcp`; da su nombre |
+| DR-08 | Carpetas de `skills/` que no están en `disabledSkills` | alguna sin ningún `skill.invoked` cuyo `path` esté bajo `<CopilotHome>/skills/<carpeta>/` | `copilot skill disable <nombre>`; da su nombre |
+| DR-09 | Fallos por `toolName` | una herramienta con 20 fallos o más y más del 10 % de sus llamadas | Mirar la sesión con `/diagnose`; si es `view`, son rutas que no existen |
+| DR-10 | Primera palabra de cada `commands[].identifier` de los permisos `shell` cuyo `permission.completed` (por `requestId`) empieza por `approved` | la misma palabra 5 veces o más | Aprobarla para siempre cuando Copilot pregunte, o arrancar con `--allow-tool='shell(<palabra>:*)'`. Solo se propone una palabra que pasa `Test-PalabraSegura` (5.11) y no está en la lista de nunca |
+| DR-11 | `session.error` | algún `quota`, `rate_limit`, `authorization` o `authentication` | Mirar `/usage`; si es cuota, bajar de modelo o de esfuerzo |
+| DR-12 | `hook.end` con `success` falso y `subagent.failed` | alguno | Revisar los hooks y agentes con `/env` |
+| DR-13 | Créditos: suma de `totalNanoAiu` / 1e9 de los valores que pasan `Test-NanoCreible` (5.2), media por sesión y «n sin dato» | nunca avisa (informativa) | — |
+
+- **Lista de nunca de DR-10** (no distingue mayúsculas): `git`, `gh`, `bash`, `sh`, `zsh`, `pwsh`, `powershell`, `cmd`, `env`, `sudo`, `xargs`, `python`, `python3`, `node`, `npx`, `rm`, `del`, `curl`, `wget`. Permitirlas saltaría la negación de `git` y `gh` del kit o daría una shell entera.
+- Al final, siempre: «Para recomendaciones con modelo (gastan creditos): /chronicle cost-tips y /chronicle improve».
+
+**Salida.** Una tabla `Id | Estado | Dato | Que hacer` y la línea `DOCTOR: <n> avisos, <n> bien, <n> omitidas en <n> sesiones de <d> dias` (más ` (<k> sin leer)` si hay ficheros que no se pudieron abrir).
+- Se queda en la máquina: puede nombrar los servidores MCP, las skills y los ficheros de instrucciones del usuario, porque los necesita para actuar.
+- Nunca escribe prompts, respuestas, argumentos, resultados, rutas absolutas, ids de sesión ni la orden completa de un permiso.
+- No escribe en `-CopilotHome` ni en `-Repo` (sección 3).
+
+**Terminado cuando.** Las pruebas van en `tests/probar-doctor.ps1`, con una carpeta `-CopilotHome` falsa que crea la prueba. Sin Copilot, sin red y en la jaula.
+
+| ID | Tipo | Caso |
+|---|---|---|
+| DOC-01 | P | Una carpeta con 3 sesiones sintéticas sin problemas: salida 0 y todas BIEN u OMITIDA. |
+| DOC-02 | P | Cada regla en el umbral exacto no avisa y un paso por encima sí: DR-03 y DR-04 al 50 %; DR-05 con 20.000; DR-06 al 20 %; DR-10 con 4 y 5; DR-09 con 19 fallos al 50 % (no), 20 al 10 % exacto (no) y 20 por encima del 10 % (sí). DR-01, DR-02, DR-07, DR-08, DR-11 y DR-12, con un caso que avisa y otro que no. |
+| DOC-03 | N | Sin `ModelosBaratos`, DR-02 y DR-04 salen OMITIDA. `model` = `auto` con `ModelosBaratos`: AVISO. Sin `model`: OMITIDA. |
+| DOC-04 | N | Líneas que no son JSON, eventos sin campos y un fichero bloqueado: no para; cuenta `LineasMalas` y `SesionesSinLeer`. Una regla sale OMITIDA solo si ninguna sesión tiene su campo; si unas lo tienen, `Dato` dice «n de m». |
+| DOC-05 | P | Con `-Dias 7`, una sesión de hace 7×24 h − 1 min cuenta y una de 7×24 h + 1 min no. Con `startTime` como cadena y como fecha. |
+| DOC-06 | N | Se plantan marcas (`SECRETO-PRUEBA`, una ruta absoluta, un correo) en prompts, respuestas, argumentos, resultados, `fullCommandText`, `env`, `args` y `headers` de `mcp-config.json`, la ruta de `-Repo`, el nombre de la carpeta de la sesión y el `path` de las skills. Ninguna sale en la salida. Un `identifier` que es una ruta absoluta de Windows dentro de la carpeta de un usuario (la prueba la arma por trozos, como PRI-03) no sale ni troceado. |
+| DOC-07 | N | DR-10 nunca propone una palabra de la lista de nunca, ni una que no pasa `Test-PalabraSegura`, ni una de permisos denegados. |
+| DOC-08 | I | Después de correr, `-CopilotHome` y `-Repo` tienen los mismos ficheros con el mismo hash. |
+| DOC-09 | N | Sin `-CopilotHome`: 3. Sin sesiones en el plazo: 5. `-Dias 0`, `-Dias 91`, un parámetro que no existe o `-Salida` dentro de `-CopilotHome`: 2. |
+| DOC-10 | P | 200 sesiones sintéticas de 2.000 eventos, con al menos el 40 % `tool.*` de 10 a 100 KB: menos de 60 s en pwsh 7 dentro de la jaula. |
+| DOC-11 | N | Estática: `doctor.ps1` y `lib/sesiones.ps1` no usan `Invoke-WebRequest`, `Invoke-RestMethod`, `WebClient`, `HttpClient` ni `Sockets`; el registro de los falsos de Copilot y gh queda vacío. |
+| DOC-12 | N | El código y las pruebas no llevan ids de modelo reales (sección 3); usan `modelo-prueba` y `modelo-fuerte-prueba`. |
+| DOC-13 | P | DR-13: 1,5e9 nano da 1,5 créditos; un valor que no pasa `Test-NanoCreible` cuenta como sin dato; nunca es AVISO. Dos `shutdown` en un fichero: cuenta el último. |
+| DOC-14 | P | Un `events.jsonl` abierto para escribir por otro proceso se lee (en Linux; en Windows, sección 9). |
+
 ## 9. Qué queda sin probar hasta la VDI
 
 Lo prueba `probar-en-vdi.ps1`, o el usuario a mano donde se dice.
@@ -1719,6 +1824,9 @@ Lo prueba `probar-en-vdi.ps1`, o el usuario a mano donde se dice.
 | `gh pr checks` y `run view --log-failed` con una PR real | gh falso | Entrega 2: con `-Pr`, solo lectura |
 | El Excel real de Sonar | Solo se conoce su forma por la sonda | Entrega 2: el usuario lo pasa por `sonar.ps1` y pega el resumen |
 | La política de ejecución y los ficheros descargados (MOTW) | Es de Windows | Sección 2 del informe |
+| La forma de `events.jsonl` en la versión de Copilot de la VDI y los umbrales del doctor | Aquí se comprobó con 1.0.112 y sesiones propias | `doctor.ps1 -Dias 30` en la VDI; las reglas sin campo salen OMITIDA y los umbrales se recalibran |
+| Leer un `events.jsonl` que Copilot tiene abierto, en Windows | El bloqueo de ficheros es de Windows | `doctor.ps1` lanzado desde una sesión de Copilot abierta: `SesionesSinLeer` debe ser 0 (DOC-14) |
+| El tiempo del doctor en 5.1 con `-Dias 30` | `ConvertFrom-Json` de 5.1 es más lento y aquí solo hay pwsh 7 | Se cronometra en la VDI; si pasa de 60 s, se parsean solo los campos con regex |
 | El tiempo de la huella en un repo grande | Aquí solo hay juguetes | El tiempo de los pasos en el informe |
 | Falsos positivos de `antisabotaje` en repos reales de Spring Batch | No hay código real aquí | `antes-del-push.ps1` sobre un repo del trabajo, a mano |
 | Que la guía y el test que decide repiten sus cifras con Copilot | Se midieron con otro agente | Entrega 2: `medir.ps1` con tareas del usuario |
