@@ -428,6 +428,38 @@ $casos = [ordered]@{
     if ($llamadas.Count -eq 1) { Igual 'con sus argumentos' 'x y' (@($llamadas[0].argumentos) -join ' ') }
   }
 
+  'PRO-10 lib/ busca los programas en el PATH sin Get-Command: carpetas vacias o que no existen se saltan y sin permiso de ejecucion no vale' = {
+    $usos = @()
+    foreach ($f in @(Get-ChildItem -LiteralPath (Join-Ruta $script:KitRaiz 'lib') -File -Filter '*.ps1')) {
+      $tokens = $null
+      $errores = $null
+      [void][System.Management.Automation.Language.Parser]::ParseFile($f.FullName, [ref]$tokens, [ref]$errores)
+      foreach ($t in @($tokens)) {
+        if ([string]$t.Kind -eq 'Comment') { continue }
+        if ($t.Text -match '(?i)^(?:Microsoft\.PowerShell\.Core\\)?(?:Get-Command|gcm)$') { $usos += ($f.Name + ':' + $t.Extent.StartLineNumber) }
+      }
+    }
+    Igual 'lib/ no llama a Get-Command (salvo en un comentario)' '' ($usos -join ', ')
+    if (Test-EsWindows) { return }
+    $esc = Nuevo-Escenario
+    $bin = Join-Ruta $esc.Raiz 'bin-fulanito'
+    [void](New-Item -ItemType Directory -Path (Join-Ruta $bin 'fulanito-carpeta') -Force)
+    Escribe $bin 'fulanito-xyz' "#!/bin/sh`necho hola`n"
+    Escribe $bin 'fulanito-noexec' "#!/bin/sh`necho hola`n"
+    [System.IO.File]::SetUnixFileMode((Join-Ruta $bin 'fulanito-xyz'), [System.IO.UnixFileMode]'UserRead, UserWrite, UserExecute')
+    $sep = [string][System.IO.Path]::PathSeparator
+    $path = (Join-Ruta $esc.Raiz 'no-existe') + $sep + $sep + $bin + $sep + [string]$env:PATH
+    Con-Entorno @{ PATH = $path } {
+      $l = Get-Lanzable 'fulanito-xyz'
+      Igual 'encuentra el ejecutable detras de una carpeta vacia y otra que no existe' (Join-Ruta $bin 'fulanito-xyz') $l.Ruta
+      $n = Get-Lanzable 'fulanito-noexec'
+      Igual 'sin permiso de ejecucion no vale' '' $n.Ruta
+      Comprueba 'y el mensaje es el de siempre' ($n.Mensaje -ceq 'No encuentro el programa fulanito-noexec en el PATH.') $n.Mensaje
+      Igual 'una carpeta con ese nombre no vale' '' (Get-Lanzable 'fulanito-carpeta').Ruta
+      Comprueba 'Get-PowerShellExe sigue dando un PowerShell' ((Get-PowerShellExe) -ne '') ''
+    }
+  }
+
   'GIT-01 las lecturas de la lista blanca funcionan en un repo de juguete' = {
     $esc = Nuevo-Escenario
     $repo = Nuevo-Juguete $esc
