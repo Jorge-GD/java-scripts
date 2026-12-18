@@ -31,17 +31,16 @@ $casos = [ordered]@{
     foreach ($privado in @($usuario, $equipo, $dominio, 'herramientas', 'servidor-prueba', 'datos\cliente', 'trabajo/sub', 'git.example.invalid', 'repo.example.invalid', 'nexus.corp', 'equipo/repo', 'modelo-prueba', 'modelo-fuerte-prueba')) {
       Comprueba ('no queda ' + $privado) (-not (Hay $r $privado)) $r
     }
-    foreach ($marca in @('<kit>', '%USERPROFILE%', '<modelo>', '<ruta>', '<remoto>', '<url>', '<host>', '<redactado>')) {
+    foreach ($marca in @('<kit>', '%USERPROFILE%', '<modelo>', '<x>', '<redactado>')) {
       Comprueba ('sale la marca ' + $marca) ($r.Contains($marca)) $r
     }
-    Comprueba 'el nombre del fichero del kit se conserva' ($r.Contains('<kit>\lib\comun.ps1')) $r
-    Comprueba 'el pom.xml del perfil se conserva' ($r.Contains('pom.xml')) $r
+    Comprueba 'lo que cuelga del kit ya no se deja: va a <x>' (-not $r.Contains('comun.ps1')) $r
+    Comprueba 'las palabras normales se quedan' ($r.Contains('Sesion de') -and $r.Contains('no responde')) $r
   }
 
   'INF-02 deja las versiones, los nombres de fichero y 127.0.0.1' = {
-    $texto = (@('gh version 2.91.0 (2026-01-01)', 'Copilot 1.0.119', 'Apache Maven 3.9.9', 'pom.xml', 'TEST-a.B.xml',
-        'src/main/java/com/ejemplo/Calculadora.java', 'servidor local 127.0.0.1 puerto 8080',
-        'Tests run: 3, Failures: 1, Errors: 0, Skipped: 0', 'copilot --reasoning-effort=high --model=<modelo>') -join "`n")
+    $texto = (@('gh version 2.91.0', 'Copilot 1.0.119', 'Apache Maven 3.9.9', 'pom.xml', 'TEST-a.B.xml',
+        'servidor local 127.0.0.1 puerto 8080', 'Tests run: 3, Failures: 1, Errors: 0, Skipped: 0') -join "`n")
     $r = Protect-Informe -Texto $texto -Exactos @{} -Nombres @()
     Igual 'el texto no cambia' $texto $r
     foreach ($debe in @('2.91.0', '1.0.119', 'pom.xml', 'TEST-a.B.xml', '127.0.0.1')) { Comprueba ('sigue ' + $debe) ($r.Contains($debe)) $r }
@@ -76,17 +75,23 @@ $casos = [ordered]@{
     Igual 'un texto vacio da vacio' '' (Protect-Informe -Texto '')
   }
 
-  'INF-05 una ruta absoluta de Linux pasa a <ruta> y una relativa se queda' = {
+  'INF-05 una ruta absoluta de Linux pasa a <x> y se lleva el resto de la linea, que puede ser parte de la ruta' = {
     $r = Protect-Informe -Texto 'Maven en /usr/local/maven/bin/mvn y el fichero src/main/java/a/B.java'
-    Comprueba 'la ruta absoluta se va' (-not $r.Contains('/usr/local')) $r
-    Comprueba 'sale <ruta>' ($r.Contains('<ruta>')) $r
-    Comprueba 'la relativa se queda' ($r.Contains('src/main/java/a/B.java')) $r
+    Igual 'la ruta y lo que sigue' 'Maven en <x>' $r
+    $r2 = Protect-Informe -Texto 'Cae en D:\work\cliente acme, y sigue con otra cosa'
+    Igual 'la ruta con espacio acaba en la primera coma' 'Cae en <x> y sigue con otra cosa' $r2
+    $r3 = Protect-Informe -Texto 'Dijo "D:\work\cliente acme" y nada mas'
+    Igual 'entre comillas acaba en la comilla de cierre' 'Dijo <x> y nada mas' $r3
+    $r4 = Protect-Informe -Texto 'Corre cmd /c dir sin tocar nada'
+    Igual 'una opcion como /c no es una ruta' 'Corre cmd <x> dir sin tocar nada' $r4
   }
 
-  'INF-06 las marcas conocidas ganan a las formas: la ruta del kit sale como <kit> y no como <ruta>' = {
+  'INF-06 los valores conocidos se quitan primero: el kit sale como <kit> y no se mezcla con el filtro de palabras' = {
     $kit = 'D:\herramientas\kit-java'
-    $r = Protect-Informe -Texto ('Carpeta: ' + $kit + '\.trabajo\arreglar\20260101-101010 y ' + $kit.Replace('\', '/') + '/lib') -Exactos @{ $kit = '<kit>' }
-    Igual 'las dos formas de la ruta' 'Carpeta: <kit>\.trabajo\arreglar\20260101-101010 y <kit>/lib' $r
+    $r = Protect-Informe -Texto ('Carpeta: ' + $kit + ' y ' + $kit.Replace('\', '/') + ' otra vez') -Exactos @{ $kit = '<kit>' }
+    Igual 'las dos formas de la ruta' 'Carpeta: <kit> y <kit> otra vez' $r
+    $r2 = Protect-Informe -Texto ('Fallo en ' + $kit + '\lib\comun.ps1') -Exactos @{ $kit = '<kit>' }
+    Igual 'lo que cuelga del kit es una palabra mas y va a <x>' 'Fallo en <kit><x>' $r2
   }
 
   'INF-07 Get-VersionJavaMayor saca la version mayor de cada forma de -version' = {
@@ -140,6 +145,146 @@ $casos = [ordered]@{
     $d = Read-LineaCreditos -Texto "CREDITOS: gastados 1 de 8 en 1 llamada`nCREDITOS: gastados 2 de 8 en 2 llamadas"
     Igual 'vale la ultima' 2 $d.Gastado
     Comprueba 'un texto sin la linea' (-not (Read-LineaCreditos -Texto 'nada de nada').Hay)
+  }
+
+  'INF-11 ninguna de las formas que dieron los verificadores deja nada del dato' = {
+    $us = 'C:\Us' + 'ers\'
+    $ene = [string][char]0xF1
+    $perfil = $us + 'fulanito'
+    $valores = @{ USERNAME = 'fulanito'; COMPUTERNAME = 'PC-ACME01'; USERDOMAIN = 'DOMACME'; USERPROFILE = $perfil }
+    $antes = @{}
+    foreach ($k in $valores.Keys) { $antes[$k] = [System.Environment]::GetEnvironmentVariable($k); [System.Environment]::SetEnvironmentVariable($k, [string]$valores[$k]) }
+    try {
+      $correoTildes = 'autor jos' + [char]0xE9 + '.garc' + [char]0xED + 'a' + '@acme.example.invalid'
+      $tabla = @(
+        @('R01 unidad en JSON', 'D:\\proyectos\\cliente-acme\\src\\Main.java', 'cliente-acme'),
+        @('R02 UNC en JSON', '\\\\srv-acme\\compartido\\x', 'srv-acme'),
+        @('R03 UNC con barras', '//srv-acme/compartido/cliente-acme', 'srv-acme'),
+        @('R04 ruta tras dos puntos', 'CLASSPATH=lib/a.jar:/srv/cliente-acme/lib/b.jar', 'cliente-acme'),
+        @('R05 subruta bajo el perfil', ($perfil + '\proyectos\cliente-acme\pom.xml'), 'cliente-acme'),
+        @('R06 OneDrive bajo el perfil', ($perfil + '\OneDrive - Acme SA\kit'), 'Acme SA'),
+        @('R07 ruta larga UNC', '\\?\UNC\srv-acme\compartido\x', 'srv-acme'),
+        @('R08 smb', 'smb://srv-acme/compartido', 'srv-acme'),
+        @('R09 URL con credenciales', 'https://fulanito:Secreto123@git.acme.example.invalid/eq/repo.git', 'Secreto123'),
+        @('R10 remoto scp', ('git' + '@git.acme.example.invalid:equipo/cliente-acme.git'), 'cliente-acme'),
+        @('R11 dominio y usuario', 'DOMACME\fulanito', 'fulanito'),
+        @('R12 servidor de dos etiquetas', 'Unknown host nexus.miacme', 'miacme'),
+        @('R13 unidad con espacio en la ultima carpeta', '"D:\work\cliente acme"', 'acme'),
+        @('R14 ruta con enie', ('/srv/compa' + $ene + 'ia-acme/x'), 'acme'),
+        @('R15 correo sin dominio de nivel superior', 'fulano.garcia@acme', 'fulano.garcia'),
+        @('R18 UTF-16 leido como UTF-8', [System.Text.Encoding]::UTF8.GetString([System.Text.Encoding]::Unicode.GetBytes($us + 'fulanito\x')), 'fulanito'),
+        @('P01 Linux con espacio', 'fallo en /srv/datos/clientes acme/repo-acme/pom.xml', 'repo-acme'),
+        @('P02 Linux con enie', ('fallo en /srv/compania/a' + $ene + 'o-fiscal/repo-acme/pom.xml'), 'repo-acme'),
+        @('P03 tilde del home', 'leido ~/Proyectos/banco-acme/repo-acme', 'banco-acme'),
+        @('P04 unidad con espacio al final', 'en D:\repos\nominas banco acme', 'banco acme'),
+        @('P05 perfil con espacio', ('en ' + $us + 'Juan Perez\repo'), 'Perez'),
+        @('P06 IP interna', 'proxy 10.20.30.40:8080 rechazado', '10.20.30.40'),
+        @('P06b IP sin puerto', 'proxy 10.20.30.40 rechazado', '10.20.30.40'),
+        @('P07 servidor de dos etiquetas', 'no se resuelve nexus.acme', 'acme'),
+        @('P08 servidor de una etiqueta con cifras', 'Connect to SRVNEXUS01:8081 failed', 'SRVNEXUS01'),
+        @('P08b servidor sin puerto', 'servidor BUILD07 caido', 'BUILD07'),
+        @('P09 servidor que empieza por cifra', 'Connect to 01-nexus.acme.example.invalid failed', 'nexus.acme'),
+        @('P10 jdbc', 'url jdbc:oracle:thin:@dbacme:1521/PRODACME', 'dbacme'),
+        @('P11 correo con tildes', $correoTildes, 'garc'),
+        @('P12 correo sin punto', 'autor juan.perez@acme', 'juan.perez'),
+        @('P13 URL local con ruta', 'GET http://localhost:8081/repository/acme-nominas/x', 'acme-nominas'),
+        @('P14 token local que no es hex', 'http://localhost:8081/x?token=ZXhhbXBsZXRva2Vu99', 'ZXhhbXBsZXRva2Vu'),
+        @('P15 ftp con clave', 'sube a ftp://deploy:clave123@ftp.acme.example.invalid/x', 'clave123'),
+        @('P16 repo con dueno', 'remote: acme-org/nominas-batch not found', 'nominas-batch'),
+        @('P17 rama', 'On branch feature/ACME-1234-nominas-marzo', 'ACME-1234'),
+        @('P18 id de modelo que no esta en los ajustes', ('pedi modelo-prueba y uso gp' + 't-9-turbo-x'), 'turbo'),
+        @('P19 UTF-16 con NUL', [string]::Join([string][char]0, [char[]]($us + 'jperez\repo')), 'jperez'),
+        @('P20 URL con credenciales', 'https://juan:Secreto99@git.acme.example.invalid/x.git', 'Secreto99'),
+        @('P21 ruta de una carpeta', 'cd /repo-nominas-acme', 'acme'),
+        @('P22 ruta relativa', 'en ..\..\nominas-acme\src', 'acme'),
+        @('P23 UNC con espacios', 'copia \\srvfiles\Area Nominas\Juan Perez\x.txt', 'Perez'),
+        @('P24 ruta con %5C', 'C%3A%5CUsers%5Cjperez%5Crepo', 'jperez'),
+        @('P25 token de GitHub', 'token ghp_abcdefghijklmnopqrstuvwxyz0123456789', 'ghp_abcdefghijklmnop'),
+        @('P26 Bearer', 'Authorization: Bearer abcdEFGH1234.ijklMNOP5678', 'abcdEFGH1234'),
+        @('P27 variables de entorno', 'JAVA_HOME=/usr/lib/jvm/jdk-17 MAVEN_USER=jperez77', 'jperez77'),
+        @('P28 dominio y usuario ajenos', 'whoami ACMECORP\jperez', 'jperez'),
+        @('P29 scp sin usuario', 'origin  git.acme.example.invalid:equipo/nominas.git (fetch)', 'nominas'),
+        @('P30 unidad con espacios', 'C:\Program Files\Acme Bank Tools\bin\copilot.cmd no arranca', 'Bank'),
+        @('P31 correo cortado a 160', (('x' * 140 + ' juan.perez@acme.example.invalid').Substring(0, 160)), 'juan.perez'),
+        @('P32 WSL', ('/mnt/c/Us' + 'ers/jperez/repo'), 'jperez'),
+        @('C1 Maven home con espacio', 'Maven home: /opt/herramientas acme/maven', 'acme/maven'),
+        @('C1b runtime con enie', ('runtime: /usr/lib/jvm/a' + $ene + 'o-2026/jdk-nominas'), 'jdk-nominas'),
+        @('C2 servidor de una etiqueta con puerto', 'Connect to SRVPROXY01:8080 [SRVPROXY01] failed: Connection refused', 'SRVPROXY01'),
+        @('C2b servidor con final desconocido', 'no resuelve nexus.acmecorp', 'acmecorp'),
+        @('C3 correo con tildes', ('contacto jos' + [char]0xE9 + '.garc' + [char]0xED + 'a@acme.example.invalid'), 'garc')
+      )
+      foreach ($fila in $tabla) {
+        $salida = Protect-Informe -Texto $fila[1] -Exactos @{ 'modelo-prueba' = '<modelo>' } -Nombres @()
+        $limpio = $salida.Replace([string][char]0, '')
+        Comprueba ($fila[0] + ': no queda ' + $fila[2]) ($limpio.IndexOf($fila[2], [System.StringComparison]::OrdinalIgnoreCase) -lt 0) ($fila[1].Replace([string][char]0, '') + '  ->  ' + $limpio)
+        Comprueba ($fila[0] + ': no deja ningun NUL') (-not $salida.Contains([string][char]0)) $limpio
+      }
+    }
+    finally { foreach ($k in $antes.Keys) { [System.Environment]::SetEnvironmentVariable($k, $antes[$k]) } }
+  }
+
+  'INF-12 una frase normal de error de Maven conserva sus palabras' = {
+    $frases = @(
+      '[ERROR] Failed to execute goal on project calculadora: Could not resolve dependencies. The build cannot continue!',
+      '[ERROR] Non-resolvable parent POM for the project: Could not transfer artifact, see the log (default-compile).',
+      '[INFO] BUILD FAILURE',
+      '[ERROR] Tests run: 3, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.015 s',
+      'Java version: 17.0.9 y Apache Maven 3.9.6 en 21.0.2')
+    foreach ($f in $frases) { Igual ('sin cambios: ' + $f) $f (Protect-Informe -Texto $f) }
+    $mezcla = Protect-Informe -Texto '[ERROR] Failed to read org.ejemplo:lib:jar:1.0 en central (default) on project calculadora'
+    Igual 'solo cambia la palabra con puntos y dos puntos' '[ERROR] Failed to read <x> en central (default) on project calculadora' $mezcla
+    $varias = Protect-Informe -Texto 'uno a/b c\d e@f dos'
+    Igual 'varias palabras raras seguidas pasan a un solo <x>' 'uno <x> dos' $varias
+  }
+
+  'INF-13 un texto en UTF-16 leido como UTF-8 pierde sus NUL y se filtra despues' = {
+    $us = 'C:\Us' + 'ers\'
+    $ancho = [System.Text.Encoding]::UTF8.GetString([System.Text.Encoding]::Unicode.GetBytes($us + 'fulanito\certs\cacerts -Dhost=PC-ACME01 listo'))
+    Comprueba 'el texto de partida lleva NUL' ($ancho.Contains([string][char]0))
+    $r = Protect-Informe -Texto $ancho
+    Comprueba 'no queda ningun NUL' (-not $r.Contains([string][char]0)) $r
+    Comprueba 'no queda el usuario' ($r.IndexOf('fulanito', [System.StringComparison]::OrdinalIgnoreCase) -lt 0) $r
+    Comprueba 'no queda el equipo' ($r.IndexOf('ACME01', [System.StringComparison]::OrdinalIgnoreCase) -lt 0) $r
+    $limpio = Protect-Informe -Texto ([System.Text.Encoding]::UTF8.GetString([System.Text.Encoding]::Unicode.GetBytes('openjdk version 17.0.9 listo')))
+    Igual 'un texto sin nada privado se lee bien una vez quitados los NUL' 'openjdk version 17.0.9 listo' $limpio
+  }
+
+  'INF-14 se corta despues de filtrar, nunca antes: 160 por linea y 200 la respuesta' = {
+    $linea = '[ERROR] ' + ('x' * 125) + ' aviso a juan.perez@acme.example.invalid y a /datos/acme'
+    $l = @(Get-PrimerasLineas -Texto ($linea + "`n`notra linea`n") -N 3)
+    Igual 'solo dos lineas, sin las vacias' 2 $l.Count
+    Comprueba 'cada linea cabe en 160' ($l[0].Length -le 160 -and $l[1].Length -le 160) ($l -join ' | ')
+    Comprueba 'no queda ni medio correo' ($l[0].IndexOf('juan', [System.StringComparison]::OrdinalIgnoreCase) -lt 0) $l[0]
+    $largo = @(Get-PrimerasLineas -Texto (('palabra ' * 40) + "`n") -N 1)
+    Igual 'una sola linea larga queda en 160' 160 $largo[0].Length
+    Igual 'una respuesta larga queda en 200' 200 (Get-TextoUnaLinea -Texto ('ab ' * 100) -Max 200).Length
+    Igual 'un texto corto no cambia' 'hola mundo' (Get-TextoUnaLinea -Texto "hola`n  mundo" -Max 200)
+    $resp = Get-TextoUnaLinea -Texto (('x' * 185) + ' juan.perez@acme.example.invalid y mas') -Max 200
+    Comprueba 'cortar despues de filtrar: ni medio correo' ($resp.IndexOf('juan', [System.StringComparison]::OrdinalIgnoreCase) -lt 0) $resp
+  }
+
+  'INF-15 las versiones se sacan con el numero y el producto de una lista fija, no se copia la linea' = {
+    Igual 'git' 'git 2.47.1' (@(Get-VersionesProducto -Texto 'git version 2.47.1' -Producto 'git'))[0]
+    Igual 'git de Windows' 'git 2.45.1' (@(Get-VersionesProducto -Texto 'git version 2.45.1.windows.1' -Producto 'git'))[0]
+    Igual 'gh' 'gh 2.91.0' (@(Get-VersionesProducto -Texto "gh version 2.91.0 (2026-01-01)`nhttps://github.com/cli/cli/releases/tag/v2.91.0" -Producto 'gh'))[0]
+    Igual 'java nuevo' 'openjdk 17.0.9' (@(Get-VersionesProducto -Texto "openjdk version `"17.0.9`" 2023-10-17`nOpenJDK Runtime Environment (build 17.0.9+9)" -Producto 'java'))[0]
+    Igual 'java viejo' 'java 1.8.0_392' (@(Get-VersionesProducto -Texto 'java version "1.8.0_392"' -Producto 'java'))[0]
+    Igual 'copilot' 'copilot 1.0.119' (@(Get-VersionesProducto -Texto "GitHub Copilot CLI 1.0.119.`nRun copilot update" -Producto 'copilot'))[0]
+    $m = @(Get-VersionesProducto -Texto "Apache Maven 3.9.9 (abc)`nMaven home: /opt/herramientas acme/maven`nJava version: 17.0.9, vendor: Acme, runtime: /usr/lib/jvm/jdk-acme" -Producto 'mvn')
+    Igual 'mvn: dos lineas' 'Apache Maven 3.9.9|Java version: 17.0.9' ($m -join '|')
+    $con = @(Get-VersionesProducto -Texto ([System.Text.Encoding]::UTF8.GetString([System.Text.Encoding]::Unicode.GetBytes('openjdk version "17.0.9" 2023-10-17'))) -Producto 'java')
+    Igual 'con NUL tambien' 'openjdk 17.0.9' $con[0]
+    Igual 'un texto sin version no copia nada' 0 @(Get-VersionesProducto -Texto 'Error en PC-ACME01 con el usuario fulanito' -Producto 'git').Count
+    Igual 'un producto de otro nombre no vale' 0 @(Get-VersionesProducto -Texto 'acme-git version 2.0.0' -Producto 'git').Count
+  }
+
+  'INF-16 las marcas del propio kit pasan el filtro y filtrar dos veces da lo mismo' = {
+    $texto = 'Salida <modelo> en <kit> y <trabajo> con %USERPROFILE% y [REDACTED_TOKEN] mas a/b'
+    $r = Protect-Informe -Texto $texto -Exactos @{ 'k1' = '<kit>' }
+    Igual 'las marcas se quedan y lo raro va a <x>' 'Salida <modelo> en <kit> y <trabajo> con %USERPROFILE% y [REDACTED_TOKEN] mas <x>' $r
+    Igual 'idempotente' $r (Protect-Informe -Texto $r)
+    $conocidos = Protect-Informe -Texto 'a/b <x> <x> c' -SoloConocidos
+    Igual 'con -SoloConocidos no se toca el resto de las palabras' 'a/b <x> <x> c' $conocidos
   }
 }
 
