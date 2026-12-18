@@ -32,4 +32,6 @@ Aquí no hay escalera que valga:
 
 Si dudas entre dos opciones del mismo tamaño, elige la que sea correcta en los casos raros.
 
+Origen: minimalist, de Alireza Rezvani (https://github.com/alirezarezvani, carpeta engineering/minimalist de su repositorio de skills), y ponytail, de DietrichGebert (https://github.com/DietrichGebert/ponytail). Los dos tienen licencia MIT.
+
 Adaptado de minimalist y ponytail (MIT)
