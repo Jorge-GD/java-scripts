@@ -636,8 +636,8 @@ $casos = [ordered]@{
     Comprueba 'no dice vuelve a pasar el test' (-not $s.Contains('vuelve a pasar el test')) ''
     Comprueba 'dice ejecuta el test original' ($gana -match 'ejecuta (?:otra vez )?el test original') ''
     Comprueba 'dice como deshace lo que git ignora' ($gana -match 'copia[^.]*tambien los que git ignora|tambien los que git ignora[^.]*copia') ''
-    $cred = @(($s -split "`n") | Where-Object { $_.Contains('cada vez que lanzas') } | Select-Object -First 1)
-    Igual 'una linea define la ejecucion' 1 $cred.Count
+    $cred = @(($s -split "`n") | Where-Object { $_.Contains('gastan creditos') } | Select-Object -First 1)
+    Igual 'una linea dice que scripts gastan creditos' 1 $cred.Count
     if ($cred.Count -eq 1) {
       Comprueba 'dice que scripts gastan creditos' ($cred[0].Contains('arreglar.ps1') -and $cred[0].Contains('probar-en-vdi.ps1') -and $cred[0] -match 'antes-del-push\.ps1[^.]*no (?:llama|gasta)') $cred[0]
     }
