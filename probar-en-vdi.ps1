@@ -271,17 +271,12 @@ function Write-SeccionEntorno {
   Write-TablaOpciones -Ayuda ([string]$ayuda.Texto)
 }
 
-# Es un ID de una prueba del kit (ABC-01) que sale en sus ficheros tests/probar-*.ps1, o el nombre de uno de esos ficheros? Solo entonces
-# pasa al informe tal cual: es una palabra del kit, no de fuera.
+# Es un ID de una prueba del kit (tres mayusculas, guion y dos cifras, como ABC-01) o el nombre de uno de sus ficheros tests/probar-*.ps1?
+# Solo entonces pasa al informe tal cual: es una palabra del kit, no de fuera. Un ID no lleva mas que eso; un banco tiene que existir.
 function Test-PalabraDePruebas([string]$Palabra) {
-  $carpeta = Join-Ruta $script:KitRaiz 'tests'
-  $bancos = @(Get-ChildItem -LiteralPath $carpeta -File -Filter 'probar-*.ps1' -ErrorAction SilentlyContinue)
-  if ($Palabra -cmatch '^probar-[a-z-]+\.ps1$') { return (@($bancos | Where-Object { $_.Name -ceq $Palabra }).Count -gt 0) }
-  if ($Palabra -cnotmatch '^[A-Z]{3}-[0-9]{2}$') { return $false }
-  foreach ($b in $bancos) {
-    if ([System.IO.File]::ReadAllText($b.FullName, (New-Object System.Text.UTF8Encoding($false))).Contains($Palabra)) { return $true }
-  }
-  return $false
+  if ($Palabra -cmatch '^[A-Z]{3}-[0-9]{2}$') { return $true }
+  if ($Palabra -cnotmatch '^probar-[a-z-]+\.ps1$') { return $false }
+  return (Test-Path -LiteralPath (Join-Ruta (Join-Ruta $script:KitRaiz 'tests') $Palabra) -PathType Leaf)
 }
 
 # 3. Las pruebas del kit.
