@@ -80,7 +80,7 @@ $casos = [ordered]@{
     $r = Protect-Informe -Texto 'Maven en /usr/local/maven/bin/mvn y el fichero src/main/java/a/B.java'
     Igual 'la ruta y lo que sigue' 'Maven en <x>' $r
     $r2 = Protect-Informe -Texto 'Cae en D:\work\cliente acme, y sigue con otra cosa'
-    Igual 'la ruta con espacio acaba en la primera coma' 'Cae en <x> y sigue con otra cosa' $r2
+    Igual 'sin comilla ni cierre, la ruta se lleva el resto de la linea' 'Cae en <x>' $r2
     $r3 = Protect-Informe -Texto 'Dijo "D:\work\cliente acme" y nada mas'
     Igual 'entre comillas acaba en la comilla de cierre' 'Dijo <x> y nada mas' $r3
     $r4 = Protect-Informe -Texto 'Corre cmd /c dir sin tocar nada'
@@ -286,6 +286,58 @@ $casos = [ordered]@{
     Igual 'idempotente' $r (Protect-Informe -Texto $r)
     $conocidos = Protect-Informe -Texto 'a/b <x> <x> c' -SoloConocidos
     Igual 'con -SoloConocidos no se toca el resto de las palabras' 'a/b <x> <x> c' $conocidos
+  }
+
+  'INF-17 una ruta que empieza a mitad de palabra se detecta y se lleva hasta su cierre o hasta el final de la linea' = {
+    $us = 'C:\Us' + 'ers\'
+    $j = '\\'
+    $tabla = @(
+      @('detras de =', 'MAVEN_OPTS=-Dmaven.repo.local=D:\repos\nominas banco acme', 'banco'),
+      @('en JSON', ('{"cwd":"D:' + $j + 'repos' + $j + 'nominas banco acme' + $j + 'src"}'), 'banco'),
+      @('entre comillas invertidas', 'Trabajo en `D:\repos\nominas banco acme\src` ahora', 'banco'),
+      @('Windows sin unidad', 'leido \datos\nominas banco acme\x.txt', 'banco'),
+      @('Linux detras de dos puntos', 'CLASSPATH=a.jar:/srv/nominas banco acme/lib', 'banco'),
+      @('una carpeta que acaba en punto', 'en D:\Clientes\Acme Corp. Banco Nominas\pom.xml', 'Banco'),
+      @('file:///', 'abre file:///D:/repos/nominas banco acme/x', 'banco'),
+      @('entre < >', 'ver <D:\repos\nominas banco acme> ya', 'banco'),
+      @('perfil en JSON con tres palabras', ('{"p":"' + $us.Replace('\', $j) + 'otro' + $j + 'Banco Acme Nominas' + $j + 'x"}'), 'Acme'),
+      @('variables de entorno', 'JAVA_HOME=/usr/lib/jvm/jdk-17 MAVEN_USER=fulanito77', 'fulanito77'),
+      @('relativa con espacios', 'en ..\..\nominas acme\src', 'acme'),
+      @('URL local', 'GET http://localhost:8081/repository/acme nominas/x', 'nominas')
+    )
+    foreach ($fila in $tabla) {
+      $r = Protect-Informe -Texto $fila[1] -Exactos @{} -Nombres @()
+      Comprueba ($fila[0] + ': no queda ' + $fila[2]) ($r.IndexOf($fila[2], [System.StringComparison]::OrdinalIgnoreCase) -lt 0) ($fila[1] + '  ->  ' + $r)
+    }
+    Igual 'detras de la comilla de cierre sigue el texto' 'Trabajo en <x> ahora' (Protect-Informe -Texto $tabla[2][1])
+    Igual 'detras del > de cierre sigue el texto' 'ver <x> ya' (Protect-Informe -Texto $tabla[7][1])
+    Igual 'entre parentesis acaba en el parentesis' '[ERROR] no POM in this directory <x>. Please verify the directory.' (Protect-Informe -Texto ('[ERROR] no POM in this directory (' + $us + 'x\proyecto acme). Please verify the directory.'))
+    Igual 'sin cierre, hasta el final de la linea, y la linea siguiente sigue' ("Error: main class <x>`nsegunda linea") (Protect-Informe -Texto "Error: main class /opt/x/y because the file is missing`nsegunda linea")
+  }
+
+  'INF-18 una IP de cuatro tramos numericos va a <x>, tambien con ceros delante; 127.0.0.1 se queda' = {
+    Igual 'con ceros delante' 'proxy <x> rechazado' (Protect-Informe -Texto 'proxy 010.020.030.040 rechazado')
+    Igual 'cuatro tramos sin ceros' 'proxy <x> rechazado' (Protect-Informe -Texto 'proxy 10.20.30.40 rechazado')
+    Igual 'cuatro tramos que no son una IP valida' 'host <x> fuera' (Protect-Informe -Texto 'host 999.1.2.3 fuera')
+    Igual 'la de la propia maquina' 'local 127.0.0.1 puerto 8080' (Protect-Informe -Texto 'local 127.0.0.1 puerto 8080')
+    Igual 'una version de tres tramos sigue' 'git 2.47.1' (Protect-Informe -Texto 'git 2.47.1')
+  }
+
+  'INF-19 el Detalle de Copilot cortado a 300 pierde su ultima palabra antes de filtrar' = {
+    $cortado = (('a/b ' * 73) + 'fulanito77@acme.example.invalid').Substring(0, 300)
+    Comprueba 'el texto de partida acaba en medio id' ($cortado.EndsWith(' fulanito')) $cortado
+    $d = Get-DetalleCopilot -Texto $cortado
+    Comprueba 'no queda medio id' ($d.IndexOf('fulanito', [System.StringComparison]::OrdinalIgnoreCase) -lt 0) $d
+    Igual 'uno corto conserva su ultima palabra' 'Error: quota exceeded' (Get-DetalleCopilot -Texto 'Error: quota exceeded')
+    Igual 'solo la primera linea que no esta vacia' 'Error: sin cuota' (Get-DetalleCopilot -Texto "`nError: sin cuota`nsegunda")
+    Comprueba 'cabe en 160' ((Get-DetalleCopilot -Texto ('palabra ' * 60)).Length -le 160)
+  }
+
+  'INF-20 las palabras que escribe el kit pasan el filtro: opciones con guiones, estados con guion bajo y la version de Java 8' = {
+    foreach ($t in @('--max-ai-credits esta', '-p esta', 'RESULTADO: PARADA_SEGURIDAD', 'el build dio FALLO_BUILD', 'java 1.8.0_392', 'mvn -B test -o')) {
+      Igual ('sin cambios: ' + $t) $t (Protect-Informe -Texto $t)
+    }
+    Igual 'una palabra con cifras sigue sin pasar' 'host <x>' (Protect-Informe -Texto 'host SRV_ACME01')
   }
 }
 
