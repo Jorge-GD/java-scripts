@@ -12,16 +12,6 @@ function Lee-Kit([string]$Rel) { return (Lee $raiz $Rel) }
 
 function Existe-Kit([string]$Rel) { return (Test-Path -LiteralPath (Join-Ruta $raiz $Rel) -PathType Leaf) }
 
-# Sin acentos y en minusculas, para comparar textos en castellano.
-function Sin-Acentos([string]$Texto) {
-  $d = $Texto.Normalize([System.Text.NormalizationForm]::FormD)
-  $sb = New-Object System.Text.StringBuilder
-  foreach ($c in $d.ToCharArray()) {
-    if ([System.Globalization.CharUnicodeInfo]::GetUnicodeCategory($c) -ne [System.Globalization.UnicodeCategory]::NonSpacingMark) { [void]$sb.Append($c) }
-  }
-  return $sb.ToString().Normalize([System.Text.NormalizationForm]::FormC).ToLowerInvariant()
-}
-
 # Los titulos de nivel 2 ('## ...') de un texto, sin acentos y en minusculas.
 function Get-Titulos([string]$Texto) {
   return @(($Texto -split "`r?`n") | Where-Object { $_ -match '^## ' } | ForEach-Object { (Sin-Acentos $_.Substring(3)).Trim() })
@@ -43,42 +33,6 @@ function Comprueba-Titulos([string]$Que, [string]$Texto, [string[]]$Esperados) {
       $pos = $i
     }
   }
-}
-
-# Los -Parametros de los ejemplos de un texto que no existen en el param de su script. Un ejemplo es una linea de un bloque de codigo
-# o un trozo entre comillas invertidas con '<script>.ps1' y despues sus argumentos. Devuelve textos 'script: -Parametro' o 'script: no existe'.
-function Get-ParametrosInventados([string]$Texto, [string]$Kit) {
-  $fragmentos = @()
-  $dentro = $false
-  foreach ($linea in @($Texto -split "`r?`n")) {
-    if ($linea -match '^\s*```') { $dentro = -not $dentro; continue }
-    if ($dentro) { $fragmentos += $linea }
-    else { foreach ($m in [regex]::Matches($linea, '`([^`]+)`')) { $fragmentos += $m.Groups[1].Value } }
-  }
-  $malos = @()
-  foreach ($f in $fragmentos) {
-    $ocurrencias = @([regex]::Matches($f, '(?<![\w-])([A-Za-z][\w-]*)\.ps1\b'))
-    for ($i = 0; $i -lt $ocurrencias.Count; $i++) {
-      $m = $ocurrencias[$i]
-      $fin = $f.Length
-      if ($i + 1 -lt $ocurrencias.Count) { $fin = $ocurrencias[$i + 1].Index }
-      $resto = $f.Substring($m.Index + $m.Length, $fin - $m.Index - $m.Length)
-      $resto = [regex]::Replace($resto, '"[^"]*"|''[^'']*''', ' ')
-      $nombres = @([regex]::Matches($resto, '(?<![\w-])-([A-Za-z][A-Za-z0-9]*)') | ForEach-Object { $_.Groups[1].Value })
-      if ($nombres.Count -eq 0) { continue }
-      $script = $null
-      foreach ($rel in @(($m.Groups[1].Value + '.ps1'), ('tests/' + $m.Groups[1].Value + '.ps1'))) {
-        $ruta = Join-Ruta $Kit $rel
-        if (Test-Path -LiteralPath $ruta -PathType Leaf) { $script = $ruta; break }
-      }
-      if ($null -eq $script) { $malos += ($m.Groups[1].Value + '.ps1: no existe'); continue }
-      $validos = @((Get-Command -Name $script).Parameters.Keys)
-      foreach ($n in $nombres) {
-        if ($validos -notcontains $n) { $malos += ($m.Groups[1].Value + '.ps1: -' + $n) }
-      }
-    }
-  }
-  return @($malos)
 }
 
 # Los huecos '<...>' de un texto que no se explican al principio. Un hueco esta explicado si su primera aparicion es una linea de lista
@@ -717,6 +671,23 @@ $casos = [ordered]@{
       Comprueba 'la linea pide leer el informe antes de compartirlo' ($linea[0] -match 'lee(?:lo| el informe)[^.]*antes de compartirlo') $linea[0]
     }
     Comprueba 'Probado aqui no promete mas que eso del informe' ($probado.Contains('palabra normal') -and -not $probado.Contains('privados')) $probado
+  }
+
+  'RDM-24 Uso pieza a pieza enlaza guias/modelos-copilot.html antes del primer ejemplo, y el fichero existe' = {
+    $t = Lee-Kit 'README.md'
+    $uso = Get-SeccionReadme $t 'uso pieza a pieza'
+    Comprueba 'existe la seccion Uso pieza a pieza' ($uso -ne '') ''
+    $iEnlace = $uso.IndexOf('(guias/modelos-copilot.html)')
+    $iEjemplo = $uso.IndexOf('```')
+    Comprueba 'la seccion enlaza guias/modelos-copilot.html' ($iEnlace -ge 0) ''
+    Comprueba 'la seccion lleva un ejemplo' ($iEjemplo -ge 0) ''
+    Comprueba 'el enlace va antes del primer ejemplo' ($iEnlace -ge 0 -and $iEjemplo -ge 0 -and $iEnlace -lt $iEjemplo) "$iEnlace $iEjemplo"
+    $linea = @(($uso -split "`r?`n") | Where-Object { $_.Contains('(guias/modelos-copilot.html)') } | Select-Object -First 1)
+    $dice = Sin-Acentos ([string]$linea[0])
+    Comprueba 'la linea dice que se abre con doble clic' ($dice -match 'doble clic') $dice
+    Comprueba 'la linea dice que no usa red' ($dice -match 'sin red|no necesita red|no usa red') $dice
+    Comprueba 'la linea dice que sirve para elegir modelo y esfuerzo' ($dice -match 'modelo' -and $dice -match 'esfuerzo') $dice
+    Comprueba 'existe el fichero guias/modelos-copilot.html' (Existe-Kit 'guias/modelos-copilot.html')
   }
 
   'RDM-01 el README tiene las 9 secciones, en orden, y la primera cabe en 3 lineas' = {

@@ -90,6 +90,53 @@ function Espera-Muertos([int[]]$Pids, [double]$Segundos = 10) {
   return $vivos
 }
 
+# ============================== TEXTOS ==============================
+# Sin acentos y en minusculas, para comparar textos en castellano.
+function Sin-Acentos([string]$Texto) {
+  $d = $Texto.Normalize([System.Text.NormalizationForm]::FormD)
+  $sb = New-Object System.Text.StringBuilder
+  foreach ($c in $d.ToCharArray()) {
+    if ([System.Globalization.CharUnicodeInfo]::GetUnicodeCategory($c) -ne [System.Globalization.UnicodeCategory]::NonSpacingMark) { [void]$sb.Append($c) }
+  }
+  return $sb.ToString().Normalize([System.Text.NormalizationForm]::FormC).ToLowerInvariant()
+}
+
+# Los -Parametros de los ejemplos de un texto que no existen en el param de su script. Un ejemplo es una linea de un bloque de codigo
+# o un trozo entre comillas invertidas con '<script>.ps1' y despues sus argumentos. Devuelve textos 'script: -Parametro' o 'script: no existe'.
+function Get-ParametrosInventados([string]$Texto, [string]$Kit) {
+  $fragmentos = @()
+  $dentro = $false
+  foreach ($linea in @($Texto -split "`r?`n")) {
+    if ($linea -match '^\s*```') { $dentro = -not $dentro; continue }
+    if ($dentro) { $fragmentos += $linea }
+    else { foreach ($m in [regex]::Matches($linea, '`([^`]+)`')) { $fragmentos += $m.Groups[1].Value } }
+  }
+  $malos = @()
+  foreach ($f in $fragmentos) {
+    $ocurrencias = @([regex]::Matches($f, '(?<![\w-])([A-Za-z][\w-]*)\.ps1\b'))
+    for ($i = 0; $i -lt $ocurrencias.Count; $i++) {
+      $m = $ocurrencias[$i]
+      $fin = $f.Length
+      if ($i + 1 -lt $ocurrencias.Count) { $fin = $ocurrencias[$i + 1].Index }
+      $resto = $f.Substring($m.Index + $m.Length, $fin - $m.Index - $m.Length)
+      $resto = [regex]::Replace($resto, '"[^"]*"|''[^'']*''', ' ')
+      $nombres = @([regex]::Matches($resto, '(?<![\w-])-([A-Za-z][A-Za-z0-9]*)') | ForEach-Object { $_.Groups[1].Value })
+      if ($nombres.Count -eq 0) { continue }
+      $script = $null
+      foreach ($rel in @(($m.Groups[1].Value + '.ps1'), ('tests/' + $m.Groups[1].Value + '.ps1'))) {
+        $ruta = Join-Ruta $Kit $rel
+        if (Test-Path -LiteralPath $ruta -PathType Leaf) { $script = $ruta; break }
+      }
+      if ($null -eq $script) { $malos += ($m.Groups[1].Value + '.ps1: no existe'); continue }
+      $validos = @((Get-Command -Name $script).Parameters.Keys)
+      foreach ($n in $nombres) {
+        if ($validos -notcontains $n) { $malos += ($m.Groups[1].Value + '.ps1: -' + $n) }
+      }
+    }
+  }
+  return @($malos)
+}
+
 # ============================== ESCENARIOS ==============================
 function ConvertTo-Psd1Valor($V) {
   if ($null -eq $V) { return '$null' }

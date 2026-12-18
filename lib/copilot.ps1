@@ -10,15 +10,21 @@ function Get-PropiedadJson($Objeto, [string]$Nombre) {
   return $p.Value
 }
 
+# Lee un fichero JSON entero y dice como fue: { Estado; Valor }. Estado es 'falta' (no hay fichero), 'ilegible' (hay fichero pero esta
+# vacio, no es JSON o no se puede leer) o 'bien'.
+function Read-JsonFicheroConEstado([string]$Fichero) {
+  try {
+    if (-not (Test-Path -LiteralPath $Fichero -PathType Leaf)) { return [pscustomobject]@{ Estado = 'falta'; Valor = $null } }
+    $texto = [System.IO.File]::ReadAllText($Fichero, (New-Object System.Text.UTF8Encoding($false)))
+    if ($texto.Trim() -eq '') { return [pscustomobject]@{ Estado = 'ilegible'; Valor = $null } }
+    return [pscustomobject]@{ Estado = 'bien'; Valor = ($texto | ConvertFrom-Json) }
+  }
+  catch { return [pscustomobject]@{ Estado = 'ilegible'; Valor = $null } }
+}
+
 # Lee un fichero JSON entero. Un fichero que falta o que no es JSON da $null.
 function Read-JsonFichero([string]$Fichero) {
-  try {
-    if (-not (Test-Path -LiteralPath $Fichero -PathType Leaf)) { return $null }
-    $texto = [System.IO.File]::ReadAllText($Fichero, (New-Object System.Text.UTF8Encoding($false)))
-    if ($texto.Trim() -eq '') { return $null }
-    return ($texto | ConvertFrom-Json)
-  }
-  catch { return $null }
+  return (Read-JsonFicheroConEstado $Fichero).Valor
 }
 
 # Un gasto en nano-AIU que se puede creer: un numero, no negativo y de menos de 1e15 (un millon de creditos).

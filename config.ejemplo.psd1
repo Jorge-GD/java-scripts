@@ -49,6 +49,10 @@
   # Solo pasan los de la lista blanca de Copilot.
   CopilotArgsExtra = @()
 
+  # Solo para doctor.ps1: los ids de los modelos que cuentas como baratos, sin distinguir mayusculas. Quita el # y pon los tuyos.
+  # Vacio: las comprobaciones de modelo del doctor (DR-02 y DR-04) salen OMITIDA.
+  # ModelosBaratos = @()
+
   # Vacio: <kit>/.trabajo. No puede llevar % ni !.
   DirTrabajo = ''
 }

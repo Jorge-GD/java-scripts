@@ -46,16 +46,20 @@ function Get-RutaReal([string]$Ruta) {
   return $actual
 }
 
-# Esta Ruta estrictamente dentro de Base? Una ruta igual a la base no cuenta. En Windows no distingue mayusculas.
-# Cuenta el texto y tambien las rutas reales: una ruta que sale de Base por un enlace simbolico no esta dentro.
-function Test-RutaDentro([string]$Ruta, [string]$Base) {
+# Esta Ruta, tal como esta escrita, estrictamente dentro de Base? Compara solo el texto de las dos rutas, sin resolver enlaces.
+# Una ruta igual a la base no cuenta. En Windows no distingue mayusculas.
+function Test-RutaEscritaDentro([string]$Ruta, [string]$Base) {
   $sep = [string][System.IO.Path]::DirectorySeparatorChar
   $modo = [System.StringComparison]::Ordinal
   if (Test-EsWindows) { $modo = [System.StringComparison]::OrdinalIgnoreCase }
+  return $Ruta.TrimEnd('/', '\').StartsWith($Base.TrimEnd('/', '\') + $sep, $modo)
+}
+
+# Esta Ruta estrictamente dentro de Base? Una ruta igual a la base no cuenta. En Windows no distingue mayusculas.
+# Cuenta el texto y tambien las rutas reales: una ruta que sale de Base por un enlace simbolico no esta dentro.
+function Test-RutaDentro([string]$Ruta, [string]$Base) {
   foreach ($par in @(@((Get-RutaAbsoluta $Ruta), (Get-RutaAbsoluta $Base)), @((Get-RutaReal $Ruta), (Get-RutaReal $Base)))) {
-    $r = $par[0].TrimEnd('/', '\')
-    $b = $par[1].TrimEnd('/', '\')
-    if (-not $r.StartsWith($b + $sep, $modo)) { return $false }
+    if (-not (Test-RutaEscritaDentro $par[0] $par[1])) { return $false }
   }
   return $true
 }

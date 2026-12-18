@@ -61,6 +61,8 @@ Si falta git, Java, Maven o Copilot, o Copilot no tiene la sesión iniciada, el 
 ## Uso pieza a pieza
 Los scripts guardan lo que crean (prompts, registros, informes) en la carpeta de trabajo: `.trabajo`, junto a los scripts, o la que pongas en `DirTrabajo`. Cada vez que lanzas un script, crea ahí su propia subcarpeta y escribe su ruta al terminar.
 
+Antes de lanzar un script, mira [guias/modelos-copilot.html](guias/modelos-copilot.html): te ayuda a elegir modelo y esfuerzo según la tarea. Se abre con doble clic y no necesita red.
+
 ### Arreglar un test: `arreglar.ps1`
 Le dices qué test falla y Copilot cambia el código hasta que pasa. Hace 3 intentos como máximo:
 ```
