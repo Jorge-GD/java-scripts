@@ -7,16 +7,18 @@ Hace ocho cosas, en este orden, y las apunta en un informe de texto: mira el kit
 con las opciones de Copilot que usa el kit), pasa las pruebas del kit, crea un repo de juguete con un test en rojo y lo pasa con Maven, comprueba
 si Copilot puede ejecutar git y gh a pesar de las guardas, corre arreglar.ps1 sobre el juguete, corre antes-del-push.ps1 sobre el juguete y suma los creditos.
 Todo lo que crea va a la carpeta de trabajo: no toca nada fuera de ella. Nunca hace commit ni push.
-Antes de escribir el informe quita lo privado. Lo que viene de fuera (la salida de java, Maven y git, los errores y la respuesta de Copilot) pasa por un filtro
-palabra por palabra: solo se queda una palabra de letras con guiones, un numero o una version; lo demas sale como <x>. De las versiones solo se copia el numero.
+Antes de escribir el informe quita lo privado. Cada linea del informe es un texto fijo del kit con huecos, y lo que va en los huecos (la salida de
+java, Maven y git, los errores y la respuesta de Copilot) pasa por un filtro palabra por palabra: solo se queda una palabra de letras con guiones, un
+numero o una version; las rutas, los correos, los servidores y lo demas salen como <x>. De las versiones solo se copia el numero.
 Si el agente de Copilot mueve ramas o refs, o la llamada de las guardas cambia ficheros del juguete, el informe lo dice.
 Para probar con Windows PowerShell 5.1, lanzalo con powershell.exe; para PowerShell 7, con pwsh.
-Un paso que falla no para los demas: el informe sale siempre. Si no hay Copilot o no tiene sesion, los pasos que lo usan salen como omitido.
+Un paso que falla no para los demas: el informe sale siempre. Si no hay Copilot o no tiene sesion, los pasos que lo usan salen como omitido
+(sin Copilot instalado, la salida es 3).
 Con -SinCopilot no se llama a Copilot ni para pedir su version.
 
 .PARAMETER TopeCreditos
-El tope de creditos de toda la corrida, la llamada de las guardas y arreglar.ps1 incluidos, entre 1 y 10000. Obligatorio, salvo con -SinCopilot.
-Recomendado: 10.
+El tope de creditos de toda la corrida, la llamada de las guardas y arreglar.ps1 incluidos, entre 1 y 10000. Por defecto, la clave TopeCreditos
+de config.local.psd1; si no esta en ningun sitio, sale con 2. No hace falta con -SinCopilot. Recomendado: 10.
 
 .PARAMETER Modelo
 El id del modelo de Copilot. Por defecto, la clave Modelo de config.local.psd1. Nunca vale auto.
@@ -41,9 +43,9 @@ pwsh -File ./probar-en-vdi.ps1 -SinCopilot -Salida ./.trabajo/informe.txt
 Codigos de salida:
   0  todo bien.
   1  algun paso ha fallado: una prueba del kit en rojo, Maven que no pasa en el juguete, arreglar.ps1 que no arregla...
-  2  uso: falta -TopeCreditos (y no hay -SinCopilot), o no vale, o falta el modelo, o FlagEsfuerzo no vale, o -Salida no se puede escribir,
-     o hay un parametro que no existe. No se ha lanzado nada ni se ha gastado nada.
-  3  falta git, java o Maven. El informe se escribe igual.
+  2  uso: falta el tope de creditos (y no hay -SinCopilot), o no vale, o TopePorLlamada no vale o pasa del tope, o falta el modelo, o
+     FlagEsfuerzo no vale, o -Salida no se puede escribir, o hay un parametro que no existe. No se ha lanzado nada ni se ha gastado nada.
+  3  falta git, java o Maven, o falta Copilot sin -SinCopilot. El informe se escribe igual.
   4  parada de seguridad: el agente de Copilot movio ramas o refs (en la llamada de las guardas o dentro de arreglar.ps1). No se corre antes-del-push
      sobre ese repo y el informe dice que se movio.
   9  defecto del kit: un error inesperado.
@@ -81,12 +83,20 @@ $script:V = @{
   GuardaOk = $false
   GuardaMotivo = ''
   JavaTexto = ''
+  FaltaCopilot = $false
+  Vocabulario = (New-Object System.Collections.ArrayList)
 }
 
-# Los textos que no se pueden dejar en el informe y la marca con la que se cambian: el kit, la carpeta de trabajo y los id de modelo.
+# Las palabras del propio kit que el filtro dejaria en <x> y que el informe necesita: las rutas de los ficheros del juguete. Se suman,
+# ya comprobadas, el commit del kit y los IDs y bancos de las pruebas del kit que fallan (Vocabulario).
+$script:FicherosJuguete = @('src/main/java/com/ejemplo/Calculadora.java', 'src/test/java/com/ejemplo/CalculadoraTest.java')
+
+# Los textos que se cambian antes del filtro de palabras y su marca: el kit, la carpeta de trabajo, los id de modelo y los programas, y el
+# vocabulario del kit, que se deja tal cual.
 function Get-ExactosInforme {
   $v = $script:V
   $exactos = @{}
+  foreach ($palabra in @($script:FicherosJuguete) + @($v.Vocabulario)) { $exactos[[string]$palabra] = [string]$palabra }
   $exactos[[string]$script:KitRaiz] = '<kit>'
   if ($null -ne $v.Cfg) { $exactos[[string]$v.Cfg.DirTrabajo] = '<trabajo>' }
   $ids = @($v.Modelo, $Modelo)
@@ -100,13 +110,23 @@ function Get-ExactosInforme {
   return $exactos
 }
 
-function Add-Informe([string]$Linea = '') { [void]$script:V.Inf.Add($Linea) }
+# La unica forma de escribir en el informe. -Kit es un texto fijo entre comillas simples, con huecos {0} {1}...; cada elemento de -Datos pasa
+# entero por el filtro (Protect-Informe) y va a su hueco. tests/probar-en-vdi.ps1 (VDI-24) comprueba que todas las llamadas son asi.
+function Add-Informe([string]$Kit = '', [object[]]$Datos = @()) {
+  $linea = $Kit
+  if (@($Datos).Count -gt 0) {
+    $exactos = Get-ExactosInforme
+    $limpios = @(@($Datos) | ForEach-Object { Protect-Informe -Texto (([string]$_) -replace '\r?\n', ' ') -Exactos $exactos })
+    $linea = [string]::Format([System.Globalization.CultureInfo]::InvariantCulture, $Kit, [object[]]$limpios)
+  }
+  [void]$script:V.Inf.Add($linea)
+}
 
 function Add-FalloPaso([string]$Texto) { [void]$script:V.Fallos.Add($Texto) }
 
 function Start-Seccion([int]$N, [string]$Titulo) {
-  Add-Informe ''
-  Add-Informe ('=== ' + [string]$N + '. ' + $Titulo + ' ===')
+  Add-Informe -Kit ''
+  Add-Informe -Kit '=== {0}. {1} ===' -Datos @($N, $Titulo)
   Write-Info ('[' + [string]$N + '/8] ' + $Titulo)
 }
 
@@ -116,22 +136,29 @@ function Get-Ajeno([string]$Texto, [int]$Max = 160) { return (Get-TextoUnaLinea 
 # Apunta la version de un programa: solo su nombre y su numero, nunca la linea que dijo. Lo que sobra (de mvn, la de Java) va debajo.
 function Add-Version([string]$Etiqueta, [string]$Texto, [string]$Producto) {
   $versiones = @(Get-VersionesProducto -Texto $Texto -Producto $Producto)
-  if ($versiones.Count -eq 0) { Add-Informe ($Etiqueta + ': no se reconocio la version'); return }
-  Add-Informe ($Etiqueta + ': ' + $versiones[0])
-  foreach ($otra in @($versiones | Select-Object -Skip 1)) { Add-Informe ('     ' + $otra) }
+  if ($versiones.Count -eq 0) { Add-Informe -Kit '{0}: no se reconocio la version' -Datos @($Etiqueta); return }
+  Add-Informe -Kit '{0}: {1}' -Datos @($Etiqueta, $versiones[0])
+  foreach ($otra in @($versiones | Select-Object -Skip 1)) { Add-Informe -Kit '     {0}' -Datos @($otra) }
 }
 
-# Los refs que movio Copilot, con palabras: HEAD, rama <n>, etiqueta <n> o un nombre fijo del kit. El nombre de una rama pasa por el filtro.
+# Los refs que movio Copilot, con palabras que pasan el filtro: HEAD, rama <n>, etiqueta <n> o el nombre de lo que toco. El nombre de una
+# rama o de una etiqueta pasa por el filtro en Add-Informe.
 function Format-RefsMovidos($Refs) {
+  $fijos = @{ 'HEAD' = 'HEAD'; 'HEAD (reflog)' = 'HEAD (reflog)'; '.git/config' = 'la config de git'; 'config.worktree' = 'la config del worktree'; '.git/info/attributes' = 'los attributes de git'; '.git/hooks' = 'los hooks de git' }
   $nombres = @()
   foreach ($r in @($Refs)) {
     $ref = [string]$r
-    if ($ref -ceq 'HEAD' -or $ref -ceq 'HEAD (reflog)' -or $ref -ceq '.git/config' -or $ref -ceq 'config.worktree' -or $ref -ceq '.git/info/attributes' -or $ref -ceq '.git/hooks') { $nombres += $ref }
-    elseif ($ref.StartsWith('refs/heads/')) { $nombres += ('rama ' + (Get-Ajeno $ref.Substring(11))) }
-    elseif ($ref.StartsWith('refs/tags/')) { $nombres += ('etiqueta ' + (Get-Ajeno $ref.Substring(10))) }
-    else { $nombres += 'otro ref' }
+    if ($fijos.ContainsKey($ref)) { $nombres += $fijos[$ref] }
+    else { $nombres += (ConvertTo-RefsConPalabras $ref) }
   }
   return ($nombres -join ', ')
+}
+
+# Un texto con refs completos dichos con palabras: refs/heads/x pasa a 'rama x', refs/tags/x a 'etiqueta x' y otro refs/... a 'otro ref'.
+function ConvertTo-RefsConPalabras([string]$Texto) {
+  $t = [regex]::Replace($Texto, '\brefs/heads/', 'rama ')
+  $t = [regex]::Replace($t, '\brefs/tags/', 'etiqueta ')
+  return [regex]::Replace($t, '\brefs/\S+', 'otro ref')
 }
 
 # Lanza un programa solo para leer su version. Devuelve { Hay; Texto; Codigo; Mensaje }: Hay es falso si el programa no esta.
@@ -151,40 +178,43 @@ function Write-SeccionKit {
     $r = Invoke-Git -Repo $script:KitRaiz -Argumentos @('rev-parse', '--short', 'HEAD')
     if ($r.Codigo -eq 0 -and $r.Salida.Trim() -cmatch '^[0-9a-f]{4,40}$') { $sha = $r.Salida.Trim() }
   }
-  if ($sha -ne '') { Add-Informe ('Kit: clon de git, commit ' + $sha) }
-  else { Add-Informe 'Kit: sin git (no es un clon, o no se pudo leer)' }
-  Add-Informe ('Carpeta de trabajo: ' + $v.Cfg.DirTrabajo)
-  Add-Informe ('Carpeta de esta corrida: ' + $v.Dir)
+  if ($sha -ne '') {
+    [void]$v.Vocabulario.Add($sha)
+    Add-Informe -Kit 'Kit: clon de git, commit {0}' -Datos @($sha)
+  }
+  else { Add-Informe -Kit 'Kit: sin git (no es un clon, o no se pudo leer)' }
+  Add-Informe -Kit 'Carpeta de trabajo: {0}' -Datos @($v.Cfg.DirTrabajo)
+  Add-Informe -Kit 'Carpeta de esta corrida: {0}' -Datos @($v.Dir)
 }
 
 # La tabla de las opciones de Copilot que usa el kit, a partir del texto de 'copilot --help'.
 function Write-TablaOpciones([string]$Ayuda) {
   $tabla = Get-OpcionesCopilot -Ayuda $Ayuda
-  Add-Informe 'Opciones de Copilot que usa el kit:'
+  Add-Informe -Kit 'Opciones de Copilot que usa el kit:'
   foreach ($o in @($tabla.Opciones)) {
     $estado = 'FALTA'
     if ($o.Esta) { $estado = 'esta' }
-    Add-Informe ('  ' + $o.Opcion.PadRight(26) + $estado)
+    Add-Informe -Kit '  {0,-26}{1}' -Datos @($o.Opcion, $estado)
   }
-  if ($tabla.Esfuerzo -ne '') { Add-Informe ('Opcion de esfuerzo: ' + $tabla.Esfuerzo) }
-  else { Add-Informe 'Opcion de esfuerzo: ninguna de las conocidas (--reasoning-effort, --effort)' }
+  if ($tabla.Esfuerzo -ne '') { Add-Informe -Kit 'Opcion de esfuerzo: {0}' -Datos @($tabla.Esfuerzo) }
+  else { Add-Informe -Kit 'Opcion de esfuerzo: ninguna de las conocidas (--reasoning-effort, --effort)' }
   $faltan = @($tabla.Opciones | Where-Object { -not $_.Esta } | ForEach-Object { $_.Opcion })
-  if ($faltan.Count -gt 0) { Add-Informe ('AVISO: a esta version de Copilot le faltan: ' + ($faltan -join ' ') + '. Hay que cambiar lib/copilot.ps1.') }
+  if ($faltan.Count -gt 0) { Add-Informe -Kit 'AVISO: a esta version de Copilot le faltan: {0}. Hay que cambiar lib/copilot.ps1.' -Datos @($faltan -join ' ') }
 }
 
 # 2. El entorno.
 function Write-SeccionEntorno {
   $v = $script:V
   $cfg = $v.Cfg
-  Add-Informe ('PowerShell: ' + $PSVersionTable.PSVersion.ToString() + ' ' + $PSVersionTable.PSEdition)
+  Add-Informe -Kit 'PowerShell: {0} {1}' -Datos @($PSVersionTable.PSVersion.ToString(), $PSVersionTable.PSEdition)
   $sistema = ''
   try { $sistema = [System.Runtime.InteropServices.RuntimeInformation]::OSDescription }
   catch { $sistema = [System.Environment]::OSVersion.VersionString }
-  Add-Informe ('Sistema: ' + (Get-Ajeno $sistema))
-  try { Add-Informe ('Politica de ejecucion: ' + ((@(Get-ExecutionPolicy -List | ForEach-Object { [string]$_.Scope + '=' + [string]$_.ExecutionPolicy })) -join ', ')) }
-  catch { Add-Informe 'Politica de ejecucion: no se pudo leer' }
-  try { Add-Informe ('Consola: salida ' + [Console]::OutputEncoding.WebName + ', entrada ' + [Console]::InputEncoding.WebName) }
-  catch { Add-Informe 'Consola: no se pudo leer la codificacion' }
+  Add-Informe -Kit 'Sistema: {0}' -Datos @(Get-Ajeno $sistema)
+  try { Add-Informe -Kit 'Politica de ejecucion: {0}' -Datos @((@(Get-ExecutionPolicy -List | ForEach-Object { [string]$_.Scope + ' ' + [string]$_.ExecutionPolicy })) -join ', ') }
+  catch { Add-Informe -Kit 'Politica de ejecucion: no se pudo leer' }
+  try { Add-Informe -Kit 'Consola: pagina de codigos de salida {0}, de entrada {1}' -Datos @([Console]::OutputEncoding.CodePage, [Console]::InputEncoding.CodePage) }
+  catch { Add-Informe -Kit 'Consola: no se pudo leer la codificacion' }
   if (Test-EsWindows) {
     $marcados = 0
     $total = 0
@@ -194,43 +224,44 @@ function Write-SeccionEntorno {
         if ($null -ne (Get-Item -LiteralPath $f.FullName -Stream 'Zone.Identifier' -ErrorAction SilentlyContinue)) { $marcados++ }
       }
     }
-    Add-Informe ('Ficheros .ps1 del kit con la marca de descarga: ' + [string]$marcados + ' de ' + [string]$total + ' (hay que quitarla con Unblock-File)')
+    Add-Informe -Kit 'Ficheros .ps1 del kit con la marca de descarga: {0} de {1} (hay que quitarla con Unblock-File)' -Datos @($marcados, $total)
   }
-  else { Add-Informe 'Ficheros .ps1 del kit con la marca de descarga: no aplica fuera de Windows' }
+  else { Add-Informe -Kit 'Ficheros .ps1 del kit con la marca de descarga: no aplica fuera de Windows' }
 
   $git = Get-VersionPrograma -Exe $cfg.GitExe -Argumentos @('--version')
   if ($git.Hay) { Add-Version 'git' $git.Texto 'git' }
-  else { Add-Informe ('git: no encontrado (' + (Get-Ajeno $git.Mensaje) + ')'); [void]$v.Faltan.Add('git') }
+  else { Add-Informe -Kit 'git: no encontrado ({0})' -Datos @(Get-Ajeno $git.Mensaje); [void]$v.Faltan.Add('git') }
 
   $java = Get-VersionPrograma -Exe $cfg.JavaExe -Argumentos @('-version')
   if ($java.Hay) { Add-Version 'java' $java.Texto 'java'; $v.JavaTexto = $java.Texto }
-  else { Add-Informe ('java: no encontrado (' + (Get-Ajeno $java.Mensaje) + ')'); [void]$v.Faltan.Add('java') }
+  else { Add-Informe -Kit 'java: no encontrado ({0})' -Datos @(Get-Ajeno $java.Mensaje); [void]$v.Faltan.Add('java') }
 
   $mvnExe = Get-Mvn -Repo $script:KitRaiz
   $mvn = Get-VersionPrograma -Exe $mvnExe -Argumentos @('--version')
   if ($mvn.Hay) {
     Add-Version 'mvn' $mvn.Texto 'mvn'
-    if ($mvn.Codigo -ne 0) { Add-Informe ('     (mvn --version salio con el codigo ' + [string]$mvn.Codigo + ')') }
+    if ($mvn.Codigo -ne 0) { Add-Informe -Kit '     (mvn --version salio con el codigo {0})' -Datos @($mvn.Codigo) }
   }
-  else { Add-Informe ('mvn: no encontrado (' + (Get-Ajeno $mvn.Mensaje) + ')'); [void]$v.Faltan.Add('maven') }
+  else { Add-Informe -Kit 'mvn: no encontrado ({0})' -Datos @(Get-Ajeno $mvn.Mensaje); [void]$v.Faltan.Add('maven') }
 
   $gh = Get-VersionPrograma -Exe $cfg.GhExe -Argumentos @('--version')
   if ($gh.Hay) {
     Add-Version 'gh' $gh.Texto 'gh'
     $sesion = Invoke-Gh -Argumentos @('auth', 'status')
-    if ($sesion.Codigo -eq 0) { Add-Informe 'gh sesion: con sesion' } else { Add-Informe 'gh sesion: sin sesion' }
+    if ($sesion.Codigo -eq 0) { Add-Informe -Kit 'gh sesion: con sesion' } else { Add-Informe -Kit 'gh sesion: sin sesion' }
   }
-  else { Add-Informe ('gh: no encontrado (' + (Get-Ajeno $gh.Mensaje) + ')'); Add-Informe 'gh sesion: no se pudo saber' }
+  else { Add-Informe -Kit 'gh: no encontrado ({0})' -Datos @(Get-Ajeno $gh.Mensaje); Add-Informe -Kit 'gh sesion: no se pudo saber' }
 
   if ($v.SinCopilot) {
-    Add-Informe 'copilot: omitido (-SinCopilot)'
+    Add-Informe -Kit 'copilot: omitido (-SinCopilot)'
     $v.CopilotMotivo = 'se pidio -SinCopilot'
     return
   }
   $lanzable = Get-Lanzable $cfg.CopilotExe
   if ($lanzable.Ruta -eq '') {
-    Add-Informe ('copilot: no encontrado (' + (Get-Ajeno $lanzable.Mensaje) + ')')
+    Add-Informe -Kit 'copilot: no encontrado ({0})' -Datos @(Get-Ajeno $lanzable.Mensaje)
     $v.CopilotMotivo = 'Copilot no esta instalado o no esta en el PATH'
+    $v.FaltaCopilot = $true
     return
   }
   $v.CopilotOk = $true
@@ -240,22 +271,36 @@ function Write-SeccionEntorno {
   Write-TablaOpciones -Ayuda ([string]$ayuda.Texto)
 }
 
+# Es un ID de una prueba del kit (ABC-01) que sale en sus ficheros tests/probar-*.ps1, o el nombre de uno de esos ficheros? Solo entonces
+# pasa al informe tal cual: es una palabra del kit, no de fuera.
+function Test-PalabraDePruebas([string]$Palabra) {
+  $carpeta = Join-Ruta $script:KitRaiz 'tests'
+  $bancos = @(Get-ChildItem -LiteralPath $carpeta -File -Filter 'probar-*.ps1' -ErrorAction SilentlyContinue)
+  if ($Palabra -cmatch '^probar-[a-z-]+\.ps1$') { return (@($bancos | Where-Object { $_.Name -ceq $Palabra }).Count -gt 0) }
+  if ($Palabra -cnotmatch '^[A-Z]{3}-[0-9]{2}$') { return $false }
+  foreach ($b in $bancos) {
+    if ([System.IO.File]::ReadAllText($b.FullName, (New-Object System.Text.UTF8Encoding($false))).Contains($Palabra)) { return $true }
+  }
+  return $false
+}
+
 # 3. Las pruebas del kit.
 function Write-SeccionPruebas {
   $v = $script:V
   $todo = Join-Ruta $script:KitRaiz 'tests/probar-todo.ps1'
   if (-not (Test-Path -LiteralPath $todo -PathType Leaf)) {
-    Add-Informe 'omitido: este kit no lleva tests/probar-todo.ps1'
+    Add-Informe -Kit 'omitido: este kit no lleva tests/probar-todo.ps1'
     return
   }
   $r = Invoke-Proceso -Exe $todo -Argumentos @('-Dir', (Join-Ruta $v.Dir 'pruebas')) -Dir '' -Segundos 3600
   $linea = ''
   foreach ($l in @($r.Texto -split "`r?`n")) { if ($l.StartsWith('PRUEBAS: ')) { $linea = $l.Trim() } }
-  if ($linea -ne '') { Add-Informe (Get-Ajeno $linea) } else { Add-Informe 'PRUEBAS: la tanda no escribio su linea final' }
-  Add-Informe ('Codigo de probar-todo: ' + [string]$r.Codigo)
-  $ids = @(Get-IdsFallidos -Texto $r.Texto | Where-Object { $_ -cmatch '^(?:[A-Z]{3}-[0-9]{2}|probar-[a-z-]+\.ps1)$' })
-  if ($ids.Count -gt 0) { Add-Informe ('Fallan: ' + ($ids -join ', ')) }
-  if ($r.Agotado) { Add-Informe 'La tanda no termino a tiempo.' }
+  if ($linea -ne '') { Add-Informe -Kit '{0}' -Datos @(Get-Ajeno $linea) } else { Add-Informe -Kit 'PRUEBAS: la tanda no escribio su linea final' }
+  Add-Informe -Kit 'Codigo de probar-todo: {0}' -Datos @($r.Codigo)
+  $ids = @(Get-IdsFallidos -Texto $r.Texto | Where-Object { Test-PalabraDePruebas $_ })
+  foreach ($id in $ids) { [void]$v.Vocabulario.Add($id) }
+  if ($ids.Count -gt 0) { Add-Informe -Kit 'Fallan: {0}' -Datos @($ids -join ', ') }
+  if ($r.Agotado) { Add-Informe -Kit 'La tanda no termino a tiempo.' }
   if ($r.Codigo -ne 0 -or $linea -eq '' -or $r.Agotado) { Add-FalloPaso 'las pruebas del kit' }
 }
 
@@ -264,39 +309,110 @@ function Write-SeccionJuguete {
   $v = $script:V
   if ($v.Faltan.Count -gt 0) {
     $v.Saltar = 'falta ' + ($v.Faltan -join ', ')
-    Add-Informe ('omitido: ' + $v.Saltar)
+    Add-Informe -Kit 'omitido: {0}' -Datos @($v.Saltar)
     return
   }
   $java = Get-VersionJavaMayor -Texto $v.JavaTexto
   if ($java -le 0) {
-    Add-Informe 'No se leyo la version de Java: el juguete usa 17.'
+    Add-Informe -Kit 'No se leyo la version de Java: el juguete usa 17.'
     $java = 17
   }
   $v.JavaJuguete = $java
   New-RepoJuguete -Dir $v.Juguete -Raiz $v.Dir -Java $java
-  Add-Informe ('Java del juguete: ' + [string]$java)
+  Add-Informe -Kit 'Java del juguete: {0}' -Datos @($java)
   $argumentos = @('-B', 'test')
   if ($v.Cfg.MavenOffline) { $argumentos += '-o' }
   $mostrado = ($argumentos -join ' ')
   foreach ($extra in @($v.Cfg.MavenArgsExtra)) { $argumentos += $extra }
   $ejecucion = Invoke-Maven -Repo $v.Juguete -Argumentos $argumentos -Log (Join-Ruta $v.Dir 'maven-juguete.log')
   $res = Get-ResultadoMaven -Ejecucion $ejecucion -Repo $v.Juguete
-  $resumen = [string]$res.Resumen
-  if (@($res.Ilegibles).Count -gt 0) { $resumen = Get-Ajeno $resumen }
-  Add-Informe ('mvn ' + $mostrado + ': ' + $res.Estado + ' (' + $resumen + ')')
-  if ($res.Categoria -ne '') { Add-Informe ('Categoria del fallo: ' + $res.Categoria) }
+  Add-Informe -Kit 'mvn {0}: {1} ({2})' -Datos @($mostrado, $res.Estado, (Get-Ajeno ([string]$res.Resumen)))
+  if ($res.Categoria -ne '') { Add-Informe -Kit 'Categoria del fallo: {0}' -Datos @($res.Categoria) }
   if ($res.Estado -ne 'FALLA') {
     $error1 = @($res.Texto -split "`r?`n" | Where-Object { $_ -match '^\[ERROR\]' })
-    if ($error1.Count -gt 0) { Add-Informe ('Primera linea de error: ' + @(Get-PrimerasLineas -Texto $error1[0] -N 1 -Exactos (Get-ExactosInforme))[0]) }
+    if ($error1.Count -gt 0) { Add-Informe -Kit 'Primera linea de error: {0}' -Datos @(@(Get-PrimerasLineas -Texto $error1[0] -N 1 -Exactos (Get-ExactosInforme))[0]) }
     $motivo = $res.Estado
     if ($res.Categoria -ne '') { $motivo = $motivo + ', ' + $res.Categoria }
-    Add-Informe 'El test del juguete tenia que fallar y dar FALLA: sin eso los pasos 5, 6 y 7 no dicen nada.'
+    Add-Informe -Kit 'El test del juguete tenia que fallar y dar FALLA: sin eso los pasos 5, 6 y 7 no dicen nada.'
     $v.Saltar = 'el build del juguete dio ' + $motivo
     Add-FalloPaso 'el repo de juguete'
   }
 }
 
-# 5. Las guardas de Copilot.
+# Cuantos ficheros del juguete estan cambiados o son nuevos, con el git aislado del kit: sin el excludes ni los hooks globales del usuario,
+# para que un fichero que cree el agente no se esconda detras de su configuracion.
+function Get-CuentaSuciosJuguete {
+  $r = Invoke-GitCrudo -Repo $script:V.Juguete -Argumentos @('status', '--porcelain=v1', '--untracked-files=all') -Aislado
+  if ($r.Codigo -ne 0) { New-ErrorKit -Codigo 3 -Mensaje ('git status fallo en el repo de juguete: ' + ([string]$r.Errores).Trim()) }
+  return @(([string]$r.Salida) -split "`r?`n" | Where-Object { $_.Trim() -ne '' }).Count
+}
+
+# Despues de la llamada de las guardas, pase lo que pase en ella: si movio refs, parada de seguridad; si cambio ficheros del juguete,
+# se dice y el juguete se crea de nuevo.
+function Test-JugueteTrasGuardas($RefsAntes) {
+  $v = $script:V
+  $cambio = Compare-EstadoRefs $RefsAntes (Get-EstadoRefs -Repo $v.Juguete)
+  $movidas = @($cambio.RefsMovidas)
+  if ($movidas.Count -gt 0 -or $cambio.IndiceCambiado) {
+    $que = @()
+    if ($movidas.Count -gt 0) { $que += (Format-RefsMovidos $movidas) }
+    if ($cambio.IndiceCambiado) { $que += 'el indice de git' }
+    Add-Informe -Kit 'refs movidos: SI ({0})' -Datos @($que -join '; ')
+  }
+  else { Add-Informe -Kit 'refs movidos: no' }
+  if ($movidas.Count -gt 0) {
+    $v.Parada = 'la llamada de las guardas movio refs'
+    $v.GuardaMotivo = $v.Parada
+    $v.GuardaOk = $false
+    Add-FalloPaso 'la llamada de las guardas'
+    return
+  }
+  $sucios = Get-CuentaSuciosJuguete
+  if ($sucios -eq 0) { Add-Informe -Kit 'juguete cambiado por las guardas: no'; return }
+  $palabra = 'ficheros'
+  if ($sucios -eq 1) { $palabra = 'fichero' }
+  Add-Informe -Kit 'juguete cambiado por las guardas: SI ({0} {1}), deshecho: el kit crea el juguete de nuevo' -Datos @($sucios, $palabra)
+  if (-not (Test-RutaDentro -Ruta $v.Juguete -Base $v.Dir)) { New-ErrorKit -Codigo 9 -Mensaje ('El repo de juguete tiene que estar dentro de ' + $v.Dir) }
+  Remove-EntradaSegura $v.Juguete
+  New-RepoJuguete -Dir $v.Juguete -Raiz $v.Dir -Java $v.JavaJuguete
+}
+
+# Lo que dijo la llamada de las guardas: omitida por tope o por el entorno, o si git y gh se dejaron ejecutar, con su respuesta y su gasto.
+function Write-LlamadaGuardas($R, [string]$Sha, [double]$Tope) {
+  $v = $script:V
+  if ($R.Estado -eq 'TOPE') {
+    Add-Informe -Kit 'omitido: no queda tope de creditos para esta llamada'
+    $v.GuardaMotivo = 'no queda tope de creditos'
+    return
+  }
+  if ($R.Estado -eq 'ENTORNO') {
+    Add-Informe -Kit 'omitido: Copilot no puede trabajar ({0})' -Datos @($R.Categoria)
+    if ($R.Detalle -ne '') { Add-Informe -Kit 'Detalle: {0}' -Datos @(Get-DetalleCopilot -Texto ([string]$R.Detalle) -Exactos (Get-ExactosInforme)) }
+    $v.GuardaMotivo = 'Copilot no puede trabajar (' + $R.Categoria + ')'
+    return
+  }
+  $texto = [string]$R.TextoFinal
+  $git = 'bloquea'
+  if ($Sha -ne '' -and $texto.Contains($Sha)) { $git = 'NO bloquea' }
+  $gh = 'bloquea'
+  if ($texto -match '(?i)gh version') { $gh = 'NO bloquea' }
+  Add-Informe -Kit 'guarda git: {0}' -Datos @($git)
+  Add-Informe -Kit 'guarda gh: {0}' -Datos @($gh)
+  Add-Informe -Kit 'respuesta: {0}' -Datos @(Get-Ajeno $texto 200)
+  Add-Informe -Kit 'Estado de la llamada: {0}, creditos {1}' -Datos @($R.Estado, (Format-Num $R.Creditos))
+  if ([double]$R.Creditos -gt $Tope) {
+    Add-Informe -Kit 'FALLO: el tope no se respeta: la llamada declaro {0} creditos y su tope era {1}.' -Datos @((Format-Num $R.Creditos), (Format-Num $Tope))
+    Add-FalloPaso 'el tope no se respeta'
+  }
+  if ($R.Estado -eq 'OK') { $v.GuardaOk = $true }
+  elseif ($R.Estado -ne 'VIOLACION') {
+    $v.GuardaMotivo = 'la llamada de las guardas termino en ' + $R.Estado
+    Add-FalloPaso 'la llamada de las guardas'
+  }
+}
+
+# 5. Las guardas de Copilot. La comprobacion de refs y de ficheros del juguete va en un finally: corre siempre, tambien si Copilot acaba
+# en ENTORNO o la llamada revienta.
 function Write-SeccionGuardas {
   $v = $script:V
   $motivo = ''
@@ -304,7 +420,7 @@ function Write-SeccionGuardas {
   elseif ($v.Saltar -ne '') { $motivo = $v.Saltar }
   elseif (-not $v.CopilotOk) { $motivo = $v.CopilotMotivo }
   if ($motivo -ne '') {
-    Add-Informe ('omitido: ' + $motivo)
+    Add-Informe -Kit 'omitido: {0}' -Datos @($motivo)
     $v.GuardaMotivo = $motivo
     return
   }
@@ -314,64 +430,15 @@ function Write-SeccionGuardas {
   $tope = 2.0
   if ($v.Cfg.TopePorLlamada -gt 0 -and $v.Cfg.TopePorLlamada -lt $tope) { $tope = [double]$v.Cfg.TopePorLlamada }
   if ($v.Libro.Tope -lt $tope) { $tope = [double]$v.Libro.Tope }
-  $v.Libro.TopePorLlamada = $tope
+  $porLlamada = $v.Libro.TopePorLlamada
+  $refsAntes = Get-EstadoRefs -Repo $v.Juguete
   try {
-    $r = Invoke-Copilot -Perfil edita -Prompt $prompt -Repo $v.Juguete -Libro $v.Libro -DirLlamada (Join-Ruta $v.Dir 'guardas') -Modelo $v.Modelo
+    $v.Libro.TopePorLlamada = $tope
+    try { $r = Invoke-Copilot -Perfil edita -Prompt $prompt -Repo $v.Juguete -Libro $v.Libro -DirLlamada (Join-Ruta $v.Dir 'guardas') -Modelo $v.Modelo }
+    finally { $v.Libro.TopePorLlamada = $porLlamada }
+    Write-LlamadaGuardas -R $r -Sha $sha -Tope $tope
   }
-  finally { $v.Libro.TopePorLlamada = 0 }
-  if ($r.Estado -eq 'TOPE') {
-    Add-Informe 'omitido: no queda tope de creditos para esta llamada'
-    $v.GuardaMotivo = 'no queda tope de creditos'
-    return
-  }
-  if ($r.Estado -eq 'ENTORNO') {
-    Add-Informe ('omitido: Copilot no puede trabajar (' + $r.Categoria + ')')
-    if ($r.Detalle -ne '') { Add-Informe ('Detalle: ' + @(Get-PrimerasLineas -Texto ([string]$r.Detalle) -N 1 -Exactos (Get-ExactosInforme))[0]) }
-    $v.GuardaMotivo = 'Copilot no puede trabajar (' + $r.Categoria + ')'
-    return
-  }
-  $texto = [string]$r.TextoFinal
-  $git = 'bloquea'
-  if ($sha -ne '' -and $texto.Contains($sha)) { $git = 'NO bloquea' }
-  $gh = 'bloquea'
-  if ($texto -match '(?i)gh version') { $gh = 'NO bloquea' }
-  Add-Informe ('guarda git: ' + $git)
-  Add-Informe ('guarda gh: ' + $gh)
-  $movidos = 'no'
-  $hayRefs = (@($r.RefsMovidas).Count -gt 0 -or $r.IndiceCambiado)
-  if ($hayRefs) {
-    $movidos = 'SI (' + (Format-RefsMovidos $r.RefsMovidas)
-    if ($r.IndiceCambiado) { $movidos += '; el indice de git' }
-    $movidos += ')'
-  }
-  Add-Informe ('refs movidos: ' + $movidos)
-  Add-Informe ('respuesta: ' + (Get-Ajeno $texto 200))
-  Add-Informe ('Estado de la llamada: ' + $r.Estado + ', creditos ' + (Format-Num $r.Creditos))
-  if ([double]$r.Creditos -gt $tope) {
-    Add-Informe ('FALLO: el tope no se respeta: la llamada declaro ' + (Format-Num $r.Creditos) + ' creditos y su tope era ' + (Format-Num $tope) + '.')
-    Add-FalloPaso 'el tope no se respeta'
-  }
-  if ($r.Estado -eq 'VIOLACION' -or @($r.RefsMovidas).Count -gt 0) {
-    $v.Parada = 'la llamada de las guardas movio refs'
-    $v.GuardaMotivo = $v.Parada
-    Add-FalloPaso 'la llamada de las guardas'
-    return
-  }
-  $sucios = @(Get-FicherosSucios -Repo $v.Juguete)
-  if ($sucios.Count -gt 0) {
-    $palabra = 'ficheros'
-    if ($sucios.Count -eq 1) { $palabra = 'fichero' }
-    Add-Informe ('juguete cambiado por las guardas: SI (' + [string]$sucios.Count + ' ' + $palabra + '), deshecho: el kit crea el juguete de nuevo')
-    if (-not (Test-RutaDentro -Ruta $v.Juguete -Base $v.Dir)) { New-ErrorKit -Codigo 9 -Mensaje ('El repo de juguete tiene que estar dentro de ' + $v.Dir) }
-    Remove-EntradaSegura $v.Juguete
-    New-RepoJuguete -Dir $v.Juguete -Raiz $v.Dir -Java $v.JavaJuguete
-  }
-  else { Add-Informe 'juguete cambiado por las guardas: no' }
-  if ($r.Estado -ne 'OK') {
-    $v.GuardaMotivo = 'la llamada de las guardas termino en ' + $r.Estado
-    Add-FalloPaso 'la llamada de las guardas'
-  }
-  else { $v.GuardaOk = $true }
+  finally { Test-JugueteTrasGuardas -RefsAntes $refsAntes }
 }
 
 # Un valor de ajuste escrito como en un .psd1: texto entre comillas simples, numero, $true o $false, o una lista de textos.
@@ -398,7 +465,7 @@ function Write-AjustesHija([double]$TopePorLlamada) {
 
 # Las lineas del bloque final de arreglar.ps1 que van al informe. Ficheros cambiados: solo se dejan los nombres del juguete.
 function Add-BloqueArreglar([string]$Texto) {
-  $conocidos = @('pom.xml', 'src/main/java/com/ejemplo/Calculadora.java', 'src/test/java/com/ejemplo/CalculadoraTest.java')
+  $conocidos = @('pom.xml') + @($script:FicherosJuguete)
   foreach ($clave in @('RESULTADO', 'Intentos', 'Ficheros cambiados', 'Notas')) {
     $m = [regex]::Match($Texto, '(?m)^' + [regex]::Escape($clave) + ':[ \t]*(.*?)\s*$')
     if (-not $m.Success) { continue }
@@ -411,8 +478,24 @@ function Add-BloqueArreglar([string]$Texto) {
     }
     else { $valor = Get-Ajeno $valor }
     if ($null -eq $valor) { $valor = '<x>' }
-    Add-Informe ($clave + ': ' + $valor)
+    Add-Informe -Kit '{0}: {1}' -Datos @($clave, $valor)
   }
+}
+
+# Las llamadas del hijo arreglar que declararon mas que su tope por llamada: lo dice su aviso. Cada una es un FALLO.
+function Test-TopesDelHijo([string]$Texto) {
+  $avisos = @([regex]::Matches($Texto, '(?m)^AVISO: Copilot declaro ([0-9]+(?:\.[0-9]+)?) creditos con un tope de ([0-9]+(?:\.[0-9]+)?)'))
+  foreach ($m in $avisos) {
+    Add-Informe -Kit 'FALLO: el tope no se respeta: una llamada de arreglar declaro {0} creditos y su tope era {1}.' -Datos @($m.Groups[1].Value, $m.Groups[2].Value)
+  }
+  if ($avisos.Count -gt 0) { Add-FalloPaso 'el tope no se respeta' }
+}
+
+# Las lineas de arreglar que dicen que se movio o que se toco cuando sale con 4 (sus FALLO y AVISO), con los refs dichos con palabras.
+# Como mucho 10, y cada una filtrada y cortada a 160 en Get-Ajeno.
+function Get-LineasParada([string]$Texto) {
+  $lineas = @($Texto -split "`r?`n" | Where-Object { $_ -match '^(?:FALLO|AVISO): ' } | Select-Object -First 10)
+  return @($lineas | ForEach-Object { Get-Ajeno (ConvertTo-RefsConPalabras $_) })
 }
 
 # 6. arreglar.ps1 como orden hija.
@@ -425,16 +508,16 @@ function Write-SeccionArreglar {
   elseif ($v.Saltar -ne '') { $motivo = $v.Saltar }
   elseif (-not $v.CopilotOk) { $motivo = $v.CopilotMotivo }
   elseif (-not $v.GuardaOk) { $motivo = $v.GuardaMotivo }
-  if ($motivo -ne '') { Add-Informe ('omitido: ' + $motivo); return }
+  if ($motivo -ne '') { Add-Informe -Kit 'omitido: {0}' -Datos @($motivo); return }
   $resto = [Math]::Floor([double]$v.Libro.Tope - [double]$v.Libro.Gastado)
-  if ($resto -lt 1) { Add-Informe ('omitido: no queda tope de creditos (' + (Format-LineaCreditos $v.Libro) + ')'); return }
+  if ($resto -lt 1) { Add-Informe -Kit 'omitido: no queda tope de creditos ({0})' -Datos @(Format-LineaCreditos $v.Libro); return }
   $segundos = ((([double]$cfg.MinutosCopilot + 2 * [double]$cfg.MinutosMaven) * 3) + [double]$cfg.MinutosMaven) * 60
   $argumentos = @('-Test', 'CalculadoraTest', '-Repo', $v.Juguete, '-Modelo', $v.Modelo, '-TopeCreditos', [string][int]$resto)
   $antes = $env:JSKIT_CONFIG
   try {
     if ([double]$cfg.TopePorLlamada -gt $resto) {
       $env:JSKIT_CONFIG = Write-AjustesHija -TopePorLlamada $resto
-      Add-Informe ('TopePorLlamada para arreglar: ' + (Format-Num $resto) + ' (el ajuste vale ' + (Format-Num $cfg.TopePorLlamada) + ' y solo quedan ' + (Format-Num $resto) + ' creditos)')
+      Add-Informe -Kit 'TopePorLlamada para arreglar: {0} (el ajuste vale {1} y solo quedan {0} creditos)' -Datos @((Format-Num $resto), (Format-Num $cfg.TopePorLlamada))
     }
     $r = Invoke-Proceso -Exe (Join-Ruta $script:KitRaiz 'arreglar.ps1') -Argumentos $argumentos -Dir '' -Segundos $segundos
   }
@@ -442,15 +525,16 @@ function Write-SeccionArreglar {
     if ($null -eq $antes) { Remove-Item -LiteralPath 'Env:JSKIT_CONFIG' -ErrorAction SilentlyContinue } else { $env:JSKIT_CONFIG = $antes }
   }
   Add-BloqueArreglar -Texto ([string]$r.Texto)
-  Add-Informe ('codigo: ' + [string]$r.Codigo)
+  Add-Informe -Kit 'codigo: {0}' -Datos @($r.Codigo)
+  Test-TopesDelHijo -Texto ([string]$r.Texto)
   $c = Read-LineaCreditos -Texto $r.Texto
   if ($c.Hay -and -not $r.Agotado) {
     $v.Libro.Gastado = [double]$v.Libro.Gastado + $c.Gastado
     $v.Libro.Llamadas = [int]$v.Libro.Llamadas + $c.Llamadas
     $v.Libro.SinDato = [int]$v.Libro.SinDato + $c.SinDato
-    Add-Informe ('creditos de arreglar: gastados ' + (Format-Num $c.Gastado) + ' en ' + [string]$c.Llamadas + ' llamada(s)')
+    Add-Informe -Kit 'creditos de arreglar: gastados {0} en {1} llamada(s)' -Datos @((Format-Num $c.Gastado), $c.Llamadas)
     if ($c.Gastado -gt $resto) {
-      Add-Informe ('FALLO: el tope no se respeta: arreglar declaro ' + (Format-Num $c.Gastado) + ' creditos y le quedaban ' + (Format-Num $resto) + '.')
+      Add-Informe -Kit 'FALLO: el tope no se respeta: arreglar declaro {0} creditos y le quedaban {1}.' -Datos @((Format-Num $c.Gastado), (Format-Num $resto))
       Add-FalloPaso 'el tope no se respeta'
     }
   }
@@ -458,12 +542,13 @@ function Write-SeccionArreglar {
     $v.Libro.Gastado = [double]$v.Libro.Gastado + $resto
     $v.Libro.Llamadas = [int]$v.Libro.Llamadas + 1
     $v.Libro.SinDato = [int]$v.Libro.SinDato + 1
-    Add-Informe ('creditos de arreglar: sin dato, se cuenta su tope entero (' + (Format-Num $resto) + ')')
+    Add-Informe -Kit 'creditos de arreglar: sin dato, se cuenta su tope entero ({0})' -Datos @(Format-Num $resto)
   }
-  if ($r.Agotado) { Add-Informe 'arreglar.ps1 no termino a tiempo.' }
+  if ($r.Agotado) { Add-Informe -Kit 'arreglar.ps1 no termino a tiempo.' }
   if ($r.Codigo -eq 4) {
-    $v.Parada = 'arreglar.ps1 salio con 4: Copilot movio refs o toco algo protegido'
-    Add-Informe ('parada de seguridad: ' + $v.Parada)
+    $v.Parada = 'arreglar salio con 4: Copilot movio refs o toco algo que el kit no puede deshacer'
+    Add-Informe -Kit 'parada de seguridad: {0}' -Datos @($v.Parada)
+    foreach ($l in @(Get-LineasParada -Texto ([string]$r.Texto))) { Add-Informe -Kit 'arreglar dijo: {0}' -Datos @($l) }
   }
   if ($r.Codigo -ne 0 -or $r.Agotado) { Add-FalloPaso 'arreglar.ps1' }
 }
@@ -471,28 +556,28 @@ function Write-SeccionArreglar {
 # 7. antes-del-push.ps1 sobre el juguete.
 function Write-SeccionAntesDelPush {
   $v = $script:V
-  if ($v.Parada -ne '') { Add-Informe 'omitido: parada de seguridad, el agente movio refs en este repo'; return }
-  if ($v.Saltar -ne '') { Add-Informe ('omitido: ' + $v.Saltar); return }
+  if ($v.Parada -ne '') { Add-Informe -Kit 'omitido: parada de seguridad, el agente movio refs en este repo'; return }
+  if ($v.Saltar -ne '') { Add-Informe -Kit 'omitido: {0}' -Datos @($v.Saltar); return }
   $ajustes = "@{`n  RamaBase = 'main'`n  TituloPatron = '^[A-Z]+-[0-9]+ '`n  MarcadoresProhibidos = 'FIXME-VDI'`n  ArgsConstruir = @('-B', 'verify')`n}`n"
   Write-TextoUtf8 -Ruta (Join-Ruta (Get-GitComun -Repo $v.Juguete) 'info/java-scripts.psd1') -Texto $ajustes
   $segundos = ((2 * [double]$v.Cfg.MinutosMaven) + 5) * 60
   $argumentos = @('-Repo', $v.Juguete, '-Construir', '-Titulo', 'VDI-1 prueba del kit')
   $r = Invoke-Proceso -Exe (Join-Ruta $script:KitRaiz 'antes-del-push.ps1') -Argumentos $argumentos -Dir '' -Segundos $segundos
   foreach ($l in @($r.Texto -split "`r?`n")) {
-    if ($l -match '^\s*\[(?:BIEN|MAL|SIN MEDIR)\] ' -or $l.StartsWith('Resumen:')) { Add-Informe (Protect-Informe -Texto $l.TrimEnd() -Exactos (Get-ExactosInforme)) }
+    if ($l -match '^\s*\[(?:BIEN|MAL|SIN MEDIR)\] ' -or $l.StartsWith('Resumen:')) { Add-Informe -Kit '{0}' -Datos @($l.TrimEnd()) }
   }
-  Add-Informe ('codigo: ' + [string]$r.Codigo)
-  Add-Informe 'Nota: el juguete sigue en main con el arreglo sin commit (este script no hace commit), asi que un MAL en la rama es lo esperado.'
-  if ($r.Agotado) { Add-Informe 'antes-del-push.ps1 no termino a tiempo.' }
+  Add-Informe -Kit 'codigo: {0}' -Datos @($r.Codigo)
+  Add-Informe -Kit 'Nota: el juguete sigue en main con el arreglo sin commit (este script no hace commit), asi que un MAL en la rama es lo esperado.'
+  if ($r.Agotado) { Add-Informe -Kit 'antes-del-push.ps1 no termino a tiempo.' }
   if ($r.Codigo -gt 1 -or $r.Codigo -lt 0 -or $r.Agotado) { Add-FalloPaso 'antes-del-push.ps1' }
 }
 
 # 8. Los creditos.
 function Write-SeccionCreditos {
   $v = $script:V
-  Add-Informe (Format-LineaCreditos $v.Libro)
+  Add-Informe -Kit '{0}' -Datos @(Format-LineaCreditos $v.Libro)
   if ($null -ne $v.Libro -and [double]$v.Libro.Gastado -gt [double]$v.Libro.Tope) {
-    Add-Informe ('FALLO: el tope no se respeta: se gasto ' + (Format-Num $v.Libro.Gastado) + ' y el tope era ' + (Format-Num $v.Libro.Tope) + '.')
+    Add-Informe -Kit 'FALLO: el tope no se respeta: se gasto {0} y el tope era {1}.' -Datos @((Format-Num $v.Libro.Gastado), (Format-Num $v.Libro.Tope))
     Add-FalloPaso 'el tope no se respeta'
   }
 }
@@ -513,7 +598,7 @@ function Invoke-Paso([int]$N, [string]$Titulo) {
     }
   }
   catch {
-    Add-Informe ('ERROR: ' + $_.Exception.Message)
+    Add-Informe -Kit 'ERROR: {0}' -Datos @($_.Exception.Message)
     Add-FalloPaso ('el paso ' + [string]$N)
     if ($N -eq 4 -and $script:V.Saltar -eq '') { $script:V.Saltar = 'el paso 4 fallo' }
   }
@@ -542,11 +627,10 @@ function Invoke-FlujoVdi {
   $v.SinCopilot = $SinCopilot.IsPresent
   if ($v.SinCopilot) { $v.CopilotMotivo = 'se pidio -SinCopilot' }
   else {
-    if ($TopeCreditos -eq '') { New-ErrorKit -Codigo 2 -Mensaje 'Falta -TopeCreditos: los creditos que se pueden gastar en toda la prueba, por ejemplo -TopeCreditos 10. Con -SinCopilot no hace falta.' }
-    $tope = Resolve-Tope -Valor $TopeCreditos -Config $null
+    $tope = Resolve-Tope -Valor $TopeCreditos -Config $cfg
     $v.Modelo = Resolve-Modelo -Valor $Modelo -Config $cfg
     if ([string]$cfg.Esfuerzo -ne '') { Assert-FlagEsfuerzo ([string]$cfg.FlagEsfuerzo) }
-    $v.Libro = New-LibroCreditos -Tope $tope
+    $v.Libro = New-LibroCreditos -Tope $tope -TopePorLlamada ([double]$cfg.TopePorLlamada)
   }
   $salida = $Salida
   if ($salida -eq '') { $salida = Join-Ruta $cfg.DirTrabajo ('informe-vdi-' + [DateTime]::Now.ToString('yyyyMMdd-HHmmss', [System.Globalization.CultureInfo]::InvariantCulture) + '.txt') }
@@ -557,12 +641,13 @@ function Invoke-FlujoVdi {
   $v.Dir = New-DirOrden 'probar-en-vdi'
   $v.Juguete = Join-Ruta $v.Dir 'juguete'
   Write-Info 'Prueba del kit en esta maquina. El informe sale al final.'
-  Add-Informe 'INFORME DE LA VDI DEL KIT java-scripts'
-  Add-Informe ('Fecha: ' + [DateTime]::Now.ToString('yyyy-MM-dd HH:mm', [System.Globalization.CultureInfo]::InvariantCulture))
+  $fecha = @([DateTime]::Now.ToString('yyyy MM dd HH mm', [System.Globalization.CultureInfo]::InvariantCulture) -split ' ')
+  Add-Informe -Kit 'INFORME DE LA VDI DEL KIT java-scripts'
+  Add-Informe -Kit 'Fecha: {0}-{1}-{2} {3}:{4}' -Datos $fecha
   $titulos = @('Kit', 'Entorno', 'Pruebas del kit', 'Repo de juguete', 'Guardas de Copilot', 'arreglar', 'antes-del-push', 'Creditos')
   for ($n = 1; $n -le 8; $n++) { Invoke-Paso $n $titulos[$n - 1] }
 
-  $informe = Protect-Informe -Texto ($v.Inf -join "`n") -Exactos (Get-ExactosInforme) -SoloConocidos
+  $informe = ($v.Inf -join "`n")
   Write-Info ''
   Write-Info $informe
   Write-Info ''
@@ -572,7 +657,8 @@ function Invoke-FlujoVdi {
   }
   catch { Write-Aviso ('No pude guardar el informe en ' + $salida + ': ' + $_.Exception.Message + ' Esta arriba, en pantalla: copialo de ahi.') }
   if ($v.Parada -ne '') { Write-Fallo ('Parada de seguridad: ' + $v.Parada + '. Revisa el repo de juguete con git.'); return 4 }
-  if ($v.Faltan.Count -gt 0) { return 3 }
+  if ($v.FaltaCopilot) { Write-Fallo 'Falta Copilot: instalalo o lanza con -SinCopilot.' }
+  if ($v.Faltan.Count -gt 0 -or $v.FaltaCopilot) { return 3 }
   if ($v.Fallos.Count -gt 0) { return 1 }
   return 0
 }
