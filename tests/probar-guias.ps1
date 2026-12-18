@@ -272,15 +272,13 @@ $casos = [ordered]@{
       foreach ($e in @($t.escribe)) {
         Comprueba ('escribe relativo y sin ..: ' + $e) (-not [string]::IsNullOrWhiteSpace([string]$e) -and -not ([string]$e).StartsWith('/') -and -not ([string]$e).Contains('..') -and ([string]$e) -notmatch '^[A-Za-z]:' -and -not ([string]$e).StartsWith('\'))
       }
-      Comprueba ('ids de ' + $t.id + ' tienen la forma ABC-01') (@($t.ids).Count -ge 1 -and @($t.ids | Where-Object { [string]$_ -cnotmatch '^[A-Z]{3}-\d{2}$' }).Count -eq 0)
+      Comprueba ('ids de ' + $t.id + ' tienen la forma ABC-01') (@($t.ids | Where-Object { [string]$_ -cnotmatch '^[A-Z]{3}-\d{2}$' }).Count -eq 0)
       Comprueba ('exige_casos de ' + $t.id + ' es booleano') ($t.exige_casos -is [bool])
       Comprueba ('el prompt de ' + $t.id + ' no esta vacio') (([string]$t.prompt).Trim().Length -gt 20)
     }
     Igual 'la primera no depende de nadie' 0 @($tareas[0].depende).Count
     Comprueba 'la segunda depende de la primera' (@($tareas[1].depende) -contains [string]$tareas[0].id)
-    Comprueba 'la primera escribe solo tests' (@($tareas[0].escribe | Where-Object { ([string]$_) -notmatch 'src/test/' }).Count -eq 0) (@($tareas[0].escribe) -join ',')
-    Comprueba 'la segunda no puede tocar los tests' (@($tareas[1].escribe | Where-Object { ([string]$_) -match 'src/test/' }).Count -eq 0) (@($tareas[1].escribe) -join ',')
-    Igual 'las dos llevan los mismos IDs' (@($tareas[0].ids) -join ',') (@($tareas[1].ids) -join ',')
+    Comprueba 'alguna tarea lleva IDs' (@($tareas | ForEach-Object { @($_.ids) }).Count -ge 1)
     $texto = [System.IO.File]::ReadAllText($ruta, (New-Object System.Text.UTF8Encoding($false)))
     Comprueba 'ninguna clave empieza por modelo' (-not [regex]::IsMatch($texto, '(?i)"modelo[^"]*"\s*:'))
     if (Get-Command -Name Test-Plan -ErrorAction SilentlyContinue) {
@@ -380,8 +378,8 @@ $casos = [ordered]@{
     Comprueba 'el juguete tiene sumar' ($metodos -contains 'sumar') ($metodos -join ',')
     $tareas = @($plan.tareas)
     Igual 'dos tareas' 2 $tareas.Count
-    Comprueba 'la primera escribe en la carpeta de tests del paquete real' (@($tareas[0].escribe) -contains ('src/test/java/' + $carpeta + '/**')) (@($tareas[0].escribe) -join ',')
-    Comprueba 'la segunda escribe en la carpeta de codigo del paquete real' (@($tareas[1].escribe) -contains ('src/main/java/' + $carpeta + '/**')) (@($tareas[1].escribe) -join ',')
+    Comprueba 'la primera escribe en la carpeta de codigo del paquete real' (@($tareas[0].escribe) -contains ('src/main/java/' + $carpeta + '/**')) (@($tareas[0].escribe) -join ',')
+    Comprueba 'la segunda escribe en la carpeta de tests del paquete real' (@($tareas[1].escribe) -contains ('src/test/java/' + $carpeta + '/**')) (@($tareas[1].escribe) -join ',')
     Comprueba 'ninguna ruta usa un paquete que no existe' (-not [regex]::IsMatch($texto, 'java/ejemplo/')) ''
     Comprueba 'los prompts nombran la clase del juguete' ($texto.Contains('Calculadora') -and $texto.Contains($paquete)) ''
     foreach ($m in $metodos) { Comprueba ('los prompts nombran el metodo real ' + $m) ($texto.Contains($m)) '' }
@@ -391,6 +389,28 @@ $casos = [ordered]@{
         Comprueba ('el metodo ' + $inventado + ' no existe: una tarea lo crea con su test antes') $crea ''
       }
     }
+  }
+
+  'PRM-08 plan.ejemplo.json encaja con el juguete tal como es: T1 arregla sumar, que esta roto, y T2 anade un test y simplifica en verde' = {
+    $texto = [System.IO.File]::ReadAllText((Join-Ruta $raiz 'prompts/plan.ejemplo.json'), (New-Object System.Text.UTF8Encoding($false)))
+    $tareas = @(($texto | ConvertFrom-Json).tareas)
+    $fuente = Lee-Kit 'lib/juguete/Calculadora.java'
+    $test = Lee-Kit 'lib/juguete/CalculadoraTest.java'
+    Comprueba 'el juguete trae sumar roto a proposito' ($fuente.Contains('return a - b;')) $fuente
+    $t1 = $tareas[0]
+    $p1 = Sin-Acentos ([string]$t1.prompt)
+    Comprueba 'T1 dice que sumar esta roto' ($p1 -match 'sumar' -and $p1 -match 'roto') $p1
+    Comprueba 'T1 pide que CalculadoraTest pase' ($p1 -match 'calculadoratest' -and $p1 -match 'pase') $p1
+    Comprueba 'T1 solo escribe codigo' (@($t1.escribe | Where-Object { ([string]$_) -match 'src/test/' }).Count -eq 0) (@($t1.escribe) -join ',')
+    foreach ($id in @($t1.ids)) { Comprueba ('T1 no escribe tests: su ID ' + $id + ' tiene que estar ya en el test del juguete') ($test.Contains([string]$id) -or $test.Contains(([string]$id).Replace('-', '_'))) $test }
+    Comprueba 'T1 sin IDs no exige casos' ((@($t1.ids).Count -gt 0) -or ($t1.exige_casos -eq $false)) ''
+    $t2 = $tareas[1]
+    $p2 = Sin-Acentos ([string]$t2.prompt)
+    Comprueba 'T2 depende de T1' (@($t2.depende) -contains [string]$t1.id) ''
+    Comprueba 'T2 escribe tests y codigo' ((@($t2.escribe | Where-Object { ([string]$_) -match 'src/test/' }).Count -ge 1) -and (@($t2.escribe | Where-Object { ([string]$_) -match 'src/main/' }).Count -ge 1)) (@($t2.escribe) -join ',')
+    Comprueba 'T2 lleva IDs nuevos' (@($t2.ids).Count -ge 1) ''
+    Comprueba 'T2 anade un test y simplifica, todo en verde' ($p2 -match 'test' -and $p2 -match 'simplifica' -and $p2 -match 'verde') $p2
+    foreach ($falso in @('lo que sumar hace hoy', 'da la vuelta', 'Integer.MAX_VALUE')) { Comprueba ('ninguna tarea dice algo falso del juguete: ' + $falso) (-not $texto.Contains($falso)) $texto }
   }
 
   'RDM-06 el README define cada palabra la primera vez que sale' = {
