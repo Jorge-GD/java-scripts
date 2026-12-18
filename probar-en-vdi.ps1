@@ -6,7 +6,7 @@ Prueba el kit en una maquina nueva (la VDI) y escribe un informe con lo que ha p
 Hace ocho cosas, en este orden, y las apunta en un informe de texto: mira el kit, mira el entorno (PowerShell, git, java, Maven, gh y Copilot,
 con las opciones de Copilot que usa el kit), pasa las pruebas del kit, crea un repo de juguete con un test en rojo y lo pasa con Maven, comprueba
 si Copilot puede ejecutar git y gh a pesar de las guardas, corre arreglar.ps1 sobre el juguete, corre antes-del-push.ps1 sobre el juguete y suma los creditos.
-Todo lo que crea va a la carpeta de trabajo: no toca nada fuera de ella. Nunca hace commit ni push.
+Todo lo que crea va a la carpeta de trabajo: no toca nada fuera de ella. En tu repo nunca hace commit ni push: solo hace commits en sus repos de juguete, dentro de la carpeta de trabajo.
 Antes de escribir el informe quita lo privado. Cada linea del informe es un texto fijo del kit con huecos, y lo que va en los huecos (la salida de
 java, Maven y git, los errores y la respuesta de Copilot) pasa por un filtro palabra por palabra: solo se queda una palabra de letras con guiones, un
 numero o una version; las rutas, los correos, los servidores y lo demas salen como <x>. De las versiones solo se copia el numero.
@@ -596,7 +596,7 @@ function Write-SeccionAntesDelPush {
     if ($l -match '^\s*\[(?:BIEN|MAL|SIN MEDIR)\] ' -or $l.StartsWith('Resumen:')) { Add-Informe -Kit '{0}' -Datos @($l.TrimEnd()) }
   }
   Add-Informe -Kit 'codigo: {0}' -Datos @($r.Codigo)
-  Add-Informe -Kit 'Nota: el juguete sigue en main con el arreglo sin commit (este script no hace commit), asi que un MAL en la rama es lo esperado.'
+  Add-Informe -Kit 'Nota: el juguete sigue en main con el arreglo sin commit (el script no commitea el arreglo), asi que un MAL en la rama es lo esperado.'
   if ($r.Agotado) { Add-Informe -Kit 'antes-del-push.ps1 no termino a tiempo.' }
   if ($r.Codigo -gt 1 -or $r.Codigo -lt 0 -or $r.Agotado) { Add-FalloPaso 'antes-del-push.ps1' }
 }

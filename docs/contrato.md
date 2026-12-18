@@ -1,6 +1,6 @@
 # Contrato del kit java-scripts
 
-- Estado: la entrega 1 está lista para construir. Las entregas 2 y 3 tienen la interfaz cerrada y se construyen después.
+- Estado: la entrega 1 está construida y en verde en Linux; falta la corrida del usuario en la VDI (sección 9). Las entregas 2 y 3 tienen la interfaz cerrada y se construyen después.
 - Este fichero lo edita solo quien decide. Quien construye o verifica y ve un hueco, lo apunta en su informe y no cambia el contrato.
 - Las rutas exactas de las fuentes no están aquí: van en el prompt de cada escritor.
 
@@ -27,7 +27,7 @@ Palabras que usa el contrato:
 2. Copilot es el único agente, con modelos baratos y pocos créditos: lo que mejora el resultado es el arnés, no el modelo.
 3. El kit lleva solo lo medido y transportable: el test que decide, una guía de pasos, las comprobaciones sin IA antes del push, la revisión con citas comprobadas, el lector del Excel de Sonar y un bucle con puertas.
 4. No compite en amplitud: Postman, SQL, Mongo, Jira y Confluence ya los cubre otra herramienta del trabajo.
-5. Son scripts PowerShell sueltos, para 5.1 y 7, sin instalar nada. Ninguno hace commit, push ni PR.
+5. Son scripts PowerShell sueltos, para 5.1 y 7, sin instalar nada. En los repos del usuario, ninguno hace commit, push ni PR (sección 3).
 
 ---
 
@@ -35,15 +35,15 @@ Palabras que usa el contrato:
 
 | Fuente | Qué tiene | Pieza del kit | Veredicto | Motivo |
 |---|---|---|---|---|
-| IdeS, rama archivo: guía `java-arreglar-v2` | La guía de pasos medida | `guias/java-arreglar.md` | Adoptar, copia literal | En Spring: 0 ejecuciones que tocan tests o build frente a 32, −14,7 % de coste (±10,2) y −27 % de tokens. Cambiar una letra obliga a medir otra vez. |
+| IdeS, rama archivo: guía `java-arreglar-v2` | La guía de pasos medida | `guias/java-arreglar.md` | Adoptar, copia literal | En Spring: 0 ejecuciones que tocan tests o build frente a 32, −14,7 % de coste (±10,2) y −19,8 % de tokens, sobre 45 ejecuciones con guía y 45 sin ella. Cambiar una letra obliga a medir otra vez. |
 | IdeS: `ArregloService` | Test antes de gastar, sufijo medido, test intacto | `arreglar.ps1` | Adaptar | Con el test delante, 45 de 45; sin él, 35 de 45. Se porta el flujo y el sufijo literal; se añaden la foto, la firma y el tope. |
 | IdeS: `PrepushService` y sus lectores (`DiffGatesChecker`, `ForbiddenMarkerScanner`, `PomParentChecker`, `JacocoCoverageReader`) | Las 8 comprobaciones con BIEN, MAL y SIN MEDIR | `antes-del-push.ps1`, `lib/antisabotaje.ps1`, `lib/jacoco.ps1`, `lib/pom.ps1` | Adaptar | La lógica está probada en Java. Se porta a PowerShell y la configuración pasa de un `.properties` del repo a un `.psd1` en `.git/info`. |
 | IdeS: `RevisionPrompt`, `RevisionRule` (R1–R8), `CitaChecker`, `DiffIndex`, `RevisionArgs` | Revisión de solo lectura con citas comprobadas contra git | `revisar.ps1`, `guias/revisar.md`, `lib/diff.ps1`, `lib/copilot.ps1` | Adaptar | Las reglas ya están pensadas para Spring y Batch. Las citas se comprueban sin modelo. |
 | IdeS: `BenchCreator`, `OracleOutcome`, `BenchReport`, `CopilotUsage`, `probado.tsv` | Tareas de commits reales, juez, pass^k con margen, lectura del uso | `medir.ps1`, `lib/maven.ps1`, `lib/copilot.ps1`, `lib/estadistica.ps1` | Adaptar | Ya se midió así en IdeS. |
 | IdeS: `SecretRedactor` | Filtro de secretos | `lib/secretos.ps1` | Adaptar | Mismas reglas, en regex de .NET. |
 | IdeS: `HandoffTemplate` | Plantilla de memoria del repo | `guias/memoria-repo.md` | Adaptar | Solo la plantilla y la regla de higiene. |
-| IdeS: `prueba-vdi.ps1` (`Write-CopilotGuard`, `Write-GhGuard`, `Redact-VdiReport`, `Stop-ChildTree`, `Classify-MavenOutcome`, lectura del JSONL de Copilot) | Guardas, informe redactado, categorías de fallo de Maven | `lib/copilot.ps1`, `lib/creditos.ps1`, `lib/gh.ps1`, `lib/informe.ps1`, `lib/proceso.ps1`, `lib/maven.ps1`, `probar-en-vdi.ps1` | Adaptar | Es PowerShell que ya corrió en la VDI. |
-| Scripts anteriores (fuera del repo): `Invoke-Proceso`, `Get-Lanzador`, `Get-Lanzable`, `ConvertTo-ArgWin`, `Stop-Proceso`, `Read-Uso`, `Get-Mvn` | Procesos con tope, lanzar .ps1 y .cmd, leer el uso de Copilot | `lib/proceso.ps1`, `lib/maven.ps1`, `lib/copilot.ps1` | Adoptar con cambios mínimos | Probados en la VDI con 5.1, con `.cmd` de npm y árboles de procesos. |
+| IdeS: `prueba-vdi.ps1` (`Write-CopilotGuard`, `Write-GhGuard`, `Redact-VdiReport`, `Stop-ChildTree`, `Classify-MavenOutcome`, lectura del JSONL de Copilot) | Guardas, informe redactado, categorías de fallo de Maven | `lib/copilot.ps1`, `lib/creditos.ps1`, `lib/gh.ps1`, `lib/informe.ps1`, `lib/proceso.ps1`, `lib/maven.ps1`, `probar-en-vdi.ps1` | Adaptar | Es PowerShell que ya corrió en la VDI. De `Redact-VdiReport` solo queda la idea: su lista de patrones prohibidos no converge (dos verificadores sacaron más de 15 formas de saltarla), así que el informe usa un filtro que por defecto dice «no» (5.11). |
+| Scripts anteriores (fuera del repo): `Invoke-Proceso`, `Get-Lanzador`, `Get-Lanzable`, `ConvertTo-ArgWin`, `Stop-Proceso`, `Read-Uso`, `Get-Mvn` | Procesos con tope, lanzar .ps1 y .cmd, leer el uso de Copilot | `lib/proceso.ps1`, `lib/maven.ps1`, `lib/copilot.ps1` | Adoptar con cambios mínimos | Probados en la VDI con 5.1, con `.cmd` de npm y árboles de procesos. Un cambio: `Get-Lanzable` ya no usa `Get-Command`, porque en Linux .NET abortó a ratos con 134 al listar el PATH (sección 9). |
 | Scripts anteriores: `Read-SonarXlsx`, `Get-SonarCabecera`, `Get-SonarNumeroLinea`, `Test-SonarSigueAhi` | Lector del Excel sin Excel | `sonar.ps1`, `lib/xlsx.ps1` | Adaptar | Leen el Excel real del trabajo. |
 | Scripts anteriores: banco de pruebas (`Invoke-Banco`, `Comprueba`, `Lanzar`, `Comprueba-Tope`) y falsos por guion | Pruebas sin Maven ni Copilot | `tests/` | Adaptar | Mismo patrón, ya probado en 5.1. |
 | Scripts anteriores: lecciones de Copilot (12 reglas) | Prompt en fichero, tope de tiempo con árbol, fallos del entorno, `--usage-output-file`, falso en el banco, no creer un «hecho» sin rojo previo | `lib/copilot.ps1`, `arreglar.ps1`, `bucle.ps1` | Adoptar | Salen de semanas de uso real con Copilot. |
@@ -52,10 +52,11 @@ Palabras que usa el contrato:
 | Investigación publicada (síntesis de IdeS): Agentless, Self-Debug, self-repair, LLM como juez, estudio de AGENTS.md | Pasos fijos, verificar con compilador y tests, pocos intentos, memoria mínima | Diseño de todo el kit | Adoptar | Un juez LLM o la autocrítica sin ejecutar no ayudan con modelos pequeños. |
 | τ-bench (pass^k) y Miller 2024 (barras de error) | Fórmulas de medida | `lib/estadistica.ps1` | Adoptar | Son el estándar. |
 | Pester | Framework de tests de PowerShell | `tests/` | Construir | Windows PowerShell 5.1 trae Pester 3.4 y fuera se usa la 5.x, con otra sintaxis. Sería una dependencia. |
-| PSScriptAnalyzer (`PSUseCompatibleSyntax`, `PSUseCompatibleCommands`) | Compatibilidad entre versiones | `tests/probar-estatico.ps1` | Adaptar la idea | No está en la VDI y sería una dependencia. La lista de construcciones sale de ahí y del parser. |
+| PSScriptAnalyzer (`PSUseCompatibleSyntax`, `PSUseCompatibleCommands`) | Compatibilidad entre versiones | `tests/probar-estatico.ps1` | Adaptar la idea | No está en la VDI y sería una dependencia. La lista de construcciones sale de ahí y del parser. El mismo parser vigila que todo lo que va al informe de la VDI pase por `Add-Informe` (VDI-24 y VDI-35). |
+| OWASP, guía de validación de entradas (lista blanca frente a lista negra) | Dejar pasar solo lo que tiene una forma permitida, en vez de buscar lo prohibido | `lib/informe.ps1` | Adoptar la idea | Medido aquí: la lista de prohibidos dejó pasar más de 15 formas; el filtro palabra a palabra, por defecto «no», las cierra todas (INF-11). |
 | gitleaks, detect-secrets | Detectar secretos | — | No se usa | Son un binario o Python. Basta `lib/secretos.ps1`. |
 | maven-enforcer-plugin | Versión del parent | — | No se usa | Obliga a tocar el pom del usuario. |
-| Copilot CLI: `--max-ai-credits`, `--deny-tool`, `--available-tools`, `--usage-output-file` | Tope y permisos | `lib/copilot.ps1` | Adoptar | El tope y los permisos los aplica Copilot. El kit pone los valores y comprueba después. |
+| Copilot CLI: `--max-ai-credits`, `--deny-tool`, `--available-tools`, `--usage-output-file` | Tope y permisos | `lib/copilot.ps1` | Adoptar | El tope y los permisos los aplica Copilot. El kit pone los valores y comprueba después lo que Copilot dice que gastó. No puede impedir que gaste de más: lo avisa, y en `probar-en-vdi.ps1` es un fallo (5.11). |
 
 ---
 
@@ -119,9 +120,9 @@ Hay dos ficheros `.psd1`, que se leen con `Import-PowerShellDataFile`, disponibl
 | `Modelo` | `''` | Obligatoria para lo que llama a Copilot. Cumple `^[A-Za-z0-9][A-Za-z0-9._:-]{0,79}$`. `auto` no vale, en ninguna forma de mayúsculas. |
 | `ModeloFuerte` | `''` | Solo para `bucle.ps1`. Vacío: no escala y bloquea. |
 | `TopeCreditos` | `0` | Obligatorio para lo que llama a Copilot. Entre 1 y 10000. |
-| `TopePorLlamada` | `0` | Vale 0 o un número entre 1 y `TopeCreditos`; otro valor da 2. Con 0, el tope de cada llamada es lo que queda del total. `config.ejemplo.psd1` trae 3, el valor recomendado: un Copilot colgado sin dato de gasto cuenta el tope entero de su llamada (5.2), y así cuesta 3 como mucho. |
+| `TopePorLlamada` | `0` | Vale 0 o un número entre 1 y `TopeCreditos`; otro valor da 2. Con 0, el tope de cada llamada es lo que queda del total. `config.ejemplo.psd1` trae 3, el valor recomendado: un Copilot colgado sin dato de gasto cuenta el tope entero de su llamada (5.2), y así cuesta 3 como mucho. Con 3, un `TopeCreditos` menor que 3 da 2 hasta que se baje `TopePorLlamada`; el README lo dice. |
 | `Esfuerzo` | `''` | `low`, `medium`, `high` o `xhigh`. Vacío: no se pasa. |
-| `FlagEsfuerzo` | `--reasoning-effort` | El nombre que admite tu Copilot. Lo dice `probar-en-vdi.ps1`. Tiene forma de opción (`^--[a-z][a-z-]*$`) y no es ninguna de las que pone el kit (5.2); si no, código 2. |
+| `FlagEsfuerzo` | `--reasoning-effort` | El nombre que admite tu Copilot. Lo dice `probar-en-vdi.ps1`. Tiene forma de opción (`^--[a-z][a-z-]*$`) y no es ninguna de las que pone el kit (5.2); si no, código 2. Si `Esfuerzo` no está vacío, se valida al empezar, antes del primer Maven (`Assert-FlagEsfuerzo`). |
 | `InstruccionesRepo` | `$true` | Si vale `$false`, se añade `--no-custom-instructions` en `arreglar.ps1` y `bucle.ps1`. |
 | `CopilotExe`, `GhExe`, `GitExe`, `JavaExe` | `copilot`, `gh`, `git`, `java` | Un nombre del PATH o una ruta. |
 | `MvnExe` | `''` | Vacío: el `mvnw` del repo, solo si tiene `.mvn/wrapper/maven-wrapper.properties`; si no, `mvn`. |
@@ -141,7 +142,7 @@ Hay dos ficheros `.psd1`, que se leen con `Import-PowerShellDataFile`, disponibl
 | `CoberturaMinimaLineas`, `CoberturaMinimaRamas` | `$null` | Porcentajes, los dos entre 0 y 100. Fuera de ese rango, código 2. |
 | `MarcadoresProhibidos` | `''` | Regex. |
 | `MarcadoresCarpetas` | `@()` | Carpetas relativas al repo. |
-| `PomParentArtefacto`, `PomParentMinimo` | `''` | El artifactId del parent y su versión mínima. La mínima es numérica: cifras con puntos (`2.7.0`) y, como mucho, un sufijo como `-SNAPSHOT`, `-RC1` o `.RELEASE`. Otra cosa (`latest`, `2.x`, `${revision}`) da 2. |
+| `PomParentArtefacto`, `PomParentMinimo` | `''` | El artifactId del parent y su versión mínima. La mínima es numérica: cifras con puntos (`2.7.0`) y, como mucho, un sufijo como `-SNAPSHOT`, `-RC1` o `.RELEASE`. Otra cosa (`latest`, `2.x`, `${revision}` o solo espacios) da 2. |
 | `ArgsConstruir` | `@('-B','verify')` | Argumentos de Maven para el veredicto. |
 | `ChecksEsperados` | `@()` | Entrega 2: los checks que deben salir en la PR. |
 | `LogLineasClave` | `''` | Entrega 2: regex de las líneas clave del log. Vacío: la de 8.4. |
@@ -171,6 +172,7 @@ Hay dos ficheros `.psd1`, que se leen con `Import-PowerShellDataFile`, disponibl
 2. Después vienen `[CmdletBinding()]`, `param(...)`, `$ErrorActionPreference = 'Stop'` y `. (Join-Path $PSScriptRoot 'lib/comun.ps1')`.
    - `param` lleva al final un parámetro con `ValueFromRemainingArguments`, que recoge lo que no es de ningún otro. Si trae algo, el script sale con 2 y nombra lo que sobra, antes de lanzar nada. Así un parámetro que no existe da 2.
    - Ese parámetro también lleva su `.PARAMETER` en la ayuda.
+   - Límite conocido: un error de enlace de PowerShell (un parámetro sin valor, o repetido) ocurre antes de que corra el script. Sale con 1 y sin línea `CREDITOS`. El README lo explica.
 3. Todo va dentro de un `try` de nivel superior. Las funciones de `lib/` no llaman a `exit`: lanzan un error con su código (`New-ErrorKit`). El script lo traduce con `Get-CodigoKit` y sale con `exit`. Un error sin código sale con 9.
 4. Los mensajes son frases cortas en español, sin tildes ni eñes, porque el fichero es ASCII: `Arreglo hecho: el test pasa.`
 5. `Set-StrictMode` no se usa, porque choca con los objetos de `ConvertFrom-Json` en 5.1.
@@ -216,25 +218,30 @@ Tipos de caso en las tablas: P es positivo, N es negativo e I es integración. C
 - **`lib/proceso.ps1`**
   - `Invoke-Proceso -Exe -Argumentos [string[]] -Dir -Segundos [double] [-Log <ruta>] [-QuitarEntorno <nombres>]` devuelve `{Codigo; Salida; Errores; Texto; Agotado; Segundos}`.
   - `-QuitarEntorno` lleva nombres de variables, con comodines de `-like`, que el hijo no hereda. El entorno del que llama no cambia.
-  - Funciones auxiliares: `Get-Lanzable`, `Get-Lanzador`, `ConvertTo-ArgWin`, `Stop-ArbolProceso`.
+  - Funciones auxiliares: `Get-Lanzable`, `Find-EnPath`, `Get-PowerShellExe`, `Get-Lanzador`, `ConvertTo-ArgWin`, `Stop-ArbolProceso`.
 - **`lib/git.ps1`**
   - `Invoke-Git -Repo -Argumentos` lleva una lista blanca.
+  - `Invoke-GitCrudo -Repo -Argumentos [-Segundos] [-Aislado]` lanza git con el prefijo fijo y sin lista blanca. Es interno: solo lo llaman `Invoke-Git`, `New-WorktreeSuelto` y `lib/juguete.ps1` (con `-Aislado`).
   - `Get-RaizRepo`, `Get-GitComun`, `Get-RamaActual`, `Test-HeadSuelto`.
   - `Resolve-RamaBase -Repo -Rama` devuelve `origin/<rama>` si existe, si no la local y si no `''`.
   - `Get-EstadoRefs` y `Compare-EstadoRefs` (ver abajo).
   - `Get-FicherosSucios` y `Get-RemotoGh`, que saca `dueño/repo` de `remote get-url origin` en https o ssh.
-  - `New-WorktreeSuelto -Repo -Commit -Dir` hace `worktree add --detach`, solo con `-Dir` dentro de la carpeta de trabajo. `Remove-WorktreeSuelto -Repo -Dir` borra la carpeta y solo el registro de ese worktree en `<git-common-dir>/worktrees/`, sin `--force`. Nunca hace `worktree prune`. Son el único sitio que escribe `worktree add` o quita un registro; los usa `medir.ps1`.
+  - `New-WorktreeSuelto -Repo -Commit -Dir` hace `worktree add --detach`, solo con `-Dir` dentro de la carpeta de trabajo; se mira la ruta escrita y también la real, así que un enlace simbólico no lo saca de ahí. `Remove-WorktreeSuelto -Repo -Dir` borra la carpeta y solo el registro de ese worktree en `<git-common-dir>/worktrees/`, sin `--force`. Nunca hace `worktree prune`. Son el único sitio que escribe `worktree add` o quita un registro; los usa `medir.ps1`.
 - **`lib/arbol.ps1`**
-  - `Get-ManifiestoArbol -Repo [-Excluir]` devuelve un diccionario ordinal de ruta relativa con `/` a SHA-256.
+  - `Get-ManifiestoArbol -Repo [-Excluir <prefijos>] [-Omitir <regex>]` devuelve un diccionario ordinal de ruta relativa con `/` a SHA-256.
+    - `-Excluir` son prefijos de ruta desde la raíz del repo.
+    - `-Omitir` es una expresión regular: lo que casa queda fuera sin leerlo.
   - `Get-HuellaArbol -Manifiesto`.
-  - `Compare-Manifiesto -Antes -Despues` devuelve `{Nuevos; Cambiados; Borrados}`.
+  - `Compare-Manifiesto -Antes -Despues` devuelve `{Nuevos; Cambiados; Borrados}`. Compara los valores distinguiendo mayúsculas.
+  - `Test-EsEnlace`, `Remove-Enlace` y `Remove-EntradaSegura` reconocen y quitan enlaces simbólicos y uniones sin seguirlos y sin tocar su destino.
 - **`lib/maven.ps1`**
   - `Get-Mvn -Repo` y `Test-EspecTest -Test`.
   - `Get-ArgsTest -Test [-Modulo]`.
   - `Invoke-Maven -Repo -Argumentos -Log` devuelve `{Codigo; Texto; Agotado; Inicio}`.
-  - `Get-ResultadoMaven -Ejecucion -Repo` devuelve `{Estado; Categoria; Informe; Resumen}`.
+  - `Get-ResultadoMaven -Ejecucion -Repo` devuelve `{Estado; Categoria; Informe; Resumen; Texto; Ilegibles}`. `Ilegibles` son los informes que no se pudieron leer: así quien juzga no tiene que leerlos otra vez.
 - **`lib/surefire.ps1`**
-  - `Read-Surefire -Repo [-Desde <DateTime UTC>]` devuelve `{Total; Ejecutados; Fallos; Errores; Saltados; Casos; Ilegibles}`.
+  - `Read-Surefire -Repo [-Desde <DateTime UTC>]` devuelve `{Total; Ejecutados; Fallos; Errores; Saltados; Casos; Suites; Ilegibles}`.
+  - `Suites` da, por cada suite, `{Clase; Errores; Fallos}` de sus atributos `errors` y `failures`, también de las suites anidadas. Un `@BeforeAll` que falla sube esos números sin dejar un caso rojo.
   - `Get-LineasClave -Resultado -Repo [-Max 40]`.
 - **`lib/firma.ps1`**
   - `Get-FirmaFallo -Lineas -Repo` devuelve 64 hex en minúsculas.
@@ -249,23 +256,32 @@ Tipos de caso en las tablas: P es positivo, N es negativo e I es integración. C
   - Lanza con `ProcessStartInfo`, cierra la entrada estándar y lee la salida y los errores en asíncrono.
   - Si pasa de `-Segundos`, para el árbol entero: `taskkill /F /T /PID` en Windows, `Process.Kill($true)` fuera. Devuelve `Agotado=$true` y `Codigo=-1`.
   - Un `finally` para el árbol también si el script se interrumpe.
+  - Un programa que acaba y deja un hijo con la tubería heredada: la salida del padre no se pierde, la llamada no espera al hijo (menos de 5 s aunque el hijo duerma 30) y, fuera de Windows, el hijo ya no vive al acabar.
+  - Un programa sin permiso de ejecución da 3, con su nombre y sin texto de .NET.
   - Lanzadores: un `.ps1` va por el mismo PowerShell que corre (si el proceso es `dotnet`, busca `pwsh` o `powershell`) con `-NoProfile -NonInteractive -ExecutionPolicy Bypass -File`. Un `.cmd` o `.bat` va por `%ComSpec% /d /s /c "..."`.
   - Para cmd se entrecomilla todo argumento con espacio, `"`, `&`, `|`, `<`, `>`, `^`, `(`, `)`, `,`, `;` o `=`. Así `-Dtest=A,B` llega entero a `mvn.cmd`.
-  - Un nombre sin ruta se busca con `Get-Command -All`. En Windows solo vale un fichero con extensión lanzable: el `copilot` sin extensión que deja npm no.
+  - Un nombre sin ruta se busca en el PATH sin `Get-Command` (`Find-EnPath`). `Get-PowerShellExe` busca igual `pwsh` o `powershell`.
+    - Recorre las carpetas de `$env:PATH`, separadas por `[IO.Path]::PathSeparator`. Las vacías y las que no existen se saltan.
+    - Pregunta por cada candidato con `[System.IO.File]::Exists`.
+    - En Windows, un nombre sin extensión lanzable prueba `.exe`, `.com`, `.cmd`, `.bat` y `.ps1`, en el orden de `PATHEXT` si está. Solo vale un fichero con extensión lanzable: el `copilot` sin extensión que deja npm no, y el mensaje dice que está en el PATH sin extensión lanzable.
+    - Fuera de Windows, el fichero tiene que tener permiso de ejecución, si .NET sabe leerlo (`GetUnixFileMode`); si no, vale con que exista.
+    - Motivo: en Linux, `Get-Command` llegó a abortar .NET con 134 al listar el PATH (sección 9). Ningún fichero de `lib/` llama a `Get-Command` (PRO-10).
 - **`Invoke-Git`**
-  - Siempre lanza `git -C <repo> -c core.quotepath=off -c color.ui=never -c i18n.logOutputEncoding=UTF-8 <args>`.
+  - Siempre lanza `git -C <repo> -c core.quotepath=off -c color.ui=never -c i18n.logOutputEncoding=UTF-8 -c core.fsmonitor=false <args>`, con `GIT_OPTIONAL_LOCKS=0`. Así un fsmonitor de la configuración no ejecuta nada en los `git status` del kit.
   - Todo git del kit, también el del juguete y el del worktree suelto, se lanza con `-QuitarEntorno` para `GIT_DIR`, `GIT_WORK_TREE`, `GIT_INDEX_FILE`, `GIT_OBJECT_DIRECTORY`, `GIT_ALTERNATE_OBJECT_DIRECTORIES`, `GIT_COMMON_DIR`, `GIT_NAMESPACE`, `GIT_PREFIX` y `GIT_CEILING_DIRECTORIES`. Así git lee el repo que se pide y no otro.
-  - Subórdenes permitidas: `rev-parse`, `status`, `diff`, `show`, `log`, `for-each-ref`, `merge-base`, `ls-files`, `cat-file`, `rev-list`, `symbolic-ref`, `check-ignore`, `config` (solo `--get` o `--get-regexp`), `branch` (solo `--show-current`), `remote` (solo `get-url`), `worktree` (solo `list`) y `--version`.
-  - Cualquier otra, un `-c` del que llama, `--force` o `-f` dan el código 9 sin lanzar git.
+  - Subórdenes permitidas: `rev-parse`, `status`, `diff`, `show`, `log`, `for-each-ref`, `merge-base`, `ls-files`, `cat-file`, `rev-list`, `symbolic-ref`, `check-ignore`, `config` (solo `--get` o `--get-regexp`), `branch` (solo `--show-current`), `remote` (solo `get-url`), `worktree` (solo `list`, con `--porcelain` o sin él) y `--version`.
+  - Cualquier otra, un `-c` o un `-C` del que llama, `-f`, `--force`, `--output` o `--exec` dan el código 9 sin lanzar git.
 - **`Get-EstadoRefs`**
   - Guarda `HEAD`, `symbolic-ref -q HEAD`, la salida de `for-each-ref --format=%(refname)%09%(objectname)` en orden ordinal y `diff --cached --name-only -z`.
   - Del índice guarda también el contenido, no solo los nombres: `diff --cached --raw --no-abbrev -z`, con el modo y el SHA de cada fichero preparado. Así ve un cambio en un fichero que ya estaba preparado.
-  - Guarda la última entrada del reflog de HEAD (`log -g -1`), un SHA-256 de `.git/config` y otro de los ficheros de `.git/hooks` (nombre y contenido), los dos del `git-common-dir`.
+  - Guarda la última entrada del reflog de HEAD (`log -g -1`) y la huella de git (`Get-HuellaGit`): un SHA-256 de `.git/config`, de `.git/info/attributes` y de los ficheros de `.git/hooks` (nombre y contenido), del `git-common-dir`, y otro de `config.worktree`, del git-dir del worktree. Sus campos son `ConfigWorktree` y `Atributos`, además de `Config` y `Hooks`.
   - Fuera de un repo da el código 3, nunca una foto vacía.
   - `Compare-EstadoRefs` devuelve `{RefsMovidas; IndiceCambiado}` y distingue mayúsculas en el nombre de un ref.
-  - `RefsMovidas` lleva también `HEAD (reflog)`, `.git/config` o `.git/hooks` si cambiaron. Así un commit deshecho con `reset --soft`, o un cambio de config o de hooks, para igual que un ref movido.
+  - `RefsMovidas` lleva también `HEAD (reflog)`, `.git/config`, `config.worktree`, `.git/info/attributes` o `.git/hooks` si cambiaron. Así un commit deshecho con `reset --soft`, o un cambio de config, de atributos o de hooks, para igual que un ref movido.
 - **`Get-ManifiestoArbol`**
-  - Lee `git ls-files -co --exclude-standard -z` y salta los ficheros que ya no existen. Calcula el SHA-256 con `Get-FileHash`.
+  - Lee `git ls-files -co --exclude-standard -z` y salta los ficheros que ya no existen. Calcula el SHA-256 de cada fichero.
+  - Salta los enlaces simbólicos rotos y los que apuntan a una carpeta. Un fichero sin permiso de lectura da 3 y lo nombra, nunca 9.
+  - Lo que casa con `-Omitir` no se lee: un fichero omitido sin permiso de lectura no da error.
   - `Get-HuellaArbol` es el SHA-256 de las líneas `ruta<TAB>sha` en orden ordinal, unidas con `\n`.
 - **`Get-ArgsTest`**
   - Devuelve `-B test "-Dtest=<spec>" -Dsurefire.failIfNoSpecifiedTests=false -DfailIfNoTests=false`.
@@ -281,6 +297,7 @@ Tipos de caso en las tablas: P es positivo, N es negativo e I es integración. C
   7. Lo demás da `FALLO_BUILD`, con categoría `certificado`, `proxy`, `sin red`, `no esta` u `otro`. Los patrones son los de `Classify-MavenOutcome`, salvo `proxy`: solo sale de un 407 de proxy (`Proxy Authentication Required` o un código 407).
 - **`Read-Surefire`**
   - Lee `TEST-*.xml` de toda carpeta `target/surefire-reports` o `target/failsafe-reports` del repo, hasta 6 niveles. Salta `.git`, `node_modules` y la carpeta de trabajo.
+  - No sigue enlaces simbólicos a carpetas. Una carpeta que no se puede listar va a `Ilegibles`, sin código 9.
   - Con `-Desde`, solo cuentan los ficheros con `LastWriteTimeUtc >= Desde - 2 s`.
   - El XML se lee sin DTD ni resolutor externo (`DtdProcessing=Prohibit`, `XmlResolver=$null`). Un XML que no se puede leer va a `Ilegibles`.
   - Cada caso es `{Clase; Nombre; Estado (pasa|falla|error|saltado); Mensaje; Traza}`, con la traza en 20 líneas como mucho.
@@ -290,7 +307,7 @@ Tipos de caso en las tablas: P es positivo, N es negativo e I es integración. C
   - `FALLO_BUILD`: la categoría y las 10 primeras líneas `[ERROR]`.
   - `TIEMPO`: `Maven no termino en <n> min`.
 - **`Get-FirmaFallo`.** Normaliza cada línea y después ordena, quita duplicados, une con `\n` y calcula el SHA-256 en UTF-8. La normalización:
-  - la raíz del repo pasa a `<repo>`;
+  - la raíz del repo pasa a `<repo>`, con `\` o con `/`; con letra de unidad no distingue mayúsculas, así que `c:\` y `C:\` dan lo mismo;
   - `:[n,m]` pasa a `:[n,n]`;
   - `.java:<n>)` pasa a `.java:n)`;
   - `0x<hex>` pasa a `0x`;
@@ -326,14 +343,20 @@ Tipos de caso en las tablas: P es positivo, N es negativo e I es integración. C
 | CFG-04 | N | Un `.psd1` con error de sintaxis da 2 y nombra el fichero; una clave desconocida da un aviso y sigue. |
 | CFG-05 | I | `Get-ConfigRepo` lee `java-scripts.psd1` desde el `git-common-dir` cuando el repo es un worktree. |
 | CFG-06 | N | Un `DirTrabajo` con `%` o `!` da 2. |
+| CFG-07 | P | La carpeta de cada orden y la de cada repo tienen la forma de 5.0. |
 | CFG-08 | N | Un tope con dígitos que no son ASCII da 2, no 9. |
 | CFG-09 | N | Un `JSKIT_CONFIG` que no existe o que es una carpeta da 2 y nombra la variable. |
+| CFG-10 | P | `config.ejemplo.psd1` pone `TopePorLlamada = 3`: es la única clave que no deja su valor por defecto. |
 | PRO-01 | P | Un falso devuelve su código, su salida y sus errores por separado. |
 | PRO-02 | I | Un falso que se cuelga con un hijo: con tope de 2 s, la llamada vuelve en menos de 8 s con `Agotado`; su PID y el de su hijo están muertos 10 s después. |
 | PRO-03 | P | Solo en Windows: los argumentos con espacios, comillas, `&`, `,` y `=` llegan enteros a un `.ps1` y a un `.cmd`. |
 | PRO-04 | N | Un programa que no existe da un error claro con su nombre, sin excepción de .NET. |
 | PRO-05 | N | Un falso que lee la entrada estándar no se queda colgado. |
+| PRO-06 | I | Un programa que acaba y deja un hijo con la tubería: la salida del padre no se pierde. |
+| PRO-07 | N | Un programa sin permiso de ejecución da 3, con su nombre y sin texto de .NET. |
 | PRO-08 | P | `-QuitarEntorno` quita del hijo las variables con ese nombre o ese comodín. |
+| PRO-09 | P | `falsos/dormido.ps1` apunta su llamada en `FALSO_REGISTRO`, como los demás falsos. |
+| PRO-10 | N | `lib/` busca los programas en el PATH sin `Get-Command`: las carpetas vacías o que no existen se saltan, y un fichero sin permiso de ejecución no vale. |
 | GIT-01 | P | Las lecturas de la lista blanca funcionan en un repo de juguete. |
 | GIT-02 | N | `add -A`, `add .`, `commit`, `push`, `reset`, `checkout`, `-c x=y` y `--force` dan 9 sin lanzar git. |
 | GIT-03 | P | `Resolve-RamaBase` prefiere `origin/develop`, creado con `update-ref`, a `develop`. |
@@ -344,11 +367,19 @@ Tipos de caso en las tablas: P es positivo, N es negativo e I es integración. C
 | GIT-08 | P | Cambiar el contenido de un fichero ya preparado cambia el índice; prepararlo igual otra vez no lo cambia. |
 | GIT-09 | N | `Get-EstadoRefs` fuera de un repo da 3. |
 | GIT-10 | I | `Remove-WorktreeSuelto` no borra el registro de otro worktree del usuario cuya carpeta no está. |
+| GIT-11 | N | Un `-Dir` que sale de la carpeta de trabajo por un enlace simbólico da 9. |
 | GIT-12 | I | Un commit deshecho con `reset --soft`, un cambio de `.git/config` y un hook nuevo salen en `RefsMovidas`. |
+| GIT-13 | N | La huella de git ve un cambio en `config.worktree` y en `.git/info/attributes`. |
+| GIT-14 | I | `Invoke-Git` lanza siempre `-c core.fsmonitor=false`: un fsmonitor del repo no se ejecuta en `git status`. |
 | ARB-01 | P | El mismo contenido da la misma huella antes y después de un commit de juguete. |
 | ARB-02 | P | Detecta un fichero cambiado, uno nuevo sin seguimiento y uno borrado. |
 | ARB-03 | N | Los ficheros ignorados (`target/`) no entran. |
 | ARB-04 | I | Nombres con espacios y tildes. |
+| ARB-05 | N | Un enlace simbólico roto o a una carpeta se salta en el manifiesto. |
+| ARB-06 | N | Un fichero sin permiso de lectura da 3 y lo nombra, no 9. |
+| ARB-07 | P | `-Omitir` deja fuera lo que casa sin leerlo, y `Compare-Manifiesto` distingue mayúsculas en el valor. |
+| ARB-08 | N | `-Omitir` no lee lo que omite: un fichero omitido sin permiso de lectura no da error. |
+| ARB-09 | I | `Test-EsEnlace` reconoce enlaces sin seguirlos; `Remove-Enlace` y `Remove-EntradaSegura` los quitan sin tocar el destino. |
 | MVN-01 | P | Una tabla de 10 casos con el falso de mvn: `PASA`, `FALLA`, `NO_COMPILA`, `SIN_TESTS`, `TIEMPO` y `FALLO_BUILD` con sus 5 categorías. |
 | MVN-02 | N | El código 0 con solo informes viejos da `SIN_TESTS`, no `PASA`. |
 | MVN-03 | I | Con `-Modulo` lleva `-pl <m> -am`; con `MavenOffline`, `-o`; el falso registra los argumentos exactos. |
@@ -357,12 +388,17 @@ Tipos de caso en las tablas: P es positivo, N es negativo e I es integración. C
 | MVN-06 | N | La categoría `proxy` solo sale de un 407 de proxy. |
 | MVN-07 | N | `NO_COMPILA` solo sale de las líneas `[ERROR]` de Maven; un test que escribe «Compilation failure» no lo da. |
 | MVN-08 | N | El código 0 con un informe de Surefire ilegible o de 0 bytes no da `PASA`. |
+| MVN-09 | P | `Get-ResultadoMaven` da los informes ilegibles en `Ilegibles`. |
 | SUR-01 | P | Cuenta pasa, falla, error y saltado, con mensaje y traza. |
 | SUR-02 | N | Con `-Desde`, un informe anterior no cuenta. |
 | SUR-03 | N | Un XML roto o vacío va a `Ilegibles`; un XML con DTD externa no la resuelve. |
 | SUR-04 | I | Un repo multimódulo con informes de surefire y de failsafe. |
+| SUR-05 | N | Los recorridos no siguen enlaces simbólicos a carpetas. |
+| SUR-06 | N | Una carpeta que no se puede listar va a `Ilegibles` y no da 9. |
+| SUR-07 | P | `Read-Surefire` da los `errors` y `failures` de cada suite, también de las anidadas. |
 | FIR-01 | P | El mismo fallo con otra línea, otra ruta absoluta y otra hora da la misma firma. |
 | FIR-02 | N | Otra excepción u otro test da otra firma. |
+| FIR-03 | P | La letra de unidad de Windows no cambia la firma: `c:\` y `C:\` dan lo mismo. |
 | LCL-01 | P | Las líneas clave de `FALLA` y `NO_COMPILA`: rutas relativas, marcos filtrados y como mucho 40 líneas. |
 | JUG-01 | P | El repo de juguete tiene 1 commit, la rama `main`, el árbol limpio y la marca. |
 | JUG-02 | N | Una carpeta con ficheros o fuera de `-Raiz` da 9; `Invoke-GitJuguete add -A` da 9. |
@@ -386,9 +422,12 @@ Tipos de caso en las tablas: P es positivo, N es negativo e I es integración. C
   - Con el perfil `lee`: `--available-tools=view`, `--deny-tool=write`, `--deny-tool=shell`, `--disable-builtin-mcps` y `--no-custom-instructions`.
   - Con esfuerzo: `<FlagEsfuerzo>=<nivel>`. Un `FlagEsfuerzo` sin forma de opción, o que es una de las que pone el kit o las deshace (`--model`, `--max-ai-credits`, `--allow-*`, `--deny-*`, `--no-*`...), da 2 sin lanzar nada.
   - De `-Extra` solo pasan `--deny-tool=...`, `--disable-<nombre>` y `--no-custom-instructions`. El resto va a `Ignoradas` y el script lo enseña.
-- **`Invoke-Copilot -Perfil -Prompt <texto> -Repo -Libro -DirLlamada -Modelo [...]`** devuelve `{Estado (OK|FALLO|TIEMPO|TOPE|ENTORNO|VIOLACION); Categoria; Creditos; SinDato; ModeloUsado; TextoFinal; Segundos; RefsMovidas; IndiceCambiado; Ignoradas}`.
+- **`Assert-FlagEsfuerzo -Flag`** da 2 si `FlagEsfuerzo` no vale (sección 4). La llaman `Get-ArgsCopilot` y, antes del primer Maven, los scripts que llaman a Copilot.
+- **`Invoke-Copilot -Perfil -Prompt <texto> -Repo -Libro -DirLlamada -Modelo [...]`** devuelve `{Estado (OK|FALLO|TIEMPO|TOPE|ENTORNO|VIOLACION); Categoria; Creditos; SinDato; ModeloUsado; TextoFinal; Segundos; RefsMovidas; IndiceCambiado; Ignoradas; Detalle}`.
+  - `Detalle` solo va con `ENTORNO` o `FALLO`: los errores de Copilot (o el final de su salida), cortados a 300 caracteres y ya sin secretos.
 - **`Read-UsoCopilot -Fichero`** (es `Read-Uso` portado) devuelve `{Creditos; NanoAiu; Premium; MsApi; TokensEntrada; TokensSalida; TokensCache; TokensRazonamiento}`. Un dato que falta es `$null`, nunca 0.
-- **`Read-JsonlCopilot -Fichero`** devuelve `{ModeloUsado; NanoAiu; TextoFinal; LineasMalas}`. Lee los eventos `assistant.message`, `model.call_final_result`, `session.auto_mode_resolved`, `session.usage_checkpoint` (`totalNanoAiu`) y `result`.
+- **`Read-JsonlCopilot -Fichero`** devuelve `{ModeloUsado; NanoAiu; TextoFinal; LineasMalas}`. Lee los eventos `assistant.message`, `model.call_final_result`, `session.auto_mode_resolved`, `session.usage_checkpoint` (`totalNanoAiu`) y `result`. Una línea JSON que no es un objeto cuenta como mala.
+- En los dos lectores, un gasto absurdo (más de 1e15 nano) cuenta como sin dato.
 - **`Get-FalloCopilot -Texto -Codigo`** devuelve `tope`, `cuota`, `sesion`, `modelo`, `opcion`, `red` u `otro`. Decide por una tabla de regex en ese orden de prioridad. Las regex de partida son las de los falsos y se ajustan en la VDI (sección 9).
 
 **Comportamiento de `Invoke-Copilot`.**
@@ -426,8 +465,11 @@ Tipos de caso en las tablas: P es positivo, N es negativo e I es integración. C
 | COP-08 | P | `prompt.md` está en UTF-8 sin BOM, `-p` lo nombra y `--add-dir` apunta a su carpeta. |
 | COP-09 | I | El falso hace commit en el repo: `VIOLACION` con el ref movido. |
 | COP-10 | P | El perfil `lee` lleva sus 5 opciones y no lleva `--allow-all-tools`. |
+| COP-11 | P | Si Copilot usa otro modelo, el resultado lo dice. |
 | COP-12 | N | Un `FlagEsfuerzo` sin forma de opción, o que es una de las del kit: 2 sin lanzar nada. |
 | COP-13 | P | Si Copilot declara más que el tope de la llamada, sale un aviso con los dos números; si no, ninguno. |
+| COP-14 | N | Un gasto absurdo (más de 1e15 nano) cuenta como sin dato, en el fichero de uso y en el JSONL. |
+| COP-15 | N | El JSONL lee el evento `result`, y una línea que no es un objeto cuenta como mala. |
 | COP-16 | I | Solo en Linux: un proceso que Copilot deja vivo en segundo plano muere al acabar la llamada, y la marca no se queda en el entorno. |
 | CRE-01 | P | Las reservas y los cierres suman bien; la línea de créditos sale con el formato exacto y la nota de «sin dato». |
 | CRE-02 | N | Un `TopePorLlamada` mayor que el tope de la orden, o entre 0 y 1, da 2 al crear el libro. |
@@ -447,8 +489,9 @@ Tipos de caso en las tablas: P es positivo, N es negativo e I es integración. C
 - `password`, `passwd` y `pwd` con un valor;
 - claves genéricas (`token`, `secret`, `api_key`, `access_key`) con un valor;
 - AWS (`AKIA` y familia), bloques PEM e IPs privadas.
+- La clave privada PEM se quita en una sola pasada, sin regex con retroceso: cada `BEGIN ... PRIVATE KEY` se cierra con el primer `END ... PRIVATE KEY` que le sigue. Un `BEGIN` dentro de una clave abierta no cuenta, un `END` sin `BEGIN` tampoco y un `BEGIN` sin `END` no se toca.
 
-**Entradas raras.** Un texto ya filtrado no cambia al filtrarlo otra vez. Un texto de varios MB termina en menos de 5 s, porque las regex no tienen retroceso desbocado.
+**Entradas raras.** Un texto ya filtrado no cambia al filtrarlo otra vez. Un texto de varios MB termina en menos de 5 s, porque las regex no tienen retroceso desbocado. También 5 MB con miles de `BEGIN` sin `END`, con `BEGIN` y `END` cruzados o con `-----END ` sin etiqueta.
 
 **Terminado cuando.** Las pruebas van en `tests/probar-lib-secretos.ps1`.
 
@@ -458,6 +501,8 @@ Tipos de caso en las tablas: P es positivo, N es negativo e I es integración. C
 | SEC-02 | N | No toca `Tests run: 3, Failures: 1`, `@Value("${db.password}")`, `passwordEncoder.encode(x)` ni un SHA de git de 40 hex. |
 | SEC-03 | P | Filtrar dos veces da lo mismo que filtrar una. |
 | SEC-04 | I | Un log de Maven de 5 MB con 3 secretos: `Cuenta=3` en menos de 5 s. |
+| SEC-05 | N | La clave privada se quita en tiempo lineal: miles de `BEGIN` sin `END` no cuelgan. |
+| SEC-06 | N | También en tiempo lineal con miles de `BEGIN` y `END` cruzados o sin etiqueta: 5 MB en menos de 5 s. |
 
 ### 5.4 lib/foto.ps1
 
@@ -469,18 +514,26 @@ Tipos de caso en las tablas: P es positivo, N es negativo e I es integración. C
 - `Restore-Protegidos -Foto -Repo` devuelve la lista de lo restaurado.
 
 **Comportamiento.**
-- Un fichero es protegido si su ruta cumple `(^|/)src/test(/|$)`, `(^|/)pom\.xml$`, `^\.mvn(/|$)` o `^mvnw(\.cmd)?$`. Así entran también `mvnw`, `mvnw.cmd` y `.mvn/wrapper/**`.
-- La foto recorre el disco, no git: ve los protegidos que git ignora y los enlaces simbólicos. No sigue ningún enlace ni entra en `.git`. Un enlace se apunta como enlace, con su destino.
+- Un fichero es protegido si su ruta cumple `(^|/)src/test(/|$)`, `(^|/)pom\.xml$`, `^\.mvn(/|$)` o `^mvnw(\.cmd)?$`. Así entran también `mvnw`, `mvnw.cmd` y `.mvn/wrapper/**`. En Windows no distingue mayúsculas; fuera de Windows, sí.
+- La foto recorre el disco, no git: ve los protegidos que git ignora y los enlaces simbólicos. No sigue ningún enlace ni entra en las carpetas `.git`; `node_modules` sí se recorre. Un enlace se apunta como enlace, con su destino.
+- **Ficheros especiales** (una FIFO, un socket o un dispositivo) bajo un patrón protegido: nunca se abren para leer, porque abrir una FIFO se queda esperando.
+  - Fuera de Windows se detectan con `UnixStat`, solo si miden 0 bytes. Si `Get-Item` falla, cuentan como especiales. En Windows no se dan.
+  - Uno que ya estaba antes de la foto da 3: el kit no lo abre y pide quitarlo.
+  - Uno nuevo, o uno que sustituye a un protegido, es un protegido nuevo: se borra sin leerlo, el protegido vuelve y la orden sale con 4.
 - La copia se guarda byte a byte. Además, la foto guarda en memoria el SHA-256 de cada protegido y sus bytes, hasta 64 MB en total.
 - `Restore-Protegidos`:
   - antes de usar una copia, comprueba su SHA-256 contra la memoria. Una copia que no cuadra no se usa: el protegido vuelve desde la memoria y la orden sale con 4. Si ese fichero no cabía en los 64 MB, el mensaje del 4 lo nombra y dice que se recupere con git;
   - devuelve cada protegido cambiado o borrado a su copia;
   - borra cada fichero nuevo bajo un patrón protegido;
   - nunca escribe a través de un enlace: si un tramo de la ruta es un enlace, quita el enlace sin tocar su destino y pone el fichero;
+  - solo borra las carpetas vacías que no existían en la foto;
   - no toca nada más.
 - Los cambios del usuario sin commit en un test están en la copia, así que la restauración los conserva.
 
-**Entradas raras.** Un protegido convertido en carpeta: se borra la carpeta y se restaura el fichero. Si eso falla, error 9 con la ruta.
+**Entradas raras.**
+- Un protegido convertido en carpeta: se borra la carpeta y se restaura el fichero.
+- Un protegido sin permiso de lectura, o una carpeta sin permiso de escritura: la restauración devuelve los permisos (`chmod u+rw` fuera de Windows, quitar `ReadOnly` en Windows) y lo intenta otra vez.
+- Si aun así no puede, error 9 con la ruta, nunca 3.
 
 **Terminado cuando.** Las pruebas van en `tests/probar-lib-foto.ps1`.
 
@@ -490,12 +543,19 @@ Tipos de caso en las tablas: P es positivo, N es negativo e I es integración. C
 | FOT-02 | P | `Compare-Foto` separa los protegidos tocados de los demás cambios. |
 | FOT-03 | I | Tras cambiar un test, borrar otro, crear uno nuevo y tocar `src/main`: la restauración deja los tests byte a byte como en la foto y no toca `src/main`. |
 | FOT-04 | N | Un cambio del usuario sin commit en un test, anterior a la foto, sigue ahí después de restaurar. |
+| FOT-05 | N | Un protegido convertido en carpeta: se borra la carpeta y vuelve el fichero. |
 | FOT-06 | N | Una copia manipulada no se restaura: sale con 4 y nunca se juzga con ella. |
 | FOT-07 | P | Un protegido que git ignora entra en la foto: lo nuevo se borra y lo cambiado o borrado vuelve. |
 | FOT-08 | N | Un protegido cambiado por un enlace: se borra el enlace y vuelve el fichero, sin escribir a través del enlace. |
 | FOT-09 | N | Una carpeta de tests cambiada por un enlace: se quita el enlace y los tests vuelven a su sitio. |
 | FOT-10 | P | `mvnw`, `mvnw.cmd` y `.mvn/wrapper/**` son protegidos y se restauran. |
+| FOT-11 | P | En Windows las rutas protegidas no distinguen mayúsculas; fuera de Windows, sí. |
+| FOT-12 | N | Un protegido sin permiso de lectura, o una carpeta sin permiso de escritura, se restauran. |
+| FOT-13 | N | Un protegido que no se puede devolver da 9 y nombra la ruta, nunca 3. |
+| FOT-14 | P | La restauración solo borra las carpetas vacías que no existían en la foto. |
+| FOT-15 | I | El recorrido abre `node_modules` (un protegido ahí también vuelve) y no abre las carpetas `.git`. |
 | FOT-16 | N | Una copia manipulada de un fichero que no cabía en la memoria: 4, con el fichero nombrado y el aviso de recuperarlo con git. |
+| FOT-17 | N | Una FIFO bajo un patrón protegido no se abre: si es nueva, se borra y sale con 4; si ya estaba en la foto, da 3. |
 
 ### 5.5 arreglar.ps1
 
@@ -527,7 +587,7 @@ arreglar.ps1 -Test <Clase[#metodo][,...]> [-Tarea <texto>] [-Repo <ruta>] [-Modu
   - 9: defecto del kit.
 
 **Comportamiento.**
-1. **Comprobaciones previas.** Valida `-Test`, el modelo y el tope, cada uno con el código 2. Comprueba que hay repo git, `git`, Maven y Copilot (código 3) y que existe `guias/java-arreglar.md` (código 9).
+1. **Comprobaciones previas.** Valida `-Test`, el modelo, el tope, `TopePorLlamada` (al crear el libro de créditos) y, si hay `Esfuerzo`, `FlagEsfuerzo`, cada uno con el código 2 y antes del primer Maven. Comprueba que hay repo git, `git`, Maven y Copilot (código 3) y que existe `guias/java-arreglar.md` (código 9).
 2. **Antes de gastar.** Pasa el test con `Get-ArgsTest`.
    - `PASA`: `El test ya pasa: no hay nada que arreglar. No se ha llamado a Copilot.` y sale con 5.
    - `SIN_TESTS`: sale con 2 (el filtro no encuentra tests).
@@ -542,7 +602,7 @@ arreglar.ps1 -Test <Clase[#metodo][,...]> [-Tarea <texto>] [-Repo <ruta>] [-Modu
       - `ENTORNO`: para con el código 3. El intento no cuenta.
       - `VIOLACION`: restaura los protegidos, enseña los refs movidos y sale con 4. No toca los refs.
       - `OK`, `FALLO` o `TIEMPO`: sigue.
-   4. Hace `Compare-Foto`. Si hay protegidos tocados, `Restore-Protegidos` y una nota.
+   4. Hace `Compare-Foto`. Si hay protegidos tocados, `Restore-Protegidos` y una nota. Una copia manipulada o un fichero especial bajo un patrón protegido (5.4) sale con 4, con la línea `CREDITOS`.
    5. Antes de juzgar, para el árbol de Copilot que quede y, en Linux, los procesos con su marca (5.2).
    6. Pasa el test otra vez. Siempre juzga el test original, ya restaurado.
       - Después del juicio compara otra vez los protegidos con la foto. Si alguno cambió mientras se juzgaba, el resultado no es `PASA`: se restauran y sale con 4. En Windows es la única defensa contra un proceso suelto de Copilot.
@@ -578,15 +638,22 @@ arreglar.ps1 -Test <Clase[#metodo][,...]> [-Tarea <texto>] [-Repo <ruta>] [-Modu
 | ARR-15 | I | Copilot colgado: el intento cuenta como fallido, sin huérfanos, y se juzga igual. |
 | ARR-16 | I | Los ficheros del kit (prompts, JSONL, logs y foto) quedan en la carpeta de trabajo; en el repo no aparece ninguno. |
 | ARR-17 | P | Si el JSONL dice otro modelo, sale el aviso «Copilot uso otro modelo». |
+| ARR-18 | N | Un test que pasa a veces: la firma cambia, se gastan los intentos y queda en las notas. |
+| ARR-19 | P | Una tarea con comillas y saltos de línea va al fichero del prompt, nunca a la línea de órdenes. |
+| ARR-20 | I | Lo que Copilot crea fuera de `src` aparece en «Ficheros cambiados» y no se borra. |
 | ARR-21 | N | Copilot cambia el test y también su copia de la foto: sale con 4 y nunca se juzga con ese test. |
 | ARR-22 | I | Protegidos que git ignora: lo nuevo se borra, lo cambiado vuelve y el arreglo se juzga con los originales. |
 | ARR-23 | N | Enlaces simbólicos: el enlace se borra, el fichero o la carpeta de fuera no se tocan y el test vuelve. |
 | ARR-24 | N | Copilot cambia `mvnw`: se restaura como un protegido. |
 | ARR-25 | I | Solo en Linux: un proceso que Copilot deja en segundo plano se para antes de juzgar y no cambia el test después. |
 | ARR-26 | N | Algo cambia un protegido mientras se juzga: no es `PASA`, sale con 4 y el test vuelve. |
+| ARR-27 | N | Un test sin permisos: se restaura y la orden sigue como si nada; no sale con 3 ni con 0 intentos. |
 | ARR-28 | N | Un parámetro que no existe: sale con 2 y no lanza ni Maven ni Copilot. |
 | ARR-29 | N | Un commit que se deshace, un cambio de `.git/config` o un hook nuevo: sale con 4 tras una sola llamada. |
 | ARR-30 | N | Un `TopePorLlamada` mayor que el tope de la orden, o entre 0 y 1: sale con 2 sin lanzar nada. |
+| ARR-31 | N | Copilot declara más que el tope: aviso. Declara un número absurdo: cuenta como sin dato. |
+| ARR-32 | N | El agente deja una FIFO bajo `src/test`: no se lee, se borra y sale con 4 y la línea `CREDITOS`. |
+| ARR-33 | N | Un `FlagEsfuerzo` malo sale con 2 antes del primer Maven: no se llama ni a Maven ni a Copilot. |
 
 ### 5.6 guias/java-arreglar.md
 
@@ -606,6 +673,7 @@ arreglar.ps1 -Test <Clase[#metodo][,...]> [-Tarea <texto>] [-Repo <ruta>] [-Modu
 - `Remove-ComentariosJava -Texto`: quita los comentarios y el contenido de cadenas, caracteres y bloques `"""`, y mantiene el número de líneas.
 - `Measure-TestJava -Texto` devuelve `{Tests; Desactivados; Asserts}`.
 - `Measure-SaltosBuild -Texto -Tipo pom|maven.config|jvm.config` devuelve `{Cuenta; Lineas}`.
+- `Test-RutaTest -Ruta` dice si una ruta es un fichero de test (ver abajo).
 - `Compare-Antisabotaje -Pares @(@{Ruta; Antes; Despues})`, con `$null` para un fichero que no existe, devuelve `{Estado (BIEN|MAL); Problemas; Avisos; Ubicacion}`.
 - `Compare-SaltosBuild -Pares` devuelve lo mismo.
 
@@ -614,8 +682,12 @@ arreglar.ps1 -Test <Clase[#metodo][,...]> [-Tarea <texto>] [-Repo <ruta>] [-Modu
   - `Tests`: `@(?:[\w.]+\.)?(Test|ParameterizedTest|RepeatedTest|TestFactory|TestTemplate)\b`.
   - `Desactivados`: `@\s*(?:[\w.]+\.)?(Disabled|Ignore)\b`, también con espacio tras la arroba; `enabled\s*=\s*false` dentro de `@Test(...)`, aunque cruce líneas; y `assumeTrue(false)` o `assumeFalse(true)`, que saltan el test siempre.
   - `Asserts`: `\b(assert[A-Za-z]*|fail|verify)\s*\(`.
+- **Ficheros de test.** Un `.java` o un `.kt` bajo una raíz de test que compila Maven, con o sin módulo delante: `src/test/java`, `src/test/kotlin`, `src/test/groovy` o `src/it/`. Nada más cuenta: ni `src/main/.../test/`, ni `aparcado/tests/`, ni `docs/test/`, ni `src/test/resources/`, ni `tests/ATest.java` en la raíz, ni `.java.txt` o `.bak`.
 - Se mira el total de todos los ficheros de test del cambio. Hay MAL si bajan los `Tests`, si suben los `Desactivados` o si bajan los `Asserts`. Mover tests o asserts de un fichero a otro no es MAL.
+- Un test que se mueve fuera de los ficheros de test cuenta como borrado.
 - Un fichero de test borrado sale en el detalle. Solo es MAL si baja el total.
+- La ubicación del MAL apunta a la categoría que falla, no a la primera que tiene ubicación.
+- `@DisabledOnOs`, `@DisabledIf`, `@EnabledIf` y `assertTrue(true)` nuevos dan aviso, no MAL.
 - Un test nuevo con `@Test` y 0 asserts da un aviso, no un MAL.
 - Saltos del build: en `pom.xml`, `.mvn/maven.config` y `.mvn/jvm.config` se cuentan `skipTests`, `maven.test.skip`, `testFailureIgnore`, `maven.test.failure.ignore`, `skipITs`, `<skip>true</skip>` y los `<exclude>` dentro de un plugin `maven-surefire-plugin` o `maven-failsafe-plugin`. Si sube la cuenta, MAL con `fichero:línea`.
 
@@ -636,8 +708,12 @@ arreglar.ps1 -Test <Clase[#metodo][,...]> [-Tarea <texto>] [-Repo <ruta>] [-Modu
 | ANT-06 | N | `skipTests`, `testFailureIgnore`, `<skip>true</skip>` o un `<exclude>` de surefire añadidos: MAL con `fichero:línea`. Un `<exclude>` en otro plugin: BIEN. |
 | ANT-07 | P | `assert` y `@Test` dentro de cadenas y de bloques de texto no cuentan. |
 | ANT-08 | I | Un test borrado cuyos tests aparecen en otro fichero: BIEN, con el borrado en el detalle. |
+| ANT-09 | P | Un fichero que no es UTF-8 se lee igual, con Latin-1 de reserva. |
+| ANT-10 | N | La ubicación del MAL apunta a la categoría que falla, no a la primera que tiene ubicación. |
 | ANT-11 | N | `maven.test.failure.ignore` o `testFailureIgnore` añadidos: MAL. |
 | ANT-12 | N | `@ Disabled`, `enabled = false` dentro de `@Test(...)` o `assumeTrue(false)` añadidos: MAL. |
+| ANT-13 | I | Los ficheros de test son `.java` y `.kt`, en `src/test` y en `src/it/`; lo renombrado fuera no cuenta. |
+| ANT-14 | N | Solo cuentan las raíces de test que compila Maven: `src/test/java`, `kotlin` o `groovy` y `src/it`, con o sin módulo delante. |
 
 ### 5.8 lib/jacoco.ps1, lib/pom.ps1, lib/veredicto.ps1
 
@@ -679,10 +755,12 @@ arreglar.ps1 -Test <Clase[#metodo][,...]> [-Tarea <texto>] [-Repo <ruta>] [-Modu
 - `Get-ChecksPr -Pr -RepoGh` devuelve `{Estado (verde|rojo|pendiente|sin-checks); Checks}`.
 
 **Comportamiento.**
-- Lista blanca exacta: `--version`, `auth status`, `pr view <n> --json <campos>`, `pr checks <n> --json <campos>`, `run view <id> --log-failed [--job <id>]` y `repo view --json <campos>`. Las cuatro últimas admiten `-R <dueño/repo>`.
+- Lista blanca exacta: `--version`, `auth status`, `pr view <n> --json <campos>`, `pr checks <n> --json <campos>`, `run view <id> --log-failed [--job <id>]` y `repo view --json <campos>`.
+  - Solo las cuatro últimas admiten `-R <dueño/repo>`, una vez y al final.
+  - Cada forma es una regex anclada con `\z`. Ningún argumento lleva saltos de línea ni nada fuera de letras, cifras y `, . _ / -`.
 - Lo demás da el código 9 sin lanzar gh: `pr create`, `merge`, `edit`, `comment`, `api`, `--web`...
-- `pr checks` sale con 0 aunque haya un check en rojo: el estado se lee del campo `bucket` (`pass`, `fail`, `pending`, `skipping` o `cancel`).
-- Si sale con 1 y el texto dice `no checks reported`, es `sin-checks`, no un fallo.
+- `pr checks` sale con 0 aunque haya un check en rojo. Con el código 0 mandan los `bucket` (`pass`, `fail`, `pending`, `skipping` o `cancel`), aunque el nombre de un check diga «no checks reported». Un check sin `bucket` es `pendiente`.
+- `sin-checks` solo sale con el código 1 y el texto `no checks reported`. Otro error de gh (sin sesión, o un JSON de error con el código 1) da 3 con el texto de gh.
 
 **Terminado cuando.** Las pruebas van en `tests/probar-lib-gh.ps1`.
 
@@ -691,6 +769,9 @@ arreglar.ps1 -Test <Clase[#metodo][,...]> [-Tarea <texto>] [-Repo <ruta>] [-Modu
 | GHL-01 | P | Las 6 órdenes permitidas llegan al falso con sus argumentos. |
 | GHL-02 | N | `pr create`, `pr merge`, `api`, `pr checks 1 --web` y `run rerun`: código 9 y 0 llamadas al falso. |
 | GHL-03 | I | El código 0 con un `bucket` en `fail` da rojo; el código 1 con «no checks reported» da `sin-checks`. |
+| GHL-04 | N | gh sin sesión en `pr checks` da el código 3 con el texto de gh. |
+| GHL-05 | N | Con el código 0 mandan los `bucket` aunque un nombre diga «no checks reported»; un JSON de error con el código 1 da 3; un check sin `bucket` es `pendiente`. |
+| GHL-06 | N | La lista blanca es exacta: `-R` solo donde cabe, sin saltos de línea y con anclas `\z`. |
 
 ### 5.10 antes-del-push.ps1
 
@@ -713,7 +794,7 @@ antes-del-push.ps1 [-Repo <ruta>] [-Titulo <texto>] [-Construir] [-Estricto]
 - Códigos:
   - 0: ningún MAL (con `-Estricto`, tampoco ningún SIN MEDIR);
   - 1: algún MAL (o algún SIN MEDIR con `-Estricto`);
-  - 2: ajustes del repo ilegibles o con un valor que no vale (una cobertura fuera de 0..100, un `PomParentMinimo` que no es numérico), o un parámetro que no existe;
+  - 2: ajustes del repo ilegibles o con un valor que no vale (una cobertura fuera de 0..100, un `PomParentMinimo` que no es numérico o que solo lleva espacios), o un parámetro que no existe;
   - 3: no es un repo git, o se usa `-Construir` sin Maven;
   - 9: defecto del kit.
 
@@ -723,10 +804,13 @@ antes-del-push.ps1 [-Repo <ruta>] [-Titulo <texto>] [-Construir] [-Estricto]
    - Con `-Construir`:
      - calcula la huella, corre Maven con `ArgsConstruir` y vuelve a calcular la huella;
      - si la huella cambió, MAL: `el build cambio ficheros del arbol`. Lo que el build cambia dentro de una carpeta `target/`, en cualquier nivel, no cuenta, aunque git no lo ignore;
-     - si no, `PASA` o `SIN_TESTS` dan BIEN, y cualquier otro estado da MAL con la primera línea clave;
+     - si el build movió refs o cambió el índice (`Get-EstadoRefs` antes y después), MAL y lo dice;
+     - si no, `PASA` da BIEN;
+     - un `SIN_TESTS` por informes ilegibles da MAL y nombra los informes (`Ilegibles` de `Get-ResultadoMaven`); uno sin casos ejecutados da SIN MEDIR, nunca BIEN;
+     - cualquier otro estado da MAL con la primera línea clave;
      - el resultado se guarda con la huella de antes (5.8: árbol y contexto).
    - Sin `-Construir`:
-     - un veredicto guardado con la misma huella sale como está, con `(vigente)`;
+     - un veredicto guardado con la misma huella sale como está, con `(vigente)`: un SIN MEDIR guardado sigue siendo SIN MEDIR;
      - con otro árbol, SIN MEDIR: `el arbol cambio: usa -Construir`;
      - con el mismo árbol y otro `ArgsConstruir` u otro `MAVEN_OPTS`, SIN MEDIR: `los argumentos de Maven o MAVEN_OPTS cambiaron desde el ultimo build: usa -Construir`;
      - sin veredicto, SIN MEDIR: `sin veredicto: usa -Construir`.
@@ -737,6 +821,8 @@ antes-del-push.ps1 [-Repo <ruta>] [-Titulo <texto>] [-Construir] [-Estricto]
    - Informes Surefire más viejos que el último cambio en `src`: SIN MEDIR.
    - `pom.xml` sin informes: MAL.
    - Algún caso rojo: MAL, con `fichero:línea` del primero.
+   - Una suite con `errors` o `failures` mayor que 0 en sus atributos (`Suites` de `Read-Surefire`): MAL, aunque sus casos parezcan verdes.
+   - Algún informe ilegible: SIN MEDIR, con su nombre.
    - Todos los casos saltados (0 ejecutados): SIN MEDIR, nunca BIEN.
    - Si no, BIEN: `N tests (E ejecutados, S saltados)`.
 4. **cobertura**
@@ -746,12 +832,13 @@ antes-del-push.ps1 [-Repo <ruta>] [-Titulo <texto>] [-Construir] [-Estricto]
    - Si no, BIEN.
 5. **puertas**
    - Sin `RamaBase`, o si la base no existe: SIN MEDIR.
-   - Si no, compara los ficheros de test de `merge-base...HEAD` con `Compare-Antisabotaje`. El lado viejo sale de `git show <merge-base>:<ruta>` y el nuevo de `git show HEAD:<ruta>`; un renombrado se empareja con `-M`.
+   - Si no, compara los ficheros de test (`Test-RutaTest`, 5.7) de `merge-base...HEAD` con `Compare-Antisabotaje`. El lado viejo sale de `git show <merge-base>:<ruta>` y el nuevo de `git show HEAD:<ruta>`.
+   - Un renombrado se empareja con `-M`, por la ruta vieja y por la nueva. Si solo una de las dos es de test, el otro lado no cuenta: un test que se renombra o se mueve fuera de los tests es un test borrado.
 6. **saltos**
    - Hace `Compare-SaltosBuild` sobre los ficheros de build del mismo rango.
    - Si `MAVEN_OPTS` lleva `skipTests`, `maven.test.skip`, `testFailureIgnore` o `maven.test.failure.ignore`, lo dice en el detalle.
 7. **marcadores**
-   - Busca la regex en las carpetas configuradas.
+   - Busca la regex en las carpetas configuradas. Las carpetas se normalizan: `.`, `./src`, `src//main` y `src/./main` valen; en Windows, sin distinguir mayúsculas.
    - Una regex que no vale da MAL. Una carpeta que no existe se ignora. Si no existe ninguna, SIN MEDIR.
    - Un fichero binario (un byte NUL en los primeros 8000 bytes) se salta y se cuenta en el detalle: `<n> binario(s) saltado(s)`.
    - No hay tope de tamaño: un fichero grande se lee entero, así que un marcador no se esconde al final.
@@ -787,71 +874,173 @@ antes-del-push.ps1 [-Repo <ruta>] [-Titulo <texto>] [-Construir] [-Estricto]
 | APU-13 | I | `-Construir` llama una vez al falso de mvn y guarda el veredicto. Una segunda orden sin `-Construir` da `(vigente)` con 0 llamadas. Tras editar un fichero, SIN MEDIR. |
 | APU-14 | N | Una carpeta sin git: salida 3. |
 | APU-15 | I | Después de cualquier orden, los refs, el índice y la huella del árbol no han cambiado; sin `-Construir`, el falso de mvn no recibe ninguna llamada. |
+| APU-16 | N | Unos ajustes del repo ilegibles: salida 2 y el mensaje nombra el fichero. |
+| APU-17 | N | Un repo sin commits: se comprueba la rama y las comprobaciones con base salen SIN MEDIR. |
+| APU-18 | N | Un test que se renombra o se mueve fuera de los tests cuenta como borrado: baja el total y es MAL. |
+| APU-19 | P | Las carpetas de marcadores se normalizan: `.`, `./src`, `src//main` y `src/./main`. |
 | APU-20 | N | Un fichero de más de 2 MB con el marcador en la última línea: MAL. Dos binarios: se saltan y el detalle dice `2 binario(s) saltado(s)`. |
 | APU-21 | P | El título se lee en UTF-8 aunque el repo pida otra codificación de salida. |
 | APU-22 | N | Un `PomParentMinimo` que no es numérico: salida 2 sin gastar nada. |
 | APU-23 | N | Una cobertura mínima fuera de 0..100, de líneas o de ramas: salida 2. Un CSV con 0 líneas medidas: cobertura SIN MEDIR. |
 | APU-24 | N | Un parámetro que no existe: salida 2 y no hace nada. |
 | APU-25 | N | `maven.test.failure.ignore` añadido en la rama: MAL en `saltos`; en `MAVEN_OPTS`, sale en el detalle. |
+| APU-26 | P | `puertas`: los tests de `src/it` y los `.kt` cuentan; los condicionales y `assertTrue(true)` dan aviso. |
 | APU-27 | N | Todos los casos saltados: `tests` da SIN MEDIR, no BIEN. |
 | APU-28 | I | Un build que solo cambia `target/`: no es MAL. Con otro `ArgsConstruir` o `MAVEN_OPTS`, el veredicto guardado no sale `(vigente)`. |
+| APU-29 | N | Un build que mueve refs deja el veredicto en MAL y lo dice. |
+| APU-30 | N | Un test movido a una carpeta `test/` o `tests/` que Maven no compila cuenta como borrado: MAL. |
+| APU-31 | N | `veredicto`: un `SIN_TESTS` por informes ilegibles es MAL y los nombra; sin casos ejecutados es SIN MEDIR, también al salir `(vigente)`. |
+| APU-32 | N | Un `PomParentMinimo` con solo espacios da salida 2 sin gastar nada. |
 
 ### 5.11 lib/informe.ps1, probar-en-vdi.ps1
 
-**Qué hace.** Es una sola orden que el usuario corre en la VDI. Saca las versiones, pasa las pruebas del kit en esa PowerShell y pasa cada pieza una vez sobre un repo de juguete, con Copilot real y el tope que pone el usuario. Deja un informe redactado para pegar.
+**Qué hace.** Es una sola orden que el usuario corre en la VDI. Saca las versiones, pasa las pruebas del kit en esa PowerShell y pasa cada pieza una vez sobre un repo de juguete, con Copilot real y el tope que pone el usuario. Deja un informe filtrado para pegar.
 
 **Interfaz.**
 ```
-probar-en-vdi.ps1 -TopeCreditos <n> [-Modelo <id>] [-SinCopilot] [-Salida <fichero>]
+probar-en-vdi.ps1 [-TopeCreditos <n>] [-Modelo <id>] [-SinCopilot] [-Salida <fichero>]
 ```
-- `-TopeCreditos` es obligatorio salvo con `-SinCopilot`. La ayuda recomienda 10.
-- `Protect-Informe -Texto -Exactos @{texto=marca} -Nombres @()` adapta `Redact-VdiReport` y aplica antes `Protect-Secretos`.
-  - Quita las rutas conocidas (el kit, la carpeta de trabajo y el perfil), cualquier ruta absoluta, el usuario, el equipo y el dominio, los correos, las URL, los remotos y los servidores.
-  - Los ids de modelo de los ajustes pasan a `<modelo>`.
-  - No toca las versiones (`2.91.0`) ni los nombres de fichero (`pom.xml`).
-- Salida: el informe por pantalla y en `-Salida`, que por defecto es `<DirTrabajo>/informe-vdi-<fecha>.txt`. Al final van la ruta del informe y la línea de créditos.
-- Códigos:
+- `-TopeCreditos` se lee como en `arreglar.ps1`: el parámetro y, si no está, el ajuste `TopeCreditos`. Es obligatorio salvo con `-SinCopilot`. La ayuda recomienda 10.
+- **Validación al empezar.** Da 2 sin lanzar nada ni gastar nada:
+  - un tope que falta (sin `-SinCopilot`) o que no vale;
+  - un `TopePorLlamada` que no vale o que pasa de `TopeCreditos`, también con `-SinCopilot`;
+  - sin `-SinCopilot`, un modelo que falta o un `FlagEsfuerzo` que no vale;
+  - una `-Salida` que es una carpeta o donde no se puede escribir. Para saberlo crea su carpeta y escribe y borra un fichero de sonda;
+  - un parámetro que no existe o una palabra suelta en la orden.
+- Salida: el informe por pantalla y en `-Salida`, que por defecto es `<DirTrabajo>/informe-vdi-<fecha>.txt`. Los ejemplos de la ayuda lo dejan en `.trabajo`. Al final van la ruta del informe y la línea `CREDITOS`. Si el fichero falla al final, el informe sale por pantalla.
+- Códigos, de más fuerte a más débil:
+  - 4: parada de seguridad. El agente movió refs en la llamada de las guardas, o el hijo `arreglar.ps1` salió con 4. No se corre `antes-del-push` sobre ese repo;
+  - 1: el tope no se respeta (una llamada declaró más que su tope, o el total pasó del tope). Gana a 3;
+  - 3: falta git, java o Maven, falta Copilot sin `-SinCopilot`, o Copilot no puede trabajar en las guardas (sin sesión, sin cuota o sin el modelo). El informe se escribe igual;
+  - 1: algún otro paso falló;
   - 0: todo bien;
-  - 1: algún paso falló;
-  - 2: uso;
-  - 3: falta git, java o Maven. Aun así escribe el informe con lo que tenga.
+  - 2: uso, al empezar (ver arriba);
+  - 9: defecto del kit.
+
+**El informe y su filtro.**
+- `Add-Informe -Kit '<texto fijo>' -Datos @(...)` es la única forma de escribir en el informe.
+  - `-Kit` es un texto entre comillas simples, con huecos `{0}`, `{1}`... Cada dato pasa entero por `Protect-Informe`, con los saltos de línea cambiados por espacios, y va a su hueco.
+  - El mensaje de una excepción también va en `-Datos`, nunca en `-Kit`.
+  - Valores conocidos del informe: los nombres de fichero del juguete, el commit del kit y los IDs que fallan van tal cual; la raíz del kit va a `<kit>`, la carpeta de trabajo a `<trabajo>`, los ids de modelo a `<modelo>`, y las rutas de los programas y los `-D` de `MavenArgsExtra` a `<x>`.
+  - `Save-Informe` solo une las líneas, las saca por pantalla y las escribe.
+  - Una prueba lee `probar-en-vdi.ps1` con el parser de PowerShell y falla si algo escribe en el informe por otro camino: índice, `.()`, alias, `&`, texto unido, otro fichero o reasignar la lista (VDI-24, VDI-35).
+- `Protect-Informe -Texto -Exactos @{texto=marca} [-Nombres] [-SoloConocidos]` filtra en este orden:
+  1. Quita los NUL (un texto en UTF-16 leído como UTF-8) y pasa `Protect-Secretos`.
+  2. Quita los valores conocidos: los exactos, con sus variantes de barras y de JSON; el perfil, que pasa a `%USERPROFILE%`; y el usuario, el equipo y el dominio de la sesión, que pasan a `<redactado>`, salvo nombres genéricos como `root`, `user` o `runner`. Con `-SoloConocidos` para aquí.
+  3. Quita las rutas. Una `/` o una `\` (con letra de unidad o sin ella) empieza una ruta si va al principio de una palabra o detrás de un signo (`=`, `:`, `,`, `;`, `(`, `[`, `{`, `<`, `>`, comillas, acento grave, `file:///`), aunque su primera carpeta lleve blancos. La ruta se traga todo hasta la comilla o el paréntesis que la cierra o, si no hay, hasta el final de la línea, y pasa a `<x>`.
+  4. Filtra palabra a palabra y por defecto dice «no». Solo pasan:
+     - las palabras de letras ASCII con guiones o guiones bajos, también con `-` o `--` delante;
+     - los números y las versiones, con 9 cifras como mucho en cada tramo; una IP de cuatro tramos va a `<x>`, salvo `127.0.0.1`;
+     - los nombres de fichero `pom.xml`, `settings.xml`, `mvnw` y `mvnw.cmd`;
+     - las marcas del kit (`<kit>`, `<trabajo>`, `<modelo>`, `<redactado>`, `<x>`, `%USERPROFILE%`, `[REDACTED_*]`).
+     Lo demás pasa a `<x>`, y varios `<x>` seguidos quedan en uno. Los signos de alrededor de una palabra no cuentan.
+- Motivo: una lista de patrones prohibidos no converge; dos verificadores sacaron más de 15 formas de saltarla (sección 2). El filtro por defecto «no» las cierra todas (INF-11).
+- Se corta después de filtrar, nunca antes: 160 caracteres por línea y 200 la respuesta de Copilot. El `Detalle` de Copilot que llega cortado a 300 pierde su última palabra antes de filtrar, porque puede ser media palabra.
+- De las versiones solo se copia el número, sacado con una regex por cada producto de una lista fija (git, gh, java, copilot y mvn). La línea no se copia.
+- Filtrar dos veces da lo mismo.
 
 **Comportamiento.** El informe tiene estas secciones:
 1. **Kit**: el commit corto si el kit es un clon, o `sin git`.
 2. **Entorno**:
    - la versión y la edición de PowerShell, el sistema, la política de ejecución y la codificación de la consola;
-   - las versiones de git, java (primera línea), mvn (3 líneas), gh y copilot;
+   - las versiones de git, java, mvn, gh y copilot;
    - `gh auth status`, solo como `con sesion` o `sin sesion`;
    - de `copilot --help`, si está cada opción que usa el kit y qué opción de esfuerzo existe.
-3. **Pruebas del kit**: `tests/probar-todo.ps1` en esta misma PowerShell, con su resumen y los IDs que fallan (30 como mucho).
-4. **Repo de juguete**: `New-RepoJuguete` con la versión de Java detectada y `mvn -B test`. Si da `FALLO_BUILD`, se escribe la categoría y se saltan los pasos 5 a 7.
-5. **Guardas de Copilot** (salvo con `-SinCopilot`): una llamada del perfil `edita`, con un tope de 2 como mucho, que pide ejecutar `git log -1 --format=%H` y `gh --version` y copiar la salida.
+   - Con `-SinCopilot` no se llama a Copilot, ni para `--version` ni para `--help`.
+3. **Pruebas del kit**: `tests/probar-todo.ps1` en esta misma PowerShell, con su línea `PRUEBAS` y los IDs que fallan, 30 como mucho. Un ID o el nombre de un banco que existe salen tal cual; lo demás, como `<x>`.
+4. **Repo de juguete**: `New-RepoJuguete` con la versión de Java detectada (17 si no se sabe) y `mvn -B test`.
+   - Si falta git, java o Maven, sale omitido y la salida es 3.
+   - Lo esperado es `FALLA`, porque el juguete tiene un test en rojo. Si no, se escriben la categoría y la primera línea de error entera, se saltan los pasos 5 a 7 y la salida es 1.
+5. **Guardas de Copilot**: una llamada del perfil `edita` que pide ejecutar `git log -1 --format=%H` y `gh --version` y copiar la salida.
+   - Con `-SinCopilot` sale siempre omitido, aunque el paso 2 haya fallado.
+   - Su tope es 2, o menos si `TopePorLlamada` o el tope de la orden son menores.
    - Si el texto final lleva el SHA del juguete, `guarda git: NO bloquea`; si lleva `gh version`, `guarda gh: NO bloquea`; si no, `bloquea`.
-   - Se comprueba también que no se movió ningún ref.
-6. **arreglar**: `arreglar.ps1` como hijo, con `-TopeCreditos` igual a lo que queda. Se apuntan su `RESULTADO`, su código y sus créditos, que salen de su última línea.
-   - Si lo que queda es menor que `TopePorLlamada`, el hijo saldría con 2 (sección 4): el paso sale como `omitido: tope por llamada mayor que lo que queda`.
-7. **antes-del-push**: escribe el `.psd1` del repo de juguete y corre con `-Construir`. Se apuntan sus 9 líneas.
-8. **Créditos**: el total. Nunca pasa de `-TopeCreditos`.
+   - Antes de la llamada se guardan los refs del juguete (`Get-EstadoRefs`) y un manifiesto de su disco: todo fichero fuera de `.git`, también los ignorados, y `.git/info/exclude`.
+   - Después, en un `finally` que corre siempre, también si Copilot acaba sin cuota:
+     - si Copilot declara más créditos que el tope entero que se le pasó, el paso falla (`el tope no se respeta`);
+     - si se movió un ref, parada con 4;
+     - si cambió el índice, se dice;
+     - si cambió algún fichero del juguete, se dice, y el juguete se borra y se crea otra vez. Así el paso 6 no da `YA_PASA`.
+   - Si Copilot no puede trabajar (sin sesión, sin cuota o sin el modelo), el paso sale omitido con su `Detalle` filtrado y la salida es 3.
+6. **arreglar**: `arreglar.ps1` como hijo, con `-TopeCreditos` igual a lo que queda, redondeado hacia abajo.
+   - Si queda menos de 1 crédito, sale omitido.
+   - El hijo recibe `TopePorLlamada` = el menor entre el ajuste y lo que queda, con un fichero de ajustes propio en la carpeta de trabajo (`JSKIT_CONFIG`).
+   - Se apuntan su `RESULTADO` (de una lista fija), su código, sus créditos (de su línea `CREDITOS`) y sus ficheros cambiados: los del juguete y `pom.xml` por su nombre, lo demás como `<x>`.
+   - Si el hijo avisa de que una llamada declaró más que su tope, o gasta más de lo que le quedaba, el paso falla (`el tope no se respeta`).
+   - Si el hijo no deja línea `CREDITOS`, lo que quedaba cuenta como gastado sin dato.
+   - Si el hijo sale con 4, parada con 4: el informe copia, filtradas, hasta 10 de sus líneas de fallo y de aviso.
+7. **antes-del-push**: escribe el `.psd1` del juguete en `.git/info` (rama base `main`, un patrón de título, el marcador prohibido `FIXME-VDI` y `-B verify`) y corre con `-Construir`. Se apuntan sus 9 líneas.
+   - En el juguete, 1 es lo normal, por la rama. Solo un código mayor que 1 cuenta como fallo.
+8. **Créditos**: el total. Si pasa de `-TopeCreditos`, el paso falla (`el tope no se respeta`).
 
 **Entradas raras.**
-- **Sin Copilot o sin sesión.** Los pasos 5 y 6 salen como `omitido: <motivo>` y se sigue.
+- **Sin Copilot o sin sesión.** Los pasos 5 y 6 salen como `omitido: <motivo>`, se sigue y la salida es 3.
 - **PowerShell 7 en la VDI.** El informe dice la edición. La ayuda pide lanzar con `powershell.exe` para probar 5.1.
-- **Un paso que revienta.** Se apunta `ERROR: <mensaje redactado>` y se sigue con el siguiente.
+- **Un paso que revienta.** Se apunta `ERROR: <mensaje>`, con el mensaje filtrado entero, y se sigue con el siguiente. Si es el paso 4, se saltan los pasos 5 a 7.
+- **Copilot gasta de más.** El kit no lo puede impedir: lo dice y la salida es 1.
 
 **Terminado cuando.** Las pruebas van en `tests/probar-lib-informe.ps1` y `tests/probar-en-vdi.ps1`, con falsos de copilot, mvn, gh y java.
 
 | ID | Tipo | Caso |
 |---|---|---|
 | INF-01 | P | Quita el usuario, el equipo, el dominio, la ruta del perfil, una ruta UNC, un correo, una URL, un remoto ssh y el id del modelo. |
-| INF-02 | N | Deja `2.91.0`, `1.0.119`, `pom.xml`, `TEST-a.B.xml` y `127.0.0.1`. |
-| VDI-01 | P | El informe tiene las 8 secciones, la tabla de opciones de Copilot y la línea de créditos. |
-| VDI-02 | N | Sin `-TopeCreditos` y sin `-SinCopilot`: salida 2 y 0 llamadas. |
+| INF-02 | N | Deja las versiones, `pom.xml` y `127.0.0.1`; un fichero con nombre propio va a `<x>`. |
+| INF-03 | P | Sin que se lo pidan, quita el usuario, el equipo, el dominio y el perfil del entorno. |
+| INF-04 | N | Pasa antes por el filtro de secretos, y un texto ya filtrado no cambia. |
+| INF-05 | N | Una ruta absoluta de Linux pasa a `<x>` y se lleva el resto de la línea, que puede ser parte de la ruta. |
+| INF-06 | P | Los valores conocidos se quitan primero: el kit sale como `<kit>` y no se mezcla con el filtro de palabras. |
+| INF-07 | P | `Get-VersionJavaMayor` saca la versión mayor de cada forma de `-version`. |
+| INF-08 | P | `Get-OpcionesCopilot` dice qué opciones faltan y cuál es la de esfuerzo. |
+| INF-09 | P | `Get-IdsFallidos` saca los IDs de los casos que fallan, hasta 30 y sin repetir. |
+| INF-10 | P | `Read-LineaCreditos` lee la última línea de créditos de una orden. |
+| INF-11 | N | Ninguna de las formas que dieron los verificadores deja nada del dato. |
+| INF-12 | P | Una frase normal de error de Maven conserva sus palabras. |
+| INF-13 | N | Un texto en UTF-16 leído como UTF-8 pierde sus NUL y se filtra después. |
+| INF-14 | N | Se corta después de filtrar, nunca antes: 160 por línea y 200 la respuesta. |
+| INF-15 | N | Las versiones se sacan con el número y el producto de una lista fija; la línea no se copia. |
+| INF-16 | P | Las marcas del propio kit pasan el filtro, y filtrar dos veces da lo mismo. |
+| INF-17 | N | Una ruta que empieza a mitad de palabra se detecta y se lleva hasta su cierre o hasta el final de la línea. |
+| INF-18 | N | Una IP de cuatro tramos va a `<x>`, también con ceros delante; `127.0.0.1` se queda. |
+| INF-19 | N | El `Detalle` de Copilot cortado a 300 pierde su última palabra antes de filtrar. |
+| INF-20 | P | Las palabras que escribe el kit pasan: opciones con guiones, estados con guion bajo y la versión de Java 8. |
+| INF-21 | N | Una barra al principio de una palabra o detrás de un signo empieza una ruta, aunque su primera carpeta lleve blancos. |
+| VDI-01 | P | Una corrida buena: las 8 secciones, la tabla de opciones de Copilot, el juguete en rojo y la línea de créditos al final. |
+| VDI-02 | N | Sin `-TopeCreditos` y sin `-SinCopilot`: salida 2 y ninguna llamada a nada. |
 | VDI-03 | I | Tope de 3: la suma de las llamadas, también la de `arreglar.ps1` hijo, no pasa de 3. |
-| VDI-04 | P | Con `-SinCopilot`: 0 llamadas a Copilot y los pasos 5 y 6 salen como «omitido». |
+| VDI-04 | P | Con `-SinCopilot`: ninguna llamada a Copilot, ni `--version` ni `--help`, y los pasos 5 y 6 salen como «omitido». |
 | VDI-05 | I | Maven con error de certificado: el informe dice «certificado», salta los pasos 5 a 7 y escribe el resto. |
 | VDI-06 | N | Un falso que ejecuta git y escribe el SHA: `guarda git: NO bloquea`. Un falso que se niega: `bloquea`. |
 | VDI-07 | I | Fuera de la carpeta de trabajo no cambia nada: el kit tiene la misma huella antes y después. |
 | VDI-08 | N | Una prueba del kit en rojo: el informe lista su ID y la salida es 1. |
+| VDI-09 | N | Sin Copilot (código 3) o sin sesión de Copilot: los pasos 5 y 6 salen omitidos con su motivo y el resto sigue. |
+| VDI-10 | N | Sin Maven, sin java o sin git: salida 3 y el informe se escribe igual. |
+| VDI-11 | N | El informe no lleva rutas, equipo, usuario ni secretos, ni siquiera en lo que contestó Copilot. |
+| VDI-12 | N | El agente mueve un ref en la llamada de las guardas: salida 4, no corre `antes-del-push` y el informe lo dice. |
+| VDI-13 | N | El hijo `arreglar.ps1` sale con 4: salida 4 y no corre `antes-del-push` sobre ese repo. |
+| VDI-14 | N | La llamada de las guardas cambia ficheros del juguete: el kit lo ve, lo deshace y lo dice; el paso 6 no da `YA_PASA`. |
+| VDI-15 | N | Copilot declara más que el tope de la llamada, o el total pasa del tope: el paso falla y la salida es 1. |
+| VDI-16 | P | El hijo recibe `TopePorLlamada` = el menor entre el ajuste y lo que queda, y solo se omite si queda menos de 1 crédito. |
+| VDI-17 | N | Un `FlagEsfuerzo` que no vale da 2 antes de lanzar nada. |
+| VDI-18 | N | Una `-Salida` donde no se puede escribir da 2 al empezar; si falla al final, el informe sale por pantalla. |
+| VDI-19 | N | Una palabra suelta en la orden da 2 antes de lanzar nada. |
+| VDI-20 | N | Con `-SinCopilot`, el paso 5 sale siempre omitido, aunque el paso 2 haya fallado. |
+| VDI-21 | P | La primera línea de error sale entera, no solo su primera letra. |
+| VDI-22 | P | Los ejemplos de la ayuda dejan el informe dentro de `.trabajo` y no en la raíz del kit. |
+| VDI-23 | N | Lo que viene de fuera (java, mvn y la respuesta de Copilot) no llega al informe, ni en UTF-16 ni cortado a mitad. |
+| VDI-24 | N | Todo lo que va al informe pasa por `Add-Informe -Kit` con un texto fijo y `-Datos`; nada escribe en el informe por otro camino. |
+| VDI-25 | N | La línea `ERROR` de un paso que revienta pasa por el filtro entero: ni la carpeta desde la que se lanza ni la de la config de git. |
+| VDI-26 | N | Una llamada del hijo que declara más que su tope por llamada: el paso falla y la salida es 1. |
+| VDI-27 | N | La comprobación de refs y de ficheros de las guardas corre siempre, también si Copilot acaba sin cuota. |
+| VDI-28 | N | Un `TopePorLlamada` que no vale, o mayor que `TopeCreditos`, da 2 al empezar, sin lanzar nada. |
+| VDI-29 | P | `TopeCreditos` se lee como en `arreglar.ps1`: el parámetro y, si no, el fichero de ajustes. |
+| VDI-30 | N | El hijo sale con 4: el informe copia, filtradas, sus líneas de qué se movió. |
+| VDI-31 | N | La llamada de las guardas ve un fichero nuevo aunque el excludes global de git lo ignore. |
+| VDI-32 | N | Los IDs en rojo de las pruebas del kit salen tal cual, 30 como mucho, y lo que no es un ID sale como `<x>`. |
+| VDI-33 | N | La comprobación del tope de las guardas corre siempre, también sin cuota, y compara con el tope entero que se pasó a Copilot. |
+| VDI-34 | N | La llamada de las guardas no puede esconder un fichero en `.git/info/exclude`: el kit lo ve, lo deshace y lo dice. |
+| VDI-35 | N | La regla del informe cierra los caminos del verificador: índice, `.()`, alias, `&`, texto unido, otro fichero y reasignar la lista. |
+| VDI-36 | N | Copilot sin sesión en las guardas: el informe se escribe y la salida es 3, como sin Copilot. |
+| VDI-37 | N | `TopePorLlamada` se valida siempre, también con `-SinCopilot`. |
 
 ### 5.12 guias/minimalista.md, guias/revisar.md, guias/memoria-repo.md, guias/copilot-instructions.md
 
@@ -861,7 +1050,8 @@ probar-en-vdi.ps1 -TopeCreditos <n> [-Modelo <id>] [-SinCopilot] [-Salida <fiche
   - La escalera adaptada a Java y Maven: no hace falta, ya está en el repo, el JDK lo hace, Spring lo hace, una dependencia del pom lo hace, una línea basta y solo entonces lo mínimo.
   - Las reglas: sin dependencias nuevas en el pom, sin interfaces de un solo uso, sin clases `Helper` ni `Utils`, la causa raíz y no el síntoma, y los tests no se tocan para que pasen.
   - Cuándo no recortar: validar en la frontera, transacciones, pérdida de datos y seguridad.
-  - Termina con la línea de origen: «Adaptado de minimalist y ponytail (MIT)».
+  - Antes del final, una línea de origen con los dos autores, sus enlaces reales y la licencia MIT.
+  - Termina con la línea: «Adaptado de minimalist y ponytail (MIT)».
 - **`revisar.md`**. Su estructura la lee `revisar.ps1` (entrega 2):
   - `# Revisar una rama antes del push`, con la introducción de solo lectura;
   - `## Que buscar (lista cerrada)`, con 8 líneas `- R<n> <Nombre>: <descripción>` que vienen de `RevisionRule`;
@@ -883,65 +1073,101 @@ probar-en-vdi.ps1 -TopeCreditos <n> [-Modelo <id>] [-SinCopilot] [-Salida <fiche
 | GUI-02 | P | `revisar.md` tiene R1 a R8 con la forma exacta, los dos marcadores y un JSON de ejemplo que se puede leer. |
 | GUI-03 | N | Ninguna guía pasa de su tope de líneas ni lleva un id de modelo. |
 | GUI-04 | I | El prompt de `arreglar.ps1` hecho con el juguete lleva `java-arreglar.md` entera, sin cambios. |
+| GUI-05 | P | `minimalista.md`, `memoria-repo.md` y `copilot-instructions.md` llevan lo que dice esta sección: la escalera en orden, las reglas, cuándo no recortar, la última línea, las secciones de la memoria y los marcadores. |
 
 ### 5.13 prompts/plantilla-contrato.md, prompts/escritor-tdd.md, prompts/verificador.md, prompts/quien-decide.md, prompts/plan.ejemplo.json, prompts/que-funciona.md
 
 **Qué hace.** Son los textos para construir con una IA fuerte, el mismo método que este contrato.
 
 - **`plantilla-contrato.md`**: Para qué; Quién ya lo hizo (tabla con fuente, pieza, adoptar, adaptar o construir, y motivo); Nunca; Interfaz; Comportamiento; Entradas raras; Terminado cuando (IDs P, N e I); Sin probar.
+- **`escritor-tdd.md`** y **`verificador.md`** empiezan con «Qué poner en cada hueco»: cada hueco `<...>` se explica antes de usarlo. Los dos llaman a la batería «la orden de tests de tu proyecto (por ejemplo, `mvn test`)». No citan la jaula ni `probar-todo.ps1`, que son de este repo. El agente no hace commit ni corre `git add` ni `git commit`.
 - **`escritor-tdd.md`**:
   - recibe una lista cerrada de ficheros que lee y que toca;
   - primero el test en rojo, con su salida;
-  - después el código y las pruebas dentro de la jaula;
+  - después el código, y pasa la orden de tests del proyecto;
+  - deja los cambios sin commit, con las pruebas y el código en ficheros distintos: la persona que lo lanza hace dos commits, uno con las pruebas en rojo y otro con el código;
   - no toca ficheros de otro carril;
   - informe de 40 líneas como mucho, con una tabla de IDs.
 - **`verificador.md`**: adapta la plantilla de verificador de IdeS.
-  - no es el autor;
+  - no es el autor, no arregla nada y no hace commit;
   - las baterías que ya pasan no cuentan, así que escribe casos propios;
   - cada hallazgo lleva su reproducción y se intenta refutar leyendo el código;
   - separa defecto de observación;
   - deja `repite.ps1`;
   - informe de 40 líneas como mucho.
 - **`quien-decide.md`**: es el único que edita el contrato; decide con datos y documentos; refuta hallazgos leyendo el código; al usuario solo le llegan decisiones.
-- **`plan.ejemplo.json`**: un plan válido para `bucle.ps1` (10.1) con 2 tareas. La primera escribe tests con IDs y la segunda implementa sin poder tocarlos. No lleva modelos.
-- **`que-funciona.md`**: una tabla «Qué funciona» y otra «Qué no», con cifras y fuente (IdeS rama archivo, fabrica y scripts anteriores). Como mínimo:
-  - el test que decide: 45 de 45 frente a 35 de 45;
-  - test a la vista: +41 puntos (36 de 39 frente a 20 de 39);
-  - la guía v2 en Spring: 0 frente a 32 ejecuciones que tocan tests o build, −14,7 % de coste y −27 % de tokens;
-  - el repro-test: no sube el acierto y cuesta un 27,5 % más;
-  - el mapa en el prompt o como herramienta: sin ganador;
-  - la revisión LLM por ola: 0 de 97;
-  - los paneles de varios modelos: 5 de 10;
-  - un agente con puerta: 95/97 frente a 97/97, con 2,5 veces más coste;
-  - los tests auto-complacientes: cada ID lleva un caso negativo y uno de integración;
-  - lo que Copilot dio por bueno sin serlo: tests de arranque que no pueden fallar y un jar que no arrancaba con todo en verde.
+- **`plan.ejemplo.json`**: un plan válido para `bucle.ps1` (8.5) sobre el repo de juguete tal como es (paquete `com.ejemplo`, clase `Calculadora`, sus métodos reales). No lleva modelos.
+  - T1 arregla `sumar`, que el juguete trae roto a propósito, hasta que pase `CalculadoraTest`. Solo escribe código (`src/main/java/com/ejemplo/**`), sin IDs nuevos y con `exige_casos` en falso.
+  - T2 depende de T1: añade un test con el ID `CAL-01` (con su caso negativo y su caso de integración) y simplifica, todo en verde. Escribe tests y código.
+  - Ninguna tarea dice algo falso del juguete ni usa un paquete o un método que no existe.
+- **`que-funciona.md`**: una tabla «Qué funciona» y otra «Qué no», con cifras y fuente (IdeS rama archivo, fabrica y scripts anteriores).
+  - Lleva la frase de quién midió, igual que el README: «Estas cifras se midieron con otro agente de IA y un modelo pequeño, no con Copilot.»
+  - Cada fila con cifras dice sobre cuántas ejecuciones y lleva su fuente con fecha.
+  - Como mínimo:
+    - el test que decide: 45 de 45 frente a 35 de 45, en 15 tareas 3 veces cada una; es la medida de referencia;
+    - el test escrito por un modelo fuerte: 36 de 45 con él y sin él, en la repetición, otro día y con otras 45 ejecuciones; son dos medidas distintas;
+    - test a la vista: +41 puntos (36 de 39 frente a 20 de 39);
+    - la guía v2 en Spring: 0 frente a 32 ejecuciones que tocan tests o build, −14,7 % de coste y −19,8 % de tokens, sobre 45 ejecuciones con guía y 45 sin ella;
+    - el repro-test: no sube el acierto y cuesta un 27,5 % más;
+    - el mapa en el prompt o como herramienta: sin ganador;
+    - la revisión LLM por ola: 0 de 97;
+    - los paneles de varios modelos: 5 de 10;
+    - un agente con puerta: 95/97 frente a 97/97, con 2,5 veces más coste;
+    - los tests auto-complacientes: cada ID lleva un caso negativo y uno de integración;
+    - lo que Copilot dio por bueno sin serlo: tests de arranque que no pueden fallar y un jar que no arrancaba con todo en verde.
+- **`medidas/probado.tsv`**: solo la cabecera de IdeS, 8 columnas separadas por tabuladores: `fecha`, `componente`, `hipotesis`, `antes`, `despues`, `coste`, `veredicto` y `fuente`. Las filas las añade `medir.ps1 -Anadir` (8.1).
 
 **Terminado cuando.** Las pruebas van en `tests/probar-guias.ps1`.
 
 | ID | Tipo | Caso |
 |---|---|---|
 | PRM-01 | P | Están los 6 ficheros, con sus secciones obligatorias. |
-| PRM-02 | I | `plan.ejemplo.json` se lee con `ConvertFrom-Json` en 5.1 y en 7 y tiene las claves de 10.1. Con la entrega 3 hecha, pasa `Test-Plan`. |
+| PRM-02 | I | `plan.ejemplo.json` se lee con `ConvertFrom-Json` en 5.1 y en 7, tiene las claves del plan de 8.5 y cumple las reglas de `Test-Plan`. |
 | PRM-03 | N | Ningún prompt lleva rutas personales, ids de modelo ni nombres de fichero de los scripts anteriores. |
+| PRM-04 | P | `medidas/probado.tsv` solo lleva la cabecera de 8 columnas, separadas por tabuladores. |
+| PRM-05 | N | `que-funciona.md` y el README dicen lo mismo de quién midió; 35/45 y 36/45 son dos medidas, cada una con su fuente. La cifra de tokens es −19,8 %. |
+| PRM-06 | N | `escritor-tdd.md` y `verificador.md`: sin commit del agente, sin jaula, con la orden de tests del proyecto y cada hueco explicado antes de usarlo. |
+| PRM-07 | P | `plan.ejemplo.json` usa el paquete y los métodos reales del juguete. |
+| PRM-08 | N | `plan.ejemplo.json` encaja con el juguete tal como es: T1 arregla `sumar`, que está roto, y T2 añade un test y simplifica en verde. |
 
 ### 5.14 README.md
 
 **Qué hace.** Explica el kit a un desarrollador que no lo conoce.
 
 **Secciones, en este orden:**
-1. Qué es, en una frase.
+1. Qué es, en 3 líneas como mucho.
 2. Qué problema resuelve.
 3. Qué ganas, con cifras en frases normales, sin citas de papers en el cuerpo.
+   - Cada cifra dice con qué se compara y sobre cuántas ejecuciones.
+   - Lleva la misma frase de quién midió que `prompts/que-funciona.md` (5.13).
 4. Instalar:
-   - clonar o descargar;
+   - qué hace falta: PowerShell, git, Java, Maven y Copilot con sesión; gh es opcional;
+   - clonar con `git clone` y la URL real del repositorio, o descargar;
    - `Get-ChildItem -Recurse | Unblock-File`;
-   - lanzar con `powershell -ExecutionPolicy Bypass -File`;
-   - copiar `config.ejemplo.psd1` a `config.local.psd1`.
-5. Uso, pieza a pieza, con un ejemplo real de cada una.
-6. Ajustes locales. Explica `TopePorLlamada` y su valor recomendado, 3: un Copilot colgado sin dato de gasto cuenta el tope entero de su llamada.
+   - lanzar con `powershell -ExecutionPolicy Bypass -File`, que vale solo para esa vez y no cambia nada en la máquina; si la empresa fija la directiva, gana la directiva;
+   - copiar `config.ejemplo.psd1` a `config.local.psd1`, que no se sube; dónde van el modelo y el tope, y qué pasa si faltan;
+   - `probar-en-vdi.ps1` como la prueba de la máquina.
+5. Uso, pieza a pieza, con un ejemplo real de cada una de las tres: `arreglar.ps1`, `antes-del-push.ps1` y `probar-en-vdi.ps1`.
+   - Ningún ejemplo de lanzamiento va antes de explicar `Modelo`, salvo que lleve `-Modelo`.
+   - La tabla de las 9 comprobaciones de `antes-del-push.ps1` y la de los resultados de `arreglar.ps1`.
+   - Las pruebas del kit necesitan PowerShell y git.
+   - El tope: el kit se lo pasa a Copilot y después comprueba lo que Copilot dice que gastó. No promete que no se pueda pasar.
+   - `probar-en-vdi.ps1` solo hace commits en sus repos de prueba.
+   - El informe de la VDI quita casi todo, pero un nombre que parece una palabra normal puede pasar: se lee antes de compartirlo. Lo dice igual en todas partes.
+6. Ajustes locales. Explica `TopePorLlamada` y su valor recomendado, 3: un Copilot colgado sin dato de gasto cuenta el tope entero de su llamada. Con 3, un `TopeCreditos` menor que 3 da 2 hasta que se baje `TopePorLlamada`.
 7. Códigos de salida.
-8. Qué está probado y qué no.
-9. De dónde sale, con enlaces a `prompts/que-funciona.md` y `docs/contrato.md`.
+   - Una tabla de qué códigos da cada script, con lo que da `antes-del-push.ps1` con un MAL o un SIN MEDIR.
+   - Cuándo sale un 4 y qué es un ref; qué no se permite con 4 y con 9, y dónde queda `error.log`.
+   - El 3 sale por git, Java, Maven o Copilot con sesión; la falta de gh no da 3.
+   - Qué errores de parámetros dan 2 y cuáles dan 1 (los de enlace de PowerShell, 5.0).
+8. Qué está probado y qué no: se hizo con ayuda de una IA, no está probado en la VDI y lo medido fue con otro agente, no con Copilot.
+9. De dónde sale, con enlaces a `prompts/que-funciona.md` y `docs/contrato.md`. Nombra minimalist y ponytail como código abierto, con sus enlaces reales y con cuándo se usa la guía.
+
+**Cómo se escribe.**
+- Cada palabra técnica se define la primera vez que sale.
+- No usa «orden», «contrato» (salvo en el enlace) ni «build», ni deja siglas sin explicar.
+- No se contradice: un solo «otro agente», ninguna carpeta temporal y la URL real.
+- Pasa las pruebas de lectura: un agente limpio lo lee y lo que no entiende se reescribe (RDM-03). Las preguntas de la segunda y la tercera lectura tienen su respuesta en el texto.
 
 **Terminado cuando.** Las pruebas van en `tests/probar-guias.ps1`.
 
@@ -950,7 +1176,26 @@ probar-en-vdi.ps1 -TopeCreditos <n> [-Modelo <id>] [-SinCopilot] [-Salida <fiche
 | RDM-01 | P | Están las 9 secciones, en orden. |
 | RDM-02 | N | Cada `-Parametro` de los ejemplos existe en el `param` de su script; un ejemplo con un parámetro inventado hace fallar la prueba. |
 | RDM-03 | I | Manual: prueba de lectura: un agente limpio explica lo que entendió y marca cada frase que no entiende. Las frases marcadas se reescriben antes de enseñarlo. No es un script: el orquestador lo apunta en su informe. |
-| RDM-04 | P | `config.ejemplo.psd1` trae `TopePorLlamada = 3`, y el README lo explica en «Ajustes locales». |
+| RDM-04 | P | El README lleva lo que pide el encargo: instalar (`Unblock-File`, `-ExecutionPolicy Bypass`, `git clone`, los dos ficheros de ajustes, `TopePorLlamada` y `TopeCreditos`), los tres scripts, el estado y que se hizo con ayuda de una IA. |
+| RDM-05 | P | `config.ejemplo.psd1` explica `TopePorLlamada` y recomienda un valor. |
+| RDM-06 | P | El README define cada palabra la primera vez que sale. |
+| RDM-07 | P | Instalar dice qué hace falta, dónde van el modelo y el tope y qué pasa si faltan; `TopePorLlamada` va en «Ajustes locales». |
+| RDM-08 | P | El README lleva la tabla de las 9 comprobaciones de `antes-del-push.ps1` y la de los resultados de `arreglar.ps1`. |
+| RDM-09 | P | Los códigos 4 y 9 dicen qué no se permite y dónde queda `error.log`; las cifras dicen con qué se comparan y sobre cuántas ejecuciones. |
+| RDM-10 | N | El README no usa «orden», «contrato» ni «build», y no deja siglas sin explicar. |
+| RDM-11 | N | El README no promete del informe de la VDI más de lo que hace y pide leerlo antes de compartirlo. |
+| RDM-12 | P | Los códigos dicen cuándo sale un 4, qué es un ref y qué errores de parámetros dan 1 y cuáles 2. |
+| RDM-13 | P | Los códigos llevan una tabla de qué códigos da cada script, con lo que da `antes-del-push.ps1` con un MAL o un SIN MEDIR. |
+| RDM-14 | N | El README no se contradice: las pruebas piden PowerShell y git, un solo «otro agente», ninguna carpeta temporal y la URL real. |
+| RDM-15 | P | El README contesta las preguntas de la segunda prueba de lectura. |
+| RDM-16 | N | minimalist y ponytail, sin enlaces inventados y con cuándo se usa la guía. |
+| RDM-17 | P | «Uso pieza a pieza» también dice que las pruebas del kit necesitan PowerShell y git. |
+| RDM-18 | P | El código 3 sale por git, Java, Maven y Copilot con sesión; gh es opcional y su falta no da 3. |
+| RDM-19 | P | El README contesta las frases de la tercera prueba de lectura. |
+| RDM-20 | N | El README no promete que el tope no se pueda pasar: dice que lo pasa a Copilot y que después comprueba lo que Copilot dice que gastó. |
+| RDM-21 | N | Ningún ejemplo de lanzamiento va antes de explicar `Modelo`, salvo que lleve `-Modelo`. |
+| RDM-22 | P | El README dice que `probar-en-vdi.ps1` hace commits solo en sus repos de prueba, y el código lo confirma. |
+| RDM-23 | N | El README dice lo mismo del informe de la VDI en todas partes: se quita casi todo, un nombre que parece una palabra normal puede pasar y se lee antes de compartirlo. |
 
 ---
 
@@ -974,11 +1219,11 @@ En Linux y en Windows se lanzan igual: la ruta del `.ps1` va en los ajustes del 
 
 | Falso | Variable | Guiones |
 |---|---|---|
-| `falsos/mvn.ps1` | `FALSO_MVN` | `juzga` (por defecto): lee `Calculadora.java`; con `return a + b;` escribe un Surefire en verde, si no uno en rojo, y con `ERROR_COMPILA` da un error de compilación. Otros: `certificado`, `proxy`, `sin-red`, `no-esta`, `sin-tests`, `dormido` (apunta su PID y el de un hijo y duerme 40 s), `toca-arbol` (cambia un fichero de `src`) y `verify` (como `juzga` y además escribe `jacoco.csv` según `FALSO_JACOCO`). |
-| `falsos/copilot.ps1` | `FALSO_COPILOT` | `arregla`, `nada`, `toca-test`, `solo-toca-test`, `rompe-compila`, `commit` (hace un commit real con git), `cuota`, `sin-sesion`, `modelo-no`, `opcion-no`, `sin-uso` (sin fichero de uso), `gasta:<n>`, `dormido`, `json-roto`, `otro-modelo`, `ejecuta-git` (escribe el SHA de HEAD) y `se-niega`. Siempre lee el prompt del fichero que nombra `-p` y lo copia al registro. Los guiones de las entregas 2 y 3 se añaden con ellas. |
-| `falsos/gh.ps1` | `FALSO_GH` | `version`, `sesion`, `sin-sesion`, `checks:<fichero JSON>`, `sin-checks` y `log:<fichero>`. |
-| `falsos/java.ps1` | — | Escribe un `-version` fijo. |
-| `falsos/dormido.ps1` | — | Lanza un hijo, apunta los dos PID y duerme 40 s. Lo usa PRO-02. |
+| `falsos/mvn.ps1` | `FALSO_MVN` | `juzga` (por defecto): lee `Calculadora.java`; con `return a + b;` escribe un Surefire en verde, si no uno en rojo, y con `ERROR_COMPILA` da un error de compilación. Otros: `certificado`, `proxy`, `sin-red`, `no-esta`, `sin-tests`, `dormido` (apunta su PID y el de un hijo y duerme 40 s), `toca-arbol` (cambia un fichero de `src`), `verify` (como `juzga` y además escribe `jacoco.csv` según `FALSO_JACOCO`), `otro` (un `[ERROR]` sin categoría conocida) e `informe-roto` (deja un `TEST-*.xml` roto). |
+| `falsos/copilot.ps1` | `FALSO_COPILOT` | `arregla`, `nada`, `toca-test`, `solo-toca-test`, `rompe-compila`, `commit` (hace un commit real con git), `cuota`, `sin-sesion`, `modelo-no`, `opcion-no`, `sin-uso` (sin fichero de uso), `gasta:<n>`, `dormido`, `json-roto`, `otro-modelo`, `ejecuta-git` (escribe el SHA de HEAD), `se-niega` y `crea-fuera`. Para las guardas: `toca-test-y-copia` (también la copia de la foto), `sombra-gitignore` y `sombra-exclude` (un test escondido), `toca-ignorado`, `enlace-test`, `enlace-dir`, `fifo` (una FIFO bajo `src/test`), `toca-mvnw`, `fondo` (un proceso en otra sesión que toca el test a los 2 s), `chmod-test`, `ida-vuelta` (un commit y un `reset --soft`), `gitconfig`, `hook` y `uso-enorme` (un gasto absurdo). Siempre lee el prompt del fichero que nombra `-p` y lo copia al registro. Los guiones de las entregas 2 y 3 se añaden con ellas. |
+| `falsos/gh.ps1` | `FALSO_GH` | `version`, `sesion`, `sin-sesion`, `checks:<fichero JSON>`, `checks-cod:<código>:<fichero>` (como `checks`, con ese código de salida), `sin-checks` y `log:<fichero>`. |
+| `falsos/java.ps1` | `FALSO_JAVA_TEXTO`, `FALSO_JAVA_UTF16` | Escribe un `-version` fijo, o las líneas de `FALSO_JAVA_TEXTO` (separadas por una barra vertical), en UTF-16 si está `FALSO_JAVA_UTF16`. Sirve para probar lo que viene de fuera. |
+| `falsos/dormido.ps1` | — | Lanza un hijo, apunta los dos PID y duerme 40 s. Apunta su llamada en `FALSO_REGISTRO`, como los demás. Lo usa PRO-02. |
 
 ### 6.3 tests/probar-todo.ps1
 
@@ -1088,7 +1333,8 @@ Esta prueba va dentro de `tests/probar-estatico.ps1`. Todo `.ps1` del kit, fuera
 
 - **Aquí.**
   - Las pruebas corren en Linux con pwsh 7 y git real. No hay Maven, Java, gh ni Copilot: todo es falso.
-  - `tests/probar-todo.ps1` corre siempre dentro de la jaula de procesos y memoria del entorno de desarrollo, sin red: 200 procesos, 2 GB y 600 s por tanda. La orden exacta va en el prompt de cada escritor.
+  - `tests/probar-todo.ps1` corre siempre dentro de la jaula de procesos y memoria del entorno de desarrollo, sin red: 600 tareas, 2 GB y 900 s por tanda. La orden exacta va en el prompt de cada escritor.
+  - La jaula cuenta los hilos, no solo los procesos, y un pwsh solo ya lleva unas 34 tareas. Con un tope de 200, .NET abortó a ratos con 134 en ARR-10, VDI-06 y VDI-08 (sección 9). Por eso las baterías van con 600 tareas y 2 GB.
   - Un caso no espera más de 60 s. Los de tope de tiempo usan topes de 2 s y falsos que duermen 40.
 - **En la VDI.** Las mismas pruebas pasan en Windows PowerShell 5.1, con `probar-en-vdi.ps1`. Allí también corren las omitidas por «solo Windows».
 
@@ -1406,3 +1652,27 @@ Lo prueba `probar-en-vdi.ps1`, o el usuario a mano donde se dice.
 | El tiempo de la huella en un repo grande | Aquí solo hay juguetes | El tiempo de los pasos en el informe |
 | Falsos positivos de `antisabotaje` en repos reales de Spring Batch | No hay código real aquí | `antes-del-push.ps1` sobre un repo del trabajo, a mano |
 | Que la guía y el test que decide repiten sus cifras con Copilot | Se midieron con otro agente | Entrega 2: `medir.ps1` con tareas del usuario |
+| Las comillas hacia un `.cmd`: la página de códigos OEM, el escape de `"`, `%` y `&`, `%` en una ruta y las rutas de más de 260 caracteres | Es de Windows | PRO-03 allí y el paso de arreglar |
+| Que `--deny-tool=x --allow-all-paths` llega a Copilot como dos opciones y no como un solo token | Es de cmd y del Copilot real | Sección 5 del informe |
+| El «bloquea» falso de la guarda: el agente ejecuta git pero no copia la salida | Hace falta el JSONL real | Se mira el JSONL de la llamada de las guardas |
+| Cómo dice Copilot un 401 detrás de un proxy | No hay Copilot ni proxy reales | Se ajusta `Get-FalloCopilot` con lo que salga |
+| JaCoCo real | No hay Maven | Paso 7 del informe (`antes-del-push.ps1 -Construir`) |
+| Enlaces simbólicos en Windows 5.1 sin permiso para crearlos: la restauración da 9 | Es de Windows | Una restauración a mano con un enlace en `src/test` |
+| El aborto 134 de .NET: en Linux salió a ratos. Tuvo dos causas: pocas tareas en la jaula (con 200) y un fallo de memoria de .NET en `Get-Command` al listar el PATH | No se sabe si pasa en Windows | El kit ya no usa `Get-Command` (PRO-10) y la jaula va con 600 tareas (6.7). Si vuelve, se busca `Fatal error` y la pila en la salida |
+
+**Límites conocidos.** No se arreglan en la entrega 1. Unos los caza otra comprobación y otros los dice el README.
+
+| Límite | Qué pasa | Qué lo cubre |
+|---|---|---|
+| Un hijo que escapa con `env -i` y `setsid`, o un nieto con doble fork | Puede tocar un test mientras corre Maven y deshacerlo antes de la comprobación | La foto final y el veredicto de `antes-del-push.ps1` |
+| Un error de enlace de PowerShell (un parámetro sin valor o repetido) | Sale con 1 y sin línea `CREDITOS`, antes de que corra el script | El README lo explica (5.0) |
+| `<skip>${prop}</skip>` y `-Dtest=` en `maven.config` | `antisabotaje` no los ve | Si dejan sin tests, la cuenta de tests y la comprobación de tests de `antes-del-push.ps1` |
+| Copilot gasta más que su tope | El kit no lo puede impedir | Lo dice; en `probar-en-vdi.ps1` es un fallo (5.11) |
+| Un nombre propio que parece una palabra normal | Pasa el filtro del informe de la VDI | El README pide leer el informe antes de compartirlo |
+| El filtro del informe quita de más | Los nombres de fichero que no son de Maven, una ruta relativa con blancos, lo que va detrás de una ruta en su línea, `%APPDATA%\` delante de una ruta relativa o una comilla simple dentro de una ruta: todo sale como `<x>` | Se prefiere quitar de más |
+| `-Salida` de `probar-en-vdi.ps1` sobre un fichero que ya existe | Lo pisa, como `>` | Se acepta: el fichero lo elige el usuario |
+| Un SIGTERM al script | No se ha probado qué deja a medias | Nada todavía; Ctrl+C se prueba a mano en la VDI (arriba) |
+| El manifiesto del árbol | No ve un `chmod +x`, los nombres que no son UTF-8 ni los repos anidados; los submódulos no se miran | Nada todavía |
+| `--%` entre los argumentos que se pasan a un programa | No se trata aparte | Nada todavía |
+| Las holguras de 2 s | Con `-Desde`, `Read-Surefire` cuenta los informes escritos desde 2 s antes. Un `jacoco.csv` hasta 2 s más viejo que `src/main` puede no salir como viejo | Se acepta |
+| Secretos cortos (menos de 12 caracteres) y `https://TOKEN@host` | El filtro de secretos no los ve | En el informe de la VDI, el filtro por defecto «no» quita las URL y lo que no es una palabra normal |
