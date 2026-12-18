@@ -15,7 +15,7 @@ La columna «Fuente» dice de dónde sale cada una: IdeS rama archivo, fábrica 
 | Puertas sin IA entre intento e intento: compilar, tests, secretos, ficheros fuera de lista | Cazaron errores reales de alcance, secretos y tests que faltaban, a coste 0 | fábrica | `antes-del-push.ps1` y las puertas del bucle |
 | Un solo agente con puerta, si la tarea cabe en el contexto | 95/97 en 0,56 h frente a 97/97 con varios agentes en 1,74 h y unas 2,5 veces más coste | fábrica | Un agente, una tarea cada vez |
 | Cinco preguntas antes de empezar y un plan de una página | Cierra las ambigüedades en dos minutos, antes de gastar cuota | fábrica | `prompts/plantilla-contrato.md` |
-| Cada tarea con los ficheros que puede tocar, sin solaparse | Evitó choques entre ramas y regresiones al juntar | fábrica | `escribe` en `prompts/plan.ejemplo.json` |
+| Cada tarea con los ficheros que puede tocar, sin solaparse | Evitó choques entre ramas y regresiones al juntar | fábrica | `escribe` en `prompts/plan.ejemplo.json`; dos tareas que tocan lo mismo van una detrás de otra (`depende`) |
 
 ## Qué no
 
