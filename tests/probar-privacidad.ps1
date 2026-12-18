@@ -7,8 +7,10 @@ Revisa todos los ficheros de "git ls-files -co --exclude-standard" (los binarios
 Si existe <git-common-dir>/info/privado-patrones.txt, cada linea es una regex que no distingue mayusculas; el hallazgo se
 escribe como fichero:linea:patron #n, nunca con el texto que encontro. Si no existe, escribe SIN MEDIR y no falla.
 Las comprobaciones fijas corren siempre: correos (menos noreply, example.invalid y git@github.com), rutas de usuario de
-Linux, macOS y Windows (con barras normales, invertidas o escapadas) y textos con forma de id de modelo. No hay excepciones
-por fichero. Los ficheros UTF-16 y UTF-32 con BOM se decodifican. Tambien se revisa el NOMBRE de cada fichero: el hallazgo
+Linux, macOS y Windows (con barras normales, invertidas o escapadas) y textos con forma de id de modelo. Una sola excepcion
+por fichero: en guias/modelos-copilot.html la comprobacion de id de modelo deja pasar los 10 nombres de la lista cerrada
+(tests/modelos-lista.ps1) y marca todo lo demas; correos, rutas y patrones propios se comprueban igual. Los ficheros UTF-16
+y UTF-32 con BOM se decodifican. Tambien se revisa el NOMBRE de cada fichero: el hallazgo
 sale con la linea 0 y el nombre con lo hallado cambiado por *.
 
 .PARAMETER Dir
@@ -32,6 +34,7 @@ Codigos de salida: 0 sin hallazgos; 1 con hallazgos o algun caso mal.
 param([string]$Dir = '', [string]$Solo = '', [switch]$Conservar, [string]$Revisar = '')
 $ErrorActionPreference = 'Stop'
 . (Join-Path (Join-Path (Split-Path -Parent $PSScriptRoot) 'lib') 'comun.ps1')
+. (Join-Path $PSScriptRoot 'modelos-lista.ps1')
 
 # ============================== EL COMPROBADOR ==============================
 # Las comprobaciones fijas. Los textos de las rutas van partidos para que este fichero no se encuentre a si mismo.
@@ -100,6 +103,15 @@ function Get-PatronesPrivados([string]$Repo) {
   return [pscustomobject]@{ Existe = $true; Patrones = $lista }
 }
 
+# Un fichero con permiso para nombrar los modelos de la lista cerrada (contrato 3). Solo uno, y solo para el id de modelo.
+$script:FicheroConModelos = 'guias/modelos-copilot.html'
+
+# La linea sin los nombres de la lista cerrada (sin distinguir nada: la lista va con su mayuscula exacta).
+function Remove-ModelosCerrados([string]$Linea) {
+  foreach ($n in $script:ModelosCerrados) { $Linea = [regex]::Replace($Linea, $n, ' ') }
+  return $Linea
+}
+
 # Revisa un repo. Devuelve { SinMedir; Hallazgos = lista de { Fichero; Linea; Que } }. Nunca lleva el texto encontrado.
 function Invoke-RevisionPrivacidad([string]$Repo) {
   $raizRepo = Get-RaizRepo -Repo $Repo
@@ -123,7 +135,9 @@ function Invoke-RevisionPrivacidad([string]$Repo) {
     for ($i = 0; $i -lt $lineas.Count; $i++) {
       $l = $lineas[$i]
       foreach ($f in $fijas) {
-        foreach ($m in $f.Regex.Matches($l)) {
+        $visto = $l
+        if ($f.Que -eq 'id de modelo' -and $rel -ceq $script:FicheroConModelos) { $visto = Remove-ModelosCerrados $l }
+        foreach ($m in $f.Regex.Matches($visto)) {
           if ($f.Que -eq 'correo' -and -not (Test-CorreoReal $m.Value)) { continue }
           $hallazgos += [pscustomobject]@{ Fichero = $nombre.Mostrar; Linea = ($i + 1); Que = $f.Que }
           break
@@ -278,6 +292,60 @@ $casos = [ordered]@{
     Comprueba 'no marca el fichero limpio' ($r.Texto -notmatch 'limpio\.txt') $r.Texto
     Comprueba 'no escribe el nombre privado' ($r.Texto -notmatch 'Zq9Xk|zq9xk' -and $r.Texto -notmatch 'empresa-ficticia') $r.Texto
     Comprueba 'cuenta 2 hallazgos' ($r.Texto -match 'HALLAZGOS: 2') $r.Texto
+  }
+
+  'PRI-09 en guias/modelos-copilot.html un id de modelo que no esta en la lista cerrada se encuentra, y los de la lista no se marcan' = {
+    $esc = Nuevo-Escenario
+    $copia = Nuevo-Juguete $esc 'copia'
+    $guia = Lee $script:KitRaiz 'guias/modelos-copilot.html'
+    $lista = @($script:ModelosCerrados | ForEach-Object { Get-NombreModelo $_ })
+    Igual 'la lista cerrada tiene 10 modelos' 10 $lista.Count
+    $ajeno = 'gem' + 'ini-' + 'x1'
+    $antes = $guia.TrimEnd() + "`n<p>" + ($lista -join ', ') + "</p>`n"
+    $numLinea = @($antes -split "`n").Count
+    Escribe $copia 'guias/modelos-copilot.html' ($antes + '<p>uso ' + $ajeno + "</p>`n")
+    $r = Lanzar $yo @('-Revisar', $copia) 120
+    Igual 'sale con 1' 1 $r.Codigo
+    Comprueba 'encuentra el id que no es de la lista' ($r.Texto -match ('guias/modelos-copilot\.html:' + $numLinea + ':id de modelo')) $r.Texto
+    Comprueba 'no marca ningun nombre de la lista (la guia copiada y la linea con los diez)' ($r.Texto -match 'HALLAZGOS: 1') $r.Texto
+    Comprueba 'no escribe el texto encontrado' ($r.Texto -notmatch 'x1') $r.Texto
+  }
+
+  'PRI-10 en la misma copia un correo y una ruta de usuario plantados se encuentran: la excepcion solo cubre los ids de la lista' = {
+    $esc = Nuevo-Escenario
+    $copia = Nuevo-Juguete $esc 'copia'
+    $guia = Lee $script:KitRaiz 'guias/modelos-copilot.html'
+    $correo = 'alguien' + '@' + 'empresa-ficticia.com'
+    $ruta = '/ho' + 'me/' + 'persona/proyecto'
+    $antes = $guia.TrimEnd() + "`n"
+    $numLinea = @($antes -split "`n").Count
+    Escribe $copia 'guias/modelos-copilot.html' ($antes + '<p>escribe a ' + $correo + "</p>`n<p>mira " + $ruta + "</p>`n")
+    $r = Lanzar $yo @('-Revisar', $copia) 120
+    Igual 'sale con 1' 1 $r.Codigo
+    Comprueba 'encuentra el correo' ($r.Texto -match ('guias/modelos-copilot\.html:' + $numLinea + ':correo')) $r.Texto
+    Comprueba 'encuentra la ruta de usuario' ($r.Texto -match ('guias/modelos-copilot\.html:' + ($numLinea + 1) + ':ruta de usuario')) $r.Texto
+    Comprueba 'cuenta 2 hallazgos' ($r.Texto -match 'HALLAZGOS: 2') $r.Texto
+    Comprueba 'no escribe el texto encontrado' ($r.Texto -notmatch 'empresa-ficticia' -and $r.Texto -notmatch 'persona') $r.Texto
+  }
+
+  'PRI-11 en cualquier otro fichero un nombre de la lista cerrada se sigue marcando' = {
+    $esc = Nuevo-Escenario
+    $copia = Nuevo-Juguete $esc 'copia'
+    $lista = @($script:ModelosCerrados | ForEach-Object { Get-NombreModelo $_ })
+    $texto = ($lista -join "`n") + "`n"
+    Escribe $copia 'src/otro.txt' $texto
+    Escribe $copia 'guias/otra.html' $texto
+    $regex = @($script:Fijas | Where-Object { $_.Que -eq 'id de modelo' })[0].Regex
+    $esperadas = @()
+    for ($i = 0; $i -lt $lista.Count; $i++) { if ([regex]::IsMatch($lista[$i], $regex, [System.Text.RegularExpressions.RegexOptions]::IgnoreCase)) { $esperadas += ($i + 1) } }
+    Comprueba 'al menos los tres GPT tienen forma de id de modelo' ($esperadas.Count -ge 3) ($esperadas -join ',')
+    $r = Lanzar $yo @('-Revisar', $copia) 120
+    Igual 'sale con 1' 1 $r.Codigo
+    foreach ($n in $esperadas) {
+      Comprueba ('marca la linea ' + $n + ' de src/otro.txt') ($r.Texto -match ('src/otro\.txt:' + $n + ':id de modelo')) $r.Texto
+      Comprueba ('marca la linea ' + $n + ' de guias/otra.html') ($r.Texto -match ('guias/otra\.html:' + $n + ':id de modelo')) $r.Texto
+    }
+    Comprueba 'cuenta solo esos hallazgos' ($r.Texto -match ('HALLAZGOS: ' + (2 * $esperadas.Count) + '\b')) $r.Texto
   }
 }
 

@@ -56,6 +56,11 @@ Palabras que usa el contrato:
 | OWASP, guía de validación de entradas (lista blanca frente a lista negra) | Dejar pasar solo lo que tiene una forma permitida, en vez de buscar lo prohibido | `lib/informe.ps1` | Adoptar la idea | Medido aquí: la lista de prohibidos dejó pasar más de 15 formas; el filtro palabra a palabra, por defecto «no», las cierra todas (INF-11). |
 | gitleaks, detect-secrets | Detectar secretos | — | No se usa | Son un binario o Python. Basta `lib/secretos.ps1`. |
 | maven-enforcer-plugin | Versión del parent | — | No se usa | Obliga a tocar el pom del usuario. |
+| Documentación de GitHub Copilot: «Model comparison», «Supported models», «Models and pricing» y facturación por uso (CC BY 4.0) | Para qué recomienda GitHub cada modelo, dónde está, si deja elegir el razonamiento, precios por millón de tokens y créditos por plan | `guias/modelos-copilot.html` | Adaptar | Es la fuente oficial, pero no pasa los precios a créditos por tarea, no habla de Java ni de Maven y no enseña a medir. Se cita literal y se enlaza; lo nuevo es la traducción a créditos, las tareas de Java y la receta con `arreglar.ps1`. |
+| Ayuda de Copilot CLI 1.0.112: `copilot help`, `help permissions`, `help config`, `help commands` | Flags de permisos y de esfuerzo (`--reasoning-effort`, `effortLevel`), modos de `/permissions`, `/limits`, `/usage`, `/context` | `guias/modelos-copilot.html` | Adoptar | Es la referencia que trae la propia CLI; la web de GitHub se corta antes de `--effort`. La guía dice con qué versión se comprobó. |
+| Documentación de VS Code: «Language models» y «Copilot settings» | Selector de modelo, «Thinking Effort», ajustes de aprobación automática | `guias/modelos-copilot.html` | Adoptar | Nombres exactos de los ajustes y avisos de seguridad oficiales. Se enlazan. |
+| Faro de Alejandría (proyecto propio, fuera del repo): página Modelos | Citas literales comprobadas contra copias de las guías oficiales, precios del 13-12-2026 y lectura de Terminal-Bench | `guias/modelos-copilot.html` | Adaptar | Ahorra la búsqueda: el 18-12 se volvieron a comprobar y los precios coinciden. Lo que Faro saca de Artificial Analysis no se usa: sus términos prohíben publicarlo. |
+| Terminal-Bench 4.1 (tbench.ai) | Tasa de resolución con intervalo, coste por tarea | `guias/modelos-copilot.html` | Adoptar, solo para enseñar a leer un benchmark | Los datos no tienen licencia explícita: se cita la fuente y la versión. Casi todo se mide con esfuerzo máximo y con otros agentes, no con Copilot; la guía lo dice y no saca de ahí el esfuerzo recomendado. |
 | Copilot CLI: `--max-ai-credits`, `--deny-tool`, `--available-tools`, `--usage-output-file` | Tope y permisos | `lib/copilot.ps1` | Adoptar | El tope y los permisos los aplica Copilot. El kit pone los valores y comprueba después lo que Copilot dice que gastó. No puede impedir que gaste de más: lo avisa, y en `probar-en-vdi.ps1` es un fallo (5.11). |
 
 ---
@@ -82,6 +87,7 @@ En todo el kit, sin excepciones:
   - Nada del trabajo: nombres de batch, claves de propiedades, nombres de checks de la CI, números de PR, escáneres internos, rutas personales ni correos.
 - **Id del modelo.**
   - Ningún id de modelo se escribe en el repo.
+  - Única excepción, aprobada por el usuario el 18-12-2026: `guias/modelos-copilot.html` nombra los 10 modelos de su lista cerrada (5.15), y ninguno más. Es una guía de lectura: ningún script la lee y no da un modelo por defecto.
   - El modelo lo pone el usuario en un ajuste local que no se sube, o como parámetro.
   - Las pruebas usan los nombres inventados `modelo-prueba` y `modelo-fuerte-prueba`.
 - **Citas.**
@@ -1148,6 +1154,7 @@ probar-en-vdi.ps1 [-TopeCreditos <n>] [-Modelo <id>] [-SinCopilot] [-Salida <fic
    - copiar `config.ejemplo.psd1` a `config.local.psd1`, que no se sube; dónde van el modelo y el tope, y qué pasa si faltan;
    - `probar-en-vdi.ps1` como la prueba de la máquina.
 5. Uso, pieza a pieza, con un ejemplo real de cada una de las tres: `arreglar.ps1`, `antes-del-push.ps1` y `probar-en-vdi.ps1`.
+   - Al empezar, una línea enlaza `guias/modelos-copilot.html` para elegir el modelo y el esfuerzo, y dice que se abre con doble clic, sin red.
    - Ningún ejemplo de lanzamiento va antes de explicar `Modelo`, salvo que lleve `-Modelo`.
    - La tabla de las 9 comprobaciones de `antes-del-push.ps1` y la de los resultados de `arreglar.ps1`.
    - Las pruebas del kit necesitan PowerShell y git.
@@ -1196,6 +1203,65 @@ probar-en-vdi.ps1 [-TopeCreditos <n>] [-Modelo <id>] [-SinCopilot] [-Salida <fic
 | RDM-21 | N | Ningún ejemplo de lanzamiento va antes de explicar `Modelo`, salvo que lleve `-Modelo`. |
 | RDM-22 | P | El README dice que `probar-en-vdi.ps1` hace commits solo en sus repos de prueba, y el código lo confirma. |
 | RDM-23 | N | El README dice lo mismo del informe de la VDI en todas partes: se quita casi todo, un nombre que parece una palabra normal puede pasar y se lee antes de compartirlo. |
+| RDM-24 | P | «Uso pieza a pieza» enlaza `guias/modelos-copilot.html` antes del primer ejemplo, y el fichero existe. |
+
+### 5.15 guias/modelos-copilot.html
+
+**Qué hace.** Ayuda a un compañero de Java que empieza con Copilot a elegir modelo y esfuerzo en la CLI y en VS Code, según los créditos que gasta, y a saber si un modelo sirve para su tarea. También explica los permisos y los trucos oficiales. Es una guía de lectura: ningún script la lee.
+
+**Forma.**
+- Un solo fichero HTML, UTF-8 con `<meta charset="utf-8">`. El CSS y el JavaScript van dentro.
+- No carga nada de fuera: ni `<script src>`, ni `<link>` a otra web, ni imágenes, fuentes, `@import` o `url()` remotas. Se abre con doble clic en la VDI, sin red. Los `<a href>` a las fuentes sí van.
+- Va en español. Cada palabra técnica se define la primera vez que sale (token, crédito, esfuerzo, contexto, benchmark).
+- Va de grande a pequeño: primero la regla corta y luego el detalle. Las tablas completas van plegadas en `<details>`.
+- Va de lo que el compañero aprovecha ya a lo que lee si quiere saber más: primero elegir, trucos y permisos; al final, la ficha de los modelos y cómo se cuentan los créditos.
+- Solo lo que le afecta en la VDI. Habla en créditos y nunca en dólares: ni precios, ni planes, ni qué plan incluye cada modelo.
+- Escritorio primero: a 1440 px usa el ancho con varias columnas y el texto corrido no pasa de unos 70 caracteres por línea. En el móvil, una columna.
+- El aspecto lo elige el usuario entre 2 o 3 maquetas. No parte de una base oscura con ámbar, tarjetas, píldoras ni rótulos en mayúsculas.
+
+**Lista cerrada de modelos.** Exactamente estos 10, con el nombre que da la documentación de GitHub:
+- de OpenAI: Luna 6, Terra 6.1 y Sol 6.2 (en la guía, con su prefijo de familia);
+- de Anthropic: Claude Opus 5.5, Claude Sonnet 5.5 y Claude Haiku 5.5;
+- de Google: Gemini 4 Neon y Gemini 4 Hydrogen;
+- de Microsoft: MAI Code 2 y MAI Code 2 Flash.
+
+La guía no escribe ids de la API: para elegir modelo manda al selector de VS Code y a `/model` o `--model` de la CLI, con el nombre que muestra el selector.
+
+**Apartados, en este orden.** Cada uno es un `<section>` con este `id`:
+1. `resumen`: la regla corta en 5 líneas como mucho. Empezar con uno de los tres baratos y el esfuerzo bajo o por defecto; si falla, subir de esfuerzo antes que de modelo; «el caro piensa, el barato escribe»; nunca el máximo para arreglar un fallo.
+2. `elegir`: qué modelo y qué esfuerzo según la tarea de Java: pregunta o explicación de código, cambio pequeño, arreglar un test que falla, refactor de varios ficheros y plan o diseño. El lector está en Enterprise con créditos limitados; en el día a día el equipo usa Luna 6, Claude Haiku 5.5 y MAI Code 2 Flash con buenos resultados. Regla: se empieza siempre por uno de esos tres; un modelo caro solo para pensar (plan, diseño o el test que define el cambio) y la implementación la hace uno barato. Ningún modelo frontera para arreglar un test. Cada fila da con qué empezar, el esfuerzo, a qué subir si falla dos veces y de dónde sale (guía oficial con cita, uso del equipo o criterio propio). Nunca recomienda el esfuerzo máximo para arreglar un fallo: la guía oficial pide el razonamiento normal por defecto. Lleva un diagrama de la escalera: barato con esfuerzo bajo o por defecto → ¿falla? → un nivel más de esfuerzo → ¿sigue? → otro barato o MAI Code 2 → solo al final, y para pensar, uno caro.
+3. `trucos`: entre 8 y 12 trucos oficiales, cada uno con su enlace. Por ejemplo: instrucciones del repo (con enlace a `guias/copilot-instructions.md` del kit), `/init`, `/plan`, `/compact`, `/context`, `/usage`, `/clear` y las flechas de `/model` para el esfuerzo.
+4. `permisos-cli`: los modos de `/permissions`; qué ofrece la pregunta de aprobación y dónde se guarda; `--allow-tool` y `--deny-tool` con ejemplos de Maven y git, y que la negación siempre gana; `--add-dir`; `/reset-allowed-tools`; `--yolo` o `--allow-all`, con su aviso; `--max-ai-credits` y `/limits` (es un tope blando). Dice con qué versión de la CLI se comprobó.
+5. `permisos-vscode`: los ajustes de aprobación automática con su nombre exacto (`chat.tools.terminal.enableAutoApprove`, `chat.tools.terminal.autoApprove`, `chat.tools.global.autoApprove`), dónde se cambian y el aviso oficial de seguridad. Elegir modelo y «Thinking Effort» en el selector.
+6. `medir`: ¿es bueno para mi tarea?
+   - Una receta con `arreglar.ps1`: el mismo test que falla, dos modelos, el mismo `-TopeCreditos`, tres veces cada uno, comparando si arregla y cuántos créditos gasta. Los ejemplos solo usan parámetros que existen en el `param` del script.
+   - Cómo leer un benchmark, con Terminal-Bench 4.1 y los modelos de la lista que salen en él: cuántas tareas resuelve, su intervalo y los créditos por tarea resuelta (coste por intento × 100 / tasa de acierto). Dice por qué no vale tal cual para tu tarea: son tareas difíciles de terminal, casi todas con esfuerzo máximo, con otros agentes y sin Java; por eso un modelo barato sale bajo y eso no dice nada de un test del día a día. Lo que decide es la receta, comparando dos baratos.
+7. `modelos`: la tabla de los 10. Columnas: fabricante; para qué lo recomienda GitHub, con la cita literal en inglés y su traducción; créditos por millón de entrada, de entrada en caché y de salida; tramo; si deja elegir el esfuerzo (sí, no o «no consta»). Gemini 4 Hydrogen lleva «no consta» mientras ninguna fuente oficial lo confirme. MAI Code 2 y Flash avisan de que su precio de oferta acaba el 17-05-2027 y dan los créditos que costarán después.
+8. `creditos`: cómo se cuentan los créditos, solo en créditos.
+   - Qué es un token, y los tres precios: entrada, entrada en caché y salida.
+   - Un dibujo, sin interacción, de cuántas veces más caro que el más barato es cada modelo.
+   - Más esfuerzo y más subagentes gastan más, con la cita oficial.
+   - Los tramos de contexto que cambian el precio.
+   - Nada de calculadora por tamaño de tarea, ni de planes, ni de dólares.
+9. `fuentes`: «Comprobado el <fecha>», la versión de la CLI y una lista de fuentes, cada una un `<li id>` con su enlace https y su licencia.
+
+**Cada cifra lleva su fuente.** Cada fila de una tabla de datos (`<table class="datos">`) lleva `data-fuente` con el `id` de un `<li>` de `fuentes`. Solo se citan fuentes oficiales (docs.github.com, github.blog, code.visualstudio.com, microsoft.ai, microsoft.com, learn.microsoft.com) y tbench.ai. Nada de Artificial Analysis. Cada celda de créditos lleva `data-usd` con el precio oficial por millón, que no se ve, y lo que muestra es ese precio × 100. El texto visible nunca da una cifra en dólares.
+
+**Terminado cuando.** Las pruebas van en `tests/probar-guia-modelos.ps1`.
+
+| ID | Tipo | Caso |
+|---|---|---|
+| GMO-01 | P | La guía existe, lleva `<meta charset="utf-8">` y no carga nada de fuera. |
+| GMO-02 | N | Una copia con un `<script src>`, un `<link>` remoto o un `url(http` se marca. |
+| GMO-03 | P | Salen los 10 modelos de la lista cerrada, y ningún id de modelo fuera de ella. |
+| GMO-04 | P | Están los 9 apartados, con su `id` y en orden. |
+| GMO-05 | P | Cada fila de `table.datos` lleva `data-fuente` con el `id` de una fuente que existe; cada fuente es https, de un dominio permitido, y ninguna es de Artificial Analysis. |
+| GMO-06 | N | Una copia con una fila sin fuente, o con una fuente de un dominio que no está permitido, se marca. |
+| GMO-07 | P | Cada celda de créditos muestra su `data-usd` × 100. |
+| GMO-08 | N | Cada `-Parametro` de los ejemplos existe en el `param` de su script; uno inventado se marca. |
+| GMO-09 | P | `fuentes` lleva «Comprobado el» con una fecha y la versión de la CLI. |
+| GMO-11 | N | El texto visible (sin etiquetas ni atributos) no da dinero: ni `$` junto a una cifra, ni «USD», ni «dólar». Una copia con «0,50 $» se marca. |
+| GMO-10 | I | Manual: el usuario elige el aspecto entre las maquetas y aprueba la guía mirándola. Un agente limpio la lee como un junior y marca lo que no entiende; se reescribe antes de enseñarla. |
 
 ---
 
@@ -1316,7 +1382,8 @@ Esta prueba va dentro de `tests/probar-estatico.ps1`. Todo `.ps1` del kit, fuera
   - correos, salvo `noreply`, `example.invalid` y `git@github.com`. Otro `git@` de un servidor propio cuenta como correo;
   - rutas de usuario: `/home/<x>` y `/Users/<x>`, también al final de la línea; y `C:\Users\<x>`, con `\` o `/`, con la barra escapada (doble) y con la unidad en cualquier letra o mayúscula;
   - textos con forma de id de modelo: `\b(gpt|claude|gemini|mai|grok|llama|o[1-9])-[a-z0-9.]+` sin distinguir mayúsculas.
-- Ninguna excepción por fichero: los datos de prueba usan nombres inventados.
+- Una sola excepción por fichero (§3): en `guias/modelos-copilot.html`, la comprobación de id de modelo deja pasar lo que esté en la lista cerrada de 5.15 y marca todo lo demás. Correos, rutas y patrones propios se comprueban igual en ese fichero. Fuera de él, ninguna excepción: los datos de prueba usan nombres inventados.
+- La lista cerrada vive en un solo sitio de `tests/` y la usan esta prueba y `tests/probar-guia-modelos.ps1`. Se escribe de forma que la regex de arriba no la marque (por ejemplo, `GPT\-6\.1`), y lo que se planta en las pruebas se arma en tiempo de ejecución.
 
 | ID | Tipo | Caso |
 |---|---|---|
@@ -1328,6 +1395,9 @@ Esta prueba va dentro de `tests/probar-estatico.ps1`. Todo `.ps1` del kit, fuera
 | PRI-06 | N | Solo `git@github.com` queda exento; otro `git@` de un servidor propio es un correo. |
 | PRI-07 | N | Un fichero UTF-16 con BOM se lee: un correo y un patrón propio dentro se encuentran. |
 | PRI-08 | N | Un patrón propio o un correo en el nombre de un fichero se encuentra, con el nombre enmascarado. |
+| PRI-09 | N | En una copia de `guias/modelos-copilot.html` con un id de modelo plantado que no está en la lista cerrada, el comprobador lo encuentra y sale con 1. Los de la lista no se marcan. |
+| PRI-10 | N | En esa misma copia, un correo y una ruta de usuario plantados se encuentran: la excepción solo cubre los ids de la lista. |
+| PRI-11 | N | En cualquier otro fichero, un nombre de la lista cerrada se sigue marcando. |
 
 ### 6.7 Linux, jaula y VDI
 
