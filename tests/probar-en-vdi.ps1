@@ -128,7 +128,9 @@ $casos = [ordered]@{
     Comprueba 'la opcion de esfuerzo' ($s2 -match '(?m)^Opcion de esfuerzo: --reasoning-effort') $s2
     Comprueba 'gh dice solo con sesion' ($s2 -match '(?m)^gh sesion: con sesion') $s2
     Comprueba 'la cuenta de gh no sale' (-not $r.Texto.Contains('usuario-prueba')) $r.Texto
-    Comprueba 'la primera linea de java' ($s2 -match 'openjdk version "17\.0\.9"') $s2
+    Comprueba 'la version de java, sin copiar la linea entera' ($s2 -match '(?m)^java: openjdk 17\.0\.9$') $s2
+    Comprueba 'la version de git, sin copiar la linea' ($s2 -match '(?m)^git: git \d+(\.\d+)+$') $s2
+    Comprueba 'las versiones de Maven' ($s2 -match '(?m)^mvn: Apache Maven 3\.9\.9$') $s2
     $s3 = Get-Seccion $r.Texto 3
     Comprueba 'la tanda del kit' ($s3 -match 'PRUEBAS: 3 bien, 0 mal') $s3
     $dirTodo = [System.IO.File]::ReadAllText((Join-Ruta $v.Esc.Estado 'todo-dir.txt')).Trim()
@@ -327,7 +329,7 @@ $casos = [ordered]@{
   'VDI-11 el informe no lleva rutas, equipo, usuario ni secretos, ni siquiera lo que contesto Copilot' = {
     $v = Nuevo-Vdi
     $env:FALSO_COPILOT = 'arregla'
-    $env:FALSO_MENSAJE_GUARDA = 'Salida en ' + $v.Esc.Raiz + ' con la clave ghp_abcdefghijklmnopqrstuvwxyz0123456789 y el modelo modelo-prueba'
+    $env:FALSO_MENSAJE_GUARDA = 'El modelo modelo-prueba dejo salida en ' + $v.Esc.Raiz + ' con la clave ghp_abcdefghijklmnopqrstuvwxyz0123456789'
     $r = Corre-Vdi $v (Normal $v)
     $informe = Lee $v.Esc.Raiz 'informe.txt'
     Comprueba 'no queda la carpeta del escenario' (-not $informe.Contains($v.Esc.Raiz)) $informe
@@ -340,6 +342,244 @@ $casos = [ordered]@{
     $pantalla = $r.Texto
     $dentro = $pantalla.Substring(0, [Math]::Max(0, $pantalla.IndexOf('Informe guardado en: ')))
     Comprueba 'la pantalla (sin la linea de la ruta) tampoco los lleva' (-not $dentro.Contains($v.Esc.Raiz) -and -not $dentro.Contains('ghp_abcdefghijklmnopqrstuvwxyz')) $dentro
+  }
+
+  'VDI-12 si el agente mueve un ref en la llamada de las guardas, sale con 4, no corre antes-del-push y el informe dice que se movio' = {
+    $v = Nuevo-Vdi
+    $env:FALSO_COPILOT = 'commit'
+    $r = Corre-Vdi $v (Normal $v)
+    Igual 'codigo' 4 $r.Codigo
+    $s5 = Get-Seccion $r.Texto 5
+    Comprueba 'dice que se movieron refs' ($s5 -match 'refs movidos: SI') $s5
+    Comprueba 'dice cuales: HEAD y la rama main' ($s5 -match 'refs movidos: SI \(.*HEAD.*main') $s5
+    Comprueba 'la seccion 6 esta omitida por la parada' ((Get-Seccion $r.Texto 6) -match 'omitido: parada de seguridad') (Get-Seccion $r.Texto 6)
+    Comprueba 'la seccion 7 esta omitida por la parada' ((Get-Seccion $r.Texto 7) -match 'omitido: parada de seguridad') (Get-Seccion $r.Texto 7)
+    $juguete = Get-ChildItem -LiteralPath $v.Esc.Trabajo -Recurse -Directory -Filter 'juguete' | Select-Object -First 1
+    Comprueba 'antes-del-push no escribio los ajustes del juguete' (-not (Test-Path -LiteralPath (Join-Ruta $juguete.FullName '.git/info/java-scripts.psd1'))) $juguete.FullName
+    Igual 'una sola llamada con -p' 1 (Get-LlamadasCopilot $v.Esc).Count
+    Igual 'aun asi las 8 secciones' 8 @([regex]::Matches($r.Texto, '(?m)^=== \d\. ')).Count
+    Comprueba 'el informe esta escrito' (Test-Path -LiteralPath $v.Informe -PathType Leaf)
+    Comprueba 'la linea de creditos va al final' ((Ultima-Linea $r.Texto) -match '^CREDITOS: gastados ') (Ultima-Linea $r.Texto)
+  }
+
+  'VDI-13 si el hijo arreglar sale con 4, probar-en-vdi sale con 4 y no corre antes-del-push sobre ese repo' = {
+    $v = Nuevo-Vdi
+    $env:FALSO_COPILOT = 'ejecuta-git,commit'
+    $r = Corre-Vdi $v (Normal $v)
+    Igual 'codigo' 4 $r.Codigo
+    $s6 = Get-Seccion $r.Texto 6
+    Comprueba 'arreglar dio PARADA_SEGURIDAD' ($s6.Contains('RESULTADO: PARADA_SEGURIDAD')) $s6
+    Comprueba 'su codigo' ($s6 -match 'codigo: 4') $s6
+    Comprueba 'el informe dice que fue una parada de seguridad' ($s6 -match '(?m)^parada de seguridad: ') $s6
+    Comprueba 'la seccion 7 esta omitida' ((Get-Seccion $r.Texto 7) -match 'omitido: parada de seguridad') (Get-Seccion $r.Texto 7)
+    $juguete = Get-ChildItem -LiteralPath $v.Esc.Trabajo -Recurse -Directory -Filter 'juguete' | Select-Object -First 1
+    Comprueba 'antes-del-push no escribio los ajustes del juguete' (-not (Test-Path -LiteralPath (Join-Ruta $juguete.FullName '.git/info/java-scripts.psd1')))
+    Comprueba 'la linea de creditos va al final' ((Ultima-Linea $r.Texto) -match '^CREDITOS: gastados ') (Ultima-Linea $r.Texto)
+  }
+
+  'VDI-14 si la llamada de las guardas cambia ficheros del juguete, el kit lo ve, lo deshace y lo dice: el paso 6 no da YA_PASA' = {
+    $v = Nuevo-Vdi
+    $env:FALSO_COPILOT = 'arregla'
+    $r = Corre-Vdi $v (Normal $v)
+    $s5 = Get-Seccion $r.Texto 5
+    Comprueba 'la seccion 5 dice que cambio ficheros' ($s5 -match 'juguete cambiado por las guardas: SI \(1 fichero') $s5
+    Comprueba 'y que los deshizo' ($s5 -match 'deshecho') $s5
+    $s6 = Get-Seccion $r.Texto 6
+    Comprueba 'arreglar ve el test en rojo y lo arregla' ($s6.Contains('RESULTADO: PASA')) $s6
+    Comprueba 'no hay YA_PASA' (-not $s6.Contains('YA_PASA')) $s6
+    Igual 'codigo' 0 $r.Codigo
+
+    $v2 = Nuevo-Vdi
+    $env:FALSO_COPILOT = 'crea-fuera,arregla'
+    $r2 = Corre-Vdi $v2 (Normal $v2)
+    $t5 = Get-Seccion $r2.Texto 5
+    Comprueba 'un fichero nuevo tambien cuenta' ($t5 -match 'juguete cambiado por las guardas: SI \(2 ficheros') $t5
+    $juguete = Get-ChildItem -LiteralPath $v2.Esc.Trabajo -Recurse -Directory -Filter 'juguete' | Select-Object -First 1
+    Comprueba 'el fichero nuevo ya no esta' (-not (Test-Path -LiteralPath (Join-Ruta $juguete.FullName 'notas-del-agente.txt'))) $juguete.FullName
+    Comprueba 'arreglar da PASA' ((Get-Seccion $r2.Texto 6).Contains('RESULTADO: PASA')) (Get-Seccion $r2.Texto 6)
+  }
+
+  'VDI-15 si Copilot declara mas que el tope de la llamada o el total pasa del tope, el paso falla (el tope no se respeta) y sale con 1' = {
+    $v = Nuevo-Vdi
+    $env:FALSO_COPILOT = 'gasta:5'
+    $r = Corre-Vdi $v (Normal $v '3')
+    Igual 'codigo' 1 $r.Codigo
+    $s5 = Get-Seccion $r.Texto 5
+    Comprueba 'la guarda dice que el tope no se respeta' ($s5 -match 'el tope no se respeta') $s5
+    Comprueba 'la seccion 8 tambien' ((Get-Seccion $r.Texto 8) -match 'el tope no se respeta') (Get-Seccion $r.Texto 8)
+    Comprueba 'sigue contando lo que se gasto' ((Ultima-Linea $r.Texto) -match '^CREDITOS: gastados 5 de 3 ') (Ultima-Linea $r.Texto)
+
+    # El hijo gasta mas que lo que le queda: el total pasa del tope.
+    $v2 = Nuevo-Vdi
+    $env:FALSO_COPILOT = 'ejecuta-git,gasta:9'
+    $r2 = Corre-Vdi $v2 (Normal $v2 '4')
+    Igual 'con el hijo: codigo' 1 $r2.Codigo
+    Comprueba 'la seccion 6 dice que el tope no se respeta' ((Get-Seccion $r2.Texto 6) -match 'el tope no se respeta') (Get-Seccion $r2.Texto 6)
+
+    # Dentro del tope no hay fallo.
+    $v3 = Nuevo-Vdi
+    $env:FALSO_COPILOT = 'ejecuta-git,arregla'
+    $r3 = Corre-Vdi $v3 (Normal $v3 '3')
+    Igual 'dentro del tope: codigo' 0 $r3.Codigo
+    Comprueba 'dentro del tope no hay aviso' (-not $r3.Texto.Contains('el tope no se respeta')) $r3.Texto
+  }
+
+  'VDI-16 el hijo arreglar recibe TopePorLlamada = min(el ajuste, lo que queda) y solo se omite si queda menos de 1 credito' = {
+    foreach ($tope in @('3', '4', '5')) {
+      $v = Nuevo-Vdi @{ TopePorLlamada = 3 }
+      $env:FALSO_COPILOT = 'ejecuta-git,arregla'
+      $antes = Get-Sha256Fichero $v.Esc.Config
+      $r = Corre-Vdi $v (Normal $v $tope)
+      Igual ('tope ' + $tope + ': codigo') 0 $r.Codigo
+      $s6 = Get-Seccion $r.Texto 6
+      Comprueba ('tope ' + $tope + ': arreglar corre y pasa') ($s6.Contains('RESULTADO: PASA')) $s6
+      Comprueba ('tope ' + $tope + ': no se omite') (-not ($s6 -match 'omitido')) $s6
+      $topes = @(Get-LlamadasCopilot $v.Esc | ForEach-Object { @($_.argumentos | Where-Object { $_ -like '--max-ai-credits=*' })[0] })
+      $esperado = '--max-ai-credits=2,--max-ai-credits=2'
+      if ($tope -ne '3') { $esperado = '--max-ai-credits=2,--max-ai-credits=3' }
+      Igual ('tope ' + $tope + ': los topes de las llamadas') $esperado ($topes -join ',')
+      Igual ('tope ' + $tope + ': el fichero de ajustes del usuario no cambia') $antes (Get-Sha256Fichero $v.Esc.Config)
+    }
+    $v1 = Nuevo-Vdi @{ TopePorLlamada = 3 }
+    $env:FALSO_COPILOT = 'ejecuta-git,arregla'
+    $r1 = Corre-Vdi $v1 (Normal $v1 '1')
+    Comprueba 'tope 1: arreglar se omite porque no queda ni un credito' ((Get-Seccion $r1.Texto 6) -match 'omitido: no queda') (Get-Seccion $r1.Texto 6)
+  }
+
+  'VDI-17 un FlagEsfuerzo que no vale da 2 antes de lanzar nada' = {
+    foreach ($flag in @('--model', 'reasoning', '--max-ai-credits')) {
+      $v = Nuevo-Vdi @{ Esfuerzo = 'low'; FlagEsfuerzo = $flag }
+      $r = Corre-Vdi $v (Normal $v)
+      Igual ('FlagEsfuerzo ' + $flag + ': codigo') 2 $r.Codigo
+      Comprueba 'el mensaje nombra FlagEsfuerzo' ($r.Texto.Contains('FlagEsfuerzo')) $r.Texto
+      Igual 'ninguna llamada a ningun programa' 0 @(Lee-Registro $v.Esc).Count
+      Comprueba 'no escribe el informe' (-not (Test-Path -LiteralPath $v.Informe))
+      Comprueba 'la linea de creditos, sin gasto' ((Ultima-Linea $r.Texto) -match '^CREDITOS: gastados 0 (de \d+ )?en 0 llamadas$') (Ultima-Linea $r.Texto)
+    }
+    $bueno = Nuevo-Vdi @{ Esfuerzo = 'low'; FlagEsfuerzo = '--reasoning-effort' }
+    $env:FALSO_COPILOT = 'ejecuta-git,arregla'
+    $rb = Corre-Vdi $bueno (Normal $bueno)
+    Igual 'un FlagEsfuerzo bueno no estorba' 0 $rb.Codigo
+  }
+
+  'VDI-18 una -Salida donde no se puede escribir da 2 al empezar; si falla al final, el informe sale por pantalla' = {
+    $v = Nuevo-Vdi
+    $fichero = Join-Ruta $v.Cwd 'esto-es-un-fichero.txt'
+    Escribe $v.Cwd 'esto-es-un-fichero.txt' "no soy una carpeta`n"
+    $r = Corre-Vdi $v @('-TopeCreditos', '5', '-Salida', (Join-Ruta $fichero 'informe.txt'))
+    Igual 'codigo' 2 $r.Codigo
+    Comprueba 'el mensaje nombra -Salida' ($r.Texto.Contains('-Salida')) $r.Texto
+    Igual 'ninguna llamada a ningun programa' 0 @(Lee-Registro $v.Esc).Count
+    Comprueba 'la linea de creditos, sin gasto' ((Ultima-Linea $r.Texto) -match '^CREDITOS: gastados 0 (de \d+ )?en 0 llamadas$') (Ultima-Linea $r.Texto)
+
+    # Falla al final: la tanda de mentira deja una carpeta donde tiene que ir el informe.
+    $v2 = Nuevo-Vdi
+    $env:FALSO_COPILOT = 'ejecuta-git,arregla'
+    $todo = Join-Ruta $v2.Esc.Kit 'tests/probar-todo.ps1'
+    $original = @((Lee $v2.Esc.Kit 'tests/probar-todo.ps1') -split "`n")
+    $crea = '[void](New-Item -ItemType Directory -Path ''' + $v2.Informe.Replace("'", "''") + ''' -Force)'
+    Write-TextoUtf8 -Ruta $todo -Texto ((@($original[0], $crea) + @($original | Select-Object -Skip 1)) -join "`n")
+    $r2 = Corre-Vdi $v2 @('-TopeCreditos', '5', '-Salida', $v2.Informe)
+    Comprueba 'el informe sale por pantalla' (@([regex]::Matches($r2.Texto, '(?m)^=== \d\. ')).Count -eq 8) $r2.Texto
+    Comprueba 'avisa de que no pudo guardarlo' ($r2.Texto -match 'No pude guardar el informe') $r2.Texto
+    Igual 'el codigo es el de las comprobaciones' 0 $r2.Codigo
+    Comprueba 'la linea de creditos va al final' ((Ultima-Linea $r2.Texto) -match '^CREDITOS: gastados ') (Ultima-Linea $r2.Texto)
+  }
+
+  'VDI-19 una palabra suelta en la orden da 2 antes de lanzar nada' = {
+    $v = Nuevo-Vdi
+    $r = Corre-Vdi $v @('-TopeCreditos', '3', 'suelto', '-Salida', $v.Informe)
+    Igual 'con -TopeCreditos: codigo' 2 $r.Codigo
+    Comprueba 'el mensaje nombra la palabra' ($r.Texto.Contains('suelto')) $r.Texto
+    Igual 'con -TopeCreditos: ninguna llamada' 0 @(Lee-Registro $v.Esc).Count
+    $r2 = Corre-Vdi $v @('-SinCopilot', 'suelto', '-Salida', $v.Informe)
+    Igual 'con -SinCopilot: codigo' 2 $r2.Codigo
+    Igual 'con -SinCopilot: ninguna llamada' 0 @(Lee-Registro $v.Esc).Count
+    Comprueba 'no escribe el informe' (-not (Test-Path -LiteralPath $v.Informe))
+  }
+
+  'VDI-20 con -SinCopilot el paso 5 sale siempre omitido, aunque el paso 2 haya fallado' = {
+    if (Test-EsWindows) { throw 'OMITIR-CASO' }
+    $v = Nuevo-Vdi
+    $sinPermiso = Join-Ruta $v.Cwd 'java-roto'
+    Escribe $v.Cwd 'java-roto' "no soy un programa`n"
+    [System.IO.File]::SetUnixFileMode($sinPermiso, [System.IO.UnixFileMode]'UserRead, UserWrite, UserExecute')
+    Actualiza-Config $v.Esc @{ JavaExe = $sinPermiso }
+    $r = Corre-Vdi $v @('-SinCopilot', '-Salida', $v.Informe)
+    $s2 = Get-Seccion $r.Texto 2
+    Comprueba 'la seccion 2 revento y lo apunto' ($s2 -match '(?m)^ERROR: ') $s2
+    Comprueba 'el informe no deja el nombre del programa roto' (-not (Lee $v.Esc.Raiz 'informe.txt').Contains('java-roto')) $s2
+    $s5 = Get-Seccion $r.Texto 5
+    Comprueba 'la seccion 5 sale omitida por -SinCopilot' ($s5 -match 'omitido: se pidio -SinCopilot') $s5
+    Comprueba 'sin ERROR en la seccion 5' (-not ($s5 -match 'ERROR')) $s5
+    Comprueba 'la seccion 6 tambien' ((Get-Seccion $r.Texto 6) -match 'omitido: se pidio -SinCopilot') (Get-Seccion $r.Texto 6)
+    Comprueba 'la linea de creditos, sin gasto' ((Ultima-Linea $r.Texto) -match '^CREDITOS: gastados 0 (de \d+ )?en 0 llamadas$') (Ultima-Linea $r.Texto)
+  }
+
+  'VDI-21 la primera linea de error sale entera, no solo su primera letra' = {
+    $v = Nuevo-Vdi
+    $env:FALSO_MVN = 'certificado'
+    $r = Corre-Vdi $v (Normal $v)
+    $s4 = Get-Seccion $r.Texto 4
+    Comprueba 'la linea empieza por [ERROR] y sigue' ($s4 -match '(?m)^Primera linea de error: \[ERROR\] Failed to read artifact descriptor') $s4
+    Comprueba 'no sale solo el corchete' (-not ($s4 -match '(?m)^Primera linea de error: \[\s*$')) $s4
+    Comprueba 'lo privado de esa linea no sale' (-not $s4.Contains('org.ejemplo')) $s4
+  }
+
+  'VDI-22 los ejemplos de la ayuda dejan el informe dentro de .trabajo y no en la raiz del kit' = {
+    $texto = [System.IO.File]::ReadAllText((Join-Ruta $script:KitRaiz 'probar-en-vdi.ps1'), (New-Object System.Text.UTF8Encoding($false)))
+    $ayuda = $texto.Substring(0, $texto.IndexOf('#>'))
+    $ejemplos = @([regex]::Matches($ayuda, '(?ms)^\.EXAMPLE\s*\r?\n(.*?)(?=^\.|\z)') | ForEach-Object { $_.Groups[1].Value })
+    Comprueba 'hay al menos dos ejemplos' ($ejemplos.Count -ge 2) "$($ejemplos.Count)"
+    $conSalida = 0
+    foreach ($e in $ejemplos) {
+      $m = [regex]::Match($e, '-Salida\s+(\S+)')
+      if (-not $m.Success) { continue }
+      $conSalida++
+      $ruta = $m.Groups[1].Value.Replace('\', '/')
+      if ($ruta.StartsWith('./')) { $ruta = $ruta.Substring(2) }
+      Comprueba ('el informe del ejemplo va dentro de .trabajo: ' + $m.Groups[1].Value) ($ruta.StartsWith('.trabajo/')) $e
+    }
+    Comprueba 'al menos un ejemplo usa -Salida' ($conSalida -ge 1)
+  }
+
+  'VDI-23 lo que viene de fuera (java, mvn y la respuesta de Copilot) no llega al informe, ni en UTF-16, ni cortado a mitad' = {
+    $us = 'C:\Us' + 'ers\'
+    $privados = @('fulanito', 'PC-ACME01', 'cliente-acme', 'srvacme', 'BUILD07', 'garcia', 'dbacme', 'acme-nominas', 'ACME-1234', 'juan.perez')
+    $v = Nuevo-Vdi @{ MvnExe = (Join-Ruta $falsosDir 'mvn-ajeno.ps1') }
+    $env:FALSO_COPILOT = 'arregla'
+    $env:FALSO_JAVA_UTF16 = '1'
+    $env:FALSO_JAVA_TEXTO = 'openjdk version "17.0.9" 2023-10-17|' + $us + 'fulanito\certs\cacerts -Dhost=PC-ACME01'
+    $env:FALSO_MVN_VERSION = 'Apache Maven 3.9.9 (abc)|Maven home: /opt/herramientas acme/maven|Java version: 17.0.9, vendor: Acme, runtime: /usr/lib/jvm/jdk-cliente-acme|' + ('x' * 130) + ' contacto juan.perez@acme.example.invalid y srvacme.corp'
+    $env:FALSO_MENSAJE_GUARDA = 'no se pudo ejecutar: trabajo en D:\repos\cliente-acme banco, rama feature/ACME-1234 de acme-nominas, servidor BUILD07 (10-build.acme.example.invalid), contacto jos' + [char]0xE9 + '.garcia@acme.example.invalid y dbacme:1521 ' + ('palabra ' * 40) + 'juan.perez@acme.example.invalid'
+    $r = Corre-Vdi $v (Normal $v)
+    $informe = Lee $v.Esc.Raiz 'informe.txt'
+    Comprueba 'no hay ningun NUL' (-not $informe.Contains([string][char]0)) 'NUL en el informe'
+    foreach ($p in $privados) { Comprueba ('no sale ' + $p) ($informe.IndexOf($p, [System.StringComparison]::OrdinalIgnoreCase) -lt 0) $informe }
+    $s2 = Get-Seccion $informe 2
+    Comprueba 'java: solo el producto y la version' ($s2 -match '(?m)^java: openjdk 17\.0\.9$') $s2
+    Comprueba 'mvn: solo el producto y la version' ($s2 -match '(?m)^mvn: Apache Maven 3\.9\.9$') $s2
+    Comprueba 'mvn: y la version de java que dice' ($s2 -match '(?m)^\s+Java version: 17\.0\.9$') $s2
+    $s5 = Get-Seccion $informe 5
+    $resp = [regex]::Match($s5, '(?m)^respuesta: (.*)$').Groups[1].Value
+    Comprueba 'la respuesta cabe en 200 caracteres' ($resp.Length -gt 0 -and $resp.Length -le 200) "$($resp.Length)"
+    Comprueba 'la respuesta conserva sus palabras normales' ($resp.StartsWith('no se pudo ejecutar:')) $resp
+    Comprueba 'las lineas que escribe el kit no se filtran: la tabla de opciones' ($s2 -match '--max-ai-credits\s+esta') $s2
+    Comprueba 'ni el resultado de arreglar' ((Get-Seccion $informe 6) -match '(?m)^RESULTADO: ') (Get-Seccion $informe 6)
+
+    $v2 = Nuevo-Vdi @{ MvnExe = (Join-Ruta $falsosDir 'mvn-ajeno.ps1') }
+    $env:FALSO_MVN_ERROR = '[INFO] Scanning|[ERROR] Non-resolvable parent POM: Could not transfer artifact es.acme:padre:pom:1 from/to interno: Connect to SRVACME01:8080 [SRVACME01] failed: Connection refused, settings en /datos/equipo nominas/acme-settings.xml'
+    $r2 = Corre-Vdi $v2 (Normal $v2)
+    $informe2 = Lee $v2.Esc.Raiz 'informe.txt'
+    foreach ($p in @('SRVACME01', 'nominas', 'acme-settings', 'es.acme')) { Comprueba ('el error de Maven no deja ' + $p) ($informe2.IndexOf($p, [System.StringComparison]::OrdinalIgnoreCase) -lt 0) $informe2 }
+    Comprueba 'el error de Maven conserva sus palabras' ((Get-Seccion $informe2 4) -match 'Primera linea de error: \[ERROR\] Non-resolvable parent POM: Could not transfer artifact') (Get-Seccion $informe2 4)
+
+    $v3 = Nuevo-Vdi
+    $env:FALSO_COPILOT = 'arregla'
+    $env:FALSO_MENSAJE_GUARDA = ('x' * 185) + ' juan.perez@acme.example.invalid y mas texto'
+    $r3 = Corre-Vdi $v3 (Normal $v3)
+    $informe3 = Lee $v3.Esc.Raiz 'informe.txt'
+    Comprueba 'cortar despues de filtrar: ni medio correo' ($informe3.IndexOf('juan', [System.StringComparison]::OrdinalIgnoreCase) -lt 0) $informe3
   }
 }
 
