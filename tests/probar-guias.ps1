@@ -81,6 +81,21 @@ function Get-ParametrosInventados([string]$Texto, [string]$Kit) {
   return @($malos)
 }
 
+# Los huecos '<...>' de un texto que no se explican al principio. Un hueco esta explicado si su primera aparicion es una linea de lista
+# '- <hueco>: lo que va ahi' y esa linea esta entre las primeras 20. Devuelve los huecos que no cumplen.
+function Get-HuecosSinExplicar([string]$Texto) {
+  $lineas = @($Texto -split "`r?`n")
+  $huecos = @([regex]::Matches($Texto, '<[^<>\r\n`|]{2,40}>') | ForEach-Object { $_.Value } | Select-Object -Unique)
+  $malos = @()
+  foreach ($h in $huecos) {
+    $primera = -1
+    for ($i = 0; $i -lt $lineas.Count; $i++) { if ($lineas[$i].Contains($h)) { $primera = $i; break } }
+    $explica = '^\s*[-*]\s+' + [regex]::Escape($h) + '\s*:\s*\S'
+    if ($primera -lt 0 -or $primera -ge 20 -or $lineas[$primera] -notmatch $explica) { $malos += $h }
+  }
+  return @($malos)
+}
+
 $casos = [ordered]@{
   'GUI-02 revisar.md tiene R1 a R8 con la forma exacta, los dos marcadores y un JSON de ejemplo que se lee' = {
     Comprueba 'existe guias/revisar.md' (Existe-Kit 'guias/revisar.md')
@@ -193,7 +208,7 @@ $casos = [ordered]@{
     $e = Lee-Kit 'prompts/escritor-tdd.md'
     Comprueba-Titulos 'escritor-tdd.md' $e @('ficheros que lees y que tocas', 'primero el test en rojo', 'despues el codigo', 'lo que no tocas', 'informe')
     $es = Sin-Acentos $e
-    foreach ($w in @('lista cerrada', 'rojo', 'jaula', '40 lineas', 'tabla')) { Comprueba ('el escritor habla de ' + $w) ($es.Contains($w)) }
+    foreach ($w in @('lista cerrada', 'rojo', '40 lineas', 'tabla')) { Comprueba ('el escritor habla de ' + $w) ($es.Contains($w)) }
 
     $v = Lee-Kit 'prompts/verificador.md'
     Comprueba-Titulos 'verificador.md' $v @('quien eres', 'como verificas', 'hallazgos', 'informe')
@@ -274,6 +289,86 @@ $casos = [ordered]@{
     $lineas = @(($t -split "`r?`n") | Where-Object { $_ -ne '' })
     Igual 'una sola linea' 1 $lineas.Count
     Igual 'la cabecera' "fecha`tcomponente`thipotesis`tantes`tdespues`tcoste`tveredicto`tfuente" $lineas[0]
+  }
+
+  'PRM-05 que-funciona.md y el README dicen lo mismo de quien midio; 35/45 y 36/45 son dos medidas, cada una con su fuente' = {
+    $f = Lee-Kit 'prompts/que-funciona.md'
+    $fs = Sin-Acentos $f
+    Comprueba 'lleva la cifra de tokens medida: 19,8 %' ($fs -match '19[,.]8\s*%')
+    Comprueba 'no lleva la cifra de tokens vieja: -27 %' ($fs -notmatch '[-\u2212]\s*27\s*%')
+    $filas = @(($f -split "`r?`n") | Where-Object { $_ -match '^\|.*\|\s*$' })
+    $filaRef = @($filas | Where-Object { $_.Contains('45/45') })
+    $filaRep = @($filas | Where-Object { $_.Contains('36/45') })
+    Igual 'una fila con 45/45' 1 $filaRef.Count
+    Igual 'una fila con 36/45' 1 $filaRep.Count
+    if ($filaRef.Count -eq 1 -and $filaRep.Count -eq 1) {
+      $r = Sin-Acentos $filaRef[0]
+      $p = Sin-Acentos $filaRep[0]
+      Comprueba 'la fila de 45/45 lleva tambien 35/45' ($r.Contains('35/45')) $filaRef[0]
+      Comprueba 'la fila de 45/45 dice que es la medida de referencia' ($r.Contains('referencia')) $filaRef[0]
+      Comprueba 'la fila de 45/45 dice sobre cuantas ejecuciones' ($r -match '\d+ tareas.*\d+ veces') $filaRef[0]
+      Comprueba 'la fila de 36/45 dice que es la repeticion' ($p.Contains('repeticion')) $filaRep[0]
+      Comprueba 'la fila de 36/45 dice que son dos medidas distintas' ($p.Contains('dos medidas distintas')) $filaRep[0]
+      Comprueba 'la fila de 36/45 dice sobre cuantas ejecuciones' ($p -match '45 ejecuciones') $filaRep[0]
+      Comprueba 'cada fila lleva su fuente con fecha' (([regex]::Matches($r, '\d\d-12')).Count -ge 1 -and ([regex]::Matches($p, '\d\d-12')).Count -ge 1) ($filaRef[0] + ' / ' + $filaRep[0])
+      $fechaRef = [regex]::Match($r, '\d\d-12').Value
+      $fechaRep = [regex]::Match($p, '\d\d-12').Value
+      Comprueba 'las dos fuentes son de dias distintos' ($fechaRef -ne $fechaRep) ($fechaRef + ' / ' + $fechaRep)
+    }
+    $patron = 'Estas cifras se midieron con[^.\r\n]*\.'
+    $enFunciona = [regex]::Match($f, $patron).Value
+    $enReadme = [regex]::Match((Lee-Kit 'README.md'), $patron).Value
+    Comprueba 'que-funciona.md lleva la frase de quien midio' ($enFunciona -ne '')
+    Comprueba 'el README lleva la frase de quien midio' ($enReadme -ne '')
+    Igual 'la frase es la misma en los dos' $enFunciona $enReadme
+    Comprueba 'la frase dice que no fue con Copilot' ((Sin-Acentos $enFunciona) -match 'no con copilot') $enFunciona
+  }
+
+  'PRM-06 escritor-tdd.md y verificador.md: sin commit del agente, sin jaula, orden de tests del proyecto y cada hueco explicado' = {
+    foreach ($nombre in @('escritor-tdd.md', 'verificador.md')) {
+      $t = Lee-Kit ('prompts/' + $nombre)
+      $s = Sin-Acentos $t
+      Comprueba ($nombre + ' no habla de la jaula') (-not $s.Contains('jaula')) ([regex]::Match($s, '.{20}jaula.{20}').Value)
+      Comprueba ($nombre + ' no manda probar-todo.ps1') (-not $s.Contains('probar-todo')) ''
+      Comprueba ($nombre + ' llama a la bateria la orden de tests del proyecto') ($s.Contains('la orden de tests de tu proyecto (por ejemplo, `mvn test`)')) ''
+      Comprueba ($nombre + ' dice que no hace commit') ($s -match 'no hag(?:as|o) commit|sin hacer commit|no haces commit') ''
+      Comprueba ($nombre + ' no manda git add ni git commit') ($s -notmatch 'git add|git commit') ([regex]::Match($s, '.{20}git (?:add|commit).{20}').Value)
+      $sinExplicar = @(Get-HuecosSinExplicar $t)
+      Igual ($nombre + ': huecos sin explicar al principio') '' ($sinExplicar -join ', ')
+    }
+    $e = Sin-Acentos (Lee-Kit 'prompts/escritor-tdd.md')
+    Comprueba 'el escritor dice que la persona hace dos commits' ($e -match 'persona.{0,40}dos commits')
+    Comprueba 'el escritor dice que uno lleva las pruebas en rojo y otro el codigo' ($e -match 'pruebas en rojo' -and $e -match 'otro con el codigo')
+    Comprueba 'el escritor no entrega una lista de commits' (-not $e.Contains('los commits, uno por linea'))
+    $mal = Get-HuecosSinExplicar "# T`n`nTrabajas en <pieza>.`n`n- <pieza>: la pieza`n"
+    Igual 'un hueco usado antes de explicarlo se marca' '<pieza>' ($mal -join ', ')
+    $bien = Get-HuecosSinExplicar "# T`n`n- <pieza>: la pieza que escribes`n`nTrabajas en <pieza>.`n"
+    Igual 'un hueco explicado primero no se marca' '' ($bien -join ', ')
+  }
+
+  'PRM-07 plan.ejemplo.json usa el paquete y los metodos reales del juguete' = {
+    $ruta = Join-Ruta $raiz 'prompts/plan.ejemplo.json'
+    $texto = [System.IO.File]::ReadAllText($ruta, (New-Object System.Text.UTF8Encoding($false)))
+    $plan = $texto | ConvertFrom-Json
+    $fuente = Lee-Kit 'lib/juguete/Calculadora.java'
+    $paquete = [regex]::Match($fuente, 'package\s+([\w.]+)\s*;').Groups[1].Value
+    $carpeta = $paquete.Replace('.', '/')
+    $metodos = @([regex]::Matches($fuente, 'public\s+[\w<>\[\]]+\s+(\w+)\s*\(') | ForEach-Object { $_.Groups[1].Value })
+    Igual 'el paquete del juguete' 'com.ejemplo' $paquete
+    Comprueba 'el juguete tiene sumar' ($metodos -contains 'sumar') ($metodos -join ',')
+    $tareas = @($plan.tareas)
+    Igual 'dos tareas' 2 $tareas.Count
+    Comprueba 'la primera escribe en la carpeta de tests del paquete real' (@($tareas[0].escribe) -contains ('src/test/java/' + $carpeta + '/**')) (@($tareas[0].escribe) -join ',')
+    Comprueba 'la segunda escribe en la carpeta de codigo del paquete real' (@($tareas[1].escribe) -contains ('src/main/java/' + $carpeta + '/**')) (@($tareas[1].escribe) -join ',')
+    Comprueba 'ninguna ruta usa un paquete que no existe' (-not [regex]::IsMatch($texto, 'java/ejemplo/')) ''
+    Comprueba 'los prompts nombran la clase del juguete' ($texto.Contains('Calculadora') -and $texto.Contains($paquete)) ''
+    foreach ($m in $metodos) { Comprueba ('los prompts nombran el metodo real ' + $m) ($texto.Contains($m)) '' }
+    foreach ($inventado in @('dividir', 'restar', 'multiplicar')) {
+      if ($texto.Contains($inventado)) {
+        $crea = ([string]$tareas[1].prompt) -match ('(?i)crea[^.]*' + $inventado) -and ([string]$tareas[0].prompt).Contains($inventado)
+        Comprueba ('el metodo ' + $inventado + ' no existe: una tarea lo crea con su test antes') $crea ''
+      }
+    }
   }
 
   'RDM-01 el README tiene las 9 secciones, en orden, y la primera cabe en 3 lineas' = {
