@@ -10,10 +10,10 @@ $script:MarcasKit = @('<kit>', '<trabajo>', '<modelo>', '<redactado>', '<x>', '%
 # Los unicos nombres de fichero que pasan el filtro: los de siempre de un proyecto Maven.
 $script:FicherosConocidos = @('pom.xml', 'settings.xml', 'mvnw', 'mvnw.cmd')
 
-# El principio de una ruta: unidad (C:\ o C:/), UNC (\\ o //), Windows sin unidad (\a\), Linux con dos carpetas (/a/b), ~/, ./, ../ y
-# %USERPROFILE%\, con file:// o file:/// delante. Empieza al principio de una palabra o detras de = : , ; una comilla, una comilla invertida,
-# < > ( [ o {: asi se ve tambien a mitad de palabra (MAVEN_OPTS=D:\..., "cwd":"D:\\...", `D:\...`).
-$script:PatronInicioRuta = '(?<=^|[\s=:,;"''`<>(\[{])(?:file:/{2,3})?(?:[A-Za-z]:[\\/]|\\\\|//|\\[^\\\s]+\\|/[^/\s]+/|~[\\/]|\.{1,2}[\\/]|%USERPROFILE%[\\/])'
+# El principio de una ruta: una barra (/ o \) al principio de una palabra o detras de un signo que no es letra ni cifra (un blanco, * _ |
+# comillas = : < ( [ @ ...), con la letra de la unidad delante si la hay (D:\). Asi no cuentan y/o ni 1/2, que llevan una letra o una cifra
+# delante, y si cuentan /Nominas Banco/x, **D:\x**, |D:\x|, file:/D:/x y ~/x.
+$script:PatronInicioRuta = '(?<![A-Za-z0-9])(?:[A-Za-z]:)?[\\/]'
 
 # El cierre de cada caracter que puede abrir una ruta.
 $script:CierresRuta = @{ '"' = '"'; "'" = "'"; '`' = '`'; '<' = '>'; '(' = ')'; '[' = ']'; '{' = '}' }
@@ -66,8 +66,9 @@ function Protect-Palabras([string]$Trozo, [string]$PatronMarcas) {
   return $salida.ToString()
 }
 
-# Una linea. Cada ruta va a <x> (o a %USERPROFILE%<x>) desde su principio: si la abre una comilla o un < ( [ {, hasta su cierre, que
-# tambien se va; si no, hasta el final de la linea, porque una carpeta puede llevar blancos y puntos. Lo demas, palabra por palabra.
+# Una linea. Cada ruta va a <x> desde su principio (lo que va delante, como %USERPROFILE%, se queda): si la abre una comilla o un
+# < ( [ {, hasta su cierre, que tambien se va; si no, hasta el final de la linea, porque una carpeta puede llevar blancos y puntos.
+# Lo demas, palabra por palabra.
 # Al final, las <x> seguidas se juntan en una.
 function Protect-Linea([string]$Linea, [string]$PatronMarcas) {
   $salida = New-Object System.Text.StringBuilder
@@ -82,8 +83,7 @@ function Protect-Linea([string]$Linea, [string]$PatronMarcas) {
       $antes = $antes.Substring(0, $antes.Length - 1)
     }
     [void]$salida.Append((Protect-Palabras $antes $PatronMarcas))
-    if ($m.Value.EndsWith('%USERPROFILE%\') -or $m.Value.EndsWith('%USERPROFILE%/')) { [void]$salida.Append('%USERPROFILE%<x>') }
-    else { [void]$salida.Append('<x>') }
+    [void]$salida.Append('<x>')
     $fin = $resto.Length
     if ($cierre -ne '') {
       $donde = $resto.IndexOf($cierre, $m.Index + $m.Length, [System.StringComparison]::Ordinal)
