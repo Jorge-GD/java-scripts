@@ -593,6 +593,79 @@ $casos = [ordered]@{
     }
   }
 
+  'RDM-17 las pruebas del kit necesitan PowerShell y git tambien en Uso pieza a pieza' = {
+    $t = Lee-Kit 'README.md'
+    $s = Sin-Acentos $t
+    $uso = Sin-Acentos (Get-SeccionReadme $t 'uso pieza a pieza')
+    Comprueba 'no dice que solo necesitan PowerShell' (-not $s.Contains('solo necesitan powershell')) ([regex]::Match($s, '.{40}solo necesitan powershell.{10}').Value)
+    Comprueba 'Uso dice que las pruebas del kit necesitan PowerShell y git' ($uso -match 'pruebas automaticas del propio kit[^.]*powershell y git') ''
+  }
+
+  'RDM-18 el codigo 3 sale por git, Java, Maven y Copilot con sesion; gh es opcional y su falta no da 3' = {
+    $t = Lee-Kit 'README.md'
+    $inst = Sin-Acentos (Get-SeccionReadme $t 'instalar')
+    $uso = Sin-Acentos (Get-SeccionReadme $t 'uso pieza a pieza')
+    $codigos = Get-SeccionReadme $t 'codigos de salida'
+    Comprueba 'Instalar ya no dice que si falta alguno sale 3' (-not $inst.Contains('si falta alguno, el script termina con el codigo 3')) ''
+    $l3 = @(($inst -split "`n") | Where-Object { $_ -match 'codigo 3' })
+    Igual 'Instalar dice el codigo 3 en una linea' 1 $l3.Count
+    if ($l3.Count -eq 1) {
+      foreach ($w in @('git', 'java', 'maven', 'copilot')) { Comprueba ('la linea del 3 nombra ' + $w) ($l3[0] -match ('\b' + $w + '\b')) $l3[0] }
+      Comprueba 'la linea del 3 dice que Copilot necesita la sesion' ($l3[0].Contains('sesion')) $l3[0]
+      Comprueba 'la linea del 3 dice que sin gh no hay 3' ($l3[0] -match '\bgh\b[^.]*no da (?:el )?(?:codigo )?3|sin \bgh\b[^.]*no') $l3[0]
+    }
+    $f3 = Sin-Acentos (@(($codigos -split "`r?`n") | Where-Object { $_ -match '^\|\s*3\s*\|' }) -join ' ')
+    Comprueba 'la fila del 3 dice que la falta de gh no da 3' ($f3 -match '\bgh\b[^|]*no') $f3
+    Comprueba 'Uso dice que Copilot sin sesion da 3 en la prueba de la maquina' ($uso -match 'sin sesion[^.]*\b3\b') ''
+    Comprueba 'Uso ya no pone Copilot sin sesion como un omitido sin mas' (-not $uso.Contains('(por ejemplo, copilot sin sesion) sale como')) ''
+  }
+
+  'RDM-19 el README contesta las frases de la tercera prueba de lectura' = {
+    $t = Lee-Kit 'README.md'
+    $s = Sin-Acentos $t
+    $inst = Sin-Acentos (Get-SeccionReadme $t 'instalar')
+    $gana = Sin-Acentos (Get-SeccionReadme $t 'que ganas')
+    $uso = Sin-Acentos (Get-SeccionReadme $t 'uso pieza a pieza')
+    $codigos = Sin-Acentos (Get-SeccionReadme $t 'codigos de salida')
+    Comprueba 'no dice lanza siempre los scripts asi' (-not $s.Contains('lanza siempre los scripts asi')) ''
+    Comprueba 'Instalar dice que hace -ExecutionPolicy Bypass y que no cambia la maquina' ($inst -match '-executionpolicy bypass[^.]*solo para esa vez' -and $inst -match 'no cambia nada en tu maquina') ''
+    Comprueba 'Instalar dice que pasa si la empresa fija la politica' ($inst -match 'directiva[^.]*gana') ''
+    Comprueba 'Instalar nombra la prueba de la maquina como probar-en-vdi.ps1' ($inst -match 'probar-en-vdi\.ps1[^.]*prueba de la maquina|prueba de la maquina[^.]*probar-en-vdi\.ps1') ''
+    Comprueba 'no dice que la plantilla no se sube' (-not $s.Contains('la plantilla, que no se sube')) ''
+    Comprueba 'dice que lo que no se sube es config.local.psd1' ($inst -match 'config\.local\.psd1[^.]*no se sube') ''
+    Comprueba 'no dice vuelve a pasar el test' (-not $s.Contains('vuelve a pasar el test')) ''
+    Comprueba 'dice ejecuta el test original' ($gana -match 'ejecuta (?:otra vez )?el test original') ''
+    Comprueba 'dice como deshace lo que git ignora' ($gana -match 'copia[^.]*tambien los que git ignora|tambien los que git ignora[^.]*copia') ''
+    $cred = @(($s -split "`n") | Where-Object { $_.Contains('cada vez que lanzas') } | Select-Object -First 1)
+    Igual 'una linea define la ejecucion' 1 $cred.Count
+    if ($cred.Count -eq 1) {
+      Comprueba 'dice que scripts gastan creditos' ($cred[0].Contains('arreglar.ps1') -and $cred[0].Contains('probar-en-vdi.ps1') -and $cred[0] -match 'antes-del-push\.ps1[^.]*no (?:llama|gasta)') $cred[0]
+    }
+    Comprueba 'dice que es una ejecucion en las mediciones' ($gana -match 'en las mediciones, una ejecucion es') ''
+    Comprueba 'las sospechosas dicen sobre cuantas: 32 de 45' ($gana.Contains('0 de 45') -and $gana.Contains('32 de 45')) ''
+    Comprueba 'dice por que tocar el pom.xml es sospechoso' ($gana -match 'sospechosa[^\n]*sin arreglar el codigo') ''
+    Comprueba 'dice que ninguna cifra se midio con Copilot' ($s.Contains('ninguna cifra se ha medido todavia con copilot')) ''
+    Comprueba 'dice que es el codigo del repo' ($uso -match 'codigo del repo[^\n]*ruta de tu proyecto') ''
+    Comprueba 'dice la carpeta de trabajo por defecto junto a veredicto.txt' ($uso -match 'veredicto\.txt[^\n]*si no pones `dirtrabajo`[^\n]*\.trabajo') ''
+    Comprueba 'dice como detecta un cambio' ($uso -match 'cuenta como cambio[^\n]*contenido') ''
+    Comprueba 'no dice solo lee' (-not $uso.Contains('solo lee')) ''
+    Comprueba 'dice que escribe y que no antes-del-push' ($uso -match 'no cambia tu codigo[^\n]*no hace commit' -and $uso -match 'solo escribe en la carpeta de trabajo' -and $uso -match 'maven escribe en `target/`') ''
+    Comprueba 'dice antes de que quita los datos del informe' ($uso.Contains('antes de escribir el informe')) ''
+    Comprueba 'define la palabra normal' ($uso -match 'palabra normal[^\n]*letras sin tilde') ''
+    $f4 = @(($codigos -split "`n") | Where-Object { $_ -match '^\|\s*4\s*\|' })
+    if ($f4.Count -eq 1) {
+      Comprueba 'el 4 dice que es un fichero especial' ($f4[0] -match 'fichero especial[^|]*dispositivo') $f4[0]
+      Comprueba 'el 4 dice como puede Copilot tocar la foto' ($f4[0] -match 'copilot puede escribir en cualquier carpeta') $f4[0]
+      Comprueba 'el 4 dice por que un fichero especial no es seguro' ($f4[0] -match 'esperando para siempre') $f4[0]
+    }
+    Comprueba 'el 1 de PowerShell dice que no es un resultado del kit y como distinguirlo' ($codigos -match 'no es un resultado del kit' -and $codigos -match 'lo escribe powershell') ''
+    foreach ($par in @(@('puertas', 'tests quitados'), @('saltos', 'tests saltados'))) {
+      $fila = @(($uso -split "`n") | Where-Object { $_ -match ('^\|\s*`' + $par[0] + '`\s*\|') })
+      Comprueba ('la fila ' + $par[0] + ' empieza con un nombre claro: ' + $par[1]) ($fila.Count -eq 1 -and $fila[0] -match ('\|\s*\*\*' + $par[1] + '\.?\*\*')) ($fila -join '')
+    }
+    Comprueba 'puertas dice como cuenta los asserts' ($uso -match 'cuenta[^\n]*`assert`[^\n]*`fail`[^\n]*`verify`') ''
+  }
+
   'RDM-01 el README tiene las 9 secciones, en orden, y la primera cabe en 3 lineas' = {
     Comprueba 'existe README.md' (Existe-Kit 'README.md')
     $t = Lee-Kit 'README.md'
