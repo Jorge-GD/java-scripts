@@ -22,6 +22,7 @@ function Get-DefectosKit {
     MavenOffline = $false
     MavenArgsExtra = @()
     CopilotArgsExtra = @()
+    ModelosBaratos = @()
     DirTrabajo = ''
   }
 }
@@ -109,6 +110,9 @@ function Get-ConfigKit([string]$Ruta = '') {
   }
   if ($cfg.TopePorLlamada -lt 0) { New-ErrorKit -Codigo 2 -Mensaje ('TopePorLlamada no puede ser negativo (' + $Ruta + ').') }
   if ($cfg.TopeCreditos -lt 0) { New-ErrorKit -Codigo 2 -Mensaje ('TopeCreditos no puede ser negativo (' + $Ruta + ').') }
+  foreach ($id in @($cfg.ModelosBaratos)) {
+    if (-not (Test-FormaIdModelo $id)) { New-ErrorKit -Codigo 2 -Mensaje ('Cada ModelosBaratos debe tener la forma de un id: letras, numeros y . _ : - hasta 80 caracteres, sin espacios (' + $Ruta + ').') }
+  }
 
   $trabajo = $cfg.DirTrabajo
   if ($trabajo -eq '') { $trabajo = Join-Ruta $script:KitRaiz '.trabajo' }
@@ -134,6 +138,11 @@ function Get-ConfigRepo([string]$Repo) {
   return (Read-AjustesPsd1 -Ruta $ruta -Defectos (Get-DefectosRepo))
 }
 
+# Tiene un texto la forma de un id de modelo? Letras, numeros y . _ : - hasta 80 caracteres, sin espacios.
+function Test-FormaIdModelo([string]$Valor) {
+  return ($Valor -cmatch '^[A-Za-z0-9][A-Za-z0-9._:-]{0,79}\z')
+}
+
 # El modelo: el parametro, o si falta el del fichero. Nunca auto, y siempre con la forma de un id.
 function Resolve-Modelo($Valor, $Config) {
   $m = ''
@@ -145,7 +154,7 @@ function Resolve-Modelo($Valor, $Config) {
   if ($m.Trim().ToLowerInvariant() -eq 'auto') {
     New-ErrorKit -Codigo 2 -Mensaje 'El modelo no puede ser auto. Pon el id de un modelo en -Modelo o en la clave Modelo de config.local.psd1.'
   }
-  if ($m -notmatch '^[A-Za-z0-9][A-Za-z0-9._:-]{0,79}\z') {
+  if (-not (Test-FormaIdModelo $m)) {
     New-ErrorKit -Codigo 2 -Mensaje 'El modelo no tiene la forma de un id: letras, numeros y . _ : - hasta 80 caracteres, sin espacios. Corrige -Modelo o la clave Modelo de config.local.psd1.'
   }
   return $m

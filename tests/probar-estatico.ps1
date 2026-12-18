@@ -434,7 +434,7 @@ $casos = [ordered]@{
     Comprueba 'ayuda-mala.ps1 se marca' ($mala.Count -gt 0)
     Comprueba 'ayuda-mala.ps1: falta el parametro Dos' ($mala -contains 'falta .PARAMETER Dos') ($mala -join ', ')
     Comprueba 'ayuda-mala.ps1: faltan los codigos de salida' ($mala -contains 'falta Codigos de salida en .NOTES') ($mala -join ', ')
-    $deCara = @('arreglar', 'antes-del-push', 'probar-en-vdi', 'medir', 'revisar', 'sonar', 'checks-pr', 'bucle')
+    $deCara = @('arreglar', 'antes-del-push', 'probar-en-vdi', 'medir', 'revisar', 'sonar', 'checks-pr', 'bucle', 'doctor')
     foreach ($nombre in $deCara) {
       $f = Join-Path $raiz ($nombre + '.ps1')
       if (-not (Test-Path -LiteralPath $f)) { continue }

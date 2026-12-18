@@ -1719,8 +1719,8 @@ doctor.ps1 [-Dias 7] [-Repo <ruta>] [-CopilotHome <ruta>] [-Salida <fichero>]
 - `-Dias`: entero entre 1 y 90. El plazo es desde ahora menos `Dias`×24 h, en UTC.
 - `-Repo`: añade las instrucciones de ese repo al recuento de contexto (DR-05).
 - `-CopilotHome`: por defecto `$env:COPILOT_HOME` y, si no está, `~/.copilot`.
-- `-Salida`: por defecto `<DirTrabajo>/doctor/<aaaaMMdd-HHmmss>/doctor.txt` (5.0). Siempre escribe también por pantalla. Un `-Salida` dentro de `-CopilotHome` o de `-Repo` da 2.
-- Códigos: 0 sin avisos; 1 con algún aviso; 2 uso mal; 3 no existe `-CopilotHome` o no tiene `session-state`; 5 no hay sesiones en el plazo; 9 defecto del kit.
+- `-Salida`: por defecto `<DirTrabajo>/doctor/<aaaaMMdd-HHmmss>/doctor.txt` (5.0). Siempre escribe también por pantalla. Un `-Salida`, escrito o por defecto, cuya ruta escrita o real (tras enlaces) cae dentro de `-CopilotHome` o de `-Repo` da 2.
+- Códigos: 0 sin avisos; 1 con algún aviso; 2 uso mal; 3 no existe `-CopilotHome`, no tiene `session-state` o no se pudo abrir ningún `events.jsonl` del plazo (dice cuántos); 5 no hay sesiones en el plazo; 9 defecto del kit.
 - Ajuste local nuevo `ModelosBaratos` (sección 4).
 
 **Fuentes que lee.** Solo lectura y solo dentro de `-CopilotHome` y de `-Repo`.
@@ -1756,7 +1756,7 @@ doctor.ps1 [-Dias 7] [-Repo <ruta>] [-CopilotHome <ruta>] [-Salida <fichero>]
 **Cómo se cuenta.**
 - Una sesión es una carpeta de `session-state` con `events.jsonl` y un `session.start` dentro del plazo. `startTime` se compara como `DateTimeOffset` en UTC, venga como cadena (5.1) o como fecha (pwsh 7).
 - Si un fichero tiene varios `session.shutdown` (sesión reanudada), vale el último.
-- Esfuerzo de la sesión: el último `reasoningEffort` visto en `session.start` o en `session.model_change`. Sin ninguno, la sesión no tiene dato de esfuerzo; no se toma de `settings.json`.
+- Esfuerzo de la sesión: el último `reasoningEffort` visto en `session.start` o en `session.model_change`. Un `model_change` sin `reasoningEffort` conserva el anterior. Sin ninguno, la sesión no tiene dato de esfuerzo; no se toma de `settings.json`.
 - Una regla con campo por sesión sale OMITIDA solo si ninguna sesión del plazo tiene el campo. Si no, se calcula con las que lo tienen y `Dato` dice «n de m sesiones».
 - Un fallo de herramienta es un `tool.execution_complete` con `success` falso y `error.code` = `failure`. Se une con su `tool.execution_start` por `toolCallId`; un `complete` sin `start` no cuenta. `denied` y `rejected` son negativas de permiso, no fallos.
 - Las comparaciones de nombres de modelo no distinguen mayúsculas.
@@ -1780,7 +1780,7 @@ doctor.ps1 [-Dias 7] [-Repo <ruta>] [-CopilotHome <ruta>] [-Salida <fichero>]
 | DR-12 | `hook.end` con `success` falso y `subagent.failed` | alguno | Revisar los hooks y agentes con `/env` |
 | DR-13 | Créditos: suma de `totalNanoAiu` / 1e9 de los valores que pasan `Test-NanoCreible` (5.2), media por sesión y «n sin dato» | nunca avisa (informativa) | — |
 
-- **Lista de nunca de DR-10** (no distingue mayúsculas): `git`, `gh`, `bash`, `sh`, `zsh`, `pwsh`, `powershell`, `cmd`, `env`, `sudo`, `xargs`, `python`, `python3`, `node`, `npx`, `rm`, `del`, `curl`, `wget`. Permitirlas saltaría la negación de `git` y `gh` del kit o daría una shell entera.
+- **Lista de nunca de DR-10** (no distingue mayúsculas): `git`, `gh`, `bash`, `sh`, `zsh`, `pwsh`, `powershell`, `cmd`, `env`, `sudo`, `xargs`, `python`, `python3`, `node`, `npx`, `rm`, `del`, `curl`, `wget`; y, porque en la VDI Copilot usa PowerShell, también `remove-item`, `rmdir`, `rd`, `ri`, `erase`, `invoke-webrequest`, `iwr`, `invoke-restmethod`, `irm`, `invoke-expression`, `iex`, `start-process`, `saps`, `start`, `invoke-command`, `icm`, `set-executionpolicy`, `dash`, `ksh`, `fish`, `tcsh`, `csh`, `perl`, `ruby`, `npm`, `pnpm`, `yarn`, `java`, `mvn`, `mvnw`, `ssh`, `scp`, `nc`, `ncat`, `dotnet`, `pip`, `pip3`, `uv`, `uvx`, `deno`, `bun`, `chmod`, `chown`, `dd`, `mv`, `move-item`, `cp`, `copy-item`. Permitirlas saltaría la negación de `git` y `gh` del kit, daría una shell o un intérprete entero, o borraría, movería o descargaría sin preguntar.
 - Al final, siempre: «Para recomendaciones con modelo (gastan creditos): /chronicle cost-tips y /chronicle improve».
 
 **Salida.** Una tabla `Id | Estado | Dato | Que hacer` y la línea `DOCTOR: <n> avisos, <n> bien, <n> omitidas en <n> sesiones de <d> dias` (más ` (<k> sin leer)` si hay ficheros que no se pudieron abrir).
@@ -1794,14 +1794,14 @@ doctor.ps1 [-Dias 7] [-Repo <ruta>] [-CopilotHome <ruta>] [-Salida <fichero>]
 |---|---|---|
 | DOC-01 | P | Una carpeta con 3 sesiones sintéticas sin problemas: salida 0 y todas BIEN u OMITIDA. |
 | DOC-02 | P | Cada regla en el umbral exacto no avisa y un paso por encima sí: DR-03 y DR-04 al 50 %; DR-05 con 20.000; DR-06 al 20 %; DR-10 con 4 y 5; DR-09 con 19 fallos al 50 % (no), 20 al 10 % exacto (no) y 20 por encima del 10 % (sí). DR-01, DR-02, DR-07, DR-08, DR-11 y DR-12, con un caso que avisa y otro que no. |
-| DOC-03 | N | Sin `ModelosBaratos`, DR-02 y DR-04 salen OMITIDA. `model` = `auto` con `ModelosBaratos`: AVISO. Sin `model`: OMITIDA. |
+| DOC-03 | N | Sin `ModelosBaratos`, DR-02 y DR-04 salen OMITIDA. `model` = `auto` con `ModelosBaratos`: AVISO. Sin `model`: OMITIDA. `model` = `auto` sin `ModelosBaratos`: OMITIDA. Un `settings.json` o `mcp-config.json` que existe pero no es JSON: DR-01, DR-02 y DR-07 salen OMITIDA con «<fichero> no se puede leer», nunca BIEN. |
 | DOC-04 | N | Líneas que no son JSON, eventos sin campos y un fichero bloqueado: no para; cuenta `LineasMalas` y `SesionesSinLeer`. Una regla sale OMITIDA solo si ninguna sesión tiene su campo; si unas lo tienen, `Dato` dice «n de m». |
 | DOC-05 | P | Con `-Dias 7`, una sesión de hace 7×24 h − 1 min cuenta y una de 7×24 h + 1 min no. Con `startTime` como cadena y como fecha. |
 | DOC-06 | N | Se plantan marcas (`SECRETO-PRUEBA`, una ruta absoluta, un correo) en prompts, respuestas, argumentos, resultados, `fullCommandText`, `env`, `args` y `headers` de `mcp-config.json`, la ruta de `-Repo`, el nombre de la carpeta de la sesión y el `path` de las skills. Ninguna sale en la salida. Un `identifier` que es una ruta absoluta de Windows dentro de la carpeta de un usuario (la prueba la arma por trozos, como PRI-03) no sale ni troceado. |
-| DOC-07 | N | DR-10 nunca propone una palabra de la lista de nunca, ni una que no pasa `Test-PalabraSegura`, ni una de permisos denegados. |
+| DOC-07 | N | DR-10 nunca propone una palabra de la lista de nunca, ni una que no pasa `Test-PalabraSegura`, ni una de permisos denegados (incluye `remove-item`, `iex`, `invoke-webrequest` y `npm`). |
 | DOC-08 | I | Después de correr, `-CopilotHome` y `-Repo` tienen los mismos ficheros con el mismo hash. |
 | DOC-09 | N | Sin `-CopilotHome`: 3. Sin sesiones en el plazo: 5. `-Dias 0`, `-Dias 91`, un parámetro que no existe o `-Salida` dentro de `-CopilotHome`: 2. |
-| DOC-10 | P | 200 sesiones sintéticas de 2.000 eventos, con al menos el 40 % `tool.*` de 10 a 100 KB: menos de 60 s en pwsh 7 dentro de la jaula. |
+| DOC-10 | P | 200 sesiones sintéticas de 2.000 eventos (unos 3,4 MB cada una, ~690 MB en total, del orden de los 868 MB medidos en 171 sesiones reales), con el 25 % `tool.*` y un resultado de 10 a 100 KB cada 20 llamadas: menos de 60 s en pwsh 7 dentro de la jaula. |
 | DOC-11 | N | Estática: `doctor.ps1` y `lib/sesiones.ps1` no usan `Invoke-WebRequest`, `Invoke-RestMethod`, `WebClient`, `HttpClient` ni `Sockets`; el registro de los falsos de Copilot y gh queda vacío. |
 | DOC-12 | N | El código y las pruebas no llevan ids de modelo reales (sección 3); usan `modelo-prueba` y `modelo-fuerte-prueba`. |
 | DOC-13 | P | DR-13: 1,5e9 nano da 1,5 créditos; un valor que no pasa `Test-NanoCreible` cuenta como sin dato; nunca es AVISO. Dos `shutdown` en un fichero: cuenta el último. |
